@@ -1,4 +1,7 @@
-"""Pruebas de las señales y de la métrica del protocolo ataque/normal, contra la fuerza bruta."""
+"""Pruebas de las señales, la métrica y el criterio del protocolo ataque/normal, contra la fuerza bruta."""
+import json
+import zipfile
+
 import numpy as np
 import pytest
 
@@ -57,3 +60,47 @@ def test_auc_con_empates_y_pesos(con_peso):
 def test_todas_las_reglas_pesan_lo_mismo():
     peso = an.peso_por_regla(np.array(["x"] * 99 + ["y"]))
     assert peso[:99].sum() == pytest.approx(1) and peso[99] == 1
+
+
+def test_precision_media_con_empates():
+    puntos, real, peso = np.array([3, 3, 2, 1]), np.array([True, False, True, False]), np.ones(4)
+    assert an.precision_media(puntos, real, peso) == pytest.approx(0.5 * 1 / 2 + 0.5 * 2 / 3)
+
+
+def test_combinada_acaba_entre_cero_y_uno_y_sube_con_la_variedad():
+    d = {"t": T, "grupo": GRUPO, "regla": REGLA, "severidad": np.full(N, 0.5), "ataque": np.ones(N, bool)}
+    v, a = an.variedad(T, GRUPO, REGLA), an.acumulacion(T, GRUPO)
+    x = an.combinada(d, v, a)
+    assert (x > 0).all() and (x < 1).all()
+    assert (an.combinada(d, v + 1, a) > x).all()
+
+
+@pytest.mark.parametrize("mejoras, veredicto", [
+    ([.2, .2, .1, .3, .15, .25, .12], "se adopta"),
+    ([-.01, .2, .1, .3, .15, .25, .12], "se adopta"),                 # pierde en la menor
+    ([.02, -.03, .1, .3, .15, .25, .12], "se adopta"),                # pierde en la segunda menor
+    ([.02, .04, -.05, .3, .15, .25, .12], "indicio, no se adopta"),   # pierde en la tercera
+    ([.01, .02, .03, .04, .011, .012, .013], "indicio, no se adopta"),  # consistente pero irrelevante
+    ([-.2, -.2, -.1, -.3, -.15, -.25, -.12], "no se adopta"),
+])
+def test_criterio_del_protocolo(mejoras, veredicto):
+    assert an.decidir(mejoras, [0.1] * 7)["veredicto"] == veredicto
+
+
+def test_si_sin_ajustar_va_al_reves_no_se_adopta_sin_hablarlo():
+    assert "hablarlo" in an.decidir([.2, .21, .1, .3, .15, .25, .12], [-0.1] * 7)["veredicto"]
+
+
+def test_leer_reparte_las_etiquetas_ambiguas(tmp_path):
+    def alerta(descripcion, grupos=("web",), lugar="/var/log/x"):
+        return {"rule": {"id": "1", "level": 5, "description": descripcion, "groups": list(grupos)}, "location": lugar,
+                "agent": {"ip": "10.0.0.1"}, "@timestamp": "2022-01-21T00:00:01.000000Z"}
+
+    json_, csv_ = tmp_path / "a.zip", tmp_path / "b.zip"
+    with zipfile.ZipFile(json_, "w") as z:
+        z.writestr("x_wazuh.json", "\n".join(json.dumps(a) for a in [alerta("E")] * 3 + [alerta("I", ("ids",))]))
+    with zipfile.ZipFile(csv_, "w") as z:
+        z.writestr("alerts_csv/x_alerts.txt", "time,name,ip,host,short,time_label,event_label\n"
+                   + "1642723201,Wazuh: E,10.0.0.1,h,s,-,dirb\n" + "1642723201,Wazuh: E,10.0.0.1,h,s,-,-\n" * 2)
+    d = an.leer("x", "equipo", json_, csv_)
+    assert len(d["t"]) == 3 and d["ataque"].sum() == 1 and d["ambiguas"] == 3
