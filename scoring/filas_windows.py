@@ -3,10 +3,13 @@
 El protocolo, con el criterio fijado antes de descargar los datos, está en scoring/protocolo-filas-windows.md.
 
   Sin opciones: comprueba que los datos cuadran con lo publicado y cuenta los casos. No calcula nada por filas.
-  --medir: repite la comprobación, aplica el criterio y guarda todo en scoring/filas_windows.json.
+  --medir: repite la comprobación, aplica el criterio y guarda todo en scoring/filas_windows.json. Con DEDALE se para:
+  solo hay 3 casos y hacen falta 6.
+  --explorar: compara los dos órdenes sin aplicar el criterio y lo guarda en scoring/filas_windows_exploracion.json.
+  No valida nada.
 
 Uso (desde la raíz del repo):
-  .venv/bin/python -m scoring.filas_windows [--medir]
+  .venv/bin/python -m scoring.filas_windows [--medir | --explorar]
 """
 import argparse
 import datetime as dt
@@ -23,6 +26,7 @@ from scoring.ataque_normal import (MARGEN_REPRODUCCION, MEJORA_MINIMA, SIGNIFICA
 
 CARPETA = Path("data/external/cats-sigma")
 SALIDA = Path("scoring/filas_windows.json")
+SALIDA_EXPLORACION = Path("scoring/filas_windows_exploracion.json")
 REGLAS_PROPIAS = Path("data/sigma/rules/windows")
 HORA, DIA = 3600.0, 86400.0
 MINIMO_CASOS = 6  # con cinco parejas, Wilcoxon exacta no baja de 0,0625
@@ -224,7 +228,7 @@ def informar(d, f):
 
 # ------------------------------------------------------------------ órdenes
 def comprobar():
-    """Cuadran los recuentos y las nueve cifras por alerta, y hay casos suficientes. Devuelve los conjuntos o None."""
+    """(conjuntos, si cuadra con lo publicado, si hay casos suficientes para decidir)."""
     datos, bien = {}, True
     for nombre, (fichero, alertas, ataque, cifras) in PUBLICADO.items():
         d = datos[nombre] = leer(CARPETA / fichero)
@@ -251,18 +255,15 @@ def comprobar():
         print("SE PARA: no hay casos suficientes y DEDALE no decide")
     else:
         print("Se puede medir")
-        return datos
-    return None
+    return datos, bien, len(lista) >= MINIMO_CASOS
 
 
-def medir(datos):
+def describir(datos):
+    """Todo lo que se informa de las filas, sin decidir nada."""
     d = datos[DECIDE]
     f = filas(d)
-    a = {s: auc_por_caso(f, s) for s in ("severidad", "variedad")}
-    junta, ocultas = juntas(f), escondidas(f)
-    decision = decidir(a["variedad"] - a["severidad"], junta["variedad"] - junta["severidad"], int(f["de_ataque"][ocultas].sum()))
-    resultado = {
-        "decision": decision,
+    a, ocultas = {s: auc_por_caso(f, s) for s in ("severidad", "variedad")}, escondidas(f)
+    return {
         "casos": [{"dia": str(dt.date(1970, 1, 1) + dt.timedelta(days=dia)), "equipo": g,
                    "filas": int((f["ataque"] & (f["dia"] == dia) & (f["grupo"] == g)).sum()),
                    "severidad": float(s), "variedad": float(v)}
@@ -274,19 +275,41 @@ def medir(datos):
         "cortos": {n: {"filas": len(g["ataque"]), "filas_de_ataque": int(g["ataque"].sum()), **(juntas(g) or {})}
                    for n, g in ((n, filas(datos[n])) for n in datos if n != DECIDE)},
     }
-    SALIDA.write_text(json.dumps(resultado, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def guardar(ruta, resultado):
+    ruta.write_text(json.dumps(resultado, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def explorar(datos):
+    resultado = {"aviso": "Exploratorio: DEDALE no tiene casos suficientes y esto no valida ningún orden.", **describir(datos)}
+    guardar(SALIDA_EXPLORACION, resultado)
+    print("\nEXPLORATORIO, no decide nada\n" + json.dumps(resultado, ensure_ascii=False, indent=1))
+
+
+def medir(datos):
+    x = describir(datos)
+    junta = x["informativo"]["todas_juntas"]
+    decision = decidir([c["variedad"] - c["severidad"] for c in x["casos"]], junta["variedad"] - junta["severidad"],
+                       sum(e["de_ataque"] for e in x["escondidas"]))
+    guardar(SALIDA, {"decision": decision, **x})
     print(f"\nCasos: gana en {decision['gana_en']} de {decision['casos']} y pierde en {decision['pierde_en']}, "
           f"mejora media {decision['mejora_media']:+.3f}, p = {decision['p']:.4f} -> {decision['veredicto'].upper()}")
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--medir", action="store_true", help="aplica el criterio y guarda el resultado")
-    opciones, datos = p.parse_args(), comprobar()
+    modo = p.add_mutually_exclusive_group()
+    modo.add_argument("--medir", action="store_true", help="aplica el criterio y guarda el resultado")
+    modo.add_argument("--explorar", action="store_true", help="compara los dos órdenes sin decidir nada")
+    opciones = p.parse_args()
+    datos, cuadra, hay_casos = comprobar()
+    if (opciones.medir and not (cuadra and hay_casos)) or (opciones.explorar and not cuadra):
+        raise SystemExit(1)
     if opciones.medir:
-        if datos is None:
-            raise SystemExit(1)
         medir(datos)
+    if opciones.explorar:
+        explorar(datos)
 
 
 if __name__ == "__main__":

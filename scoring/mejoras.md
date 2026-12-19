@@ -130,9 +130,34 @@ Las cifras por alerta ya están publicadas; las filas agrupadas, no. Esa sería 
   `scoring/protocolo-filas-windows.md`.
 - **5b.** Descargar los tres conjuntos y medir: **parado sin medir el 20-12-2026.** El código reproduce las nueve cifras
   publicadas, pero DEDALE solo da 3 días de ataque con alertas y hacían falta 6. Por filas, Windows queda sin validar.
-  Javier elige entre ordenar por variedad citando las cifras publicadas, o por severidad.
-- **5c.** Según lo que elija: las filas en la base de datos y en la API, junto a los incidentes.
+  Javier pidió probar los dos órdenes: en DEDALE, como exploración, la variedad da 0,95 y la severidad 0,63, y agrupar no
+  esconde ningún ataque.
+- **5c.** Las filas en la base de datos y en la API, con los dos órdenes. **Propuesta abajo, por aprobar.**
 - **5d.** La lista en el portal, dentro de F8.
+
+### Propuesta del paso 5c (20-12-2026), por aprobar
+
+**La lista se puede ordenar de las dos formas, y empieza por variedad.**
+
+| Pieza | Qué hace |
+|---|---|
+| `tfg.alert_rows` | Tabla nueva con una fila por regla, equipo y episodio |
+| `scoring/cargar_alertas.py` | La rellena con la misma definición del protocolo. Se puede repetir sin duplicar nada |
+| `GET /api/alerts` | Devuelve las filas. `order=variety` (por defecto) u `order=severity` |
+
+- **Filtros:** captura, nivel e incidente, con paginación como en `/api/incidents`.
+- **Cada fila trae** la regla, el equipo, el nivel, la variedad, cuántas alertas agrupa, cuándo empieza y acaba, sus
+  técnicas, sus incidentes y **las otras reglas que saltaron alrededor**, que son las que explican su puesto.
+- **Empates:** por variedad desempata la severidad, y al revés. Hace falta sobre todo en la severidad, que solo tiene 5
+  valores para 1.040 filas; la variedad tiene 696.
+- **No se toca** la puntuación de incidentes ni sus rutas.
+
+**Lo que se ha visto con las alertas propias:** 6.927 alertas quedan en 1.040 filas, y 196 pertenecen a algún incidente. Sin
+filtrar, el 10 % más alto por variedad sale de solo 2 de las 128 capturas: un equipo que ejecutaba pruebas de ataque una tras
+otra. Es correcto, pero tapa al resto, así que **el portal debería abrir la lista por captura**.
+
+**Está bien si** las 6.927 alertas están en las 1.040 filas, los dos órdenes dan lo mismo que el código del protocolo y las
+pruebas de la API siguen pasando.
 
 ## Pendiente de decidir aparte: NASHUA
 

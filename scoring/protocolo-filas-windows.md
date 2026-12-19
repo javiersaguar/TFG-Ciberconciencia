@@ -3,7 +3,8 @@
 Fecha: 20-12-2026. Es el paso 5a de `scoring/mejoras.md`. Se escribe **antes de descargar los datos**.
 
 **Estado:** aprobado por Javier el 20-12-2026. **Se ha parado sin medir:** DEDALE solo da 3 casos y hacían falta 6
-(resultado al final). Falta que Javier elija cómo seguir.
+(resultado al final). Después Javier pidió
+comparar los dos órdenes como exploración, y eso no valida ninguno.
 
 ## Pregunta
 
@@ -160,3 +161,24 @@ una hora, al contrario que en AIT.
 - **La lectura de APT29.** Trae la etiqueta como texto, y 15 alertas sin clasificar que el artículo tampoco cuenta.
 
 Ninguno de los dos toca la definición de fila, la medida ni el criterio.
+
+## Exploración posterior (20-12-2026): los dos órdenes en DEDALE
+
+Javier pidió probar los dos. Sale de `python -m scoring.filas_windows --explorar`, que lo guarda en
+`scoring/filas_windows_exploracion.json`. **No decide ni valida nada:** son tres casos de una sola campaña.
+
+| DEDALE, por filas | Severidad | Variedad |
+|---|---:|---:|
+| AUC con todas las filas | 0,63 | **0,95** |
+| Alertas de ataque en el 10 % más alto, de 51 | 7,7 | **50** |
+| Puesto del primer ataque, 6 de enero (66 filas) | 13,4 | **1** |
+| Puesto del primer ataque, 8 de enero (73 filas) | 1 | 1 |
+| Puesto del primer ataque, 10 de enero (61 filas) | 31 | 31 |
+
+- **Agrupar no esconde ningún ataque:** ninguna de las 51 alertas cae en una fila de mayoría normal.
+- **Agrupar sí ayuda:** alerta a alerta, la variedad mete 30 de las 51 en el 10 % más alto; por filas, 50.
+- **Ninguno de los dos ve el 10 de enero:** un túnel SSH que deja una sola alerta, de nivel medio y sin nada alrededor.
+- **Solo con el pasado** la variedad baja de 0,95 a 0,91.
+- **El tamaño del hueco no cambia nada** entre 30 minutos y dos horas. Con la media en lugar del máximo sale 0,95.
+- **SOCBED y APT29** dan 1,00 y 0,97 la variedad, y 0,59 y 0,53 la severidad. Duran demasiado poco para contar.
+- **15 de las 16 reglas** que saltan en DEDALE están también en la plataforma.

@@ -1,0 +1,122 @@
+{
+ "aviso": "Exploratorio: DEDALE no tiene casos suficientes y esto no valida ningún orden.",
+ "casos": [
+  {
+   "dia": "2025-01-06",
+   "equipo": "CLIENT2",
+   "filas": 4,
+   "severidad": 0.5,
+   "variedad": 0.9919177075679647
+  },
+  {
+   "dia": "2025-01-08",
+   "equipo": "CLIENT1",
+   "filas": 7,
+   "severidad": 0.7142857142857143,
+   "variedad": 1.0
+  },
+  {
+   "dia": "2025-01-10",
+   "equipo": "CLIENT1",
+   "filas": 1,
+   "severidad": 0.5,
+   "variedad": 0.45371050698016163
+  }
+ ],
+ "escondidas": [],
+ "recuento": {
+  "alertas": 1819,
+  "filas": 1373,
+  "filas_de_ataque": 12
+ },
+ "informativo": {
+  "todas_juntas": {
+   "severidad": 0.625,
+   "variedad": 0.9517817781043351
+  },
+  "todas_juntas_por_regla": {
+   "severidad": 0.6660899653979238,
+   "variedad": 0.9850049772720189
+  },
+  "solo_equipos_atacados": {
+   "filas": 143,
+   "severidad": 0.625,
+   "variedad": 0.9564249363867684
+  },
+  "diez_por_ciento": {
+   "alertas": {
+    "severidad": 7.72863436123348,
+    "variedad": 29.900000000000006
+   },
+   "filas": {
+    "severidad": 7.705401459854015,
+    "variedad": 50.0002427184466
+   }
+  },
+  "primer_puesto_por_dia": [
+   {
+    "dia": "2025-01-06",
+    "filas": 66,
+    "de_ataque": 4,
+    "severidad": 13.4,
+    "variedad": 1.0
+   },
+   {
+    "dia": "2025-01-08",
+    "filas": 73,
+    "de_ataque": 7,
+    "severidad": 1.0,
+    "variedad": 1.0
+   },
+   {
+    "dia": "2025-01-10",
+    "filas": 61,
+    "de_ataque": 1,
+    "severidad": 31.0,
+    "variedad": 31.0
+   }
+  ],
+  "solo_pasado": {
+   "juntas": 0.9096252755326966,
+   "media_de_casos": 0.7953185682796263
+  },
+  "otras_formas": {
+   "hueco de 30 min": {
+    "filas": 1375,
+    "escondidas": 0,
+    "severidad": 0.625,
+    "variedad": 0.9517913915382734
+   },
+   "hueco de 2 h": {
+    "filas": 1372,
+    "escondidas": 0,
+    "severidad": 0.625,
+    "variedad": 0.9517769607843137
+   },
+   "media en vez de máximo": {
+    "filas": 1373,
+    "escondidas": 0,
+    "severidad": 0.625,
+    "variedad": 0.9455363703159442
+   }
+  },
+  "reglas": {
+   "en_dedale": 16,
+   "en_la_plataforma": 15
+  }
+ },
+ "cortos": {
+  "socbed": {
+   "filas": 58,
+   "filas_de_ataque": 19,
+   "severidad": 0.5883940620782726,
+   "variedad": 1.0
+  },
+  "apt29": {
+   "filas": 85,
+   "filas_de_ataque": 58,
+   "severidad": 0.526500638569604,
+   "variedad": 0.9674329501915708
+  }
+ }
+}

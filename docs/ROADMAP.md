@@ -1480,7 +1480,8 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 > la actividad normal mejor que la severidad en los siete escenarios nuevos (AUC ajustado de 0,92 frente a 0,61). Se usará
 > para ordenar alertas, no campañas (paso 4). La validación en Windows de las
 > alertas agrupadas en filas se paró sin medir: los datos dan 3 casos y hacían falta 6 (paso 5b, en
-> `scoring/protocolo-filas-windows.md`). Falta que Javier elija cómo se ordena la lista.
+> `scoring/protocolo-filas-windows.md`). La lista tendrá los dos
+> órdenes, empezando por variedad. Siguiente, por aprobar: el paso 5c, en `scoring/mejoras.md`.
 >
 > **Entra en el MVP:** F6.1 y la API mínima de F6.3. **Extra:** ML-4 (F6.2) y el resto de la API.
 
