@@ -60,7 +60,7 @@ alertas normales son de dos reglas.
 
 - **Fiabilidad de cada regla según su historial.** Parecía lo mejor (AUC 0,83 sin la propia captura), pero baja a 0,68 al
   apartar la familia de herramienta y a 0,51 al apartar el mes de la captura. Reconocía capturas hermanas.
-- **Las señales publicadas, aplicadas a campañas reales y falsas:** 0,54. Confirma que son dos preguntas distintas.
+- **Las señales publicadas, aplicadas a campañas reales y falsas:** 0,53. Confirma que son dos preguntas distintas.
 - **Cambiar la media por un producto o una media geométrica:** 0,65 frente a 0,68.
 
 ## Opciones
