@@ -1,0 +1,27 @@
+campaign_id,patron,dataset_id,categoria,dudosa,fuente,evidencia
+cdd8bd5570421bc508b6fe6d81e6ed60,P1,ATOMIC-cmd_process_herpaderping_mimiexplorer,V,0,f3_revision_fp.md #1,HackTool - Mimikatz Execution x2
+7e8926060dd3cfdac86ce9f228dfa35f,P1,COMISET-REAL-v2-host-fed53e099f40-20220705-h17,V,0,revision 19-12-2026,"volcado de lsass, reg save y copias de volumen lanzados por Atomic Red Team"
+ecff14aab23a6b90fbe0b2e9a46c5bbe,P1,COMISET-REAL-v2-host-fed53e099f40-20220705-h18,V,0,revision 19-12-2026,"Mimikatz desde PowerShell y con psexec, lanzado por Atomic Red Team"
+3518e7106d09160e6c6e7727eb71a771,P1,LSASS_campaign_01,M,0,revision 19-12-2026,"LSASS_campaign_01: solo los dos reg export de gatherNetworkInfo.vbs, que es reconocimiento; nada del volcado real"
+9cc3870dc338ba8463a5f3935764c0ef,P1,SDWIN-190319023812,R,0,f3_revision_fp.md #2,solo los dos reg export de gatherNetworkInfo.vbs (Winlogon Notifications y WlanAPIPermissions)
+fb92a476114cd5dd3c945fb117919aa8,P1,SDWIN-190319131123,V,0,revision 19-12-2026,Mimikatz en memoria y powershell abriendo lsass para pasar el hash
+dc342d5ea338de60a1e92e95b3c7d631,P1,SDWIN-190518210125,M,0,f3_revision_fp.md #4,Suspicious SYSTEM User Process Creation x3: SMBExec
+123fdd132e8d77a01c8ab0c9cd29a4dc,P1,SDWIN-190518210652,M,0,f3_revision_fp.md #5,Suspicious SYSTEM User Process Creation x2: PsExec
+c3787879854b1f3fca99400ddf5ff4f9,P1,SDWIN-200806115603,M,0,f3_revision_fp.md #6,wsmprovhost -> lsass x12: movimiento lateral
+534296c2148122327916d78ab13db3bd,P1,SDWIN-200916232559,V,0,f3_revision_fp.md #7,mimikatz.exe ejecutado y accediendo a procesos (Zerologon)
+cee0543b79ccf7036f5869bfef9a65f9,P1,SDWIN-201022042947,M,0,f3_revision_fp.md #9,PurpleSharp accede a procesos x18: kerberoasting y password spraying
+3a57590f507872e9b7676173f60e4f0f,P1,SDWIN-201023031210,M,0,f3_revision_fp.md #10,PurpleSharp accede a procesos x14: inyeccion
+6304e74eb9ded8116b825784340fe66c,P1,SDWIN-201026235835,V,0,f3_revision_fp.md #11,HackTool - Mimikatz Execution x2
+1a6497760c05c9d70e74386f364c6808,P1,SDWIN-201029202324,M,0,f3_revision_fp.md #12,SharpView accede a procesos x23: descubrimiento
+d5101d31ff0039118fe01d0a09164b18,P3,COMISET-REAL-v2-host-fed53e099f40-20220705-h17,R,1,revision 19-12-2026,la escalada es solo pwsh abriendo un notepad (Uncommon Process Access Rights)
+1c8465adb0b8ba09999264956bc39f4c,P3,COMISET-REAL-v2-host-fed53e099f40-20220705-h18,V,0,revision 19-12-2026,"tareas programadas como SYSTEM, notepad inyectado y reconocimiento lanzados por Atomic Red Team"
+f23db86eb1568db1d0402a3830866815,P3,SDWIN-190518200432,V,1,f3_revision_fp.md #13,conexiones de notepad inyectado x48 (dudosa ya en F3)
+ab51eb5b00babe30682e766519c1dd19,P3,SDWIN-190518210125,M,0,f3_revision_fp.md #14,instalacion de servicio de SMBExec
+a36e9d37760a89c90ea4fa20d505fec3,P3,SDWIN-190518210652,M,0,f3_revision_fp.md #15,instalacion de servicio de PsExec
+a0650d38bafaa0a834cd1e8a697bb0c1,P3,SDWIN-200904032946,V,1,revision 19-12-2026,"bypass de UAC con FodHelper; en v1 era M (#16), pero en v2 la campana incluye ademas whoami /groups"
+754c69540b98ad3f7cbbf722ece93a05,P3,SDWIN-201009183000,M,0,f3_revision_fp.md #17,movimiento lateral por DCOM
+14fdb83e198cba97897a2645bba3be5a,P3,SDWIN-201017061100,R,0,f3_revision_fp.md #18,escalada solo por csrss/WMIC con Uncommon Process Access Rights
+d66ec415b5392d327b23a6b623b5631f,P3,SDWIN-201022013121,R,0,f3_revision_fp.md #19,escalada solo por cmd/csrss con Uncommon Process Access Rights
+dd92d24cddc68983aff4d95eb2d75cd0,P3,SDWIN-201022015432,V,0,f3_revision_fp.md #20,bypass de UAC con CMSTP y Local Accounts Discovery
+f677969ade89da31de063b795ac6380d,P3,SDWIN-201022035214,R,0,f3_revision_fp.md #21,escalada solo por cmd/csrss con Uncommon Process Access Rights
+0937e5388bad1cd7973e54c8a9d217c2,P3,SDWIN-210314014019,V,0,f3_revision_fp.md #22,proceso SYSTEM tras la RCE y Local Accounts Discovery
