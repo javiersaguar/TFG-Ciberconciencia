@@ -3,7 +3,7 @@
 **Proyecto:** Plataforma de conciencia cibersituacional — detección de ataques multi-etapa, grafo de ataque razonado y priorización explicable
 **Autor:** Javier Saguar Antona · Grado en Ingeniería y Sistemas de Datos, ETSIT-UPM
 **Horizonte:** agosto 2026 → defensa junio 2027
-**Última actualización:** 2026-11-15 · *(rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
+**Última actualización:** 2026-12-19 · *(rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
 
 ---
 
@@ -58,12 +58,13 @@
 | Fase | Nombre | Prioridad | Estimación |
 |---|---|---|---|
 | **F3** | **Pilar A** — detección multi-etapa (CEP) + **secuencias 🧠** — ✅ **cerrada el 06-11-2026** | 🔴 | 3–4 sem |
-| **F4** | Plano CTI + **extracción de TTPs con NLP 🧠** — plan revisado el 06-11-2026 | 🟠 | 4–5 sem |
-| **F5** | **Pilar B** — grafo razonado + **GNN neurosimbólico 🧠** | 🔴 | 4–5 sem |
+| **F4** | Plano CTI + **extracción de TTPs con NLP 🧠** — ✅ **cerrada el 08-11-2026** | 🟠 | 4–5 sem |
+| **F5** | **Pilar B** — grafo razonado + **GNN neurosimbólico 🧠** — ✅ **cerrada el 15-11-2026** | 🔴 | 4–5 sem |
 | **F6** | **Pilar C** — priorización explicable + **scoring aprendido 🧠** | 🟠 | 2–3 sem |
 | **F7** | Evaluación cuantitativa (incluye los modelos) | 🔴 | 2–3 sem |
 | **F8** | Frontend SaaS | 🟢 | 3–4 sem |
 | **FA** | Ampliación de la cobertura de detección (Linux, más ataques, datos propios) — **condicionada** | 🟢 | 2–4 sem |
+| **FB** | Detección híbrida (Jev y agente) y comparativa con HydraDB — **extra, sin compromiso** | 🟢 | 2–4 sem |
 | **F9** | Despliegue, memoria y defensa | 🔴 | 4 sem |
 
 ---
@@ -1467,6 +1468,18 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 
 **Estimación:** 2–3 semanas · **Prerrequisitos:** F3, F5
 
+> **Preparada el 19-12-2026.** El diseño, los datos medidos y las cinco decisiones por cerrar están en
+> `scoring/model.md`; `python -m scoring.comprobar` dice si está todo lo necesario. Donde difieran, manda
+> `scoring/model.md`.
+>
+> **Entra en el MVP:** F6.1 y la API mínima de F6.3. **Extra:** ML-4 (F6.2) y el resto de la API.
+
+Lo que cambió al mirar los datos (69 campañas v2):
+
+- La severidad no prioriza: 57 de 69 son «alta».
+- Solo 10 campañas tienen grafo, y pertenecen a dos ataques. El top-10 no sirve para medir la estabilidad.
+- La coincidencia con CTI y la anomalía no tienen dato hoy. Se declaran «sin dato», nunca 0.
+
 ### F6.1 — Modelo de puntuación
 
 - [ ] **Fórmula** con factores independientes normalizados a [0,1]:
@@ -1482,7 +1495,11 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 - [ ] Implementar `scoring/score.py` devolviendo **siempre** la descomposición y una narrativa legible.
 - [ ] **Análisis de sensibilidad:** variar pesos ±30 % y medir estabilidad del top-10.
 
-### F6.2 🧠 — ML-4: aprender los pesos
+### F6.2 🧠 — ML-4: aprender los pesos 🟢 *(extra tras el MVP)*
+
+> El paso 2 tiene un problema: si la gravedad se deriva de la etapa y de la criticidad, sale de los mismos factores
+> que el modelo usa como entrada. Si se hace, hay que etiquetar a ciegas, con el plan de emulación y sin ver la
+> puntuación. El paso 1 (pesos iguales y sensibilidad) sí entra en el MVP.
 
 - [ ] **1. Línea base:** pesos iguales + análisis de sensibilidad. *Referencia de comparación.*
 - [ ] **2. Etiquetado:** construir un conjunto de incidentes con gravedad anotada, derivada de
@@ -1501,12 +1518,14 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 
 - [ ] `api/` con FastAPI: `/incidents`, `/incidents/{id}`, `/incidents/{id}/path`,
   `/graph/subgraph`, `/attack/coverage`, `/stats/overview`, `WS /ws/alerts`.
+  ↪️ **MVP:** `/api/incidents`, `/api/incidents/{id}`, `/api/incidents/{id}/path`, `/api/stats/overview` y
+  `/api/health`. El resto, extra.
 - [ ] Modelos Pydantic → OpenAPI automático. Tests con pytest + httpx.
 
 ### ✅ DoD
 1. Todo incidente con puntuación, descomposición y narrativa.
 2. Análisis de sensibilidad hecho.
-3. Comparación pesos fijos vs. aprendidos, con conclusión argumentada.
+3. Pesos iguales frente a ordenar por severidad (B3). *(Extra: pesos aprendidos.)*
 4. API funcionando, documentada y con tests.
 
 ---
@@ -1514,6 +1533,14 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 ## F7 — Evaluación cuantitativa 🔴
 
 **Estimación:** 2–3 semanas · **Prerrequisitos:** F3 mínimo, idealmente F5–F6
+
+> **MVP (05-02-2027):** el protocolo, escrito antes de medir; consolidar en un solo sitio lo ya medido (F3, v2, ML-1,
+> ML-2, ML-3 y el razonador); lo que falta de priorización; rendimiento por etapa con la carga actual; y las líneas
+> base B1–B4. Todo con `eval/run_evaluation.py`.
+> **Extra:** cargas ×10 y ×100, Log4Shell, GoldenSAML, B5 (Wazuh) y ML-4.
+>
+> **Cuidado con el tamaño de la muestra.** Con 55 campañas, la precisión de 0,69 tiene un intervalo del 95 % de
+> 0,56 a 0,80. Toda proporción se informa con su intervalo.
 
 - [ ] **1.** Escribir `docs/evaluation-protocol.md` **antes** de ejecutar experimentos.
 - [ ] **2.** Consolidar la verdad conocida (metadatos YAML de los datasets).
@@ -1571,6 +1598,22 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 > 🟢 **No es necesaria para aprobar bien.** Cae en la peor época del curso. Por eso se divide
 > en **MVF (~1 semana)** y completo, con fecha límite dura: **si el 1 de mayo no está el MVF,
 > se congela**.
+>
+> **Replanificado el 19-12-2026:** el MVF entra en el MVP del 05-02-2027. El portal ya tiene las pantallas; lo que
+> falta es **conectarlo**. La fecha límite del 1 de mayo queda para lo demás.
+
+**MVF, en orden:**
+
+- [ ] **1.** Elegir la fuente en `frontend/src/api/fuente.ts`: API o datos locales. **Los datos locales se conservan**
+  para poder hacer la demo sin servicios; el portal dice cuál está usando.
+- [ ] **2.** `useIncidentes`: prioridad, factores y cobertura. Cambia el test que hoy comprueba que **no** hay
+  prioridad, porque ya la habrá.
+- [ ] **3.** Detalle del incidente: desglose de la puntuación y ruta de ataque, con lo sintético marcado.
+- [ ] **4.** Situación: indicadores desde `/api/stats/overview`.
+- [ ] **5.** Evaluación: los resultados de F7.
+- [ ] **6.** Playwright con la API levantada y sin ella.
+
+Fuera del MVF: F8.2 (varias organizaciones y JWT), informes PDF, WebSocket y cambiar los pesos desde la interfaz.
 
 - [ ] **F8.0** Nombre y marca · 2–3 *personas* · `docs/product-brief.md`.
   ↪️ *24-10-2026:* logotipo definitivo de Javier, redibujado en SVG (`frontend/src/componentes/shell/Logo.tsx` y
@@ -1918,6 +1961,62 @@ usarse**: canales, cómo se etiquetaron y si encajan con el normalizador.
 
 ---
 
+## FB — Detección híbrida y comparativa con HydraDB 🟢 (extra, sin compromiso)
+
+Propuestas enviadas a la tutora en diciembre de 2026. **No forman parte del MVP ni del núcleo.** No se empieza
+ninguna antes del 05-02-2027, y no hacerlas no deja nada a medias. Si no se hacen, pasan a trabajo futuro.
+
+### FB.1 — Detección híbrida: Jev y un agente detector 🧠
+
+**Idea.** Un modelo de decisión rápido (Jev) valora las alertas y campañas dudosas, y un agente con un LLM abierto
+(GPT-OSS-20B) investiga las que sigan sin estar claras consultando eventos, CTI y el grafo.
+
+**Qué puntos débiles ataca:** 17 de las 55 campañas del cierre de F3 son falsas, y hay alertas sin técnica ATT&CK que
+ningún patrón recoge.
+
+Condiciones fijadas antes de empezar:
+
+- **El modelo propone; las reglas y el grafo verifican.** Nunca borra una campaña ni una alerta: solo cambia su
+  confianza, y ese valor entra en el Pilar C como un factor más, con su origen.
+- **Solo sobre alertas o campañas, nunca sobre eventos.** A unos 0,8 s por petición (arXiv:2611.38951), los 195.197
+  eventos del día 1 serían unas 43 horas en serie; las 741 alertas, unos 10 minutos.
+- **Jev es un candidato, no la elección.** Es una API cerrada y de pago: choca con la restricción de la memoria de usar
+  solo código abierto. O entra solo como comparación, o se cambia esa restricción con la tutora.
+
+- [ ] **1. Protocolo** antes de medir: métrica principal, conjunto, margen mínimo de mejora y criterio de adopción.
+- [ ] **2. Datos:** AIT Alert Data Set, ya descargado (FA). Con las 55 campañas propias no se distinguiría una mejora
+  pequeña. Sus etiquetas salen de reglas: se declara.
+- [ ] **3. Clasificadores:** reglas solas, SecureBERT 2.0 afinado, un modelo de decisión abierto (Clef-flash) y Jev.
+- [ ] **4. Agente:** comparado con **una sola llamada** al mismo LLM. Si no la supera, sobra.
+  Medir antes la velocidad de GPT-OSS-20B: ocupa unos 15 GB y la GPU tiene 8, así que parte va a la RAM.
+- [ ] **5. Manipulación:** el atacante escribe las líneas de comandos que lee el modelo. Incluir casos que intenten
+  cambiar la decisión (arXiv:2610.18612 lo consigue en el 81,5 % de los casos probados).
+- [ ] **6. Medir** calidad con intervalo de confianza, latencia p50/p95, coste y reproducibilidad entre ejecuciones.
+- [ ] **7. Decidir** con el criterio del paso 1. Un resultado negativo se informa igual.
+
+**Si solo hay tiempo para una parte:** pasos 1–3 sin agente.
+
+### FB.2 — HydraDB frente a Neo4j
+
+**Duración máxima: 2 días.** Neo4j sigue siendo la decisión vigente; esto es una comparativa, como la de OpenCTI (F4.2).
+
+- [ ] **1. Criterios** antes de instalar: consultas Cypher que funcionan sin cambios, tiempo del ciclo del grafo,
+  memoria, algoritmos de GDS disponibles, madurez y licencia.
+- [ ] **2.** Cargar ATT&CK y los dos escenarios de APT29 en los dos motores, con las mismas consultas.
+- [ ] **3.** Tabla de resultados y decisión.
+
+Lo que ya se sabe (diciembre de 2026, fuentes del fabricante): no tiene equivalente a GDS, del que dependen PageRank,
+intermediación, Dijkstra y FastRP; la versión 0.6.0 no lee los datos de la 0.5.0; y su licencia es Elastic 2.0, no
+libre. Con unos 141.000 nodos, la escalabilidad tampoco es un problema. **Expectativa: se mantiene Neo4j.**
+
+**Transparencia:** el contacto partió del CEO de HydraDB. Si la comparativa va a la memoria, se dice.
+
+### ✅ DoD
+1. FB.1: protocolo previo, comparación con reglas solas y con un modelo abierto, y decisión argumentada.
+2. FB.2: tabla con los criterios fijados y decisión.
+
+---
+
 ## F9 — Despliegue, memoria y defensa 🔴
 
 **Estimación:** 4 semanas (más la escritura continua desde F1)
@@ -1939,11 +2038,16 @@ usarse**: canales, cómo se etiquetaron y si encajan con el normalizador.
 | 3 | Análisis y requisitos | Oct 2026 |
 | 4 | Diseño de la arquitectura | ✅ borrador |
 | 5 | Implementación I: ingesta y normalización | ✅ escrito |
-| 6 | Implementación II: detección (reglas + **anomalías** + CEP) | Feb 2027 |
-| 7 | Implementación III: CTI (+ **extracción con NLP**) y grafo (+ **GNN**) | Mar 2027 |
-| 8 | Implementación IV: priorización y plataforma | Abr 2027 |
-| 9 | Evaluación (clásica + **de los modelos**) | Abr–May 2027 |
-| 10 | Conclusiones y trabajo futuro | May 2027 |
+| 6 | Implementación II: detección (reglas + **anomalías** + CEP) | ✅ escrito |
+| 7 | Implementación III: CTI (+ **extracción con NLP**) y grafo (+ **GNN**) | ✅ escrito |
+| 8 | Implementación IV: priorización y plataforma | Ene 2027, al cerrar F6 y F8 |
+| 9 | Evaluación (clásica + **de los modelos**) | Ene 2027, al cerrar F7 |
+| 10 | Conclusiones y trabajo futuro | Primera semana de febrero de 2027 |
+
+> **Formato (19-12-2026):** A4 con márgenes laterales de 2,5 cm. El cuerpo queda en **48 páginas** de las 60 que
+> permite la normativa (antes 54). Reparto orientativo de las 12 libres: priorización 3, API y portal 2, evaluación 4,
+> conclusiones 1 y **2 de reserva**. Si la tutora pide que impacto y presupuesto vuelvan al cuerpo (unas 5 páginas), se
+> recorta del desarrollo.
 
 - [ ] Bibliografía en BibTeX **desde el día uno**.
 - [ ] Aspectos éticos y legales (aprovechar *Marco ético y legal*): RGPD, licencias, uso
@@ -1951,8 +2055,28 @@ usarse**: canales, cómo se etiquetaron y si encajan con el normalizador.
 - [ ] Entregar al tutor **≥3 semanas** antes del depósito.
 
 ### F9.3 Defensa
-- [ ] Presentación 15–20 min: problema (2) → estado del arte (3) → arquitectura (4) →
-  contribuciones (5) → **demo en vídeo** (3) → resultados (3) → conclusiones (1).
+- [ ] **Presentación animada** (React + Vite + Motion, un único HTML que funciona sin conexión), en
+  `tfg-memoria/presentacion/`. Primero se aprueban el guion, la identidad visual y las escenas; después se programa.
+
+  La normativa fija el examen entre **25 y 40 minutos**, y el presidente del tribunal puede poner un máximo a la
+  exposición. Se prepara para **20 min**, con cortes marcados para bajar a 15. La presentación y defensa vale el 40 % de
+  la nota del tribunal y su rúbrica valora el impacto global, económico, ambiental y social.
+
+  | Bloque | Min | Acumulado | Versión de 15 min |
+  |---|---:|---:|---:|
+  | Problema: demasiadas alertas, un solo ataque | 2 | 2 | 1,5 |
+  | Estado del arte y hueco que se cubre | 1,5 | 3,5 | 1 |
+  | Arquitectura en una imagen | 2 | 5,5 | 1,5 |
+  | Pilar A: de alertas a campañas | 3 | 8,5 | 2,5 |
+  | Pilar B: rutas razonadas | 3 | 11,5 | 2,5 |
+  | Pilar C: por qué este incidente va primero | 1,5 | 13 | 1 |
+  | **Demo** | 3 | 16 | 2,5 |
+  | Resultados, también los negativos | 2,5 | 18,5 | 1,5 |
+  | Impacto, conclusiones y trabajo futuro | 1,5 | 20 | 1 |
+
+- [ ] **Demo:** un ataque de APT29 de principio a fin en el portal (alertas → campaña → ruta → prioridad). Tres
+  niveles: con la API en directo, con los datos locales del portal y en vídeo. **Tiene que funcionar sin red.**
+- [ ] **Guion escrito con tiempos** por diapositiva, en las notas del presentador.
 - [ ] Ensayar ≥3 veces cronometrando.
 - [ ] Preparar respuestas: ¿por qué Datalog y no un motor de reglas? ¿cómo evitas el
   sobreajuste? ¿**por qué combinar símbolo y aprendizaje en vez de solo uno**? ¿cómo
@@ -1973,13 +2097,41 @@ Ciberseguridad y protección de datos · Marco ético y legal · HCoV
 | **Sep 2026** | 🟢 Media-alta | **ML-1 anomalías** · caps. 1–2 |
 | **Oct 2026** | 🟡 Media | **F3 Pilar A** · cap. 3 |
 | **Nov 2026** | 🟡 Media | Cerrar F3 · **F4 + ML-2 extracción** · cap. 4 |
-| **Dic 2026** | 🟠 Media-baja | Cerrar F4 · Navidad: descanso + caps. 5–6 |
-| **Ene 2027** | 🔴 Baja | **PAUSA** (exámenes) |
-| **Feb 2027** | 🟡 Media | **F5 Pilar B + ML-3** — empujón fuerte |
-| **Mar 2027** | 🔴 Baja | Cerrar F5 · F6 (+ML-4 si da tiempo) · Prácticas |
-| **Abr 2027** | 🔴 Baja | **F7 evaluación** · F8 MVF · caps. 6–8 |
-| **May 2027** | 🟡 Media | Cerrar F7/F8 · F9 despliegue · memoria al tutor |
+| **Dic 2026** | 🟢 Navidad | **F6** y empezar F8 (F4 y F5 ya cerradas en noviembre) |
+| **Ene 2027** | 🔴 Baja | Primera semana: **F7** y portal · después, **exámenes**: solo memoria, sin código nuevo |
+| **Feb 2027** | 🟡 Media | **MVP el 05-02** · después, revisión de la tutora y extras |
+| **Mar 2027** | 🔴 Baja | Prácticas · extras si apetece |
+| **Abr 2027** | 🔴 Baja | Correcciones de la memoria · F9.1 despliegue |
+| **May 2027** | 🟡 Media | Memoria definitiva · ensayos |
 | **Jun 2027** | 🟡 Media | Depósito + **defensa** |
+
+### Plan hasta el MVP (19-12-2026 → 05-02-2027)
+
+**Objetivo:** el núcleo completo de extremo a extremo, la memoria entera escrita y la presentación lista. Desde ese
+día, todo lo demás es mejora voluntaria.
+
+| Fechas | Qué | Terminado cuando |
+|---|---|---|
+| 19–23 dic | **F6:** decisiones, factores y puntuación | Las 69 campañas tienen puntuación desglosada y los tests pasan |
+| 24–25 dic | Descanso | |
+| 26–30 dic | **F6:** sensibilidad y API · **F8:** fuente de datos e incidentes | El portal muestra la prioridad real desde la API |
+| 31 dic–1 ene | Descanso | |
+| 2–7 ene | **F7:** protocolo y evaluación · **F8:** detalle, situación y evaluación | Un comando genera métricas y figuras |
+| 8–31 ene | **Exámenes.** Solo memoria, en ratos sueltos: priorización, plataforma y resultados | Borrador de las tres partes |
+| 1–5 feb | Conclusiones, presentación, vídeo de la demo y guion | **MVP** |
+
+Las fechas de exámenes son aproximadas: ajustarlas al calendario real. Si algo se retrasa, se recorta en este orden:
+pantallas del portal (quedan datos locales) → rendimiento de F7 → animaciones de la presentación. **No se recortan** el
+protocolo de F7, la puntuación desglosada ni la memoria.
+
+**Qué cuenta como MVP:**
+1. Un ataque recorre alertas → campaña → ruta → prioridad explicada, y se ve en el portal.
+2. La evaluación se repite con un comando.
+3. La memoria está completa, en 60 páginas o menos, y enviada a la tutora.
+4. La presentación tiene demo, vídeo de respaldo y guion con tiempos.
+
+**Extras tras el MVP**, sin orden obligatorio: FB (Jev, agente y HydraDB) · ML-4 · anomalías de ML-1 como factor · FA ·
+WebSocket y resto de la API · Kubernetes (F9.1) · varias organizaciones.
 
 ### Puntos de control
 
@@ -1987,8 +2139,9 @@ Ciberseguridad y protección de datos · Marco ético y legal · HCoV
 |---|---|---|
 | **15 sep 2026** | Tutor confirmado · F2 cerrada con apt29 | 🚨 Escribir a más profesores |
 | **30 nov 2026** | F3 funcionando · ML-1 evaluado | Recortar F4 al plan B |
-| **28 feb 2027** | **F3 + F5 simbólico = núcleo defendible** | 🚨 Punto de no retorno: congelar alcance, recortar ML por el orden de §2.5 |
-| **30 abr 2027** | F7 con resultados · 60 % de memoria | Cancelar F8 |
+| **7 ene 2027** | F6 cerrada · F7 con protocolo y primeras cifras | Dejar el portal con datos locales y priorizar F7 |
+| **5 feb 2027** | **MVP:** núcleo, memoria y presentación | Congelar alcance; ningún extra hasta cerrarlo |
+| **28 feb 2027** | MVP revisado por la tutora *(el núcleo F3 + F5 se cumplió el 15-11-2026)* | 🚨 Punto de no retorno: solo correcciones |
 | **15 may 2027** | Memoria completa al tutor | Cita urgente y priorizar redacción |
 
 ---
@@ -2033,6 +2186,9 @@ Ciberseguridad y protección de datos · Marco ético y legal · HCoV
 | **R12** | 🧠 Datos insuficientes para entrenar | Media | 🟠 | Modelos pequeños; transferencia desde preentrenados; **reportar el resultado negativo si ocurre** |
 | **R13** | 🧠 Los modelos rompen la explicabilidad | Media | 🟠 | Modelos interpretables + SHAP; **la capa simbólica siempre verifica y justifica** |
 | **R14** | La ampliación (FA) o las ideas de producto desplazan el núcleo | Media | 🔴 | FA solo tras el punto de control del 28-02-2027; las ideas de producto quedan en §3.4 como líneas futuras, sin desarrollo |
+| **R15** | Los extras de FB (Jev, agente, HydraDB) empiezan antes de cerrar el MVP | Media | 🔴 | No se empieza FB antes del 05-02-2027; HydraDB, 2 días como máximo |
+| **R16** | La demo falla en la defensa (sin red o sin servicios) | Media | 🔴 | Portal con datos locales, vídeo y Neo4j sin descargas al arrancar (arreglado el 19-12-2026) |
+| **R17** | Los exámenes se comen enero | **Alta** | 🟠 | El código se cierra el 7 de enero; enero queda solo para escribir |
 
 ---
 
