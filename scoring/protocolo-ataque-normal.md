@@ -3,8 +3,8 @@
 Fecha: 19-12-2026. **Aprobado por Javier el 19-12-2026.** Es el paso 1 de `scoring/mejoras.md`. Se escribió **antes de
 calcular ninguna puntuación** en los siete escenarios que deciden.
 
-**Estado:** medido el 19-12-2026. **La variedad cumple el criterio** (resultados al final). Dónde usarla es el paso 4, por
-decidir.
+**Estado:** medido el 19-12-2026. **La variedad cumple el criterio** (resultados al final). Se usará para
+ordenar alertas, no campañas (`scoring/mejoras.md`).
 
 ## Pregunta
 

@@ -88,22 +88,48 @@ Cada paso termina con un resultado que revisa Javier. No se empieza el siguiente
    cifras y la severidad deja margen (0,64 con el AUC ajustado).
 3. **Medir** en los siete escenarios nuevos: ✅ 19-12-2026. La variedad gana a la severidad en los siete (0,92 frente a 0,61
    de AUC ajustado). Resultado y fallos en el protocolo.
-4. **Decidir dónde se usa.** Pendiente de Javier, con las opciones de abajo.
-5. **Hacerlo**, según lo que se decida.
+4. **Decidir dónde se usa:** ✅ 20-12-2026. Javier lo delegó. **Se ordenan las alertas, y la puntuación de campañas se queda
+   como está.** Como factor de las campañas no ordena (casi todas tienen el máximo) y el AUC bajaría de 0,68 a 0,65.
+5. **Agrupar las repeticiones y validarlo en Windows**, con los pasos de abajo.
 6. **Memoria**, con lo que haya salido.
 
-### Opciones del paso 4
+## Cómo arreglar los tres fallos del paso 3
 
-| | Qué | A favor | En contra |
-|---|---|---|---|
-| **1** | **Ordenar las alertas por variedad** y dejar la puntuación de campañas como está | Es exactamente lo que se ha medido | Hay que calcularla para cada alerta y mostrarla. No cambia el AUC de campañas |
-| **2** | Añadirla como factor de las campañas, como preveía la opción B | Una sola puntuación | Casi todas las campañas tienen el máximo: no ordena, y el AUC baja de 0,68 a 0,65 |
-| **3** | No usarla y contar el resultado en la memoria | Sin trabajo en el código | Se desaprovecha la mejora |
+Propuesta del 20-12-2026, **por aprobar**. Las cifras salen de `python -m scoring.exploracion` (apartado 5) y son
+**exploratorias**: la idea se ha probado con los mismos escenarios que mostraron el fallo.
 
-**Recomendación: la 1, solo con la variedad.** La acumulación cumple el criterio, pero fuera de los escaneos no distingue, y
-juntar las señales no mejora a la variedad sola.
+**Una fila por episodio.** Las alertas de la misma regla y el mismo equipo, sin huecos de más de una hora, se ven como una
+sola fila con su número de repeticiones y su duración. La fila toma su momento de mayor variedad.
 
-La severidad se mantiene visible junto a la variedad, porque es la que detecta la exfiltración lenta.
+| Fallo | Qué pasa al agrupar |
+|---|---|
+| No ve un ataque lento y repetitivo | Las 47.183 alertas de la exfiltración de `harrison` quedan en 2 filas, y una sale entre las primeras de su lista. Igual en `santos` |
+| Sin ajustar no hay diferencia | Sí la hay: 0,97 la variedad y 0,62 la severidad, sin ningún ajuste. De media, 280.541 alertas pasan a 218 filas |
+| Solo se ha probado en Linux | No lo arregla: hacen falta datos de Windows |
+
+**Lo que no se adopta: mezclar variedad y severidad en un solo orden.** Quedarse con el mejor puesto de las dos sube de 0,95 a
+0,98 en AIT, pero en la máquina virtual propia baja de 1,00 a 0,80, porque suben alertas normales de nivel alto. La
+severidad se muestra en su columna y se puede filtrar.
+
+**Lo que agrupar no resuelve:** saber si una consulta DNS repetida es maliciosa. La misma regla (dominios `.biz`) salta por
+el ataque en `harrison` y por el dominio de la propia empresa en `wheeler`. Para eso hace falta mirar el volumen y la forma
+de las consultas, que es el patrón P4, fuera del MVP.
+
+**Datos de Windows.** Los autores del artículo publican tres conjuntos de alertas de Sigma con etiqueta en cada una, 3,3 MB
+en total, en [su repositorio](https://github.com/962012d09b/cats):
+
+- **DEDALE:** 27 días, 1.819 alertas y 51 de ataque, sin técnicas ruidosas. Incluye robo de credenciales y movimiento
+  lateral, como P1 y P3. La [licencia](https://dedale.inria.fr/download.html) permite usarlo y redistribuirlo citándolo.
+- **SOCBED** (172 alertas) y **APT29, escenario 2** (13.861). Se usarían solo en local: el repositorio no declara licencia.
+
+Las cifras por alerta ya están publicadas; las filas agrupadas, no. Esa sería la parte nueva.
+
+### Pasos
+
+- **5a.** Protocolo para Windows y las filas agrupadas, antes de medir. Solo un documento.
+- **5b.** Descargar los tres conjuntos y medir.
+- **5c.** Si se confirma: las filas en la base de datos y en la API, junto a los incidentes.
+- **5d.** La lista en el portal, dentro de F8.
 
 ## Pendiente de decidir aparte: NASHUA
 

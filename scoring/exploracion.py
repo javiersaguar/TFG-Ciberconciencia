@@ -10,7 +10,7 @@ import csv
 import re
 
 import numpy as np
-from scipy.stats import norm
+from scipy.stats import norm, rankdata
 
 from scoring import ataque_normal, evaluar, factors, score
 
@@ -93,6 +93,58 @@ def parte_silenciosa():
     print("   media                           " + "  ".join(f"{x:.2f}" for x in np.mean(filas, axis=0)))
 
 
+def agrupar(t, grupo, regla, severidad, ataque, hueco=3600.0):
+    """Una fila por episodio: misma regla y mismo equipo, sin huecos de más de una hora. Cada fila toma el máximo."""
+    orden = np.lexsort((t, regla, grupo))
+    tt, gg, rr = t[orden], grupo[orden], regla[orden]
+    nuevo = np.r_[True, (gg[1:] != gg[:-1]) | (rr[1:] != rr[:-1]) | (np.diff(tt) > hueco)]
+    k = np.empty(len(t), int)
+    k[orden] = np.cumsum(nuevo) - 1
+    filas = k.max() + 1
+    variedad, peor, real = np.zeros(filas), np.zeros(filas), np.zeros(filas, bool)
+    np.maximum.at(variedad, k, ataque_normal.variedad(t, grupo, regla))
+    np.maximum.at(peor, k, severidad)
+    np.logical_or.at(real, k, ataque)
+    return peor, variedad, real, k
+
+
+def puesto(x):
+    return rankdata(x) / len(x)
+
+
+def repeticiones_en_una_fila(alertas):
+    """¿Qué pasa si las alertas repetidas se ven como una sola fila? AUC sin ajustar, fila a fila."""
+    medias = collections.defaultdict(list)
+    for nombre in ataque_normal.DECIDEN:
+        partes = []
+        for fuente in ("equipo", "red"):
+            d = ataque_normal.leer(nombre, fuente)
+            s, v, y, k = agrupar(d["t"], d["grupo"], d["regla"], d["severidad"], d["ataque"])
+            partes.append((s, v, y))
+            if fuente == "equipo":
+                medias["equipo"].append((len(k), len(y), y.sum(), ataque_normal.auc(s, y), ataque_normal.auc(v, y)))
+            exfiltracion = np.unique(k[d["fase"] == "dnsteal"])
+            if len(exfiltracion):
+                print(f"   {nombre}: {(d['fase'] == 'dnsteal').sum()} alertas de exfiltración -> {len(exfiltracion)} filas; "
+                      f"por variedad, la mejor queda en el {100 * (1 - puesto(v)[exfiltracion].max()):.1f} % más alto de su lista")
+        s, v, y = (np.concatenate(x) for x in zip(*partes))
+        medias["todo"].append((len(y), y.sum(), ataque_normal.auc(s, y), ataque_normal.auc(v, y),
+                               ataque_normal.auc(np.maximum(puesto(s), puesto(v)), y)))
+    a, f, r, s, v = np.mean(medias["equipo"], axis=0)
+    print(f"   equipo, media de los siete: {a:.0f} alertas -> {f:.0f} filas, {r:.0f} de ataque. AUC: severidad {s:.2f}, variedad {v:.2f}")
+    print("   equipo, variedad por escenario:", " ".join(f"{x[4]:.2f}" for x in medias["equipo"]))
+    f, r, s, v, m = np.mean(medias["todo"], axis=0)
+    print(f"   equipo y red juntos: {f:.0f} filas, {r:.0f} de ataque. AUC: severidad {s:.2f}, variedad {v:.2f}, mejor puesto de las dos {m:.2f}")
+
+    t, grupo, regla = np.array([x[3] for x in alertas]), np.array([f"{x[1]}|{x[2]}" for x in alertas]), np.array([x[4] for x in alertas])
+    s, v, y, k = agrupar(t, grupo, regla, np.array([NIVEL[x[5]] for x in alertas]), np.array([x[1].endswith("-ataque") for x in alertas]))
+    print(f"   alertas propias: {len(t)} -> {len(y)} filas")
+    vm = np.unique(k[np.array([x[1].startswith("VM-") for x in alertas])])
+    print(f"   máquina virtual: {len(vm)} filas, {y[vm].sum()} de ataque. AUC: severidad {ataque_normal.auc(s[vm], y[vm]):.2f}, "
+          f"variedad {ataque_normal.auc(v[vm], y[vm]):.2f}, mejor puesto de las dos "
+          f"{ataque_normal.auc(np.maximum(puesto(s[vm]), puesto(v[vm])), y[vm]):.2f}")
+
+
 def familia(dataset, titulo):
     texto = f"{dataset} {titulo}".lower()
     claves = ("lsass_campaign", "comiset", "empire", "covenant", "purplesharp", "rubeus", "apt29", "herpaderping",
@@ -172,6 +224,9 @@ def main():
 
     print("\n4) Siete escenarios de AIT sin los escaneos: severidad, variedad y acumulación (AUC ajustado)")
     parte_silenciosa()
+
+    print("\n5) Las repeticiones en una sola fila")
+    repeticiones_en_una_fila(alertas)
 
 
 if __name__ == "__main__":
