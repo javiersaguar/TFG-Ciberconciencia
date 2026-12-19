@@ -213,6 +213,23 @@ Está en `data/external/ait-alert-data-set-etiquetas`. Un CSV por escenario, con
 evento (`event_label`) de cada alerta. Las ventanas de `labels.csv` no sirven para separar ataque y actividad normal: la
 exfiltración por DNS está activa desde el principio y la ventana `dnsteal` empieza cuando se detiene.
 
+## B7c. Alertas de Sigma en Windows (CATS)
+
+| URL oficial | Licencia | Fecha de descarga | Uso | Estado |
+|---|---|---|---|---|
+| [962012d09b/cats](https://github.com/962012d09b/cats), commit `628cf48` | No declara. DEDALE permite redistribuir [citándolo](https://dedale.inria.fr/download.html) | 2026-12-20 | F6, `scoring/protocolo-filas-windows.md` | **descargado** |
+
+| Fichero | Bytes | SHA-256 | Verificación del editor |
+|---|---:|---|---|
+| `dedale_sigma.zip` | 440.686 | `e153267cc801b9d338f627d32ec50d8b5c1472a146fc9c9d2222dc768292f178` | Coincide con el objeto de git |
+| `socbed_sigma.zip` | 51.580 | `0dc5af4fdec8e67bafd21f205a57ce3c691256f706d2a22be704ab484b1d78cf` | Coincide con el objeto de git |
+| `apt29_userbehavior_sigma.zip` | 2.839.113 | `f53930eacb24c731a8d73719e3915a7f2b00320322b6be79acdb484b88f70720` | Coincide con el objeto de git |
+| `SOURCE.txt` | 387 | `c446f04c8cb729f74d149ee3f9de21cfeb3465d8cfc7986661cb3a995e51ffae` | — |
+
+Está en `data/external/cats-sigma`. Son los conjuntos de [Uetz et al., 2026](https://arxiv.org/abs/2609.02465): una alerta
+por línea, con su etiqueta. Solo para uso local. Si se usa DEDALE en la memoria hay que citar a
+[Lanvin y Majorczyk, 2025](https://doi.org/10.1007/978-3-032-16092-8_1) y enlazar su página.
+
 ## B8. COMISET
 
 | URL oficial | Licencia | Fecha de descarga | ROADMAP | Estado |

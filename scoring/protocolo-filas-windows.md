@@ -2,8 +2,8 @@
 
 Fecha: 20-12-2026. Es el paso 5a de `scoring/mejoras.md`. Se escribe **antes de descargar los datos**.
 
-**Estado:** aprobado por Javier el 20-12-2026. El criterio está en código en `scoring/filas_windows.py`, subido antes de
-descargar los datos.
+**Estado:** aprobado por Javier el 20-12-2026. **Se ha parado sin medir:** DEDALE solo da 3 casos y hacían falta 6
+(resultado al final). Falta que Javier elija cómo seguir.
 
 ## Pregunta
 
@@ -130,3 +130,33 @@ que por filas no está validado en Windows, o dejar el orden por severidad.
   con la de la plataforma.
 - **No distingue una repetición maliciosa de una normal.** Eso es trabajo del patrón P4, fuera del MVP.
 - **Gasta los datos.** Después de esto, DEDALE ya no servirá para elegir señales de orden.
+
+## Resultado del paso 5b (20-12-2026): se para sin medir
+
+Sale de `python -m scoring.filas_windows`. El código con el criterio se subió (`e6770db`) antes de descargar los datos. **No
+se ha calculado qué señal ordena mejor las filas.**
+
+1. **Los datos cuadran:** las alertas y las de ataque de los tres conjuntos son las publicadas.
+2. **Se reproducen las nueve cifras por alerta.** La mayor diferencia es de 0,006.
+3. **No hay casos suficientes.** DEDALE da **3**, y el mínimo era 6. No puede decidir.
+
+| Caso | Alertas de ataque | Filas |
+|---|---:|---:|
+| 6 de enero, CLIENT2 | 43 | 4 |
+| 8 de enero, CLIENT1 | 7 | 7 |
+| 10 de enero, CLIENT1 | 1 | 1 |
+
+**Por qué se esperaban más:** el calendario da ocho días de ataque, pero la mayoría son de un programa que solo espera
+órdenes, y eso no hace saltar ninguna regla de Sigma. El calendario no bastaba para estimarlo.
+
+**Agrupar aquí reduce poco:** las 1.819 alertas pasan a 1.373 filas. Casi todas las repeticiones están separadas por más de
+una hora, al contrario que en AIT.
+
+### Cambios tras abrir los datos
+
+- **La comprobación de la variedad.** La primera vez falló en SOCBED (1,00 frente a 0,96) y se paró. La cifra publicada es
+  la de la variedad **corregida por la que se espera al azar**, y se comparaba con la contada. Con la corregida sale 0,96.
+  La definición del protocolo, que es la contada, no cambia.
+- **La lectura de APT29.** Trae la etiqueta como texto, y 15 alertas sin clasificar que el artículo tampoco cuenta.
+
+Ninguno de los dos toca la definición de fila, la medida ni el criterio.

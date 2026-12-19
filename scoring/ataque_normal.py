@@ -119,21 +119,17 @@ def acumulacion(t, grupo, radio=MEDIO_MINUTO):
     return np.round(total, 6)
 
 
-def combinada(d, v, a):
-    """Media ponderada publicada de severidad, acumulación y variedad, cada una corregida por lo que se espera al azar."""
-    t, inicio, fin = d["t"], d["t"].min(), d["t"].max()
-    grupos = len(np.unique(d["grupo"]))
+def parte(t, radio):
+    """Trozo de la ventana que cae dentro del conjunto, a cada lado (0-1), y su peso sobre la duración total."""
+    inicio, fin = t.min(), t.max()
+    izquierda, derecha = np.minimum(t - inicio, radio) / radio, np.minimum(fin - t, radio) / radio
+    return izquierda, derecha, (izquierda + derecha) * radio / (fin - inicio)
 
-    def parte(radio):
-        """Trozo de la ventana que cae dentro del conjunto, a cada lado (0-1), y su peso sobre la duración total."""
-        izquierda, derecha = np.minimum(t - inicio, radio) / radio, np.minimum(fin - t, radio) / radio
-        return izquierda, derecha, (izquierda + derecha) * radio / (fin - inicio)
 
-    izquierda, derecha, w = parte(MEDIO_MINUTO)
-    distancia = ((1 - izquierda / 2) * izquierda + (1 - derecha / 2) * derecha) / (izquierda + derecha)
-    de_acumulacion = 1 - 0.5 ** (a / (1 + distancia * w * (len(t) - 1) / grupos))
-
-    _, _, w = parte(MEDIA_HORA)
+def variedad_corregida(d, v):
+    """La variedad como la puntúa el artículo: entre 0 y 1, y corregida por la que se espera al azar."""
+    t, grupos = d["t"], len(np.unique(d["grupo"]))
+    _, _, w = parte(t, MEDIA_HORA)
     _, k, n = np.unique(d["regla"], return_inverse=True, return_counts=True)
     tasa = n / grupos
     x = w[:, None] * tasa[None, :]
@@ -142,8 +138,15 @@ def combinada(d, v, a):
                        (1 - np.exp(-x) * (1 + x)) / (tasa[None, :] * np.maximum(alguna, 1e-300)))
     relativa = (alguna * cercana).sum(1) / alguna.sum(1) / w
     esperada = alguna.sum(1) - alguna[np.arange(len(t)), k]
-    de_variedad = 1 - 0.5 ** (v / (1 + esperada * (1 - relativa)))
-    return np.round(np.average([d["severidad"], de_acumulacion, de_variedad], axis=0, weights=PESOS_PUBLICADOS), 12)
+    return 1 - 0.5 ** (v / (1 + esperada * (1 - relativa)))
+
+
+def combinada(d, v, a):
+    """Media ponderada publicada de severidad, acumulación y variedad, cada una corregida por lo que se espera al azar."""
+    izquierda, derecha, w = parte(d["t"], MEDIO_MINUTO)
+    distancia = ((1 - izquierda / 2) * izquierda + (1 - derecha / 2) * derecha) / (izquierda + derecha)
+    de_acumulacion = 1 - 0.5 ** (a / (1 + distancia * w * (len(d["t"]) - 1) / len(np.unique(d["grupo"]))))
+    return np.round(np.average([d["severidad"], de_acumulacion, variedad_corregida(d, v)], axis=0, weights=PESOS_PUBLICADOS), 12)
 
 
 # ------------------------------------------------------------------ métrica

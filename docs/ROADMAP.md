@@ -1478,8 +1478,9 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 > **Mejora propuesta:** `scoring/mejoras.md`. Protocolo escrito antes de medir y resultado en
 > `scoring/protocolo-ataque-normal.md`: contar las reglas distintas que saltan en un equipo en una hora separa el ataque de
 > la actividad normal mejor que la severidad en los siete escenarios nuevos (AUC ajustado de 0,92 frente a 0,61). Se usará
-> para ordenar alertas, no campañas (paso 4). Siguiente, por aprobar: agrupar repeticiones y
-> validarlo en Windows, con el protocolo de `scoring/protocolo-filas-windows.md` (paso 5).
+> para ordenar alertas, no campañas (paso 4). La validación en Windows de las
+> alertas agrupadas en filas se paró sin medir: los datos dan 3 casos y hacían falta 6 (paso 5b, en
+> `scoring/protocolo-filas-windows.md`). Falta que Javier elija cómo se ordena la lista.
 >
 > **Entra en el MVP:** F6.1 y la API mínima de F6.3. **Extra:** ML-4 (F6.2) y el resto de la API.
 

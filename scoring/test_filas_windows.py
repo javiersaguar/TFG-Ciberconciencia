@@ -126,6 +126,9 @@ def test_leer(tmp_path):
     d = fw.leer(ruta)
     assert d["ataque"].tolist() == [False, True] and d["severidad"].tolist() == [.75, .75]
     with zipfile.ZipFile(ruta, "w") as z:
-        z.writestr("a.jsonl", json.dumps(alerta("2025-01-06T11:00:05Z", "unknown")))
-    with pytest.raises(ValueError):
+        z.writestr("a.jsonl", "\n".join(json.dumps(alerta("2025-01-06T11:00:05Z", x)) for x in ("yes", "unknown - x", "no")))
+    assert sorted(fw.leer(ruta)["ataque"].tolist()) == [False, True]
+    with zipfile.ZipFile(ruta, "w") as z:
+        z.writestr("a.jsonl", json.dumps(alerta("2025-01-06T11:00:05Z", "quizá")))
+    with pytest.raises(KeyError):
         fw.leer(ruta)

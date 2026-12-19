@@ -126,10 +126,12 @@ Las cifras por alerta ya están publicadas; las filas agrupadas, no. Esa sería 
 
 ### Pasos
 
-- **5a.** Protocolo para Windows y las filas agrupadas, antes de medir: escrito el 20-12-2026 en
-  `scoring/protocolo-filas-windows.md`, **pendiente del visto bueno de Javier**.
-- **5b.** Descargar los tres conjuntos y medir. Solo decide DEDALE: los otros dos son demasiado cortos.
-- **5c.** Si se confirma: las filas en la base de datos y en la API, junto a los incidentes.
+- **5a.** Protocolo para Windows y las filas agrupadas, antes de medir: ✅ 20-12-2026, en
+  `scoring/protocolo-filas-windows.md`.
+- **5b.** Descargar los tres conjuntos y medir: **parado sin medir el 20-12-2026.** El código reproduce las nueve cifras
+  publicadas, pero DEDALE solo da 3 días de ataque con alertas y hacían falta 6. Por filas, Windows queda sin validar.
+  Javier elige entre ordenar por variedad citando las cifras publicadas, o por severidad.
+- **5c.** Según lo que elija: las filas en la base de datos y en la API, junto a los incidentes.
 - **5d.** La lista en el portal, dentro de F8.
 
 ## Pendiente de decidir aparte: NASHUA

@@ -18,13 +18,16 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import rankdata
 
-from scoring.ataque_normal import MARGEN_REPRODUCCION, MEJORA_MINIMA, SIGNIFICACION, acumulacion, auc, peso_por_regla, variedad
+from scoring.ataque_normal import (MARGEN_REPRODUCCION, MEJORA_MINIMA, SIGNIFICACION, acumulacion, auc, peso_por_regla,
+                                   variedad, variedad_corregida)
 
 CARPETA = Path("data/external/cats-sigma")
 SALIDA = Path("scoring/filas_windows.json")
 REGLAS_PROPIAS = Path("data/sigma/rules/windows")
 HORA, DIA = 3600.0, 86400.0
 MINIMO_CASOS = 6  # con cinco parejas, Wilcoxon exacta no baja de 0,0625
+# APT29 trae la etiqueta como texto. Sus 15 alertas «unknown» no entran: tampoco en las cuentas del artículo.
+ETIQUETA = {True: True, False: False, "yes": True, "no": False}
 NIVEL = {"informational": 0.0, "low": 0.25, "medium": 0.5, "high": 0.75, "critical": 1.0}
 # Tabla 3 del artículo (alertas y alertas de ataque) y tabla 4 (severidad, variedad en 1 h y acumulación en 1 min).
 PUBLICADO = {
@@ -48,13 +51,13 @@ def leer(ruta):
                 continue
             a = json.loads(linea)
             f, real = a["features"], a["metadata"]["misuse"]
-            if not isinstance(real, bool):
-                raise ValueError(f"Etiqueta que no es verdadero ni falso: {real!r}")
+            if isinstance(real, str) and real.startswith("unknown"):
+                continue
             t = dt.datetime.fromisoformat(f["timestamp"].replace("Z", "+00:00"))
             if t.tzinfo is None:
                 raise ValueError(f"Hora sin zona: {f['timestamp']}")
             filas.append((t.timestamp(), f["hostname"], f["rule_id"], f.get("rule_name") or f["rule_id"],
-                          NIVEL[f["rule_level"].lower()], real))
+                          NIVEL[f["rule_level"].lower()], ETIQUETA[real]))
     filas.sort(key=lambda x: x[0])
     t, grupo, regla, nombre, nivel, real = map(np.array, zip(*filas))
     return {"t": t, "grupo": grupo, "regla": regla, "nombre": nombre, "severidad": nivel, "ataque": real}
@@ -229,13 +232,16 @@ def comprobar():
         bien &= cuadra
         print(f"\n{nombre}: {len(d['t'])} alertas, {d['ataque'].sum()} de ataque, {len(np.unique(d['regla']))} reglas, "
               f"{len(np.unique(d['grupo']))} equipos, {(d['t'].max() - d['t'].min()) / HORA:.1f} h  {'cuadra' if cuadra else 'NO CUADRA'}")
-        senales = {"severidad": d["severidad"], "variedad": variedad(d["t"], d["grupo"], d["regla"]),
+        contada = variedad(d["t"], d["grupo"], d["regla"])
+        # La cifra publicada es la de la variedad corregida por azar; la del protocolo es la contada.
+        senales = {"severidad": d["severidad"], "variedad": np.round(variedad_corregida(d, contada), 12),
                    "acumulación": acumulacion(d["t"], d["grupo"])}
         for (senal, puntos), publicada in zip(senales.items(), cifras):
             propia = auc(puntos, d["ataque"])
             coincide = abs(propia - publicada) <= MARGEN_REPRODUCCION
             bien &= coincide
             print(f"  {senal:12s} publicada {publicada:.2f}  propia {propia:.4f}  {'coincide' if coincide else 'NO COINCIDE'}")
+        print(f"  variedad contada, la del protocolo: {auc(contada, d['ataque']):.4f}")
     f = filas(datos[DECIDE])
     lista = casos(f)
     print(f"\n{DECIDE}: {len(f['ataque'])} filas, {f['ataque'].sum()} de ataque, {len(lista)} casos (mínimo {MINIMO_CASOS})")
