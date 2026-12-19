@@ -56,8 +56,8 @@ ataque y 553 en la línea base. La etiqueta es la sesión completa, no cada aler
 | Las tres, con los pesos publicados | 0,91 |
 
 Es prometedor y los parámetros no se han ajustado. Pero es una sola sesión, con las pruebas muy seguidas, y 512 de las 553
-alertas normales son de dos reglas. Además, etiquetar por sesión favorece a una señal que mide lo que pasa alrededor en el
-tiempo.
+alertas normales son de dos reglas. Además, etiquetar por sesión puede favorecer a una señal que mide lo que pasa alrededor
+en el tiempo.
 
 **Lo que no funciona:**
 
@@ -70,7 +70,7 @@ tiempo.
 
 | | Qué | A favor | En contra |
 |---|---|---|---|
-| **A** | **Evaluar ataque frente a actividad normal**, con protocolo previo. Datos: los siete escenarios de AIT Alert Data Set que no usó el artículo (ya descargado). La máquina virtual no decide: ya se ha mirado | Es la pregunta del analista, con datos independientes y una referencia publicada | AIT es Linux con Wazuh: valida las señales, no los patrones. En el escenario publicado la severidad ya llega a 0,99: puede no quedar margen |
+| **A** | **Evaluar ataque frente a actividad normal**, con protocolo previo. Datos: los siete escenarios de AIT Alert Data Set que no usó el artículo (ya descargado). La máquina virtual no decide: ya se ha mirado | Es la pregunta del analista, con datos independientes y una referencia publicada | AIT es Linux con Wazuh: valida las señales, no los patrones. En el escenario publicado la severidad llega a 0,99 sin ajustar |
 | **B** | **Añadir variedad y acumulación** como factores, con los parámetros publicados | Tienen fuente, se explican en una frase y existen para las 69 campañas | Cambia la fórmula (v2) y obliga a repetir carga, API y memoria |
 | **C** | **Arreglar las cinco reglas** en los patrones (v3) | Ataca la causa y sube la precisión de F3 | Se ajusta con datos ya vistos: hacen falta capturas nuevas, como [Splunk Attack Data](https://github.com/splunk/attack_data) (Apache-2.0) |
 | **D** | **Gravedad de referencia:** dos personas ordenan los incidentes reales sin ver la puntuación | Mide la otra mitad de priorizar y los factores de contexto | Solo hay 10 con todos los factores. Necesita a otra persona |
@@ -83,9 +83,9 @@ Descartado: aprender los pesos (ML-4) y la fiabilidad por regla.
 
 Cada paso termina con un resultado que revisa Javier. No se empieza el siguiente sin su visto bueno.
 
-1. **Protocolo de A:** escrito el 19-12-2026 en `scoring/protocolo-ataque-normal.md`, pendiente de revisión.
-2. **Comprobar las etiquetas y el código** en el escenario que usó el artículo, reproduciendo sus cifras, y ver si la
-   severidad deja margen. Si no lo deja, se para.
+1. **Protocolo de A:** ✅ `scoring/protocolo-ataque-normal.md`, aprobado el 19-12-2026.
+2. **Comprobar las etiquetas y el código** en el escenario que usó el artículo: ✅ 19-12-2026. Se reproducen sus seis
+   cifras y la severidad deja margen (0,64 con el AUC ajustado).
 3. **Medir** severidad, variedad, acumulación y combinación en los siete escenarios no vistos.
 4. **Decidir** si se adoptan como factores.
 5. **Puntuación v2**, carga y API, solo si el paso 4 dice que sí.

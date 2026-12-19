@@ -197,6 +197,22 @@ Contiene auditoría y autenticación, DNS, web, Suricata y PCAP; las etiquetas r
 
 El ZIP original tiene 16 ficheros de alertas, dos por cada uno de los ocho escenarios. Comprobación por muestra de los registros de russellmitchell: JSON por línea de AMiner (AnalysisComponent, LogData y AMiner) y Wazuh/Suricata (rule, decoder y @timestamp). El labels.csv original aporta 79 ventanas (scenario, attack, start, end; época Unix), del **2022-01-16 07:16:17 al 2022-02-08 11:15:01 UTC**. Para russellmitchell son 10 ventanas el **2022-01-24 de 03:01:00 a 14:50:40 UTC**. Son los límites de las etiquetas; las alertas incluyen fondo previo (la primera muestra Wazuh es de 2022-01-21). Falta contrastar las ventanas con el corpus crudo para evaluación. El ZIP se conserva sin extraer.
 
+### Etiquetas por evento
+
+| URL oficial | Licencia | Fecha de descarga | Uso | Estado |
+|---|---|---|---|---|
+| [ait-aecid/alert-data-set](https://github.com/ait-aecid/alert-data-set), commit `ce927dd` | [GPL-3.0](https://github.com/ait-aecid/alert-data-set/blob/main/LICENSE) | 2026-12-19 | F6, `scoring/protocolo-ataque-normal.md` | **descargado** |
+
+| Fichero | Bytes | SHA-256 | Verificación del editor |
+|---|---:|---|---|
+| `LICENSE` | 35.149 | `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986` | — |
+| `SOURCE.txt` | 278 | `8be3ed66fd4f60c76d4d2c4040bf87230925d66b93b0c1e96f9e21ea8e03fbea` | — |
+| `alerts_csv.zip` | 3.429.496 | `2bf1a81527a3fe15d92079a7834c9d77c5305546e15569657d2097d6294825c3` | — (el editor no publica suma) |
+
+Está en `data/external/ait-alert-data-set-etiquetas`. Un CSV por escenario, con la etiqueta por horario (`time_label`) y por
+evento (`event_label`) de cada alerta. Las ventanas de `labels.csv` no sirven para separar ataque y actividad normal: la
+exfiltración por DNS está activa desde el principio y la ventana `dnsteal` empieza cuando se detiene.
+
 ## B8. COMISET
 
 | URL oficial | Licencia | Fecha de descarga | ROADMAP | Estado |

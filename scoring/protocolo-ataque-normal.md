@@ -1,7 +1,9 @@
 # Protocolo: ¿ordena mejor la variedad que la severidad?
 
-Fecha: 19-12-2026. **Propuesto, pendiente del visto bueno de Javier.** Es el paso 1 de `scoring/mejoras.md`. Se escribe
-**antes de calcular ninguna puntuación** en los siete escenarios que deciden.
+Fecha: 19-12-2026. **Aprobado por Javier el 19-12-2026.** Es el paso 1 de `scoring/mejoras.md`. Se escribió **antes de
+calcular ninguna puntuación** en los siete escenarios que deciden, que siguen sin abrirse.
+
+**Estado:** paso 2 hecho y superado (resultado al final). Falta el visto bueno para el paso 3.
 
 ## Pregunta
 
@@ -23,7 +25,7 @@ La respuesta decide una sola cosa: si la variedad entra como factor en la puntua
   | AIT `russellmitchell` (red, Suricata) | 0,81 | **0,96** | 0,66 |
 
 - **La máquina virtual propia** ya se miró: 0,95 la variedad y 0,61 la severidad. Por eso **no decide**. Además, sus
-  alertas se etiquetan por sesión, y eso favorece a una señal que mide lo que pasa alrededor en el tiempo.
+  alertas se etiquetan por sesión, y eso puede favorecer a una señal que mide lo que pasa alrededor en el tiempo.
 - **De los siete escenarios solo se han contado alertas:** por fuente, por equipo y por fase del ataque. No se ha
   calculado ninguna señal ni se ha mirado la severidad.
 
@@ -42,14 +44,13 @@ otros siete, no queda margen que medir. Por eso hay una parada antes de abrirlos
 ## Etiquetas
 
 **Cada alerta lleva la etiqueta de su evento** (`event_label`), que publican los autores de AIT en
-[su repositorio](https://github.com/ait-aecid/alert-data-set) (GPL-3.0, un ZIP de 3,4 MB **sin descargar todavía**).
+[su repositorio](https://github.com/ait-aecid/alert-data-set) (GPL-3.0, un ZIP de 3,4 MB, descargado el 19-12-2026).
 
 **No se usan los horarios** de `labels.csv`, por dos motivos:
 
 - La exfiltración por DNS está activa **desde el principio** y se detiene en un momento dado. El horario solo marca
   una o dos horas tras la parada, así que contaría como normales días enteros de ataque.
-- Una alerta normal que salta durante el ataque contaría como ataque, justo cuando la variedad es más alta. Inflaría
-  el resultado.
+- Una alerta normal que salta durante el ataque, aunque sea en otro equipo, contaría como ataque.
 
 Si falta la etiqueta por evento en un escenario, ese escenario no decide y la variedad tiene que ganar en los otros seis.
 Si falta en más de uno, AIT no puede responder: con cinco parejas la prueba nunca baja de 0,05.
@@ -74,7 +75,8 @@ alertas que caen en el horario del ataque.
 
 Se informan también, sin que decidan: el AUC sin ajustar, la precisión media, Suricata (agrupada por IP de origen, como en
 el artículo) y las tres señales juntas, con la fórmula y los pesos publicados (severidad 0,125; acumulación 0,35;
-variedad 0,525).
+variedad 0,525). Tras el paso 2 se añaden otras dos comprobaciones informativas: el resultado solo en el equipo atacado y
+quitando cada regla.
 
 ## Criterio, fijado de antemano
 
@@ -120,3 +122,32 @@ Windows, diciendo que no está validada aquí, o dejar la puntuación como está
 - **No usa actividad real:** los usuarios están simulados.
 - **Gasta los datos.** FB.1 también pensaba usar AIT: después de esto, los siete escenarios ya no serán nuevos para
   elegir señales de orden.
+
+## Resultado del paso 2 (19-12-2026)
+
+Sale de `python -m scoring.ataque_normal`, que solo abre `russellmitchell`. **Las tres comprobaciones se cumplen.**
+
+1. **Las etiquetas cubren los ocho escenarios**, sin ninguna vacía. En `russellmitchell` casan una a una con las alertas y
+   dan 7.639 de ataque entre 23.116, la misma cifra que documentan los autores del artículo.
+2. **Se reproducen las seis cifras publicadas.** La mayor diferencia es de 0,005.
+3. **La severidad deja margen:** su AUC ajustado es 0,64, lejos del tope de 0,95.
+
+| `russellmitchell` | Severidad | Variedad | Acumulación |
+|---|---:|---:|---:|
+| Equipo (Wazuh), sin ajustar | 0,99 | 1,00 | 1,00 |
+| **Equipo (Wazuh), ajustado** | **0,64** | **0,91** | **0,82** |
+| Red (Suricata), sin ajustar | 0,81 | 0,96 | 0,66 |
+| Red (Suricata), ajustado | 0,50 | 0,78 | 0,55 |
+
+El 0,99 de la severidad venía de dos reglas que suman el 93 % de las alertas: accesos al correo, normales y de nivel bajo, y
+errores web del escaneo, de nivel algo mayor.
+
+**Esto no valida la variedad.** Es un solo escenario, ya publicado, y no entra en la decisión. Dos avisos para el paso 3:
+
+- **Todo el ataque está en un equipo**, el servidor de la intranet, que apenas tiene alertas normales (17). Dentro de ese
+  equipo la ventaja se mantiene (0,94 frente a 0,72), pero con pocos datos.
+- **El ajuste da mucho peso a reglas con una o dos alertas.** Quitando cualquiera de las 20, la ventaja queda entre 0,21 y
+  0,30: no depende de una sola.
+
+**Corrección:** el protocolo decía que etiquetar por horario inflaría el resultado. Aquí pasa lo contrario: la variedad
+bajaría de 0,91 a 0,84 y la severidad subiría de 0,64 a 0,71. La decisión de usar las etiquetas por evento no cambia.
