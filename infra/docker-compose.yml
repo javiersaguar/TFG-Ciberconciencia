@@ -170,7 +170,11 @@ services:
       - "127.0.0.1:7687:7687"   # Bolt (drivers)
     environment:
       NEO4J_AUTH: neo4j/tfg-neo4j
-      NEO4J_PLUGINS: '["graph-data-science", "apoc"]'
+      # APOC viene en la imagen. GDS se queda en el volumen neo4j_plugins desde la primera instalación:
+      # pedirlo aquí lo vuelve a descargar en cada arranque y, sin red, Neo4j no llega a arrancar.
+      # En una instalación nueva, una sola vez y con red:
+      #   NEO4J_PLUGINS='["graph-data-science", "apoc"]' ./scripts/up.sh graph
+      NEO4J_PLUGINS: '${NEO4J_PLUGINS:-["apoc"]}'
       NEO4J_dbms_usage__report_enabled: "false"   # sin telemetría al fabricante
       NEO4J_dbms_security_procedures_unrestricted: "gds.*,apoc.*"
       NEO4J_server_memory_heap_initial__size: 2G
