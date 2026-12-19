@@ -10,7 +10,9 @@
 -- ahora seria comparar peras con manzanas.
 -- =============================================================================
 
--- 1) Cobertura: DoD 2 de F3 exige que P1 detecte las 7 variantes de LSASS_campaign
+-- 1) Cobertura: DoD 2 de F3 exige que P1 detecte las 7 variantes de LSASS_campaign.
+--    OJO: solo cuenta si hay campana, no si su evidencia es la correcta. Da 7, pero
+--    la de LSASS_campaign_01 es falsa (dos reg export de gatherNetworkInfo.vbs): son 6.
 SELECT
     'cobertura' AS metrica,
     countIf(campanas > 0)  AS variantes_detectadas,

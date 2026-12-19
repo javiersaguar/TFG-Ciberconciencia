@@ -73,7 +73,9 @@ Aparece además un falso positivo dentro del corpus que la evaluación por datas
 | P3     | atómico |  6 | 7 (4 + 3)  |  2 | 86 |                  0,075 |     0,462 |         0,750 |
 
 **A nivel de campaña:**
-- Hay 17 falsas de 55: 10 de confusión de patrón y 7 de ruido, contando la de APT29. La precisión queda en 0,69.
+- Hay 18 falsas de 55: 11 de confusión de patrón y 7 de ruido, contando la de APT29. La precisión queda en 0,67.
+  - *Corregido el 19-12-2026 (antes, 17 y 0,69).* Se añade la P1 de `LSASS_campaign_01` (`3518e710…`): solo son dos
+    `reg export` de `gatherNetworkInfo.vbs`. Su patrón era esperado, así que no salió como candidata.
 - Las de ruido benigno son 7 de 55 (12,7 %).
 
 ## 5. Causas

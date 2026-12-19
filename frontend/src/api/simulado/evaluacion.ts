@@ -33,7 +33,7 @@ export function construirEvaluacion(fichero: FicheroMl1 = ML1): Evaluacion {
   return {
     ml1: { minutosVentana: fichero.minutes, resultados, fuente: REF.ml1 },
     medidas: [
-      { clave: 'p1-variantes', titulo: 'Variantes LSASS detectadas por P1', valor: '7 de 7', detalle: 'Las siete campañas de volcado de credenciales, con el oráculo en batch y con Flink.', fuente: REF.p1Revalidado },
+      { clave: 'p1-variantes', titulo: 'Variantes LSASS detectadas por P1', valor: `${CORPUS.variantesLsassDetectadas} de 7`, detalle: 'Igual en batch y en Flink. La que falta es Mimikatz en memoria: P1 abre campaña en esa captura, pero con evidencia de otra cosa.', fuente: REF.p1Revalidado },
       { clave: 'linea-base', titulo: 'Línea base de agrupación (F2)', valor: '741 → 87 (88,3 %)', detalle: 'Agrupación ingenua de las alertas de APT29 day1 por regla + host + 10 minutos.', fuente: REF.lineaBase },
       {
         clave: 'reduccion-p1',

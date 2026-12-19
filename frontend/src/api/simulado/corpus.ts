@@ -60,6 +60,8 @@ export const CORPUS = {
   alertasPublicadas: 1_216,
   campanasP1: 11,
   campanasP2: 1,
+  /** De las siete: en la 01 (Mimikatz en memoria) P1 abre campaña, pero con evidencia de otra cosa (19-12-2026). */
+  variantesLsassDetectadas: 6,
   /** 1 − campañas / alertas individuales, con alertas distintas (sin el doble conteo del 15-09). */
   ratioReduccion: 0.991,
   alertasAbsorbidas: 1_164,

@@ -16,10 +16,11 @@
 --
 -- DISENO (decisiones tomadas con datos el 30-07-2026, ver docs/scenarios/apt29-day1.md):
 --
---   * Ancla = familia T1003.*, NO la subtecnica T1003.001. Medido sobre las 7
---     variantes de LSASS_campaign: la subtecnica exacta cubre 6 de 7 y falla con
---     Mimikatz logonpasswords, porque Meterpreter lo ejecuta dentro de su propio
---     proceso y no hay acceso externo a lsass.exe que Sysmon 10 registre.
+--   * Ancla = familia T1003.*, NO la subtecnica T1003.001: las copias de SAM,
+--     LSA y NTDS.dit llevan otras subtecnicas (5 campanas verdaderas de v2 no
+--     tienen ninguna alerta T1003.001). Mimikatz logonpasswords (variante 01) no
+--     se detecta: Meterpreter lo ejecuta dentro de su propio proceso y no hay
+--     acceso externo a lsass.exe que Sysmon 10 registre. Son 6 de 7 variantes.
 --
 --   * Las etapas NO se separan por tecnica. En apt29 el mejor precursor -el
 --     volcado a disco de la herramienta- viene etiquetado tambien con T1003.*,

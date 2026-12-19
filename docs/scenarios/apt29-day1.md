@@ -146,7 +146,7 @@ El 53 % de los eventos van desviados más de 5 s. Lo grave no es el desfase sino
 es un offset constante que se pueda restar.
 
 **Alcance.** Solo afecta a apt29 day1 y day2. El atómico y las 7 campañas LSASS sí traen
-`TimeCreated` y usan la hora correcta, de modo que **el 7 de 7 de P1 no queda en cuestión**.
+`TimeCreated` y usan la hora correcta, de modo que este desfase no afecta a P1 en ellas. *(El 7 de 7 se corrigió a 6 de 7 el 19-12-2026 por otra razón: ver ROADMAP, F3.4.)*
 Sí quedan en cuestión las ventanas medidas en la sección 4 de este documento y la extensión
 temporal de las campañas de apt29.
 

@@ -134,7 +134,7 @@ function panelSeguridad(): PanelCuadro[] {
       ...documentada(REF.alertas741),
     }),
     panel('stat', { id: 4, titulo: 'Campañas P1', x: 10, y: 1, ancho: 4, alto: 4 }, {
-      descripcion: 'Robo de credenciales: 7 de 7 variantes de LSASS_campaign, más SCRANTON ×2, NASHUA y el atómico.',
+      descripcion: 'Robo de credenciales: una en cada captura LSASS_campaign (la 01 es falsa), más SCRANTON ×2, NASHUA y el atómico.',
       valores: [{ nombre: 'campañas', valor: CORPUS.campanasP1 }],
       ...documentada(REF.p1Revalidado),
     }),

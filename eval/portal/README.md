@@ -11,7 +11,7 @@ Comprobación previa: `tfg.events FINAL` = **530.401** filas y `tfg.alerts FINAL
 |---|---:|---|---|
 | `alertas-apt29-day1.jsonl` | 741 | Las alertas Sigma de APT29 day1, una a una (hora del evento, regla, nivel, técnicas, tácticas, host, usuario, proceso) | 741, la cifra documentada. Niveles: medium 413, high 263, low 55, informational 10 |
 | `aristas-p2.jsonl` | 17 | Conexiones Sysmon EID 3 salientes hacia NASHUA (10.0.1.6) en 135/445/5985: las aristas de P2 | 5985 ×4, 445 ×8, 135 ×5; de 03:09:23.801 a 03:17:59.493, como en la bitácora (14-09) |
-| `p1-campanas.jsonl` | 11 | Vista `tfg.p1_campanas` (oráculo de P1) con host, ventana, alertas absorbidas, etapas y confianza | 11 campañas; 7 de 7 variantes LSASS |
+| `p1-campanas.jsonl` | 11 | Vista `tfg.p1_campanas` (oráculo de P1) con host, ventana, alertas absorbidas, etapas y confianza | 11 campañas; una en cada captura LSASS (la de la 01 es falsa: 6 de 7 variantes) |
 | `p2-campanas.jsonl` | 1 | Vista `tfg.p2_campanas` (oráculo de P2) | SCRANTON → NASHUA, 17 aristas, 516 s, confianza 1,0 |
 | `tecnicas-observadas.jsonl` | 47 | Técnicas ATT&CK con al menos una alerta en el corpus **actual** (alertas, reglas y datasets por técnica) | Sustituye a la capa observada de `eval/attack-coverage/` (28-07, solo apt29 + atómico: 34 técnicas) |
 | `attack-catalogo-v19.json` | 15 + 697 | Extracto de ATT&CK Enterprise **v19**: tácticas en orden de matriz y técnicas no revocadas ni obsoletas (nombre, tácticas, subtécnica, padre) | Contiene las 300 técnicas potenciales y las 47 observadas. Origen y SHA-256 dentro del fichero |

@@ -233,7 +233,7 @@ export const NODOS: Nodo[] = [
     fase: 'F3',
     queEs: ['Reconoce secuencias de la kill chain sobre las alertas y las agrupa en campañas.'],
     queHace: [
-      'P1 (robo de credenciales) funciona en Flink y detecta 7 de 7 variantes de LSASS. La correlación va en dos niveles porque MATCH_RECOGNIZE no puede expresar una racha maximal abierta.',
+      'P1 (robo de credenciales) funciona en Flink y detecta 6 de 7 variantes de LSASS. La correlación va en dos niveles porque MATCH_RECOGNIZE no puede expresar una racha maximal abierta.',
       'P2 (movimiento lateral) existe en batch sobre ClickHouse y encuentra el salto SCRANTON → NASHUA; falta portarlo a Flink.',
     ],
     comoConecta: ['Lee `det.alerts` y emite en `det.campaigns`. Reducción de alertas: 99,1 %.'],

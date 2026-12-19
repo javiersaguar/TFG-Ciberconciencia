@@ -110,7 +110,7 @@ function construirSituacion(): Situacion {
       {
         clave: 'variantes',
         titulo: 'Variantes LSASS detectadas',
-        valor: 7,
+        valor: CORPUS.variantesLsassDetectadas,
         unidad: 'fraccion',
         detalle: 'de 7, en batch y en Flink',
         procedencia: 'documentada',

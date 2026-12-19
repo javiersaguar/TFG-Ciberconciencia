@@ -70,7 +70,7 @@ export function pasosPresentacion(): PasoPresentacion[] {
       texto:
         `${formatearEntero(CORPUS.alertas)} alertas se agrupan en ${formatearEntero(CORPUS.campanasP1 + CORPUS.campanasP2)} campañas: ` +
         `${formatearEntero(CORPUS.campanasP1)} de robo de credenciales (P1) y ${formatearEntero(CORPUS.campanasP2)} de movimiento lateral (P2). ` +
-        `P1 encuentra las ${formatearEntero(variantesLsass)} variantes de volcado de LSASS, cada una hecha con una herramienta distinta.`,
+        `P1 detecta ${formatearEntero(CORPUS.variantesLsassDetectadas)} de las ${formatearEntero(variantesLsass)} variantes de volcado de LSASS, cada una hecha con una herramienta distinta; se le escapa Mimikatz ejecutado en memoria.`,
       foco: '#contenido [data-contenedor-tabla]',
     },
     {

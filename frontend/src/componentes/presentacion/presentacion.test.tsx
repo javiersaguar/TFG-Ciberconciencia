@@ -35,6 +35,7 @@ describe('guion de la presentación', () => {
       formatearEntero(CORPUS.campanasP1 + CORPUS.campanasP2),
       formatearEntero(CORPUS.campanasP1),
       formatearEntero(CORPUS.campanasP2),
+      formatearEntero(CORPUS.variantesLsassDetectadas),
       formatearEntero(DATASETS.filter((d) => d.id.startsWith('LSASS_campaign')).length),
       formatearEntero(CRONOLOGIA_DAY1.find((c) => c.tactica === 'impact' && c.host === 'NASHUA')!.alertas),
       ...aucs,

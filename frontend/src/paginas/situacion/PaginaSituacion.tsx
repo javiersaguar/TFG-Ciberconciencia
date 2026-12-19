@@ -249,7 +249,7 @@ export default function PaginaSituacion() {
             })}
             <div className="grid gap-1.5" style={{ '--i': 3 } as React.CSSProperties}>
               <KpiSecundaria titulo="Reducción de alertas" valor={formatearPorcentaje(cifra('reduccion')!.valor)} detalle="en P1" nota={cifra('reduccion')!.detalle} />
-              <KpiSecundaria titulo="Variantes LSASS detectadas" valor="7 de 7" detalle="batch y Flink" />
+              <KpiSecundaria titulo="Variantes LSASS detectadas" valor="6 de 7" detalle="batch y Flink" />
               <KpiSecundaria titulo="Técnicas observadas" valor={String(actividad.data.tecnicas.hoy)} detalle={`hoy (21-10) · ${actividad.data.tecnicas.f2} en F2 (28-07)`} />
             </div>
           </div>

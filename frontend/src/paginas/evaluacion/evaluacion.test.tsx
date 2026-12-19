@@ -39,6 +39,6 @@ describe('página de evaluación', () => {
     expect(within(tabla).getByText('0,941')).toBeInTheDocument()
     expect(screen.getByText(/28 ventanas/)).toBeInTheDocument()
     expect(screen.getAllByText('pendiente (F7)').length).toBeGreaterThan(0)
-    expect(screen.getByRole('listitem', { name: 'Variantes LSASS detectadas por P1' })).toHaveTextContent('7 de 7')
+    expect(screen.getByRole('listitem', { name: 'Variantes LSASS detectadas por P1' })).toHaveTextContent('6 de 7')
   })
 })
