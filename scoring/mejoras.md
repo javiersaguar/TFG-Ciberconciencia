@@ -91,7 +91,7 @@ Cada paso termina con un resultado que revisa Javier. No se empieza el siguiente
 4. **Decidir dónde se usa:** ✅ 20-12-2026. Javier lo delegó. **Se ordenan las alertas, y la puntuación de campañas se queda
    como está.** Como factor de las campañas no ordena (casi todas tienen el máximo) y el AUC bajaría de 0,68 a 0,65.
 5. **Agrupar las repeticiones y validarlo en Windows**, con los pasos de abajo.
-6. **Memoria**, con lo que haya salido.
+6. **Memoria**, con lo que haya salido: ✅ 20-12-2026. Sección «Orden de las alertas» del Pilar C y Anexo J.
 
 ## Cómo arreglar los tres fallos del paso 3
 

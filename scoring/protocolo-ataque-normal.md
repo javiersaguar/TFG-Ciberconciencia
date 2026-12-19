@@ -163,16 +163,19 @@ mínimo exigido de 0,05.
 
 | AUC ajustado | Severidad | Variedad | Acumulación |
 |---|---:|---:|---:|
-| `fox` | 0,64 | 0,94 | 0,95 |
-| `harrison` | 0,48 | 0,88 | 0,79 |
-| `santos` | 0,63 | 0,78 | 0,80 |
+| `fox` | 0,63 | 0,94 | 0,95 |
+| `harrison` | 0,48 | 0,87 | 0,79 |
+| `santos` | 0,63 | 0,78 | 0,79 |
 | `shaw` | 0,58 | 0,93 | 0,90 |
 | `wardbeck` | 0,76 | 0,99 | 0,92 |
 | `wheeler` | 0,51 | 0,95 | 0,81 |
-| `wilson` | 0,68 | 0,99 | 0,91 |
+| `wilson` | 0,67 | 0,99 | 0,91 |
 | **Media** | **0,61** | **0,92** | **0,87** |
 
 La acumulación también cumple: gana en los siete y mejora 0,26 de media.
+
+**Corrección del 20-12-2026:** cuatro cifras de la tabla estaban redondeadas dos veces y subían 0,01 (`fox`, `harrison`,
+`santos` y `wilson`). Las medias y la decisión no cambian.
 
 **Lo informativo, que no decide:**
 
