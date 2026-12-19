@@ -191,6 +191,21 @@ Reglas que comprueban los tests:
 4. La misma entrada da siempre la misma salida.
 5. La narrativa no contiene ninguna cifra que no esté en `factors`.
 
+## Lista de alertas
+
+Las alertas de la misma regla en el mismo equipo, sin huecos de más de una hora, se ven como **una fila**. Se guardan en
+`tfg.alert_rows` y las sirve `GET /api/alerts`.
+
+- **Orden:** `order=variety` (por defecto) u `order=severity`. Cada uno desempata con el otro.
+- **Filtros:** `dataset`, `level` e `incident`, con `limit` y `offset`.
+- **Cada fila explica su puesto:** `variety` es el valor y `nearby_rules`, las cinco reglas más cercanas que lo explican.
+  `nearby_total` dice cuántas hay en total.
+- **Qué está validado:** la variedad ordena mejor que la severidad alerta a alerta en Linux (`protocolo-ataque-normal.md`).
+  Por filas y en Windows solo hay una exploración (`protocolo-filas-windows.md`).
+- **Límite:** la variedad dice **qué equipo y qué momento** mirar primero. Entre las filas de un mismo equipo casi empata.
+
+La puntuación de los incidentes no usa la variedad.
+
 ## Pasos
 
 | Paso | Qué | Hecho cuando |
@@ -201,6 +216,7 @@ Reglas que comprueban los tests:
 | 4 | Tabla `tfg.incidents` y carga de las 69 | ✅ Repetir la carga no duplica |
 | 5 | Sensibilidad y comparación con B3 | ✅ Tablas de «Resultados» |
 | 6 | `api/`: `/api/incidents`, `/api/incidents/{id}`, `/api/incidents/{id}/path`, `/api/stats/overview` y `/api/health` | ✅ Tests y OpenAPI |
+| 7 | Lista de alertas: `tfg.alert_rows` y `/api/alerts` | ✅ 6.927 alertas en 1.040 filas, en los dos órdenes |
 
 El topic `enr.incidents`, el WebSocket, `/graph/subgraph` y `/attack/coverage` quedan como extra tras el MVP.
 
@@ -211,6 +227,7 @@ El topic `enr.incidents`, el WebSocket, `/graph/subgraph` y `/attack/coverage` q
 docker compose -f infra/docker-compose.yml --profile store up -d clickhouse
 .venv/bin/python -m scoring.comprobar                            # solo lee: dice si está todo
 .venv/bin/python -m scoring.cargar                               # puntúa y rellena tfg.incidents
+.venv/bin/python -m scoring.cargar_alertas                       # agrupa las alertas y rellena tfg.alert_rows
 .venv/bin/python -m scoring.evaluar                              # escribe scoring/resultados.json
 .venv/bin/python -m uvicorn api.main:app --port 8000             # documentación en /api/docs
 .venv/bin/python -m pytest scoring api

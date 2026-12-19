@@ -119,7 +119,8 @@ def repeticiones_en_una_fila(alertas):
             s, v, y, k = agrupar(d["t"], d["grupo"], d["regla"], d["severidad"], d["ataque"])
             partes.append((s, v, y))
             if fuente == "equipo":
-                medias["equipo"].append((len(k), len(y), y.sum(), ataque_normal.auc(s, y), ataque_normal.auc(v, y)))
+                medias["equipo"].append((len(k), len(y), y.sum(), ataque_normal.auc(s, y), ataque_normal.auc(v, y),
+                                         ataque_normal.auc(np.rint(v) * 10 + s, y)))
             exfiltracion = np.unique(k[d["fase"] == "dnsteal"])
             if len(exfiltracion):
                 print(f"   {nombre}: {(d['fase'] == 'dnsteal').sum()} alertas de exfiltración -> {len(exfiltracion)} filas; "
@@ -127,8 +128,9 @@ def repeticiones_en_una_fila(alertas):
         s, v, y = (np.concatenate(x) for x in zip(*partes))
         medias["todo"].append((len(y), y.sum(), ataque_normal.auc(s, y), ataque_normal.auc(v, y),
                                ataque_normal.auc(np.maximum(puesto(s), puesto(v)), y)))
-    a, f, r, s, v = np.mean(medias["equipo"], axis=0)
+    a, f, r, s, v, redondeada = np.mean(medias["equipo"], axis=0)
     print(f"   equipo, media de los siete: {a:.0f} alertas -> {f:.0f} filas, {r:.0f} de ataque. AUC: severidad {s:.2f}, variedad {v:.2f}")
+    print(f"   equipo, variedad redondeada y luego severidad: {redondeada:.2f}")
     print("   equipo, variedad por escenario:", " ".join(f"{x[4]:.2f}" for x in medias["equipo"]))
     f, r, s, v, m = np.mean(medias["todo"], axis=0)
     print(f"   equipo y red juntos: {f:.0f} filas, {r:.0f} de ataque. AUC: severidad {s:.2f}, variedad {v:.2f}, mejor puesto de las dos {m:.2f}")

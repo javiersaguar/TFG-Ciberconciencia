@@ -1,4 +1,4 @@
-"""Acceso de solo lectura a ClickHouse (incidentes) y a Neo4j (rutas de ataque)."""
+"""Acceso de solo lectura a ClickHouse (incidentes y alertas) y a Neo4j (rutas de ataque)."""
 import json
 from datetime import timezone
 
@@ -8,6 +8,11 @@ ESPERA_S = 5
 RESUMEN = ["incident_id", "attack_group", "score", "coverage", "rank", "pattern_id", "dataset_id", "title", "first_seen",
            "last_seen", "severity_id", "confidence_score", "devices", "technique_ids", "tactic_names", "stages", "evidence_count"]
 DETALLE = RESUMEN + ["factors", "missing_reasons", "narrative", "weights_version", "scored_at"]
+# De la fila de alertas solo salen las reglas más cercanas: en un equipo muy activo pueden ser decenas.
+ALERTA = ["row_id", "dataset_id", "device_hostname", "rule_id", "rule_title", "rule_level", "severity_id", "variety", "peak_at",
+          "arraySlice(nearby_rules, 1, 5) AS nearby_rules", "length(tfg.alert_rows.nearby_rules) AS nearby_total", "alert_count",
+          "first_seen", "last_seen", "technique_ids", "incident_ids"]
+ORDEN_ALERTAS = {"variety": "variety DESC, severity_id DESC", "severity": "severity_id DESC, variety DESC"}
 RUTAS = """
 MATCH (c:Campaign {id: $id})
 OPTIONAL MATCH (p:AttackPath {escenario: c.escenario})
@@ -81,6 +86,17 @@ class Almacen:
     def incidente(self, id_):
         filas = self._consulta(f"SELECT {', '.join(DETALLE)} FROM tfg.incidents FINAL WHERE incident_id = {{id:String}}", id=id_)
         return _incidente(filas[0]) if filas else None
+
+    def alertas(self, limit, offset, order="variety", dataset=None, level=None, incident=None):
+        filtros = {"dataset_id": dataset, "rule_level": level, "incidente": incident}
+        filtros = {k: v for k, v in filtros.items() if v is not None}
+        donde = " AND ".join("has(incident_ids, {incidente:String})" if k == "incidente" else f"{k} = {{{k}:String}}"
+                             for k in filtros) or "1"
+        total = self._consulta(f"SELECT count() AS n FROM tfg.alert_rows FINAL WHERE {donde}", **filtros)[0]["n"]
+        filas = self._consulta(f"SELECT {', '.join(ALERTA)} FROM tfg.alert_rows FINAL WHERE {donde} "
+                               f"ORDER BY {ORDEN_ALERTAS[order]}, last_seen DESC, row_id "
+                               "LIMIT {limite:UInt32} OFFSET {salto:UInt32}", limite=limit, salto=offset, **filtros)
+        return total, [_utc(f) for f in filas]
 
     def rutas(self, id_):
         """Las rutas del escenario del incidente, o None si no está en el grafo."""

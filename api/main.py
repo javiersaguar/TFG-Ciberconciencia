@@ -1,6 +1,6 @@
-"""API de solo lectura de la plataforma (F6.3): incidentes priorizados, sus rutas de ataque y el resumen.
+"""API de solo lectura de la plataforma (F6.3): incidentes priorizados, sus rutas de ataque, las alertas y el resumen.
 
-Uso (desde la raíz del repo, con ClickHouse y Neo4j levantados y después de scoring.cargar):
+Uso (desde la raíz del repo, con ClickHouse y Neo4j levantados y después de scoring.cargar y scoring.cargar_alertas):
   .venv/bin/python -m uvicorn api.main:app --port 8000
   http://127.0.0.1:8000/api/docs     documentación interactiva
 
@@ -70,6 +70,20 @@ def incident_path(datos: Datos, incident_id: IdIncidente):
     _buscar(datos, incident_id)
     rutas = datos.rutas(incident_id)
     return {"incident_id": incident_id, "has_graph": rutas is not None, "paths": rutas or []}
+
+
+@app.get("/api/alerts", response_model=modelos.AlertList, tags=["alertas"])
+def alerts(datos: Datos, order: Literal["variety", "severity"] = "variety", dataset: str | None = None,
+           level: Literal["informational", "low", "medium", "high", "critical"] | None = None,
+           incident: Annotated[str | None, Query(pattern="^[0-9a-f]{32}$", description="Solo las de este incidente")] = None,
+           limit: Annotated[int, Query(ge=1, le=500)] = 100, offset: Annotated[int, Query(ge=0)] = 0):
+    """Alertas agrupadas en filas: misma regla y mismo equipo, sin huecos de más de una hora.
+
+    `variety` pone primero las filas en cuyo equipo saltaron más reglas distintas a la vez, y `severity` las de mayor
+    nivel. Cada orden desempata con el otro. Sin `dataset` se mezclan capturas de entornos distintos.
+    """
+    total, items = datos.alertas(limit, offset, order, dataset, level, incident)
+    return {"total": total, "items": items}
 
 
 @app.get("/api/stats/overview", response_model=modelos.Overview, tags=["resumen"])

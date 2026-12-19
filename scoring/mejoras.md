@@ -132,10 +132,10 @@ Las cifras por alerta ya están publicadas; las filas agrupadas, no. Esa sería 
   publicadas, pero DEDALE solo da 3 días de ataque con alertas y hacían falta 6. Por filas, Windows queda sin validar.
   Javier pidió probar los dos órdenes: en DEDALE, como exploración, la variedad da 0,95 y la severidad 0,63, y agrupar no
   esconde ningún ataque.
-- **5c.** Las filas en la base de datos y en la API, con los dos órdenes. **Propuesta abajo, por aprobar.**
+- **5c.** Las filas en la base de datos y en la API, con los dos órdenes: ✅ 20-12-2026. Detalle abajo.
 - **5d.** La lista en el portal, dentro de F8.
 
-### Propuesta del paso 5c (20-12-2026), por aprobar
+### Paso 5c: la lista de alertas
 
 **La lista se puede ordenar de las dos formas, y empieza por variedad.**
 
@@ -156,8 +156,16 @@ Las cifras por alerta ya están publicadas; las filas agrupadas, no. Esa sería 
 filtrar, el 10 % más alto por variedad sale de solo 2 de las 128 capturas: un equipo que ejecutaba pruebas de ataque una tras
 otra. Es correcto, pero tapa al resto, así que **el portal debería abrir la lista por captura**.
 
-**Está bien si** las 6.927 alertas están en las 1.040 filas, los dos órdenes dan lo mismo que el código del protocolo y las
-pruebas de la API siguen pasando.
+**Comprobado el 20-12-2026** con la API levantada: las 6.927 alertas están en las 1.040 filas, los dos órdenes coinciden con
+el código del protocolo, repetir la carga no duplica nada y pasan las pruebas de `scoring` y `api`.
+
+**Límite visto al usarla: dentro de un equipo, la variedad casi empata.** En la máquina virtual atacada, las primeras filas
+van de 30,0 a 29,9, y una regla de nivel medio queda delante del volcado de credenciales por centésimas. La variedad dice qué
+equipo y qué momento mirar; para elegir entre sus filas sirve más la severidad. Importa porque 106 de las 128 capturas
+tienen un solo equipo.
+
+**Redondear la variedad y desempatar por severidad no lo arregla:** en AIT el AUC por filas baja de 0,97 a 0,90
+(`scoring/exploracion.py`, apartado 5). Es mejor resolverlo en cómo se muestra, dentro del paso 5d.
 
 ## Pendiente de decidir aparte: NASHUA
 

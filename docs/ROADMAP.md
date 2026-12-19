@@ -1481,7 +1481,7 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 > para ordenar alertas, no campañas (paso 4). La validación en Windows de las
 > alertas agrupadas en filas se paró sin medir: los datos dan 3 casos y hacían falta 6 (paso 5b, en
 > `scoring/protocolo-filas-windows.md`). La lista tendrá los dos
-> órdenes, empezando por variedad. Siguiente, por aprobar: el paso 5c, en `scoring/mejoras.md`.
+> órdenes, empezando por variedad, y ya está en la API (paso 5c). Falta mostrarla en el portal (5d, dentro de F8).
 >
 > **Entra en el MVP:** F6.1 y la API mínima de F6.3. **Extra:** ML-4 (F6.2) y el resto de la API.
 
@@ -1532,6 +1532,7 @@ Lo que cambió al mirar los datos (69 campañas v2):
   ↪️ **MVP:** `/api/incidents`, `/api/incidents/{id}`, `/api/incidents/{id}/path`, `/api/stats/overview` y
   `/api/health`. El resto, extra.
   ✅ Hechos los cinco del MVP (19-12-2026).
+  ➕ `/api/alerts`, la lista de alertas agrupadas en filas, por variedad o por severidad (20-12-2026).
 - [x] Modelos Pydantic → OpenAPI automático. Tests con pytest + httpx.
 
 ### ✅ DoD

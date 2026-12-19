@@ -76,6 +76,31 @@ class IncidentPaths(BaseModel):
     paths: list[AttackPath]
 
 
+class AlertRow(BaseModel):
+    row_id: str
+    dataset_id: str
+    device_hostname: str
+    rule_id: str
+    rule_title: str
+    rule_level: Literal["informational", "low", "medium", "high", "critical"]
+    severity_id: int = Field(ge=1, le=5)
+    variety: float = Field(ge=1, description="Reglas distintas en el mismo equipo a menos de 30 minutos, contando la propia; "
+                                             "pesan más cuanto más cerca")
+    peak_at: datetime = Field(description="Momento de la fila con esa variedad")
+    nearby_rules: list[str] = Field(description="Las otras reglas más cercanas a ese momento, cinco como mucho")
+    nearby_total: int = Field(description="Cuántas otras reglas saltaron alrededor")
+    alert_count: int = Field(ge=1, description="Alertas que agrupa la fila")
+    first_seen: datetime
+    last_seen: datetime
+    technique_ids: list[str]
+    incident_ids: list[str] = Field(description="Incidentes que usan alguna de sus alertas como evidencia")
+
+
+class AlertList(BaseModel):
+    total: int = Field(description="Filas que cumplen los filtros, sin contar la paginación")
+    items: list[AlertRow]
+
+
 class CoverageGroup(BaseModel):
     coverage: float
     incidents: int

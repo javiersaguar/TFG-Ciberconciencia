@@ -29,6 +29,12 @@ RUTA = {"id": "r1", "asset": "Dominio", "criticality": 10, "criteria": ["evidenc
             PASO | {"rule": "admin_implica_usuario", "basis": "trivial", "confirmed": []}])}
 
 
+def fila(id_, variedad, severidad):
+    return {"row_id": id_, "dataset_id": "D", "device_hostname": "PC1", "rule_id": "r", "rule_title": "Regla", "rule_level": "high",
+            "severity_id": severidad, "variety": variedad, "peak_at": FECHA, "nearby_rules": ["Otra"], "nearby_total": 1,
+            "alert_count": 3, "first_seen": FECHA, "last_seen": FECHA, "technique_ids": ["T1003"], "incident_ids": [ID]}
+
+
 class Falso:
     def __init__(self, clickhouse=True, neo4j=True):
         self.arriba = {"clickhouse": clickhouse, "neo4j": neo4j}
@@ -37,6 +43,12 @@ class Falso:
     def incidentes(self, limit, offset, pattern, attack_group, dataset):
         self.pedido = (limit, offset, pattern, attack_group, dataset)
         return len(self.todos), list(self.todos.values())[offset:offset + limit]
+
+    def alertas(self, *pedido):
+        self.pedido = pedido
+        if not self.arriba["clickhouse"]:
+            raise datos.SinServicio("ClickHouse")
+        return 1, [fila("f1", 2.5, 4)]
 
     def incidente(self, id_):
         if not self.arriba["clickhouse"]:
@@ -89,6 +101,24 @@ def test_detalle_inexistente_o_mal_escrito(cliente):
     assert c.get("/api/incidents/x' OR 1=1").status_code == 422
 
 
+def test_alertas_por_variedad_si_no_se_pide_otra_cosa(cliente):
+    falso = Falso()
+    r = cliente(falso).get("/api/alerts").json()
+    assert falso.pedido == (100, 0, "variety", None, None, None)
+    assert r["total"] == 1 and r["items"][0]["variety"] == 2.5 and r["items"][0]["first_seen"] == "2020-05-02T03:09:00Z"
+
+
+def test_alertas_por_severidad_con_filtros(cliente):
+    falso = Falso()
+    cliente(falso).get("/api/alerts", params={"order": "severity", "dataset": "D", "level": "high", "incident": ID, "limit": 5, "offset": 10})
+    assert falso.pedido == (5, 10, "severity", "D", "high", ID)
+
+
+@pytest.mark.parametrize("parametros", [{"order": "fecha"}, {"level": "alta"}, {"incident": "x' OR 1=1"}, {"limit": 501}, {"offset": -1}])
+def test_alertas_con_parametros_no_validos(cliente, parametros):
+    assert cliente(Falso()).get("/api/alerts", params=parametros).status_code == 422
+
+
 def test_rutas_sin_los_pasos_triviales(cliente):
     r = cliente(Falso()).get(f"/api/incidents/{ID}/path").json()
     assert r["has_graph"] and [p["rule"] for p in r["paths"][0]["steps"]] == ["robo_credenciales"]
@@ -107,7 +137,7 @@ def test_bases_de_datos_caidas(cliente):
     assert (r.status_code, r.json()) == (503, {"detail": "Neo4j no está disponible"})
     assert sin_neo4j.get("/api/health").json()["status"] == "degraded"
     caida = cliente(Falso(clickhouse=False))
-    assert caida.get(f"/api/incidents/{ID}").status_code == 503
+    assert caida.get(f"/api/incidents/{ID}").status_code == 503 and caida.get("/api/alerts").status_code == 503
     assert caida.get("/api/health").status_code == 503 and caida.get("/api/health").json()["status"] == "down"
 
 
@@ -119,7 +149,8 @@ def test_solo_lectura(cliente):
 
 def test_openapi_documenta_todas_las_rutas(cliente):
     assert set(cliente(Falso()).get("/api/openapi.json").json()["paths"]) == {
-        "/api/incidents", "/api/incidents/{incident_id}", "/api/incidents/{incident_id}/path", "/api/stats/overview", "/api/health"}
+        "/api/incidents", "/api/incidents/{incident_id}", "/api/incidents/{incident_id}/path", "/api/alerts",
+        "/api/stats/overview", "/api/health"}
 
 
 def test_con_las_bases_de_datos_reales():
@@ -138,3 +169,32 @@ def test_con_las_bases_de_datos_reales():
             assert rutas["has_graph"] and rutas["paths"][0]["criticality"] == 10
         suelto = next(i for i in lista["items"] if not i["attack_group"])
         assert c.get(f"/api/incidents/{suelto['incident_id']}/path").json()["has_graph"] is False
+
+
+def test_las_alertas_reales_salen_todas_y_en_los_dos_ordenes():
+    with TestClient(app) as c:
+        if c.get("/api/health").json()["status"] == "down":
+            pytest.skip("ClickHouse no está levantado")
+
+        def todas(**filtros):
+            filas, total = [], 1
+            while len(filas) < total:
+                r = c.get("/api/alerts", params=filtros | {"limit": 500, "offset": len(filas)}).json()
+                total = r["total"]
+                filas += r["items"]
+                if not r["items"]:
+                    break
+            return filas
+
+        variedad, severidad = todas(), todas(order="severity")
+        assert sum(f["alert_count"] for f in variedad) == c.get("/api/stats/overview").json()["alerts"]
+        ids = lambda filas: [f["row_id"] for f in filas]
+        assert len(set(ids(variedad))) == len(variedad) and set(ids(variedad)) == set(ids(severidad))
+        for filas, clave in ((variedad, lambda f: (f["variety"], f["severity_id"])), (severidad, lambda f: (f["severity_id"], f["variety"]))):
+            assert [clave(f) for f in filas] == sorted((clave(f) for f in filas), reverse=True)
+        una = next(f for f in variedad if f["incident_ids"])
+        de_incidente = todas(incident=una["incident_ids"][0])
+        assert una["row_id"] in ids(de_incidente) and all(una["incident_ids"][0] in f["incident_ids"] for f in de_incidente)
+        de_captura = todas(dataset=una["dataset_id"], level=una["rule_level"])
+        assert set(ids(de_captura)) == {f["row_id"] for f in variedad
+                                        if (f["dataset_id"], f["rule_level"]) == (una["dataset_id"], una["rule_level"])}
