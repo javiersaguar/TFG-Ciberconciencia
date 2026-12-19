@@ -167,7 +167,7 @@ tienen un solo equipo.
 **Redondear la variedad y desempatar por severidad no lo arregla:** en AIT el AUC por filas baja de 0,97 a 0,90
 (`scoring/exploracion.py`, apartado 5). Es mejor resolverlo en cómo se muestra, dentro del paso 5d.
 
-## Pendiente de decidir aparte: NASHUA
+## NASHUA: decidido, falta aplicarlo
 
 La campaña de robo de credenciales en NASHUA (APT29, día 1, `585dd855…`) se apoya en un `Get-Process` remoto por WinRM,
 que abre LSASS al listar los procesos. El plan de emulación no tiene robo de credenciales en ese equipo. F3 marcó como
@@ -178,4 +178,13 @@ falsa la misma evidencia en otra captura (`c3787879…`). Si se aplica el mismo 
 - cae el argumento de la transición bidireccional de P1, que se justificó por recuperar NASHUA;
 - cambia una de las campañas con grafo del día 1.
 
-No se ha cambiado nada.
+**Decisión del 20-12-2026 (Javier la delegó): es falsa, categoría M.** Comprobado en los eventos originales:
+
+- La orden que llega por WinRM es `Get-Process -IncludeUserName`, para ver qué usuarios tienen sesión (paso 8.A del plan).
+- Ese proceso abre **120 procesos en un segundo, una vez cada uno y con el mismo permiso** (`0x1f3fff`). LSASS es uno más.
+- La «limpieza» es `Explorer.EXE` borrando `RunMRU` casi cinco minutos después.
+- `c3787879…`, ya marcada M, muestra el mismo recorrido por todos los procesos.
+- Las dos campañas de P2 que usan la misma alerta siguen siendo reales: el salto por WinRM ocurrió.
+
+**Falta aplicarlo:** la fila en `revision_campanas_v2.csv`, repetir `scoring.evaluar` y cambiar las cifras en `f3_revision_fp.md`,
+`model.md`, el ROADMAP y la memoria (Pilares A y C y anexo de revisión). **Hasta entonces, las cifras publicadas la cuentan como real.**
