@@ -1475,7 +1475,8 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 > pesos, pero **no se demuestra que ordene mejor que la severidad** (AUC 0,68 frente a 0,58; el intervalo de la
 > diferencia incluye el cero).
 >
-> **Mejora propuesta, sin decidir:** `scoring/mejoras.md`.
+> **Mejora propuesta:** `scoring/mejoras.md`. Paso 1, el protocolo, en `scoring/protocolo-ataque-normal.md`, pendiente del
+> visto bueno de Javier.
 >
 > **Entra en el MVP:** F6.1 y la API mínima de F6.3. **Extra:** ML-4 (F6.2) y el resto de la API.
 

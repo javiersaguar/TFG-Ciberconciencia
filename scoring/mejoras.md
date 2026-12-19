@@ -36,6 +36,8 @@ veces (simulación). Ningún cambio en la fórmula lo arregla.
     acumulación en un minuto y la severidad.
   - Publican los pesos medios: variedad 0,44; acumulación 0,24; severidad 0,12; rareza 0,10; aperiodicidad 0,10.
   - Su pregunta es **ataque frente a actividad normal**, alerta a alerta.
+  - En los tres conjuntos de Windows con Sigma, la variedad supera a la severidad: 0,92 frente a 0,53, 0,96 frente a 0,67
+    y 0,87 frente a 0,74.
 - **[HOLMES, 2019](https://arxiv.org/abs/1810.01594)**: puntúa una campaña con el producto ponderado de la gravedad de cada
   etapa, y compara con la puntuación más alta de la actividad normal.
 - **[Gelman et al., 2023](https://arxiv.org/abs/2302.06648)**: aprenden de 34.279 incidentes etiquetados por analistas. Con 69,
@@ -44,7 +46,7 @@ veces (simulación). Ningún cambio en la fórmula lo arregla.
 ## Qué se ha probado ya
 
 **Ataque frente a actividad normal, en la máquina virtual propia.** Es el mismo equipo, con 333 alertas en la ventana de
-ataque y 553 en la línea base. La etiqueta sale del horario del ejercicio, no de las reglas:
+ataque y 553 en la línea base. La etiqueta es la sesión completa, no cada alerta:
 
 | Orden | AUC |
 |---|---:|
@@ -54,7 +56,8 @@ ataque y 553 en la línea base. La etiqueta sale del horario del ejercicio, no d
 | Las tres, con los pesos publicados | 0,91 |
 
 Es prometedor y los parámetros no se han ajustado. Pero es una sola sesión, con las pruebas muy seguidas, y 512 de las 553
-alertas normales son de dos reglas.
+alertas normales son de dos reglas. Además, etiquetar por sesión favorece a una señal que mide lo que pasa alrededor en el
+tiempo.
 
 **Lo que no funciona:**
 
@@ -67,7 +70,7 @@ alertas normales son de dos reglas.
 
 | | Qué | A favor | En contra |
 |---|---|---|---|
-| **A** | **Evaluar ataque frente a actividad normal**, con protocolo previo. Datos: la máquina virtual y los siete escenarios de AIT Alert Data Set que no usó el artículo (ya descargado) | Es la pregunta del analista, con datos independientes y una referencia publicada | AIT es Linux con Wazuh: valida las señales, no los patrones. Hay que resolver su etiquetado por horario |
+| **A** | **Evaluar ataque frente a actividad normal**, con protocolo previo. Datos: los siete escenarios de AIT Alert Data Set que no usó el artículo (ya descargado). La máquina virtual no decide: ya se ha mirado | Es la pregunta del analista, con datos independientes y una referencia publicada | AIT es Linux con Wazuh: valida las señales, no los patrones. En el escenario publicado la severidad ya llega a 0,99: puede no quedar margen |
 | **B** | **Añadir variedad y acumulación** como factores, con los parámetros publicados | Tienen fuente, se explican en una frase y existen para las 69 campañas | Cambia la fórmula (v2) y obliga a repetir carga, API y memoria |
 | **C** | **Arreglar las cinco reglas** en los patrones (v3) | Ataca la causa y sube la precisión de F3 | Se ajusta con datos ya vistos: hacen falta capturas nuevas, como [Splunk Attack Data](https://github.com/splunk/attack_data) (Apache-2.0) |
 | **D** | **Gravedad de referencia:** dos personas ordenan los incidentes reales sin ver la puntuación | Mide la otra mitad de priorizar y los factores de contexto | Solo hay 10 con todos los factores. Necesita a otra persona |
@@ -80,8 +83,9 @@ Descartado: aprender los pesos (ML-4) y la fiabilidad por regla.
 
 Cada paso termina con un resultado que revisa Javier. No se empieza el siguiente sin su visto bueno.
 
-1. **Protocolo de A:** pregunta, datos, etiquetas, métricas y qué resultado haría adoptar B. Solo un documento.
-2. **Comprobar las etiquetas** de AIT en el escenario que usó el artículo, reproduciendo su cifra de severidad.
+1. **Protocolo de A:** escrito el 19-12-2026 en `scoring/protocolo-ataque-normal.md`, pendiente de revisión.
+2. **Comprobar las etiquetas y el código** en el escenario que usó el artículo, reproduciendo sus cifras, y ver si la
+   severidad deja margen. Si no lo deja, se para.
 3. **Medir** severidad, variedad, acumulación y combinación en los siete escenarios no vistos.
 4. **Decidir** si se adoptan como factores.
 5. **Puntuación v2**, carga y API, solo si el paso 4 dice que sí.
