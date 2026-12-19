@@ -1,9 +1,10 @@
 # Protocolo: ¿ordena mejor la variedad que la severidad?
 
 Fecha: 19-12-2026. **Aprobado por Javier el 19-12-2026.** Es el paso 1 de `scoring/mejoras.md`. Se escribió **antes de
-calcular ninguna puntuación** en los siete escenarios que deciden, que siguen sin abrirse.
+calcular ninguna puntuación** en los siete escenarios que deciden.
 
-**Estado:** paso 2 hecho y superado (resultado al final). Falta el visto bueno para el paso 3.
+**Estado:** medido el 19-12-2026. **La variedad cumple el criterio** (resultados al final). Dónde usarla es el paso 4, por
+decidir.
 
 ## Pregunta
 
@@ -151,3 +152,46 @@ errores web del escaneo, de nivel algo mayor.
 
 **Corrección:** el protocolo decía que etiquetar por horario inflaría el resultado. Aquí pasa lo contrario: la variedad
 bajaría de 0,91 a 0,84 y la severidad subiría de 0,64 a 0,71. La decisión de usar las etiquetas por evento no cambia.
+
+## Resultado del paso 3 (19-12-2026)
+
+Sale de `python -m scoring.ataque_normal --decidir`, que guarda todo en `scoring/ataque_normal.json`. El código con el
+criterio se subió (`2aa8bc3`) **antes** de abrir los siete escenarios.
+
+**La variedad cumple las dos condiciones.** Gana a la severidad en los siete (p = 0,016) y mejora **0,31** de media, con un
+mínimo exigido de 0,05.
+
+| AUC ajustado | Severidad | Variedad | Acumulación |
+|---|---:|---:|---:|
+| `fox` | 0,64 | 0,94 | 0,95 |
+| `harrison` | 0,48 | 0,88 | 0,79 |
+| `santos` | 0,63 | 0,78 | 0,80 |
+| `shaw` | 0,58 | 0,93 | 0,90 |
+| `wardbeck` | 0,76 | 0,99 | 0,92 |
+| `wheeler` | 0,51 | 0,95 | 0,81 |
+| `wilson` | 0,68 | 0,99 | 0,91 |
+| **Media** | **0,61** | **0,92** | **0,87** |
+
+La acumulación también cumple: gana en los siete y mejora 0,26 de media.
+
+**Lo informativo, que no decide:**
+
+- **Sin ajustar no hay diferencia:** 0,994 la severidad y 0,999 la variedad. La mejora está en las reglas que saltan pocas
+  veces, no en el escaneo masivo.
+- **Precisión media ajustada:** 0,54 la severidad y 0,90 la variedad (al azar, 0,47).
+- **Solo en el equipo atacado** la variedad también gana en los siete: 0,89 frente a 0,69 de media. Hay entre 9 y 172
+  alertas normales en cada uno.
+- **Quitando cualquier regla** la ventaja se mantiene. La menor es de 0,09, en `santos`.
+- **Juntar las tres señales no mejora:** 0,87, menos que la variedad sola.
+
+### Qué falla y qué no se sabía (exploratorio, mirado después)
+
+- **La variedad no ve un ataque largo y monótono.** En `harrison` y `santos`, la exfiltración por DNS repite la misma
+  alerta de red durante días. Sin ajustar, la variedad da 0,19 y 0,22, y la severidad casi 1. La regla salta mucho y sola,
+  que es justo lo que la variedad penaliza.
+- **No depende de los escaneos.** Quitándolos quedan entre 9 y 13 alertas por escenario, de la escalada de privilegios. La
+  variedad da 0,87; la severidad, 0,25, porque esas alertas son de nivel bajo.
+- **La acumulación sí depende de ellos:** sin escaneos se queda en 0,56, casi al azar.
+- **En las campañas propias no añade orden.** Los patrones ya exigen varias reglas distintas, así que casi todas tienen una
+  variedad muy alta: el factor valdría 0,99 en la campaña mediana. Como tercer factor, el AUC de F6 (reales frente a falsas)
+  bajaría de 0,68 a 0,65.

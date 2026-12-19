@@ -1475,8 +1475,10 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 > pesos, pero **no se demuestra que ordene mejor que la severidad** (AUC 0,68 frente a 0,58; el intervalo de la
 > diferencia incluye el cero).
 >
-> **Mejora propuesta:** `scoring/mejoras.md`. Hechos el protocolo y la comprobación previa (pasos 1 y 2, en
-> `scoring/protocolo-ataque-normal.md`). El paso 3, medir en los siete escenarios nuevos, espera el visto bueno de Javier.
+> **Mejora propuesta:** `scoring/mejoras.md`. Protocolo escrito antes de medir y resultado en
+> `scoring/protocolo-ataque-normal.md`: contar las reglas distintas que saltan en un equipo en una hora separa el ataque de
+> la actividad normal mejor que la severidad en los siete escenarios nuevos (AUC ajustado de 0,92 frente a 0,61). Falta que
+> Javier decida dónde usarlo (paso 4).
 >
 > **Entra en el MVP:** F6.1 y la API mínima de F6.3. **Extra:** ML-4 (F6.2) y el resto de la API.
 

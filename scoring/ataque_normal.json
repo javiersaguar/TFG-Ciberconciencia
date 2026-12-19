@@ -1,0 +1,552 @@
+{
+ "decision": {
+  "variedad": {
+   "gana_en": 7,
+   "de": 7,
+   "mejora_media": 0.3134385915052546,
+   "p": 0.015625,
+   "consistente": true,
+   "relevante": true,
+   "veredicto": "se adopta"
+  },
+  "acumulación": {
+   "gana_en": 7,
+   "de": 7,
+   "mejora_media": 0.2572007547906629,
+   "p": 0.015625,
+   "consistente": true,
+   "relevante": true,
+   "veredicto": "se adopta"
+  }
+ },
+ "escenarios": {
+  "fox": {
+   "equipo": {
+    "alertas": 440355,
+    "ataque": 410608,
+    "ambiguas": 0,
+    "reglas": 23,
+    "grupos": 11,
+    "auc": {
+     "severidad": {
+      "simple": 0.9912103563255383,
+      "ajustada": 0.6345670979139048
+     },
+     "variedad": {
+      "simple": 0.9999698112618719,
+      "ajustada": 0.942635201420912
+     },
+     "acumulación": {
+      "simple": 0.9999909707889297,
+      "ajustada": 0.9449905808857691
+     },
+     "combinada": {
+      "simple": 0.9999979790175065,
+      "ajustada": 0.9231082341026701
+     }
+    },
+    "precision_media": {
+     "severidad": 0.4461626772489169,
+     "variedad": 0.9025004743722964,
+     "acumulación": 0.928021327821418,
+     "combinada": 0.9007496581206323,
+     "al azar": 0.3681007273629785
+    }
+   },
+   "solo_equipos_atacados": {
+    "equipos": 1,
+    "normales": 55,
+    "severidad": 0.7565255078410136,
+    "variedad": 0.8719365644973658,
+    "acumulación": 0.9623217807682746,
+    "combinada": 0.9008045799760908
+   },
+   "ventaja_sin_una_regla": {
+    "mínima": 0.2744401250759759,
+    "máxima": 0.3412765532124128,
+    "regla_de_la_mínima": "5551"
+   },
+   "red": {
+    "alertas": 11084,
+    "ataque": 34,
+    "ambiguas": 0,
+    "reglas": 15,
+    "grupos": 886,
+    "auc": {
+     "severidad": {
+      "simple": 0.852262443438914,
+      "ajustada": 0.45086005740454943
+     },
+     "variedad": {
+      "simple": 0.8737423476177801,
+      "ajustada": 0.8082550697662592
+     },
+     "acumulación": {
+      "simple": 0.5162629757785467,
+      "ajustada": 0.44727669968205136
+     },
+     "combinada": {
+      "simple": 0.9038807559222785,
+      "ajustada": 0.7345193553092878
+     }
+    },
+    "precision_media": {
+     "severidad": 0.4503113374233126,
+     "variedad": 0.6778952972609993,
+     "acumulación": 0.25808124737379434,
+     "combinada": 0.5472047297856617,
+     "al azar": 0.27073226597036115
+    }
+   }
+  },
+  "harrison": {
+   "equipo": {
+    "alertas": 448959,
+    "ataque": 415409,
+    "ambiguas": 0,
+    "reglas": 22,
+    "grupos": 8,
+    "auc": {
+     "severidad": {
+      "simple": 0.9964587969555324,
+      "ajustada": 0.4830750905371711
+     },
+     "variedad": {
+      "simple": 0.9999414688496951,
+      "ajustada": 0.8748810020712703
+     },
+     "acumulación": {
+      "simple": 0.9999709558502771,
+      "ajustada": 0.793410367706978
+     },
+     "combinada": {
+      "simple": 0.9999982495480304,
+      "ajustada": 0.7991469316745782
+     }
+    },
+    "precision_media": {
+     "severidad": 0.5190163622982364,
+     "variedad": 0.8991629391648915,
+     "acumulación": 0.8606880840105763,
+     "combinada": 0.8616455115882876,
+     "al azar": 0.5444940343361039
+    }
+   },
+   "solo_equipos_atacados": {
+    "equipos": 1,
+    "normales": 91,
+    "severidad": 0.5000000000000204,
+    "variedad": 0.7784363146881952,
+    "acumulación": 0.9939807286183467,
+    "combinada": 0.935649215685051
+   },
+   "ventaja_sin_una_regla": {
+    "mínima": 0.3660294799670357,
+    "máxima": 0.4196643171197516,
+    "regla_de_la_mínima": "5706"
+   },
+   "red": {
+    "alertas": 67384,
+    "ataque": 47203,
+    "ambiguas": 0,
+    "reglas": 16,
+    "grupos": 948,
+    "auc": {
+     "severidad": {
+      "simple": 0.9973640031141469,
+      "ajustada": 0.5908977142253293
+     },
+     "variedad": {
+      "simple": 0.19372013164554613,
+      "ajustada": 0.5963952801947874
+     },
+     "acumulación": {
+      "simple": 0.12215450900238589,
+      "ajustada": 0.4589808231797827
+     },
+     "combinada": {
+      "simple": 0.1886051029299808,
+      "ajustada": 0.659230110654217
+     }
+    },
+    "precision_media": {
+     "severidad": 0.4675013359977981,
+     "variedad": 0.35997618410239685,
+     "acumulación": 0.28569997713432516,
+     "combinada": 0.40758206990096724,
+     "al azar": 0.3125128415861928
+    }
+   }
+  },
+  "santos": {
+   "equipo": {
+    "alertas": 38289,
+    "ataque": 7739,
+    "ambiguas": 0,
+    "reglas": 22,
+    "grupos": 8,
+    "auc": {
+     "severidad": {
+      "simple": 0.9961228936102539,
+      "ajustada": 0.6276011146734306
+     },
+     "variedad": {
+      "simple": 0.9965920352820085,
+      "ajustada": 0.7837707615310329
+     },
+     "acumulación": {
+      "simple": 0.9991086318810776,
+      "ajustada": 0.7947227704804066
+     },
+     "combinada": {
+      "simple": 0.9998862225440512,
+      "ajustada": 0.7959845768695666
+     }
+    },
+    "precision_media": {
+     "severidad": 0.5210203281487111,
+     "variedad": 0.599892203337741,
+     "acumulación": 0.8440598379333468,
+     "combinada": 0.784968749590188,
+     "al azar": 0.44214668171111
+    }
+   },
+   "solo_equipos_atacados": {
+    "equipos": 1,
+    "normales": 17,
+    "severidad": 0.5000000000000002,
+    "variedad": 0.7916666666666667,
+    "acumulación": 0.9479166666666667,
+    "combinada": 0.7916666666666667
+   },
+   "ventaja_sin_una_regla": {
+    "mínima": 0.08586560268541377,
+    "máxima": 0.24628356337759338,
+    "regla_de_la_mínima": "5551"
+   },
+   "red": {
+    "alertas": 44112,
+    "ataque": 25734,
+    "ambiguas": 0,
+    "reglas": 22,
+    "grupos": 1216,
+    "auc": {
+     "severidad": {
+      "simple": 0.9955251142803794,
+      "ajustada": 0.5072934335856322
+     },
+     "variedad": {
+      "simple": 0.22059719919496165,
+      "ajustada": 0.6657368410824666
+     },
+     "acumulación": {
+      "simple": 0.16217194436974144,
+      "ajustada": 0.4786883109734228
+     },
+     "combinada": {
+      "simple": 0.21118754964853304,
+      "ajustada": 0.5786003754590323
+     }
+    },
+    "precision_media": {
+     "severidad": 0.37622186740332253,
+     "variedad": 0.4164321775224286,
+     "acumulación": 0.22231320693629925,
+     "combinada": 0.2612786626891721,
+     "al azar": 0.2306322404891282
+    }
+   }
+  },
+  "shaw": {
+   "equipo": {
+    "alertas": 35139,
+    "ataque": 5198,
+    "ambiguas": 0,
+    "reglas": 23,
+    "grupos": 9,
+    "auc": {
+     "severidad": {
+      "simple": 0.9901250996910571,
+      "ajustada": 0.5769443558786774
+     },
+     "variedad": {
+      "simple": 0.9999744431330572,
+      "ajustada": 0.9337568702494746
+     },
+     "acumulación": {
+      "simple": 0.99919787419812,
+      "ajustada": 0.8973783305051128
+     },
+     "combinada": {
+      "simple": 0.9998863932207627,
+      "ajustada": 0.878748811120662
+     }
+    },
+    "precision_media": {
+     "severidad": 0.49716959319967774,
+     "variedad": 0.9300288641368413,
+     "acumulación": 0.9021793533427003,
+     "combinada": 0.8793917871546839,
+     "al azar": 0.4704419395240652
+    }
+   },
+   "solo_equipos_atacados": {
+    "equipos": 1,
+    "normales": 9,
+    "severidad": 0.8582089552238803,
+    "variedad": 1.0000000000000002,
+    "acumulación": 0.9999999999999999,
+    "combinada": 1.0
+   },
+   "ventaja_sin_una_regla": {
+    "mínima": 0.3158148253978099,
+    "máxima": 0.38478654632148834,
+    "regla_de_la_mínima": "5706"
+   },
+   "red": {
+    "alertas": 16692,
+    "ataque": 0,
+    "ambiguas": 0,
+    "reglas": 10,
+    "grupos": 1086
+   }
+  },
+  "wardbeck": {
+   "equipo": {
+    "alertas": 39184,
+    "ataque": 5222,
+    "ambiguas": 0,
+    "reglas": 22,
+    "grupos": 8,
+    "auc": {
+     "severidad": {
+      "simple": 0.994252816432072,
+      "ajustada": 0.7586656340797462
+     },
+     "variedad": {
+      "simple": 0.9999864674040022,
+      "ajustada": 0.9870306958114332
+     },
+     "acumulación": {
+      "simple": 0.9990411084405034,
+      "ajustada": 0.918554156131091
+     },
+     "combinada": {
+      "simple": 0.9999077020567133,
+      "ajustada": 0.9515989113450926
+     }
+    },
+    "precision_media": {
+     "severidad": 0.7178475630677703,
+     "variedad": 0.9853315962202269,
+     "acumulación": 0.9312493319519162,
+     "combinada": 0.9542848447315818,
+     "al azar": 0.47563518586039283
+    }
+   },
+   "solo_equipos_atacados": {
+    "equipos": 1,
+    "normales": 132,
+    "severidad": 0.7727309622695129,
+    "variedad": 0.9551941990557233,
+    "acumulación": 1.0,
+    "combinada": 0.955194199055723
+   },
+   "ventaja_sin_una_regla": {
+    "mínima": 0.18487324272532046,
+    "máxima": 0.2524949948428581,
+    "regla_de_la_mínima": "5304"
+   },
+   "red": {
+    "alertas": 24510,
+    "ataque": 17,
+    "ambiguas": 0,
+    "reglas": 19,
+    "grupos": 1409,
+    "auc": {
+     "severidad": {
+      "simple": 0.7640418270766437,
+      "ajustada": 0.39165607499677413
+     },
+     "variedad": {
+      "simple": 0.9973581887742236,
+      "ajustada": 0.96753677922014
+     },
+     "acumulación": {
+      "simple": 0.5281965315420252,
+      "ajustada": 0.5746160164434818
+     },
+     "combinada": {
+      "simple": 0.998801578362125,
+      "ajustada": 0.8738922362807481
+     }
+    },
+    "precision_media": {
+     "severidad": 0.2828983051162231,
+     "variedad": 0.8951296790582064,
+     "acumulación": 0.23999432681785526,
+     "combinada": 0.631433190498102,
+     "al azar": 0.21053509869793385
+    }
+   }
+  },
+  "wheeler": {
+   "equipo": {
+    "alertas": 466636,
+    "ataque": 419295,
+    "ambiguas": 0,
+    "reglas": 24,
+    "grupos": 11,
+    "auc": {
+     "severidad": {
+      "simple": 0.9959162334943207,
+      "ajustada": 0.5118916815284795
+     },
+     "variedad": {
+      "simple": 0.9999999535512736,
+      "ajustada": 0.9480541457440923
+     },
+     "acumulación": {
+      "simple": 0.9999890302667631,
+      "ajustada": 0.8114902930811912
+     },
+     "combinada": {
+      "simple": 0.9999986795362616,
+      "ajustada": 0.829664644300514
+     }
+    },
+    "precision_media": {
+     "severidad": 0.5459075814224347,
+     "variedad": 0.9586077565950806,
+     "acumulación": 0.8879323022875174,
+     "combinada": 0.8910582678696215,
+     "al azar": 0.5607693671419292
+    }
+   },
+   "solo_equipos_atacados": {
+    "equipos": 1,
+    "normales": 9,
+    "severidad": 0.6587301587299985,
+    "variedad": 0.9026455026455026,
+    "acumulación": 0.9026455026455027,
+    "combinada": 0.8620768789443488
+   },
+   "ventaja_sin_una_regla": {
+    "mínima": 0.38991827588651096,
+    "máxima": 0.4644147848763953,
+    "regla_de_la_mínima": "5551"
+   },
+   "red": {
+    "alertas": 68629,
+    "ataque": 36,
+    "ambiguas": 0,
+    "reglas": 14,
+    "grupos": 1447,
+    "auc": {
+     "severidad": {
+      "simple": 0.7871600114686144,
+      "ajustada": 0.4145980528761624
+     },
+     "variedad": {
+      "simple": 0.4047724338570343,
+      "ajustada": 0.7377984814526971
+     },
+     "acumulación": {
+      "simple": 0.5323745377322273,
+      "ajustada": 0.40847718302525443
+     },
+     "combinada": {
+      "simple": 0.6320012408133645,
+      "ajustada": 0.5283055994989581
+     }
+    },
+    "precision_media": {
+     "severidad": 0.46942794600432947,
+     "variedad": 0.7251637933716845,
+     "acumulación": 0.2739482375287419,
+     "combinada": 0.3164852270758838,
+     "al azar": 0.3116941245603355
+    }
+   }
+  },
+  "wilson": {
+   "equipo": {
+    "alertas": 495227,
+    "ataque": 426914,
+    "ambiguas": 0,
+    "reglas": 24,
+    "grupos": 10,
+    "auc": {
+     "severidad": {
+      "simple": 0.9968231859022816,
+      "ajustada": 0.6745730080898901
+     },
+     "variedad": {
+      "simple": 0.9999999414341958,
+      "ajustada": 0.9912594464098666
+     },
+     "acumulación": {
+      "simple": 0.999983436695624,
+      "ajustada": 0.907176767445391
+     },
+     "combinada": {
+      "simple": 0.9999988281352901,
+      "ajustada": 0.9330614394361372
+     }
+    },
+    "precision_media": {
+     "severidad": 0.5111119656047647,
+     "variedad": 0.9876605278514525,
+     "acumulación": 0.9187969218377894,
+     "combinada": 0.9337614411446713,
+     "al azar": 0.41378940375232537
+    }
+   },
+   "solo_equipos_atacados": {
+    "equipos": 1,
+    "normales": 172,
+    "severidad": 0.7878225784141579,
+    "variedad": 0.9601102923926215,
+    "acumulación": 0.9603727291173368,
+    "combinada": 0.9603727291173366
+   },
+   "ventaja_sin_una_regla": {
+    "mínima": 0.2682538951197241,
+    "máxima": 0.3441846168840824,
+    "regla_de_la_mínima": "9751"
+   },
+   "red": {
+    "alertas": 65038,
+    "ataque": 44,
+    "ambiguas": 0,
+    "reglas": 22,
+    "grupos": 1458,
+    "auc": {
+     "severidad": {
+      "simple": 0.8064125499696475,
+      "ajustada": 0.3916465796991459
+     },
+     "variedad": {
+      "simple": 0.9657428168194546,
+      "ajustada": 0.7996613315782726
+     },
+     "acumulación": {
+      "simple": 0.793447542010871,
+      "ajustada": 0.5908464256037311
+     },
+     "combinada": {
+      "simple": 0.970072412278616,
+      "ajustada": 0.7671205805436971
+     }
+    },
+    "precision_media": {
+     "severidad": 0.22482293410355472,
+     "variedad": 0.4657540452701404,
+     "acumulación": 0.22543396587655992,
+     "combinada": 0.4094529618880131,
+     "al azar": 0.19091475467402202
+    }
+   }
+  }
+ }
+}

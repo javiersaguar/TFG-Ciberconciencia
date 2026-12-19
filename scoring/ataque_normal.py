@@ -32,6 +32,7 @@ DECIDEN = ("fox", "harrison", "santos", "shaw", "wardbeck", "wheeler", "wilson")
 MEJORA_MINIMA, SIGNIFICACION = 0.05, 0.05
 # Severidad, acumulación y variedad, sin rareza ni aperiodicidad (apéndice D del artículo).
 PESOS_PUBLICADOS = (0.125, 0.35, 0.525)
+NORMAL = "-"  # etiqueta de evento de una alerta que no es del ataque
 MEDIA_HORA, MEDIO_MINUTO = 1800.0, 30.0
 MARGEN_REPRODUCCION, TOPE_SEVERIDAD = 0.02, 0.95
 # Tabla 4 del artículo: severidad, variedad en 1 h y acumulación en 1 min.
@@ -54,11 +55,11 @@ def leer(escenario, fuente, alertas=ALERTAS, etiquetas=ETIQUETAS):
     real, ambiguas = collections.defaultdict(list), 0
     with zipfile.ZipFile(etiquetas).open(f"alerts_csv/{escenario}_alerts.txt") as f:
         for r in csv.DictReader(io.TextIOWrapper(f, encoding="utf-8")):
-            clave, ataque = (r["name"], int(float(r["time"])), r["ip"]), r["event_label"] != "-"
-            real[clave].append(ataque)
+            clave, fase = (r["name"], int(float(r["time"])), r["ip"]), r["event_label"]
+            real[clave].append(fase)
     for valores in real.values():
-        valores.sort()
-    mixtas = {k for k, v in real.items() if v[0] != v[-1]}
+        valores.sort(key=lambda x: (x != NORMAL, x))
+    mixtas = {k for k, v in real.items() if (v[0] == NORMAL) != (v[-1] == NORMAL)}
     filas = []
     with zipfile.ZipFile(alertas).open(f"{escenario}_wazuh.json") as f:
         for linea in f:
@@ -81,9 +82,10 @@ def leer(escenario, fuente, alertas=ALERTAS, etiquetas=ETIQUETAS):
             ambiguas += clave in mixtas
             filas.append((t, grupo, tipo, nivel, pendientes.pop()))
     filas.sort(key=lambda x: x[0])
-    t, grupo, tipo, nivel, ataque = zip(*filas)
+    t, grupo, tipo, nivel, fase = zip(*filas)
+    fase = np.array(fase)
     return {"t": np.array(t), "grupo": np.array(grupo), "regla": np.array(tipo), "severidad": np.array(nivel),
-            "ataque": np.array(ataque), "ambiguas": int(ambiguas)}
+            "fase": fase, "ataque": fase != NORMAL, "ambiguas": int(ambiguas)}
 
 
 # ------------------------------------------------------------------ señales

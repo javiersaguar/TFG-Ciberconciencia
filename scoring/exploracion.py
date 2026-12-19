@@ -12,7 +12,7 @@ import re
 import numpy as np
 from scipy.stats import norm
 
-from scoring import evaluar, factors, score
+from scoring import ataque_normal, evaluar, factors, score
 
 NIVEL = {"informational": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
 # Media de la tabla 5 de Uetz et al. (arXiv:2609.02465): severidad, acumulación en 1 min y variedad en 1 h.
@@ -79,6 +79,20 @@ def potencia(reales, falsas, auc_base, auc_nuevo, correlacion=0.3, n=2000, semil
     return float(np.mean(np.array(d) > 1.96 * np.std(d)))
 
 
+def parte_silenciosa():
+    """AUC ajustado en los siete escenarios de AIT como si los escaneos no hubieran existido."""
+    filas = []
+    for nombre in ataque_normal.DECIDEN:
+        d = ataque_normal.leer(nombre, "equipo")
+        m = ~np.isin(d["fase"], ("dirb", "wpscan", "service_scan", "network_scan"))
+        t, grupo, regla, real = d["t"][m], d["grupo"][m], d["regla"][m], d["ataque"][m]
+        peso = ataque_normal.peso_por_regla(regla)
+        filas.append([ataque_normal.auc(p, real, peso) for p in (
+            d["severidad"][m], ataque_normal.variedad(t, grupo, regla), ataque_normal.acumulacion(t, grupo))])
+        print(f"   {nombre:9s} {real.sum():3d} alertas de ataque  " + "  ".join(f"{x:.2f}" for x in filas[-1]), flush=True)
+    print("   media                           " + "  ".join(f"{x:.2f}" for x in np.mean(filas, axis=0)))
+
+
 def familia(dataset, titulo):
     texto = f"{dataset} {titulo}".lower()
     claves = ("lsass_campaign", "comiset", "empire", "covenant", "purplesharp", "rubeus", "apt29", "herpaderping",
@@ -130,6 +144,13 @@ def main():
     fila("media geométrica en vez de aritmética", np.round(np.sqrt(valores.prod(1)), 9))
     medias = np.array([np.mean([v[u] for u in evidencia[i] if u in v], axis=0) for i in ids])
     fila("severidad, acumulación y variedad publicadas", combinar(severidad - 1, medias[:, 0], medias[:, 1]))
+    factor = 1 - 0.5 ** medias[:, 1]
+    fila("pesos iguales, con la variedad como tercer factor", np.round(np.c_[valores, factor].mean(1), 9))
+    benigno = {d for d, o in ch.query("SELECT dataset_id, origen FROM tfg.verdad_datasets").result_rows if o == "fa_benigno"}
+    normal = [v[a[0]][1] for a in alertas if a[1] in benigno]
+    print(f"   variedad media: {np.median(medias[:, 1]):.1f} en la campaña mediana (factor {np.median(factor):.2f}) y "
+          f"{np.median(normal):.1f} en la alerta normal mediana de COMISET")
+    print(f"   campañas por encima de las {len(normal)} alertas normales de COMISET: {(medias[:, 1] > max(normal)).sum()} de {len(ids)}")
     fila("nº de reglas distintas en la evidencia", [len(r) for r in reglas])
     for nombre, grupos in (("captura", captura), ("familia de herramienta", [familia(d, titulo.get(d, "")) for d in captura]),
                            ("mes de la captura", [re.sub(r"SDWIN-(\d{4}).*", r"\1", d) for d in captura])):
@@ -148,6 +169,9 @@ def main():
     for nombre, p in (("severidad de la regla", n), ("variedad en 1 h", variedad), ("acumulación en 1 min", acumulacion),
                       ("las tres con los pesos publicados", combinar(n, acumulacion, variedad))):
         print(f"   {nombre:36s} AUC {evaluar.auc(p, ataque):.3f}")
+
+    print("\n4) Siete escenarios de AIT sin los escaneos: severidad, variedad y acumulación (AUC ajustado)")
+    parte_silenciosa()
 
 
 if __name__ == "__main__":

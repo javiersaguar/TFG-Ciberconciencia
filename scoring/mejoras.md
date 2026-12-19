@@ -75,7 +75,7 @@ en el tiempo.
 | **C** | **Arreglar las cinco reglas** en los patrones (v3) | Ataca la causa y sube la precisión de F3 | Se ajusta con datos ya vistos: hacen falta capturas nuevas, como [Splunk Attack Data](https://github.com/splunk/attack_data) (Apache-2.0) |
 | **D** | **Gravedad de referencia:** dos personas ordenan los incidentes reales sin ver la puntuación | Mide la otra mitad de priorizar y los factores de contexto | Solo hay 10 con todos los factores. Necesita a otra persona |
 
-**Recomendación: A y después B.** C, si sobra tiempo antes de los exámenes. D, si la tutora u otra persona puede ordenar.
+**Recomendación inicial: A y después B.** Tras medir A, cambia: ver las opciones del paso 4. C, si sobra tiempo antes de los exámenes. D, si la tutora u otra persona puede ordenar.
 
 Descartado: aprender los pesos (ML-4) y la fiabilidad por regla.
 
@@ -86,10 +86,24 @@ Cada paso termina con un resultado que revisa Javier. No se empieza el siguiente
 1. **Protocolo de A:** ✅ `scoring/protocolo-ataque-normal.md`, aprobado el 19-12-2026.
 2. **Comprobar las etiquetas y el código** en el escenario que usó el artículo: ✅ 19-12-2026. Se reproducen sus seis
    cifras y la severidad deja margen (0,64 con el AUC ajustado).
-3. **Medir** severidad, variedad, acumulación y combinación en los siete escenarios no vistos.
-4. **Decidir** si se adoptan como factores.
-5. **Puntuación v2**, carga y API, solo si el paso 4 dice que sí.
+3. **Medir** en los siete escenarios nuevos: ✅ 19-12-2026. La variedad gana a la severidad en los siete (0,92 frente a 0,61
+   de AUC ajustado). Resultado y fallos en el protocolo.
+4. **Decidir dónde se usa.** Pendiente de Javier, con las opciones de abajo.
+5. **Hacerlo**, según lo que se decida.
 6. **Memoria**, con lo que haya salido.
+
+### Opciones del paso 4
+
+| | Qué | A favor | En contra |
+|---|---|---|---|
+| **1** | **Ordenar las alertas por variedad** y dejar la puntuación de campañas como está | Es exactamente lo que se ha medido | Hay que calcularla para cada alerta y mostrarla. No cambia el AUC de campañas |
+| **2** | Añadirla como factor de las campañas, como preveía la opción B | Una sola puntuación | Casi todas las campañas tienen el máximo: no ordena, y el AUC baja de 0,68 a 0,65 |
+| **3** | No usarla y contar el resultado en la memoria | Sin trabajo en el código | Se desaprovecha la mejora |
+
+**Recomendación: la 1, solo con la variedad.** La acumulación cumple el criterio, pero fuera de los escaneos no distingue, y
+juntar las señales no mejora a la variedad sola.
+
+La severidad se mantiene visible junto a la variedad, porque es la que detecta la exfiltración lenta.
 
 ## Pendiente de decidir aparte: NASHUA
 
