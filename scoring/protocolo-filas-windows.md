@@ -2,7 +2,8 @@
 
 Fecha: 20-12-2026. Es el paso 5a de `scoring/mejoras.md`. Se escribe **antes de descargar los datos**.
 
-**Estado:** pendiente del visto bueno de Javier.
+**Estado:** aprobado por Javier el 20-12-2026. El criterio está en código en `scoring/filas_windows.py`, subido antes de
+descargar los datos.
 
 ## Pregunta
 

@@ -13,6 +13,7 @@ import numpy as np
 from scipy.stats import norm, rankdata
 
 from scoring import ataque_normal, evaluar, factors, score
+from scoring.filas_windows import episodios
 
 NIVEL = {"informational": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
 # Media de la tabla 5 de Uetz et al. (arXiv:2609.02465): severidad, acumulación en 1 min y variedad en 1 h.
@@ -95,11 +96,7 @@ def parte_silenciosa():
 
 def agrupar(t, grupo, regla, severidad, ataque, hueco=3600.0):
     """Una fila por episodio: misma regla y mismo equipo, sin huecos de más de una hora. Cada fila toma el máximo."""
-    orden = np.lexsort((t, regla, grupo))
-    tt, gg, rr = t[orden], grupo[orden], regla[orden]
-    nuevo = np.r_[True, (gg[1:] != gg[:-1]) | (rr[1:] != rr[:-1]) | (np.diff(tt) > hueco)]
-    k = np.empty(len(t), int)
-    k[orden] = np.cumsum(nuevo) - 1
+    k = episodios(t, grupo, regla, hueco)
     filas = k.max() + 1
     variedad, peor, real = np.zeros(filas), np.zeros(filas), np.zeros(filas, bool)
     np.maximum.at(variedad, k, ataque_normal.variedad(t, grupo, regla))
