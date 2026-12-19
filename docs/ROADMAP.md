@@ -549,10 +549,12 @@ solo tiene el corpus de F3 y FA; en los atómicos P2 no se puede medir así.
 
 ### F3.4 — Validación
 
-- [x] **P1 contra los 7 LSASS_campaign → 7 de 7 (31-07-2026), en la versión batch.**
-  Prueba de generalización superada. Clave: el ancla es la familia `T1003.*`; con la
-  subtécnica `T1003.001` habrían sido 6 de 7 (falla Mimikatz `logonpasswords`, porque
-  Meterpreter lo ejecuta dentro de su propio proceso y no hay acceso externo a `lsass.exe`).
+- [x] **P1 contra los 7 LSASS_campaign → 6 de 7.** *(Corregido el 19-12-2026; se publicó como 7 de 7 el 31-07.)*
+  En `LSASS_campaign_01` P1 abre campaña, pero su única evidencia son dos `reg export` de `gatherNetworkInfo.vbs`
+  (configuración de red), no el volcado con Mimikatz. En las otras seis, la evidencia es del volcado.
+  El ancla sigue siendo la familia `T1003.*`, por otra razón: 5 campañas verdaderas de P1 v2 (copias de SAM, LSA y
+  NTDS.dit) no tienen ninguna alerta `T1003.001`. Mimikatz `logonpasswords` no se ve porque Meterpreter lo ejecuta
+  dentro de su propio proceso y no hay acceso externo a `lsass.exe`.
   **Revalidado en streaming el 26-10-2026** (`infra/flink/jobs/st_0*.sql`): P1 da las mismas 11 campañas (52
   transiciones) y P2 su campaña de 17 aristas, idénticas a batch. Requisito descubierto: el flujo de entrada tiene que
   llegar **en orden de tiempo de evento**, o la marca de agua descarta la evidencia.
@@ -609,7 +611,7 @@ solo tiene el corpus de F3 y FA; en los atómicos P2 no se puede medir así.
   | P2     |      1,00 |          0,17 |                   0    |
   | P3     |      0,46 |          0,75 |                   0,08 |
 
-  - Por campaña, la precisión es de **0,69** (17 falsas de 55) y las de ruido benigno son 7 de 55.
+  - Por campaña, la precisión es de **0,67** (18 falsas de 55; 0,69 y 17 antes de la corrección del 19-12-2026) y las de ruido benigno son 7 de 55.
   - **P2** se pierde 24 capturas. En 18 de ellas las alertas caen en un solo equipo, y P2 necesita ver origen y
     destino: es un límite del conjunto de evaluación.
   - ⚠️ **Límite:** esto mide sobre todo confusión entre patrones sobre actividad maliciosa, no falsas alarmas sobre
@@ -619,10 +621,10 @@ solo tiene el corpus de F3 y FA; en los atómicos P2 no se puede medir así.
 
 ### ✅ DoD — cumplido
 1. ✅ ≥3 patrones disparando sobre datasets reales: P1, P2 y P3 en Flink, en batch y en streaming.
-2. ✅ P1 detecta las 7 variantes de LSASS_campaign.
+2. 🟡 P1 detecta 6 de las 7 variantes de LSASS_campaign (corregido el 19-12-2026).
 3. ✅ ≥1 campaña multi-etapa detectada en apt29: P2 SCRANTON → NASHUA y P3 en SCRANTON.
 4. ✅ Ratio de reducción de alertas medido: 0,859 sobre la evidencia y 0,122 global.
-5. ✅ Falsos positivos cuantificados: 22 candidatas revisadas a mano y precisión de 0,69 por campaña.
+5. ✅ Falsos positivos cuantificados: 22 candidatas revisadas a mano y precisión de 0,67 por campaña.
 
 ---
 
@@ -1473,6 +1475,8 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 > pesos, pero **no se demuestra que ordene mejor que la severidad** (AUC 0,68 frente a 0,58; el intervalo de la
 > diferencia incluye el cero).
 >
+> **Mejora propuesta, sin decidir:** `scoring/mejoras.md`.
+>
 > **Entra en el MVP:** F6.1 y la API mínima de F6.3. **Extra:** ML-4 (F6.2) y el resto de la API.
 
 Lo que cambió al mirar los datos (69 campañas v2):
@@ -1536,13 +1540,16 @@ Lo que cambió al mirar los datos (69 campañas v2):
 
 **Estimación:** 2–3 semanas · **Prerrequisitos:** F3 mínimo, idealmente F5–F6
 
+> **Forma de trabajo desde F7 (decidida por Javier el 19-12-2026): paso a paso.** Cada paso se propone, Javier lo
+> aprueba, se hace y se revisa antes de empezar el siguiente. Ningún agente hace una fase entera de una vez.
+>
 > **MVP (05-02-2027):** el protocolo, escrito antes de medir; consolidar en un solo sitio lo ya medido (F3, v2, ML-1,
 > ML-2, ML-3 y el razonador); lo que falta de priorización; rendimiento por etapa con la carga actual; y las líneas
 > base B1–B4. Todo con `eval/run_evaluation.py`.
 > **Extra:** cargas ×10 y ×100, Log4Shell, GoldenSAML, B5 (Wazuh) y ML-4.
 >
-> **Cuidado con el tamaño de la muestra.** Con 55 campañas, la precisión de 0,69 tiene un intervalo del 95 % de
-> 0,56 a 0,80. Toda proporción se informa con su intervalo.
+> **Cuidado con el tamaño de la muestra.** Con 55 campañas, la precisión de 0,67 tiene un intervalo del 95 % de
+> 0,54 a 0,78. Toda proporción se informa con su intervalo.
 
 - [ ] **1.** Escribir `docs/evaluation-protocol.md` **antes** de ejecutar experimentos.
 - [ ] **2.** Consolidar la verdad conocida (metadatos YAML de los datasets).
@@ -1973,7 +1980,7 @@ ninguna antes del 05-02-2027, y no hacerlas no deja nada a medias. Si no se hace
 **Idea.** Un modelo de decisión rápido (Jev) valora las alertas y campañas dudosas, y un agente con un LLM abierto
 (GPT-OSS-20B) investiga las que sigan sin estar claras consultando eventos, CTI y el grafo.
 
-**Qué puntos débiles ataca:** 17 de las 55 campañas del cierre de F3 son falsas, y hay alertas sin técnica ATT&CK que
+**Qué puntos débiles ataca:** 18 de las 55 campañas del cierre de F3 son falsas, y hay alertas sin técnica ATT&CK que
 ningún patrón recoge.
 
 Condiciones fijadas antes de empezar:

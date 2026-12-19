@@ -154,6 +154,11 @@ apoya dejarlos iguales.
 - **`asset_criticality` sí separa** las campañas del controlador de dominio de las de los puestos.
 - Ninguno de los tres se puede validar con estas etiquetas: las 10 campañas con grafo son reales.
 
+### Por qué el resultado es flojo
+
+10 de las 15 falsas son ataques reales leídos con el patrón equivocado: la prueba mide la confusión entre patrones, no si
+el ataque queda por encima de la actividad normal. El diagnóstico y las opciones están en `scoring/mejoras.md`.
+
 ## Contrato de salida
 
 Lo que devuelve `scoring/score.py`, se guarda en `tfg.incidents` y sirve la API:
