@@ -1468,9 +1468,10 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 
 **Estimación:** 2–3 semanas · **Prerrequisitos:** F3, F5
 
-> **Preparada el 19-12-2026.** El diseño, los datos medidos y las cinco decisiones por cerrar están en
-> `scoring/model.md`; `python -m scoring.comprobar` dice si está todo lo necesario. Donde difieran, manda
-> `scoring/model.md`.
+> ✅ **Núcleo cerrado el 19-12-2026.** Diseño, decisiones D1–D5, protocolo y resultados en `scoring/model.md`, que manda
+> si algo difiere. Resumen: la puntuación desempata (26 valores frente a los 4 de la severidad) y es estable ante los
+> pesos, pero **no se demuestra que ordene mejor que la severidad** (AUC 0,68 frente a 0,58; el intervalo de la
+> diferencia incluye el cero).
 >
 > **Entra en el MVP:** F6.1 y la API mínima de F6.3. **Extra:** ML-4 (F6.2) y el resto de la API.
 
@@ -1482,7 +1483,7 @@ Lo que cambió al mirar los datos (69 campañas v2):
 
 ### F6.1 — Modelo de puntuación
 
-- [ ] **Fórmula** con factores independientes normalizados a [0,1]:
+- [x] **Fórmula** con factores independientes normalizados a [0,1] (en el MVP, cinco; `scoring/model.md`):
   ```
   score = w1·confianza_detección    (nivel Sigma, etapas de la campaña)
         + w2·severidad_táctica      (posición en la kill chain)
@@ -1492,8 +1493,8 @@ Lo que cambió al mirar los datos (69 campañas v2):
         + w6·explotabilidad         (EPSS/CVSS)
         + w7·anomalía 🧠            (puntuación del detector de F2)
   ```
-- [ ] Implementar `scoring/score.py` devolviendo **siempre** la descomposición y una narrativa legible.
-- [ ] **Análisis de sensibilidad:** variar pesos ±30 % y medir estabilidad del top-10.
+- [x] Implementar `scoring/score.py` devolviendo **siempre** la descomposición y una narrativa legible.
+- [x] **Análisis de sensibilidad:** variar pesos ±30 % y medir estabilidad del top-10. *Tau-b mínima de 0,84; el top-10 conserva al menos 8 de 10.*
 
 ### F6.2 🧠 — ML-4: aprender los pesos 🟢 *(extra tras el MVP)*
 
@@ -1520,13 +1521,14 @@ Lo que cambió al mirar los datos (69 campañas v2):
   `/graph/subgraph`, `/attack/coverage`, `/stats/overview`, `WS /ws/alerts`.
   ↪️ **MVP:** `/api/incidents`, `/api/incidents/{id}`, `/api/incidents/{id}/path`, `/api/stats/overview` y
   `/api/health`. El resto, extra.
-- [ ] Modelos Pydantic → OpenAPI automático. Tests con pytest + httpx.
+  ✅ Hechos los cinco del MVP (19-12-2026).
+- [x] Modelos Pydantic → OpenAPI automático. Tests con pytest + httpx.
 
 ### ✅ DoD
-1. Todo incidente con puntuación, descomposición y narrativa.
-2. Análisis de sensibilidad hecho.
-3. Pesos iguales frente a ordenar por severidad (B3). *(Extra: pesos aprendidos.)*
-4. API funcionando, documentada y con tests.
+1. ✅ Todo incidente con puntuación, descomposición y narrativa (69 de 69).
+2. ✅ Análisis de sensibilidad hecho.
+3. ✅ Pesos iguales frente a ordenar por severidad (B3). *(Extra: pesos aprendidos.)*
+4. ✅ API funcionando, documentada y con tests.
 
 ---
 
@@ -2112,9 +2114,9 @@ día, todo lo demás es mejora voluntaria.
 
 | Fechas | Qué | Terminado cuando |
 |---|---|---|
-| 19–23 dic | **F6:** decisiones, factores y puntuación | Las 69 campañas tienen puntuación desglosada y los tests pasan |
+| 19–23 dic | ✅ **F6:** decisiones, factores y puntuación (hecho el 19) | Las 69 campañas tienen puntuación desglosada y los tests pasan |
 | 24–25 dic | Descanso | |
-| 26–30 dic | **F6:** sensibilidad y API · **F8:** fuente de datos e incidentes | El portal muestra la prioridad real desde la API |
+| 26–30 dic | ✅ **F6:** sensibilidad y API (hecho el 19) · **F8:** fuente de datos e incidentes | El portal muestra la prioridad real desde la API |
 | 31 dic–1 ene | Descanso | |
 | 2–7 ene | **F7:** protocolo y evaluación · **F8:** detalle, situación y evaluación | Un comando genera métricas y figuras |
 | 8–31 ene | **Exámenes.** Solo memoria, en ratos sueltos: priorización, plataforma y resultados | Borrador de las tres partes |

@@ -65,7 +65,7 @@ Todo alineado con **MITRE ATT&CK** y con inteligencia de amenazas en formato **S
 | **F3** | Pilar A: detección multi-etapa (CEP en Flink) | ✅ Cerrada el 06-11-2026 |
 | **F4** | Plano CTI: ATT&CK en el grafo, OpenCTI frente a carga directa y extracción de TTPs (ML-2) | 🔵 **En curso** |
 | **F5** | Pilar B: grafo de ataque y razonamiento Datalog | ⏳ Pendiente |
-| **F6** | Pilar C: priorización explicable y API | ⏳ Pendiente |
+| **F6** | Pilar C: priorización explicable y API | ✅ Núcleo cerrado (ML-4, extra) |
 | **F7** | Evaluación cuantitativa | ⏳ Pendiente |
 | **F8** | Frontend | 🔵 Base adelantada con datos simulados |
 | **F9** | Despliegue, memoria y defensa | ⏳ Pendiente |
@@ -117,6 +117,7 @@ Plan detallado en [`docs/ROADMAP.md`](docs/ROADMAP.md) · La memoria y el regist
 ├── cti/            Cargador STIX, normalización ATT&CK, feeds, comparativa OpenCTI y ML-2 (extract/)
 ├── graph/          Modelo Neo4j, reglas Datalog, analítica de grafos
 ├── scoring/        Priorización explicable de incidentes
+├── api/            API de solo lectura (FastAPI)
 ├── eval/           Protocolo de evaluación, métricas y resultados
 ├── emulation/      Escenarios de emulación de adversario
 ├── ml/             Anomalías (ML-1) y requisitos del entorno de ML-2

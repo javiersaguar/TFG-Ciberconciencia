@@ -101,6 +101,59 @@ mide así:
 - **10 campañas con grafo, todos los factores:** tau-b de Kendall y cambio del primer puesto, por
   escenario, con cada peso a 0,7, 1 y 1,3 veces su valor en todas las combinaciones (243).
 
+## Resultados (19-12-2026)
+
+Salen de `python -m scoring.evaluar`, que los deja en `scoring/resultados.json`.
+
+### ¿Quedan las campañas reales por encima de las falsas?
+
+69 campañas (54 reales y 15 falsas), con los dos factores que tienen todas:
+
+| Orden | AUC [IC 95 %] | Diferencia con B3 [IC 95 %] | P@10 | P@20 | Valores distintos |
+|---|---|---|---:|---:|---:|
+| B3: severidad | 0,58 [0,48–0,70] | — | 0,91 | 0,84 | 4 |
+| Solo confianza | 0,65 [0,53–0,78] | +0,07 [−0,12, 0,26] | 0,90 | 0,90 | 11 |
+| Solo avance táctico | 0,62 [0,47–0,76] | +0,04 [−0,17, 0,23] | 0,83 | 0,86 | 7 |
+| **Pesos iguales** | **0,68 [0,55–0,83]** | **+0,10 [−0,10, 0,31]** | 0,80 | 0,85 | 26 |
+
+Al azar, el AUC es 0,5 y la precisión, 0,78. El MRR es 1 en los cuatro: no distingue nada, como se esperaba.
+
+Lectura:
+
+- **No se demuestra que mejore a la severidad.** El AUC es mayor, pero el intervalo de la diferencia incluye el cero.
+- **En los 10 primeros puestos es peor que B3** (0,80 frente a 0,91). Las dos falsas que se cuelan son las campañas P3 de
+  Empire con PsExec y SMBExec: ataques reales con el patrón equivocado, con confianza alta y táctica avanzada.
+- **Lo que sí mejora es el desempate:** 26 valores distintos frente a 4. Con la severidad, 57 campañas empatan.
+- **Funciona en P1 y no en P3.** AUC de 0,85 en P1 y de 0,47 en P3, peor que al azar: las P3 falsas son movimientos
+  laterales, y esa táctica puntúa más que la escalada. P2 no tiene falsas. Son pocas: 8 falsas en P1 y 7 en P3.
+- Con las 3 dudosas cambiadas de lado, el AUC baja a 0,62 (B3, 0,50).
+
+### Sensibilidad a los pesos (±30 %)
+
+| Conjunto | Campañas | Tau-b mínima | Tau-b mediana | Cambia el primero |
+|---|---:|---:|---:|---|
+| Factores comunes | 69 | 0,84 | 0,95 | en 1 de 7 combinaciones |
+| APT29 día 1, todos los factores | 4 | 1 | 1 | nunca (241 combinaciones) |
+| APT29 día 2, todos los factores | 6 | 0,87 | 1 | nunca (241 combinaciones) |
+
+El top-10 de las 69 conserva al menos 8 de sus 10 campañas. **El orden depende poco de los pesos exactos**, lo que
+apoya dejarlos iguales.
+
+### Caso de estudio: APT29
+
+- **Día 2:** los dos primeros puestos son el robo de credenciales en el controlador de dominio (0,90) y el salto lateral
+  que lleva hasta él (0,89). Son las dos campañas que tocan el activo más crítico.
+- **Día 1:** el primero es el salto de SCRANTON a NASHUA (0,71). El día 2 puntúa más porque allí la ruta al dominio está
+  confirmada entera, y en el día 1 faltan dos pasos.
+- **Por severidad no se verían:** 9 de las 10 campañas son «alta», y el robo en el controlador empata con 56 más.
+
+### Qué aporta cada factor de contexto
+
+- **`exploitability` no ordena nada:** va de 0,9939 a 0,9981. Suma lo mismo a todas las campañas.
+- **`path_proximity` separa los dos ataques,** no las campañas de cada uno.
+- **`asset_criticality` sí separa** las campañas del controlador de dominio de las de los puestos.
+- Ninguno de los tres se puede validar con estas etiquetas: las 10 campañas con grafo son reales.
+
 ## Contrato de salida
 
 Lo que devuelve `scoring/score.py`, se guarda en `tfg.incidents` y sirve la API:
@@ -116,12 +169,16 @@ Lo que devuelve `scoring/score.py`, se guarda en `tfg.incidents` y sirve la API:
      "origin": "sintetico", "evidence": "Directorio activo del dominio en NEWYORK"}
   ],
   "missing": ["cti_match", "anomaly"],
+  "missing_reasons": {"anomaly": "el detector de anomalías no publica sus puntuaciones"},
+  "rank": 1,
   "narrative": "Frase construida con plantillas a partir de los factores",
   "weights_version": "v1"
 }
 ```
 
-Reglas que los tests tienen que comprobar:
+`rank` es el puesto entre los incidentes con la misma cobertura; los empates lo comparten.
+
+Reglas que comprueban los tests:
 
 1. La suma de `contribution` es exactamente `score`.
 2. Un factor ausente va en `missing`, nunca como 0.
@@ -134,19 +191,22 @@ Reglas que los tests tienen que comprobar:
 | Paso | Qué | Hecho cuando |
 |---|---|---|
 | 1 | Cerrar D1–D5 | ✅ Anotadas aquí y en `BITACORA.md` §2 |
-| 2 | `scoring/factors.py`: factores puros a partir de la campaña y el grafo | Tests con las 10 de APT29 |
-| 3 | `scoring/score.py`: puntuación, cobertura y narrativa | Las 5 reglas en verde |
-| 4 | Tabla `tfg.incidents` y carga de las 69 | Repetir la carga no duplica |
-| 5 | Sensibilidad y comparación con B3 | Tabla para la memoria |
-| 6 | `api/`: `/api/incidents`, `/api/incidents/{id}`, `/api/incidents/{id}/path`, `/api/stats/overview` y `/api/health` | Tests y OpenAPI |
+| 2 | `scoring/factors.py`: factores puros a partir de la campaña y el grafo | ✅ Tests con las 10 de APT29 |
+| 3 | `scoring/score.py`: puntuación, cobertura y narrativa | ✅ Las 5 reglas en verde |
+| 4 | Tabla `tfg.incidents` y carga de las 69 | ✅ Repetir la carga no duplica |
+| 5 | Sensibilidad y comparación con B3 | ✅ Tablas de «Resultados» |
+| 6 | `api/`: `/api/incidents`, `/api/incidents/{id}`, `/api/incidents/{id}/path`, `/api/stats/overview` y `/api/health` | ✅ Tests y OpenAPI |
 
 El topic `enr.incidents`, el WebSocket, `/graph/subgraph` y `/attack/coverage` quedan como extra tras el MVP.
 
-## Antes de empezar
+## Uso
 
 ```bash
 ./scripts/up.sh graph                                            # Neo4j
 docker compose -f infra/docker-compose.yml --profile store up -d clickhouse
-.venv/bin/pip install pytest httpx                               # faltan en .venv
 .venv/bin/python -m scoring.comprobar                            # solo lee: dice si está todo
+.venv/bin/python -m scoring.cargar                               # puntúa y rellena tfg.incidents
+.venv/bin/python -m scoring.evaluar                              # escribe scoring/resultados.json
+.venv/bin/python -m uvicorn api.main:app --port 8000             # documentación en /api/docs
+.venv/bin/python -m pytest scoring api
 ```
