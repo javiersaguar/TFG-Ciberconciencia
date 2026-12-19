@@ -118,16 +118,17 @@ de las consultas, que es el patrón P4, fuera del MVP.
 **Datos de Windows.** Los autores del artículo publican tres conjuntos de alertas de Sigma con etiqueta en cada una, 3,3 MB
 en total, en [su repositorio](https://github.com/962012d09b/cats):
 
-- **DEDALE:** 27 días, 1.819 alertas y 51 de ataque, sin técnicas ruidosas. Incluye robo de credenciales y movimiento
-  lateral, como P1 y P3. La [licencia](https://dedale.inria.fr/download.html) permite usarlo y redistribuirlo citándolo.
+- **DEDALE:** 27 días, 1.819 alertas y 51 de ataque, sin técnicas ruidosas. Incluye movimiento lateral entre equipos
+  Windows, como P2. La [licencia](https://dedale.inria.fr/download.html) permite usarlo y redistribuirlo citándolo.
 - **SOCBED** (172 alertas) y **APT29, escenario 2** (13.861). Se usarían solo en local: el repositorio no declara licencia.
 
 Las cifras por alerta ya están publicadas; las filas agrupadas, no. Esa sería la parte nueva.
 
 ### Pasos
 
-- **5a.** Protocolo para Windows y las filas agrupadas, antes de medir. Solo un documento.
-- **5b.** Descargar los tres conjuntos y medir.
+- **5a.** Protocolo para Windows y las filas agrupadas, antes de medir: escrito el 20-12-2026 en
+  `scoring/protocolo-filas-windows.md`, **pendiente del visto bueno de Javier**.
+- **5b.** Descargar los tres conjuntos y medir. Solo decide DEDALE: los otros dos son demasiado cortos.
 - **5c.** Si se confirma: las filas en la base de datos y en la API, junto a los incidentes.
 - **5d.** La lista en el portal, dentro de F8.
 
