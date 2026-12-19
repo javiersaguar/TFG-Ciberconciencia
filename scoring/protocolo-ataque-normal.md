@@ -51,7 +51,8 @@ otros siete, no queda margen que medir. Por eso hay una parada antes de abrirlos
 - Una alerta normal que salta durante el ataque contaría como ataque, justo cuando la variedad es más alta. Inflaría
   el resultado.
 
-Si falta la etiqueta por evento en algún escenario, ese escenario no decide.
+Si falta la etiqueta por evento en un escenario, ese escenario no decide y la variedad tiene que ganar en los otros seis.
+Si falta en más de uno, AIT no puede responder: con cinco parejas la prueba nunca baja de 0,05.
 
 ## Señales
 
