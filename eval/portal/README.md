@@ -2,7 +2,7 @@
 
 Datos **medidos** que el portal necesita y que no estaban en ningún fichero del repositorio. Salen de ClickHouse
 (corpus reproducible de F3, tras la recarga del 11-09 y la detección del 14-09) y del catálogo oficial de MITRE
-ATT&CK. Se generaron el **21-10-2026**. El portal no los lee directamente: `frontend/scripts/sincronizar-datos.mjs`
+ATT&CK. Se generaron el **21-10-2026**, salvo la lista de alertas (20-12-2026). El portal no los lee directamente: `frontend/scripts/sincronizar-datos.mjs`
 los copia a `frontend/src/api/datos/` con su huella.
 
 Comprobación previa: `tfg.events FINAL` = **530.401** filas y `tfg.alerts FINAL` = **1.184**, las cifras documentadas.
@@ -15,6 +15,8 @@ Comprobación previa: `tfg.events FINAL` = **530.401** filas y `tfg.alerts FINAL
 | `p2-campanas.jsonl` | 1 | Vista `tfg.p2_campanas` (oráculo de P2) | SCRANTON → NASHUA, 17 aristas, 516 s, confianza 1,0 |
 | `tecnicas-observadas.jsonl` | 47 | Técnicas ATT&CK con al menos una alerta en el corpus **actual** (alertas, reglas y datasets por técnica) | Sustituye a la capa observada de `eval/attack-coverage/` (28-07, solo apt29 + atómico: 34 técnicas) |
 | `attack-catalogo-v19.json` | 15 + 697 | Extracto de ATT&CK Enterprise **v19**: tácticas en orden de matriz y técnicas no revocadas ni obsoletas (nombre, tácticas, subtécnica, padre) | Contiene las 300 técnicas potenciales y las 47 observadas. Origen y SHA-256 dentro del fichero |
+| `filas-alertas.jsonl` | 1.040 | La lista de alertas agrupadas, tal como la da `GET /api/alerts` (20-12-2026). El portal la enseña si la API no está | Suman 6.927 alertas. Los dos órdenes coinciden con la API |
+| `capturas-alertas.json` | 128 | Las capturas con alertas, como `GET /api/alerts/datasets` | Sus filas y alertas cuadran con el fichero anterior |
 
 Hallazgos al generarlas:
 
@@ -54,6 +56,9 @@ $CH "SELECT t AS technique_id, count() AS alertas, uniqExact(rule_id) AS reglas,
      FROM (SELECT arrayJoin(technique_ids) AS t, rule_id, dataset_id FROM tfg.alerts FINAL)
      GROUP BY t ORDER BY alertas DESC FORMAT JSONEachRow" > eval/portal/tecnicas-observadas.jsonl
 ```
+
+La lista de alertas se exporta con el código de la API: `.venv/bin/python -m api.exportar_portal`. Hay que repetirlo tras
+volver a ejecutar `scoring.cargar_alertas`.
 
 El catálogo se extrajo de
 `https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-19.0.json`

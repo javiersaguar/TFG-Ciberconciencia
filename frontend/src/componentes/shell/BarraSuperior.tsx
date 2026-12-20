@@ -12,6 +12,9 @@ import { cn } from '@/lib/utils'
 import { AvisoSimulado } from './AvisoSimulado'
 import { seccionDe, TITULO_GRUPO } from './navegacion'
 
+/** Las páginas que no enseñan el escenario común dicen cuál enseñan. */
+const DATOS_DE: Record<string, string> = { '/mapa': 'Helios · demo geográfica', '/alertas': 'Alertas medidas, por captura' }
+
 export function BarraSuperior({ alBuscar }: { alBuscar: () => void }) {
   const { pathname } = useLocation()
   const seccion = seccionDe(pathname)
@@ -25,9 +28,10 @@ export function BarraSuperior({ alBuscar }: { alBuscar: () => void }) {
       </nav>
       <span className="ml-auto hidden items-center gap-1.5 whitespace-nowrap text-texto-suave @3xl/barra:flex" title="Datos que enseña el portal">
         <Database className="size-3.5" aria-hidden />
-        {pathname === '/mapa' ? 'Helios · demo geográfica' : 'APT29 day1 · corpus F3'}
+        {DATOS_DE[pathname] ?? 'APT29 day1 · corpus F3'}
       </span>
-      <AvisoSimulado className="@max-3xl/barra:ml-auto" />
+      {/* Alertas lee la API y dice ella misma de dónde salen sus filas. */}
+      {pathname !== '/alertas' && <AvisoSimulado className="@max-3xl/barra:ml-auto" />}
       <BotonCopiloto mac={mac} />
       <button
         type="button"

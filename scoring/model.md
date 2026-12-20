@@ -203,7 +203,8 @@ Las alertas de la misma regla en el mismo equipo, sin huecos de más de una hora
 `tfg.alert_rows` y las sirve `GET /api/alerts`.
 
 - **Orden:** `order=variety` (por defecto) u `order=severity`. Cada uno desempata con el otro.
-- **Filtros:** `dataset`, `level` e `incident`, con `limit` y `offset`.
+- **Filtros:** `dataset`, `level` e `incident`, con `limit` y `offset`. `GET /api/alerts/datasets` da las capturas.
+- **En el portal:** sección Alertas, que se abre por captura.
 - **Cada fila explica su puesto:** `variety` es el valor y `nearby_rules`, las cinco reglas más cercanas que lo explican.
   `nearby_total` dice cuántas hay en total.
 - **Qué está validado:** la variedad ordena mejor que la severidad alerta a alerta en Linux (`protocolo-ataque-normal.md`).

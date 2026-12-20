@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Portal web de la plataforma de conciencia cibersituacional (TFG, F8). Base sin backend: datos simulados.",
+  "description": "Portal web de la plataforma de conciencia cibersituacional (TFG, F8). Alertas lee la API; el resto, datos documentados o simulados.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

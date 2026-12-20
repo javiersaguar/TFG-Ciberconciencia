@@ -41,6 +41,8 @@ const FICHEROS = [
   ['eval/portal/p2-campanas.jsonl', 'p2-campanas.jsonl'],
   ['eval/portal/tecnicas-observadas.jsonl', 'tecnicas-observadas.jsonl'],
   ['eval/portal/attack-catalogo-v19.json', 'attack-catalogo-v19.json'],
+  ['eval/portal/filas-alertas.jsonl', 'filas-alertas.jsonl'],
+  ['eval/portal/capturas-alertas.json', 'capturas-alertas.json'],
 ]
 
 const huella = (contenido) => createHash('sha256').update(contenido).digest('hex')

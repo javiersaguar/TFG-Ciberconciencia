@@ -12,6 +12,7 @@ export const PaginaConciencia = lazy(() => import('@/paginas/conciencia/PaginaCo
 export const PaginaMapaMundial = lazy(() => import('@/paginas/mapa/PaginaMapaMundial'))
 export const PaginaAtaque = lazy(() => import('@/paginas/ataque/PaginaAtaque'))
 export const PaginaIncidentes = lazy(() => import('@/paginas/incidentes/PaginaIncidentes'))
+export const PaginaAlertas = lazy(() => import('@/paginas/alertas/PaginaAlertas'))
 export const PaginaCronologia = lazy(() => import('@/paginas/cronologia/PaginaCronologia'))
 export const PaginaAttack = lazy(() => import('@/paginas/attack/PaginaAttack'))
 export const PaginaRespuesta = lazy(() => import('@/paginas/respuesta/PaginaRespuesta'))

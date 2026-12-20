@@ -1,4 +1,4 @@
-# Servidor del portal compilado (frontend/Dockerfile). Solo ficheros estáticos: hoy no hay API (F6.3).
+# Servidor del portal compilado (frontend/Dockerfile). Solo ficheros estáticos: la API aún no tiene contenedor.
 {
 	admin off
 	auto_https off
@@ -27,7 +27,7 @@
 	@sinHuella not path /assets/*
 	header @sinHuella Cache-Control "no-cache"
 
-	# Cuando exista la API de F6.3 (FastAPI), irá aquí, por el mismo origen que la SPA:
+	# Cuando la API (FastAPI) tenga contenedor, irá aquí, por el mismo origen que la SPA:
 	# handle /api/* {
 	# 	reverse_proxy api:8000
 	# }

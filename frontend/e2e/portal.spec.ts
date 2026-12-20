@@ -9,6 +9,7 @@ import { expect, test, type Page } from '@playwright/test'
 const PANTALLAS = [
   { ruta: '/', menu: 'Situación', h1: 'Situación', nombre: 'situacion' },
   { ruta: '/incidentes?id=p2-scranton-nashua', menu: 'Incidentes', h1: 'Incidentes', nombre: 'incidentes' },
+  { ruta: '/alertas', menu: 'Alertas', h1: 'Alertas', nombre: 'alertas' },
   { ruta: '/ataque?sel=e-winrm', menu: 'Grafo de ataque', h1: 'Grafo de ataque · APT29 day1', nombre: 'ataque' },
   { ruta: '/cronologia?sel=al-0309-remota', menu: 'Línea temporal', h1: 'Línea temporal · APT29 day1', nombre: 'cronologia' },
   { ruta: '/attack?tecnica=T1003.001', menu: 'Matriz ATT&CK', h1: 'Matriz ATT&CK', nombre: 'attack' },
@@ -21,6 +22,9 @@ const PANTALLAS = [
   { ruta: '/conciencia?org=helios&t=150', menu: 'Conciencia situacional', h1: 'Conciencia situacional', nombre: 'conciencia' },
   { ruta: '/inteligencia', menu: 'Inteligencia de amenazas', h1: 'Inteligencia de amenazas', nombre: 'inteligencia' },
 ] as const
+
+// Sin API, para que el recorrido no dependa de que haya bases de datos: se responde lo mismo que el portal compilado.
+test.beforeEach(({ page }) => page.route('**/api/**', (ruta) => ruta.fulfill({ contentType: 'text/html', body: '<!doctype html>' })))
 
 /** Falla el test si la página escribe errores en la consola o lanza excepciones. */
 function vigilarErrores(page: Page): string[] {
@@ -313,6 +317,16 @@ test('incidentes: el detalle se abre al lado de la tabla, con enlace al asistent
   expect(lado.x).toBeGreaterThan(tabla.x + tabla.width - 5)
 })
 
+test('alertas: sin API enseña la copia, cambia de orden y explica el puesto de una fila', async ({ page }) => {
+  await page.goto('/alertas')
+  await expect(page.getByText(/API no disponible · copia del/)).toBeVisible()
+  await expect(page.getByText('67 filas', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Severidad' }).click()
+  await expect(page.getByRole('columnheader', { name: 'Nivel' })).toHaveAttribute('aria-sort', 'descending')
+  await page.getByRole('button', { name: /^Ver / }).first().click()
+  await expect(page.getByRole('region', { name: 'Por qué está en este puesto' })).toContainText('a menos de 30 minutos')
+})
+
 test('Ctrl+K: buscar una técnica por su nombre y saltar a la matriz', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('region', { name: 'Eventos normalizados' })).toBeVisible()
@@ -346,8 +360,8 @@ test('copiloto: responde con citas y remite las mitigaciones al asistente de res
 
 // --- Ronda 3, §1: pruebas que habrían detectado los fallos visuales del 21-10 ---
 
-test('ninguna tabla desborda su contenedor (incidentes con su panel, línea temporal, portada, asistente, evaluación, observabilidad)', async ({ page }) => {
-  for (const ruta of ['/incidentes?id=p2-scranton-nashua', '/incidentes?id=p1-lsass_campaign_02', '/cronologia?sel=al-0309-remota', '/', '/respuesta?caso=p2-scranton-nashua', '/evaluacion', '/observabilidad?cuadro=tfg-data-quality']) {
+test('ninguna tabla desborda su contenedor (incidentes con su panel, alertas, línea temporal, portada, asistente, evaluación, observabilidad)', async ({ page }) => {
+  for (const ruta of ['/incidentes?id=p2-scranton-nashua', '/incidentes?id=p1-lsass_campaign_02', '/alertas', '/alertas?captura=todas', '/cronologia?sel=al-0309-remota', '/', '/respuesta?caso=p2-scranton-nashua', '/evaluacion', '/observabilidad?cuadro=tfg-data-quality']) {
     await page.goto(ruta)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.locator('[role="status"][aria-label^="Cargando"]')).toHaveCount(0)

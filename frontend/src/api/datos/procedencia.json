@@ -68,6 +68,21 @@
       "sha256": "0e30ff2f68a37d21b9e6f08262ad0b0e58e681fb247fe0e618be2518b143e099",
       "bytes": 105442,
       "modificado": "2026-10-21T09:09:07.284Z"
+    },
+    {
+      "copia": "filas-alertas.jsonl",
+      "origen": "eval/portal/filas-alertas.jsonl",
+      "sha256": "4977c55e277bd7ca96b7dd32a19a3fbe46ba3b30a404b23a89dc864b7124acd2",
+      "bytes": 748397,
+      "filas": 1040,
+      "modificado": "2026-12-20T01:26:29.211Z"
+    },
+    {
+      "copia": "capturas-alertas.json",
+      "origen": "eval/portal/capturas-alertas.json",
+      "sha256": "b340f282cc034f92fdf32fef931a1b354b9ed0c0f9efce9751922e67b7597332",
+      "bytes": 26724,
+      "modificado": "2026-12-20T01:26:29.212Z"
     }
   ],
   "derivados": [

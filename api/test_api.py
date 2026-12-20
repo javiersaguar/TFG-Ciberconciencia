@@ -1,4 +1,5 @@
 """Pruebas de la API con un almacén falso, sin bases de datos. La última usa las de verdad y se salta si no están."""
+import collections
 import json
 from datetime import datetime, timezone
 
@@ -49,6 +50,11 @@ class Falso:
         if not self.arriba["clickhouse"]:
             raise datos.SinServicio("ClickHouse")
         return 1, [fila("f1", 2.5, 4)]
+
+    def capturas(self):
+        if not self.arriba["clickhouse"]:
+            raise datos.SinServicio("ClickHouse")
+        return [{"dataset_id": "D", "title": "Captura D", "rows": 1, "alerts": 3, "devices": 1, "first_seen": FECHA, "last_seen": FECHA}]
 
     def incidente(self, id_):
         if not self.arriba["clickhouse"]:
@@ -119,6 +125,13 @@ def test_alertas_con_parametros_no_validos(cliente, parametros):
     assert cliente(Falso()).get("/api/alerts", params=parametros).status_code == 422
 
 
+def test_capturas_con_alertas(cliente):
+    assert cliente(Falso()).get("/api/alerts/datasets").json() == [
+        {"dataset_id": "D", "title": "Captura D", "rows": 1, "alerts": 3, "devices": 1, "first_seen": "2020-05-02T03:09:00Z",
+         "last_seen": "2020-05-02T03:09:00Z"}]
+    assert cliente(Falso(clickhouse=False)).get("/api/alerts/datasets").status_code == 503
+
+
 def test_rutas_sin_los_pasos_triviales(cliente):
     r = cliente(Falso()).get(f"/api/incidents/{ID}/path").json()
     assert r["has_graph"] and [p["rule"] for p in r["paths"][0]["steps"]] == ["robo_credenciales"]
@@ -149,7 +162,7 @@ def test_solo_lectura(cliente):
 
 def test_openapi_documenta_todas_las_rutas(cliente):
     assert set(cliente(Falso()).get("/api/openapi.json").json()["paths"]) == {
-        "/api/incidents", "/api/incidents/{incident_id}", "/api/incidents/{incident_id}/path", "/api/alerts",
+        "/api/incidents", "/api/incidents/{incident_id}", "/api/incidents/{incident_id}/path", "/api/alerts", "/api/alerts/datasets",
         "/api/stats/overview", "/api/health"}
 
 
@@ -189,6 +202,9 @@ def test_las_alertas_reales_salen_todas_y_en_los_dos_ordenes():
         variedad, severidad = todas(), todas(order="severity")
         assert sum(f["alert_count"] for f in variedad) == c.get("/api/stats/overview").json()["alerts"]
         ids = lambda filas: [f["row_id"] for f in filas]
+        capturas = c.get("/api/alerts/datasets").json()
+        assert {d["dataset_id"]: d["rows"] for d in capturas} == collections.Counter(f["dataset_id"] for f in variedad)
+        assert all(d["title"] for d in capturas) and sum(d["alerts"] for d in capturas) == sum(f["alert_count"] for f in variedad)
         assert len(set(ids(variedad))) == len(variedad) and set(ids(variedad)) == set(ids(severidad))
         for filas, clave in ((variedad, lambda f: (f["variety"], f["severity_id"])), (severidad, lambda f: (f["severity_id"], f["variety"]))):
             assert [clave(f) for f in filas] == sorted((clave(f) for f in filas), reverse=True)

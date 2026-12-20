@@ -1481,7 +1481,7 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 > para ordenar alertas, no campañas (paso 4). La validación en Windows de las
 > alertas agrupadas en filas se paró sin medir: los datos dan 3 casos y hacían falta 6 (paso 5b, en
 > `scoring/protocolo-filas-windows.md`). La lista tendrá los dos
-> órdenes, empezando por variedad, y ya está en la API (paso 5c). Falta mostrarla en el portal (5d, dentro de F8).
+> órdenes, empezando por variedad, y está en la API (paso 5c) y en el portal (5d).
 >
 > **Entra en el MVP:** F6.1 y la API mínima de F6.3. **Extra:** ML-4 (F6.2) y el resto de la API.
 
@@ -1622,6 +1622,7 @@ Lo que cambió al mirar los datos (69 campañas v2):
 
 - [ ] **1.** Elegir la fuente en `frontend/src/api/fuente.ts`: API o datos locales. **Los datos locales se conservan**
   para poder hacer la demo sin servicios; el portal dice cuál está usando.
+  ↪️ *20-12-2026:* hecho para la lista de alertas (`/alertas`). Faltan las demás pantallas.
 - [ ] **2.** `useIncidentes`: prioridad, factores y cobertura. Cambia el test que hoy comprueba que **no** hay
   prioridad, porque ya la habrá.
 - [ ] **3.** Detalle del incidente: desglose de la puntuación y ruta de ataque, con lo sintético marcado.

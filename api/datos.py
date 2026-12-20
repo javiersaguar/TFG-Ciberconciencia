@@ -98,6 +98,16 @@ class Almacen:
                                "LIMIT {limite:UInt32} OFFSET {salto:UInt32}", limite=limit, salto=offset, **filtros)
         return total, [_utc(f) for f in filas]
 
+    def capturas(self):
+        """Las capturas que tienen alertas, con su título y su tamaño. Primero las de más filas."""
+        return [_utc(f) for f in self._consulta(
+            "SELECT f.dataset_id AS dataset_id, if(v.titulo = '', f.dataset_id, v.titulo) AS title, f.n_filas AS rows, "
+            "f.n_alertas AS alerts, f.equipos AS devices, f.desde AS first_seen, f.hasta AS last_seen FROM "
+            "(SELECT dataset_id, count() AS n_filas, sum(alert_count) AS n_alertas, uniqExact(device_hostname) AS equipos, "
+            "min(first_seen) AS desde, max(last_seen) AS hasta FROM tfg.alert_rows FINAL GROUP BY dataset_id) AS f "
+            "LEFT JOIN (SELECT dataset_id, titulo FROM tfg.verdad_datasets FINAL) AS v ON v.dataset_id = f.dataset_id "
+            "ORDER BY rows DESC, dataset_id")]
+
     def rutas(self, id_):
         """Las rutas del escenario del incidente, o None si no está en el grafo."""
         try:

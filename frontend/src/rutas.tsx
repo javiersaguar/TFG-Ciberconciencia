@@ -9,6 +9,7 @@ import { createBrowserRouter, createMemoryRouter, type RouteObject } from 'react
 import { AppShell } from '@/componentes/shell/AppShell'
 import { SECCIONES_FUTURAS } from '@/componentes/shell/navegacion'
 import {
+  PaginaAlertas,
   PaginaAtaque,
   PaginaAttack,
   PaginaConciencia,
@@ -34,6 +35,7 @@ export const rutas: RouteObject[] = [
       { path: 'conciencia', element: <PaginaConciencia /> },
       { path: 'mapa', element: <PaginaMapaMundial /> },
       { path: 'incidentes', element: <PaginaIncidentes /> },
+      { path: 'alertas', element: <PaginaAlertas /> },
       { path: 'ataque', element: <PaginaAtaque /> },
       { path: 'cronologia', element: <PaginaCronologia /> },
       { path: 'attack', element: <PaginaAttack /> },

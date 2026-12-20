@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { renderizarRutas } from '@/pruebas/utilidades'
 
 describe('menos texto en pantalla', () => {
-  it.each(['/incidentes', '/attack', '/cronologia', '/respuesta', '/copiloto', '/evaluacion', '/'])('%s abre con una frase y deja el resto plegado en «Notas»', async (ruta) => {
+  it.each(['/incidentes', '/alertas', '/attack', '/cronologia', '/respuesta', '/copiloto', '/evaluacion', '/'])('%s abre con una frase y deja el resto plegado en «Notas»', async (ruta) => {
     const usuario = userEvent.setup()
     renderizarRutas(ruta)
     const resumen = await screen.findByText('Notas')

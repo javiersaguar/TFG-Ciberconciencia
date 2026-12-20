@@ -13,8 +13,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    // Cuando exista la API de F6.3 (FastAPI), `/api` se reenviará a ella. Hoy la SPA no hace ninguna llamada de red:
-    // los datos salen de `src/api/simulado` (ver README).
+    // La API de lectura (FastAPI): `uvicorn api.main:app --port 8000`. Si no está levantada, Alertas usa su copia local.
     proxy: {
       '/api': 'http://127.0.0.1:8000',
     },

@@ -6,7 +6,7 @@
  * plataforma y la demo. `SECCIONES_FUTURAS` fijan desde la base la navegación final (ROADMAP F8.3): cada una dice en
  * qué fase se construye y qué enseñará, para que el menú no cambie de forma cuando lleguen.
  */
-import { BookOpenText, Clock3, Gauge, Globe2, Grid3x3, LayoutDashboard, LifeBuoy, LineChart, MessagesSquare, Milestone, Network, Radar, Share2, Siren, type LucideIcon } from 'lucide-react'
+import { BellRing, BookOpenText, Clock3, Gauge, Globe2, Grid3x3, LayoutDashboard, LifeBuoy, LineChart, MessagesSquare, Milestone, Network, Radar, Share2, Siren, type LucideIcon } from 'lucide-react'
 
 export type GrupoSeccion = 'investigacion' | 'respuesta' | 'plataforma' | 'demo'
 
@@ -49,6 +49,13 @@ export const SECCIONES: readonly Seccion[] = [
     titulo: 'Incidentes',
     descripcion: 'Las 12 campañas detectadas como incidentes: búsqueda, filtros, orden y su evidencia documentada.',
     icono: Siren,
+    grupo: 'investigacion',
+  },
+  {
+    ruta: '/alertas',
+    titulo: 'Alertas',
+    descripcion: 'Las alertas agrupadas por regla y equipo, por variedad o por severidad, con el motivo de su puesto.',
+    icono: BellRing,
     grupo: 'investigacion',
   },
   {

@@ -21,15 +21,15 @@ Plataforma que convierte telemetría de Windows en incidentes correlacionados (P
 un grafo (Pilar B, Neo4j + Datalog) y priorizados con explicación (Pilar C, FastAPI). El portal es un **extra (F8)**:
 un escaparate para la demo, no el núcleo.
 
-**No hay backend.** La API (F6.3) y el WebSocket `/ws/alerts` no existen. No crees un backend falso ni simules un
-WebSocket. Autenticación, JWT y multi-tenancy (F8.2) están fuera de alcance.
+**Hay una API de solo lectura** (`api/`, F6.3), y de momento solo la usa la lista de alertas (`/alertas`). El WebSocket
+`/ws/alerts` no existe. No crees un backend falso ni simules un WebSocket. Autenticación, JWT y multi-tenancy (F8.2) están fuera de alcance.
 
 ## 2. Arquitectura del frontend
 
 - React 19 + TypeScript estricto + Vite 8 (rolldown) + Tailwind 4 + shadcn/ui (Radix) + TanStack Query + Recharts 3 +
   react-router 7 + lucide-react + `@xyflow/react` (solo el explorador del grafo de ataque) + `three` y
   `@react-three/fiber` (solo la maqueta 3D de `/conciencia`, chunk `tresd`). Sin Zustand propio y sin drei.
-- **Una sola puerta de datos**: `src/api/fuente.ts` (`desdeSimulado`). Las páginas consumen hooks de `src/api/*.ts`
+- **Una sola puerta de datos**: `src/api/fuente.ts` (`desdeApi` y `desdeSimulado`). Las páginas consumen hooks de `src/api/*.ts`
   (`useSituacion`, `useGrafoAtaque`, `useIncidentes`, `useCronologia`, `useCoberturaAttack`, `useEvaluacion`,
   `useCuadro`…) y **nunca** importan `src/api/simulado/` directamente.
 - Contrato futuro con la API: `src/api/tipos.ts` (copiado de `build_alert()`, `p1_05_emision.sql` y la vista de P2).
@@ -140,9 +140,10 @@ Teclado completo (también grafos y paneles), foco visible, `aria-label`/`aria-p
 donde toque, regiones con nombre, `role="status"` para lo que cambia, enlace «Saltar al contenido», nada solo por
 color, `prefers-reduced-motion`. Responsive desde 1280 px sin desbordamiento horizontal.
 
-## 10. Integración con la API futura
+## 10. Integración con la API
 
-Cuando exista F6.3: cada hook cambia su `queryFn` por `fetch('/api/…')` tipado con `src/api/tipos.ts` (el proxy de
+Modelo: `src/api/alertas.ts`. Si la API no está (`ApiNoDisponible`), se usa una copia exportada con el mismo formato, y la
+página dice cuál se ve y por qué; un error de la petición se enseña, no se tapa. En las demás secciones, cada hook cambia su `queryFn` por `fetch('/api/…')` tipado con `src/api/tipos.ts` (el proxy de
 `/api` ya está en `vite.config.ts`); las páginas no se enteran. La prueba de integración compara la respuesta con
 `corpus.ts`. La procedencia pasará a «medida»; lo ilustrativo desaparece o se marca.
 

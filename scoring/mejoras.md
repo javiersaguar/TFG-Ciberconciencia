@@ -133,7 +133,7 @@ Las cifras por alerta ya están publicadas; las filas agrupadas, no. Esa sería 
   Javier pidió probar los dos órdenes: en DEDALE, como exploración, la variedad da 0,95 y la severidad 0,63, y agrupar no
   esconde ningún ataque.
 - **5c.** Las filas en la base de datos y en la API, con los dos órdenes: ✅ 20-12-2026. Detalle abajo.
-- **5d.** La lista en el portal, dentro de F8.
+- **5d.** La lista en el portal, dentro de F8: ✅ 20-12-2026. Detalle abajo.
 
 ### Paso 5c: la lista de alertas
 
@@ -166,6 +166,24 @@ tienen un solo equipo.
 
 **Redondear la variedad y desempatar por severidad no lo arregla:** en AIT el AUC por filas baja de 0,97 a 0,90
 (`scoring/exploracion.py`, apartado 5). Es mejor resolverlo en cómo se muestra, dentro del paso 5d.
+
+### Paso 5d: la lista en el portal
+
+Sección nueva **Alertas** (`/alertas`), la primera del portal que lee la API.
+
+- **Se abre por captura**, en APT29 día 1, y por variedad. «Todas las capturas» solo sale si se pide.
+- **El casi empate se dice.** Si las primeras filas son del mismo equipo y no hay ni una regla de diferencia entre ellas, un
+  aviso lo explica y manda a mirar el nivel, que tiene su columna, su filtro y su orden. No se cambia ningún valor.
+- **Cada fila explica su puesto** al elegirla: cuántas reglas saltaron en ese equipo a menos de 30 minutos, y las cinco más
+  cercanas.
+- **Sin la API** enseña una copia de las mismas 1.040 filas, con su fecha y el motivo, y deja volver a probar.
+- **Añadido a la API:** `GET /api/alerts/datasets`, las capturas con alertas.
+
+**Comprobado el 20-12-2026:** la copia y la API dan lo mismo en los dos órdenes y con filtros. Pasan las pruebas de la API y
+del portal, y el recorrido en navegador a 1280, 1440 y 1920 píxeles.
+
+**Pendiente en F8:** pasar de una fila a su incidente. Hoy solo dice si sus alertas son evidencia de alguno, porque la
+sección Incidentes todavía no lee la API.
 
 ## NASHUA: campaña falsa
 

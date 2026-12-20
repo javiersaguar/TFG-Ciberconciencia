@@ -86,6 +86,12 @@ def alerts(datos: Datos, order: Literal["variety", "severity"] = "variety", data
     return {"total": total, "items": items}
 
 
+@app.get("/api/alerts/datasets", response_model=list[modelos.AlertDataset], tags=["alertas"])
+def alert_datasets(datos: Datos):
+    """Las capturas con alertas, para abrir la lista por una de ellas."""
+    return datos.capturas()
+
+
 @app.get("/api/stats/overview", response_model=modelos.Overview, tags=["resumen"])
 def overview(datos: Datos):
     """Del volumen de eventos a los incidentes priorizados."""

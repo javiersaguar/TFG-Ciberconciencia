@@ -1,9 +1,9 @@
 # Portal web (F8)
 
 Portal de la plataforma de conciencia cibersituacional. Es un **extra del TFG**, no parte de su núcleo: un escaparate
-para enseñar hacia dónde va. **No está conectado a ningún backend**: la API (F6.3) y el WebSocket de alertas aún no
-existen, así que todos los datos salen de `src/api/` (cifras documentadas del corpus de F3 y resultados copiados del
-repositorio) y cada cifra dice si está **documentada** (con su fuente) o es **ilustrativa**.
+para enseñar hacia dónde va. **Solo la lista de alertas lee la API** (`GET /api/alerts`); las demás secciones sacan sus
+datos de `src/api/` (cifras documentadas del corpus de F3 y resultados copiados del repositorio) y cada cifra dice si
+está **documentada** (con su fuente) o es **ilustrativa**. El WebSocket de alertas no existe.
 
 Parte del portal de PIDS (`PIDS-Proyecto1/parte4_frontend/web`): mismo stack, mismo lienzo del grafo del pipeline y
 mismo redibujado de los cuadros de Grafana. Las convenciones para trabajar en él están en la skill del proyecto
@@ -15,6 +15,7 @@ mismo redibujado de los cuadros de Grafana. Las convenciones para trabajar en é
 |---|---|---|---|
 | Investigación | Situación | `/` | Panel SOC que cabe en 1440 × 900 sin desplazarse: tres indicadores principales y tres secundarios (la reducción de P1, con su nota de no comparabilidad), alertas de APT29 day1 por minuto apiladas por nivel, reparto por severidad (263 altas, 413 medias, 55 bajas, 10 informativas), mapa de calor táctica × host y las campañas de day1 con enlace a su incidente |
 | | Incidentes | `/incidentes?id=<campaña>` | Maestro-detalle de las 12 campañas, agrupadas por dataset (las 7 variantes LSASS en un grupo plegable), sin columna de prioridad (el Pilar C no existe aún) y con el detalle al lado: confianza con sus factores, evidencia por etapa, técnicas, conexiones y enlaces al grafo, a la línea temporal y al asistente |
+| | Alertas | `/alertas?captura=<dataset>&fila=<id>` | Qué mirar primero: una fila por regla y equipo, por **variedad** (por defecto) o por **severidad**, con filtros de captura y nivel. Se abre por captura, y al elegir una fila se ven las reglas cercanas que explican su puesto. Avisa si las primeras filas casi empatan. Lee la API; sin ella, enseña una copia y lo dice |
 | | Grafo de ataque | `/ataque?sel=<id>` | React Flow en carriles por host con dos selectores: **Eje** «Por momentos» (una columna por momento con evidencia, con su hora y el tiempo entre columnas; por defecto) o «Tiempo real» (a escala, una marca cada 2 min), y **Cámara** «Seguir el ataque» (por defecto: al reproducir, la vista acompaña cada paso) o «Quieta». Pasos numerados sobre su elemento y, debajo, el **recorrido** de los diez pasos; fundamento de cada relación (observado, inferido, hipótesis); detalle en un panel sobre el lienzo al elegir algo y la lista de elementos abierta debajo |
 | | Línea temporal | `/cronologia?sel=<id>&desde=HH:MM&hasta=HH:MM` | Las 741 alertas de day1 en carriles por host, coloreadas por nivel, con las campañas como bandas y P2 como conectores; selector de rango arrastrando (y atajos accesibles), lista compacta sincronizada y detalle con «Ver en el grafo» |
 | | Matriz ATT&CK | `/attack?tecnica=<ID>` | Una columna por táctica (orden del catálogo v19), subtécnicas plegables, tres capas fechadas (potencial; observada en F2, 28-07, 34; observada hoy, 21-10, 47), punto de «observada» y tooltip con nombre, reglas, alertas y datasets |
@@ -37,11 +38,18 @@ npm ci                     # dependencias exactas del package-lock.json
 npm run dev                # http://localhost:5173
 ```
 
-No hace falta levantar ningún servicio. Los enlaces de las fichas del grafo del pipeline y «Abrir en Grafana» sí
+No hace falta levantar ningún servicio: sin la API, Alertas enseña una copia fechada de las mismas filas. Para verla con
+la API, desde la raíz del repositorio y con ClickHouse levantado:
+
+```bash
+.venv/bin/python -m uvicorn api.main:app --port 8000   # Vite le reenvía /api
+```
+
+Los enlaces de las fichas del grafo del pipeline y «Abrir en Grafana» sí
 necesitan el perfil correspondiente de docker compose en el mismo equipo.
 
 ```bash
-npm test -- --run          # 422 tests (Vitest + Testing Library), en 40 ficheros
+npm test -- --run          # 509 tests (Vitest + Testing Library), en 47 ficheros
 npm run lint               # ESLint
 npm run build              # tsc + vite build → dist/
 npm run e2e                # Playwright contra `vite preview` (requiere un build previo)
@@ -70,8 +78,8 @@ docker compose --profile portal down            # parar y quitar el contenedor
   `Permissions-Policy`. El script del tema de `index.html` entra en la CSP por su huella SHA-256, que
   `scripts/csp-caddy.mjs` calcula en cada compilación. Si cambia el script, la huella cambia sola.
 - Los datos van dentro de la compilación (`src/api/datos/`), así que la imagen no lee nada de fuera de `frontend/`. Tras
-  `npm run sincronizar-datos` hay que reconstruirla (`--build`). Cuando exista la API de F6.3, Caddy le reenviará `/api`
-  (el bloque está comentado en el `Caddyfile`).
+  `npm run sincronizar-datos` hay que reconstruirla (`--build`). La API todavía no tiene contenedor, así que aquí Alertas
+  enseña su copia; cuando lo tenga, Caddy le reenviará `/api` (el bloque está comentado en el `Caddyfile`).
 
 Para desarrollar sigue siendo mejor `npm run dev`, que recarga al guardar.
 
@@ -266,9 +274,13 @@ del sistema «reducir movimiento» (`prefers-reduced-motion`): el portal la resp
 
 La única puerta de datos es `src/api/`: las páginas consumen hooks de TanStack Query (`useSituacion`, `useIncidentes`,
 `useGrafoAtaque`, `useCronologia`, `useCoberturaAttack`, `useEvaluacion`, `useCuadro`…) y nunca el simulador.
-`fuente.ts` resuelve con una latencia ficticia de 250 ms (0 en los tests). Cuando exista la API de F6.3, cada `queryFn`
-pasará a ser un `fetch('/api/…')` tipado con `src/api/tipos.ts`, que ya recoge el contrato copiado de los esquemas
-reales (`build_alert()`, `p1_05_emision.sql` y la vista de P2), y ninguna página cambiará.
+`fuente.ts` tiene dos caminos: `desdeApi`, que de momento solo usa la lista de alertas, y `desdeSimulado`, que resuelve con
+una latencia ficticia de 250 ms (0 en los tests). Las demás secciones irán cambiando de uno a otro sin tocar sus páginas.
+
+**Alertas: API o copia** (`src/api/alertas.ts`). Primero se pide la lista de capturas a la API. Si no responde, si contesta
+con un error de servidor o si lo que hay detrás no es la API, se usa la copia de `src/api/datos/filas-alertas.jsonl`: las
+mismas 1.040 filas, con los mismos órdenes y filtros. La página dice cuál se está viendo y por qué, y deja volver a
+probar. Una petición que la API rechaza se enseña como error: no se tapa con la copia.
 
 - **documentado**: medido y escrito, con su referencia. Sale de `src/api/simulado/corpus.ts` (cifras del corpus de F3,
   ampliado ahora con el bloque de P1 alerta a alerta, las horas de P2 con la hora del evento, el proceso de cada puerto,
@@ -469,8 +481,8 @@ frontend/
 
 ## Limitaciones y pendiente
 
-- Sin backend: la API (F6.3), la autenticación y la separación por organización en el servidor (F8.2) y el WebSocket de
-  alertas siguen fuera de este frontend. El copiloto con LLM y RAG está diseñado (`docs/copiloto-rag.md`), no construido.
+- Solo la lista de alertas lee la API. La autenticación y la separación por organización en el servidor (F8.2) y el
+  WebSocket de alertas siguen fuera de este frontend. El copiloto con LLM y RAG está diseñado (`docs/copiloto-rag.md`), no construido.
 - El grafo de ataque y la línea temporal cubren APT29 day1; las campañas LSASS solo tienen su evidencia por etapa (no hay
   alertas una a una exportadas de esos datasets).
 - Ninguna serie de los cuadros de Grafana define umbrales: el soporte de bandas existe, pero no se dibuja ninguna (no se

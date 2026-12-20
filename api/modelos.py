@@ -101,6 +101,16 @@ class AlertList(BaseModel):
     items: list[AlertRow]
 
 
+class AlertDataset(BaseModel):
+    dataset_id: str
+    title: str = Field(description="Nombre de la captura; si no tiene, su identificador")
+    rows: int = Field(ge=1, description="Filas de alertas")
+    alerts: int = Field(ge=1, description="Alertas que agrupan esas filas")
+    devices: int = Field(ge=1, description="Equipos con alguna alerta")
+    first_seen: datetime
+    last_seen: datetime
+
+
 class CoverageGroup(BaseModel):
     coverage: float
     incidents: int
