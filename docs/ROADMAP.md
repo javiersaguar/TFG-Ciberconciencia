@@ -3,7 +3,7 @@
 **Proyecto:** Plataforma de conciencia cibersituacional — detección de ataques multi-etapa, grafo de ataque razonado y priorización explicable
 **Autor:** Javier Saguar Antona · Grado en Ingeniería y Sistemas de Datos, ETSIT-UPM
 **Horizonte:** agosto 2026 → defensa junio 2027
-**Última actualización:** 2026-12-19 · *(rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
+**Última actualización:** 2026-12-20 · *(rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
 
 ---
 
@@ -2037,6 +2037,31 @@ libre. Con unos 141.000 nodos, la escalabilidad tampoco es un problema. **Expect
 
 ---
 
+## Demo Lab — Organizaciones, escenarios y respuesta (20-12-2026)
+
+[Plan y estimación](demo/README.md) · [Empresa y arquitectura](demo/dmevals.md) · [Mando](demo/catalogo.md) · [Pruebas](demo/evaluacion.md)
+
+Trabajo de F8 y F9 con evaluación ampliada en F7. Objetivo inicial de 5–7 sesiones para D1–D5, revisable
+después del primer ensayo. Mantener F6 en lectura y separar el estado de cada reproducción.
+
+- [x] **D0** · Documentar DMEVALS, el catálogo y el protocolo. Comprobar dos ZIP de APT29, siete capturas
+  de LSASS y la VM con `python3 demo/check_sources.py`. Comprobación de fuentes completada.
+- [x] **D1** · [APT29 día 1 reproducible](demo/d1.md) (20-12-2026). Dos ejecuciones aisladas desde el ZIP
+  hasta el grafo y la prioridad con resultados idénticos. 742 alertas, 4 campañas y 5 rutas. P1 de NASHUA
+  marcada como falso positivo en la vista. P2 confirmado. Para la grabación usar el resultado precalculado.
+- [x] **D2** · [Mando web y pantalla de lectura](demo/d2.md) (20-12-2026). 25 recorridos locales, QR,
+  reloj común, cola, ritmos, semilla, modo a ciegas y ejercicios de decisión. Probado con tres navegadores.
+- [ ] **D2 · Ensayo físico** · Probar el móvil y otro portátil en la red de la defensa, incluida la reconexión.
+- [x] **D3** · [Pantalla del ataque](demo/d2.md) (20-12-2026). Evidencias, salto detectado, ruta posible, prioridad y
+  procedencia en un mapa 2D o 3D. Funciona también sin mando, rotulada como ensayo local.
+- [ ] **D4** · Comparar aprobación y respuesta automática reversible en laboratorio. Comprobar aislamiento,
+  continuidad del servicio de control, riesgo residual y restauración.
+- [ ] **D5** · Ensayar, grabar con Recordly y narrar las dos pantallas. Montaje de tres minutos para F9.3.
+- [ ] **D6 · Ampliaciones fuera del MVP** · Integrar más familias de FA y organizaciones multisede, medir
+  capacidad y calidad bajo carga y comparar analista, política y futuro agente de respuesta separado de FB.
+
+---
+
 ## F9 — Despliegue, memoria y defensa 🔴
 
 **Estimación:** 4 semanas (más la escritura continua desde F1)
@@ -2094,8 +2119,9 @@ libre. Con unos 141.000 nodos, la escalabilidad tampoco es un problema. **Expect
   | Resultados, también los negativos | 2,5 | 18,5 | 1,5 |
   | Impacto, conclusiones y trabajo futuro | 1,5 | 20 | 1 |
 
-- [ ] **Demo:** un ataque de APT29 de principio a fin en el portal (alertas → campaña → ruta → prioridad). Tres
-  niveles: con la API en directo, con los datos locales del portal y en vídeo. **Tiene que funcionar sin red.**
+- [ ] **Demo de tres minutos** · [Guion de Recordly](demo/recordly.md). Dos pantallas narradas, desde el mando
+  hasta el SOC. APT29 → alertas → campaña → ruta → prioridad → respuesta verificada si está disponible.
+  Conservar la API en directo, los datos locales y el vídeo reproducible sin Internet.
 - [ ] **Guion escrito con tiempos** por diapositiva, en las notas del presentador.
 - [ ] Ensayar ≥3 veces cronometrando.
 - [ ] Preparar respuestas: ¿por qué Datalog y no un motor de reglas? ¿cómo evitas el

@@ -2,7 +2,11 @@
 
 [Plan general](README.md) · [Inventario externo](../datasets-externos.md) · [Cronología de referencia](../scenarios/apt29-day1.md)
 
-## Lo que vería el presentador
+## Entrega D2
+
+El [mando implementado](d2.md) ofrece 25 recorridos en esta instalación. El listado siguiente conserva el diseño ampliado. B02 y L01–L03 siguen pendientes. R01–R03 son decisiones ficticias con dos desenlaces. Se añaden H06 para revisar la falsa alarma de NASHUA y F01–F05 para ejercicios de Helios.
+
+## Boceto de la ampliación
 
 ```text
 DMEVALS Distribución      Sesión 042       Ensayo · sin acciones

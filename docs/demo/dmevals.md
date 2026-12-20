@@ -50,7 +50,7 @@ Cada ficha mostrará propietario, función, dependencias, criticidad en su escal
 
 Empezar por 04 y 00. Los casos individuales serán puntos de navegación de una reproducción completa, con el contexto previo necesario para correlacionar. Probar los recortes antes de ofrecerlos como casos independientes. El caso 05 queda como ampliación.
 
-**Límites de la evidencia.** Ejecutar los scripts reproduce registros, sin lanzar ataques contra equipos. La cronología del portal incluye pasos narrativos que no constituyen detecciones independientes. El posible robo de credenciales en NASHUA sigue en revisión según la bitácora. No usarlo para activar una medida. ERP y copias se muestran como hipótesis de negocio. Solo atribuir rutas al razonador cuando haya una prueba devuelta por él.
+**Límites de la evidencia.** Ejecutar los scripts reproduce registros, sin lanzar ataques contra equipos. La cronología del portal incluye pasos narrativos que no constituyen detecciones independientes. La [revisión del 20 de diciembre](../../scoring/mejoras.md) clasifica P1 de NASHUA como falso positivo de categoría M. El salto P2 sigue respaldado. No usarlo para activar una medida. ERP y copias se muestran como hipótesis de negocio. Solo atribuir rutas al razonador cuando haya una prueba devuelta por él.
 
 ## 4. Ensayo extendido de cinco minutos
 
