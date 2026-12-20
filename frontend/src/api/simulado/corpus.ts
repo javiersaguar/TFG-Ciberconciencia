@@ -221,7 +221,7 @@ export interface Campana {
  */
 export const CAMPANAS: readonly Campana[] = [
   { id: 'p1-scranton-1', patron: 'P1', dataset: 'SDWIN-200501225525', hosts: 'SCRANTON', inicio: '02:56:14', fin: '03:14:42', alertas: 512, nota: 'Se solapa con la segunda: 22 alertas en ambas' },
-  { id: 'p1-nashua', patron: 'P1', dataset: 'SDWIN-200501225525', hosts: 'NASHUA', inicio: '02:59:37', fin: null, alertas: 115, nota: 'Arranca con 3 alertas de impact aún sin explicar' },
+  { id: 'p1-nashua', patron: 'P1', dataset: 'SDWIN-200501225525', hosts: 'NASHUA', inicio: '02:59:37', fin: null, alertas: 115, nota: 'Falsa: es la enumeración de procesos del salto por WinRM, no un robo. Arranca con 3 alertas de impact aún sin explicar' },
   { id: 'p1-scranton-2', patron: 'P1', dataset: 'SDWIN-200501225525', hosts: 'SCRANTON', inicio: '03:10:22', fin: '03:22:12', alertas: 116 },
   { id: 'p2-scranton-nashua', patron: 'P2', dataset: 'SDWIN-200501225525', hosts: 'SCRANTON → NASHUA', inicio: '03:09:23', fin: '03:17:59', alertas: 115, nota: '17 aristas, confianza 1,0' },
   ...DATASETS.filter((d) => d.id.startsWith('LSASS') || d.id === 'SDWIN-201018195009').map((d) => ({
@@ -324,7 +324,7 @@ export const BLOQUE_P1: readonly AlertaDocumentada[] = [
     host: 'NASHUA',
     veces: 1,
     campana: 'p1-nashua',
-    nota: 'wsmprovhost.exe → lsass.exe. Es evidencia de P1 en NASHUA y de P2 a la vez: la costura entre los dos patrones. Lleva T1003.001 y T1021.006, así que en P2 cuenta como credenciales y como ejecución remota.',
+    nota: 'wsmprovhost.exe → lsass.exe. Es un Get-Process remoto que abre 120 procesos, y LSASS es uno más: en P1 es una falsa alarma. También es evidencia de P2. Lleva T1003.001 y T1021.006, así que en P2 cuenta como credenciales y como ejecución remota.',
     fuente: `${REF.bloqueP1} · ${REF.p2} · ${REF.alertasDay1}`,
   },
   {
@@ -401,7 +401,7 @@ export const P2_DETALLE = {
     { factor: 'La abre un proceso que no es de sistema (powershell.exe, PsExec64.exe)', peso: 0.1 },
     { factor: 'Ejecución remota en el destino (T1021.*): 4 alertas', peso: 0.2 },
     { factor: 'Servicio en el destino (T1569.002): 4 alertas', peso: 0.15 },
-    { factor: 'Credenciales en el destino (T1003.*): 1 alerta, la costura con P1', peso: 0.1 },
+    { factor: 'Credenciales en el destino (T1003.*): 1 alerta, que es una enumeración de procesos', peso: 0.1 },
   ],
   fuenteConfianza: `${REF.p2Sql} · ${REF.p2}`,
 } as const

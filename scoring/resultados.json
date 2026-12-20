@@ -1,70 +1,70 @@
 {
  "campanas": 69,
- "reales": 54,
- "falsas": 15,
+ "reales": 53,
+ "falsas": 16,
  "dudosas": 3,
- "azar_precision": 0.783,
+ "azar_precision": 0.768,
  "validacion": {
   "remuestreos_validos": 10000,
   "ordenes": {
    "b3": {
-    "auc": 0.58,
+    "auc": 0.577,
     "auc_ic95": [
-     0.484,
-     0.698
+     0.483,
+     0.69
     ],
     "diferencia_b3": 0.0,
     "diferencia_b3_ic95": null,
-    "precision_10": 0.909,
-    "precision_20": 0.84,
+    "precision_10": 0.902,
+    "precision_20": 0.828,
     "rr": 1.0,
     "valores_distintos": 4
    },
    "solo_confianza": {
-    "auc": 0.651,
+    "auc": 0.626,
     "auc_ic95": [
-     0.528,
-     0.783
+     0.513,
+     0.753
     ],
-    "diferencia_b3": 0.07,
+    "diferencia_b3": 0.05,
     "diferencia_b3_ic95": [
-     -0.12,
-     0.257
+     -0.126,
+     0.23
     ],
     "precision_10": 0.9,
-    "precision_20": 0.9,
+    "precision_20": 0.85,
     "rr": 1.0,
     "valores_distintos": 11
    },
    "solo_avance_tactico": {
-    "auc": 0.615,
+    "auc": 0.59,
     "auc_ic95": [
-     0.473,
-     0.755
+     0.441,
+     0.735
     ],
-    "diferencia_b3": 0.035,
+    "diferencia_b3": 0.013,
     "diferencia_b3_ic95": [
-     -0.17,
-     0.229
+     -0.191,
+     0.206
     ],
-    "precision_10": 0.825,
-    "precision_20": 0.859,
+    "precision_10": 0.8,
+    "precision_20": 0.829,
     "rr": 1.0,
     "valores_distintos": 7
    },
    "pesos_iguales": {
-    "auc": 0.683,
+    "auc": 0.649,
     "auc_ic95": [
-     0.545,
-     0.834
+     0.508,
+     0.798
     ],
-    "diferencia_b3": 0.102,
+    "diferencia_b3": 0.072,
     "diferencia_b3_ic95": [
-     -0.103,
-     0.305
+     -0.125,
+     0.271
     ],
     "precision_10": 0.8,
-    "precision_20": 0.85,
+    "precision_20": 0.8,
     "rr": 1.0,
     "valores_distintos": 26
    }
@@ -72,18 +72,18 @@
  },
  "con_dudosas_cambiadas": {
   "b3": 0.499,
-  "solo_confianza": 0.624,
-  "solo_avance_tactico": 0.572,
-  "pesos_iguales": 0.62
+  "solo_confianza": 0.602,
+  "solo_avance_tactico": 0.549,
+  "pesos_iguales": 0.59
  },
  "por_patron": {
   "P1": {
-   "reales": 33,
-   "falsas": 8,
-   "b3": 0.561,
-   "solo_confianza": 0.731,
-   "solo_avance_tactico": 0.682,
-   "pesos_iguales": 0.845
+   "reales": 32,
+   "falsas": 9,
+   "b3": 0.562,
+   "solo_confianza": 0.677,
+   "solo_avance_tactico": 0.627,
+   "pesos_iguales": 0.764
   },
   "P2": {
    "reales": 9,

@@ -7,6 +7,7 @@ ecff14aab23a6b90fbe0b2e9a46c5bbe,P1,COMISET-REAL-v2-host-fed53e099f40-20220705-h
 fb92a476114cd5dd3c945fb117919aa8,P1,SDWIN-190319131123,V,0,revision 19-12-2026,Mimikatz en memoria y powershell abriendo lsass para pasar el hash
 dc342d5ea338de60a1e92e95b3c7d631,P1,SDWIN-190518210125,M,0,f3_revision_fp.md #4,Suspicious SYSTEM User Process Creation x3: SMBExec
 123fdd132e8d77a01c8ab0c9cd29a4dc,P1,SDWIN-190518210652,M,0,f3_revision_fp.md #5,Suspicious SYSTEM User Process Creation x2: PsExec
+585dd85597067feb6f034d6745061d50,P1,SDWIN-200501225525,M,0,revision 20-12-2026,"Get-Process remoto por WinRM: wsmprovhost abre 120 procesos una vez cada uno con el mismo permiso, y lsass es uno mas; movimiento lateral, como c3787879"
 c3787879854b1f3fca99400ddf5ff4f9,P1,SDWIN-200806115603,M,0,f3_revision_fp.md #6,wsmprovhost -> lsass x12: movimiento lateral
 534296c2148122327916d78ab13db3bd,P1,SDWIN-200916232559,V,0,f3_revision_fp.md #7,mimikatz.exe ejecutado y accediendo a procesos (Zerologon)
 cee0543b79ccf7036f5869bfef9a65f9,P1,SDWIN-201022042947,M,0,f3_revision_fp.md #9,PurpleSharp accede a procesos x18: kerberoasting y password spraying

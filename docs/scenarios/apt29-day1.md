@@ -88,10 +88,11 @@ previstos en el roadmap:
    6.B claves privadas. Anclar P1 exclusivamente en `T1003.001` cubre 6.C pero pierde 6.A y 6.B,
    que son la misma intención táctica. A valorar: ancla = `T1003.001` **o** cualquier técnica de
    la táctica `credential-access`.
-3. **El enlace con P2 existe y es real.** El acceso remoto a LSASS por WinRM detectado en NASHUA
-   es la costura entre 6.C (robo en SCRANTON) y 8.A (movimiento a NASHUA): las credenciales
-   robadas son las que habilitan el salto. Es exactamente la correlación jerárquica de dos
-   niveles que plantea F3.2.
+3. **El enlace con P2 existe: las credenciales de 6.C (SCRANTON) son las que habilitan el salto de 8.A a NASHUA.**
+   *(Corregido el 20-12-2026.)* Este documento daba como prueba el acceso a LSASS por WinRM en NASHUA, y no lo
+   es: se trata del descubrimiento de procesos de 8.A (T1057). Un `Get-Process -IncludeUserName` abre 120 procesos con el
+   mismo permiso, y LSASS es uno más. En NASHUA no hay robo de credenciales, y la campaña P1 de ese equipo es falsa
+   (`scoring/mejoras.md`).
 
 ### Consecuencias de diseño para P2  *(medidas el 08-09-2026)*
 
@@ -123,7 +124,7 @@ más fuerte que fiarse de un solo host.
 |---|---|---|---|
 | 03:09:27.836 | SCRANTON | `powershell.exe` → NASHUA:5985, `Initiated=true` | Sysmon 3 |
 | 03:09:24.805 | NASHUA | `wsmprovhost.exe` (`T1021.006`) | alerta Sigma |
-| 03:09:31.016 | NASHUA | `wsmprovhost.exe` → `lsass.exe` (`T1003.001`) | alerta Sigma ← **costura con P1** |
+| 03:09:31.016 | NASHUA | `wsmprovhost.exe` → `lsass.exe` (`T1003.001`) | alerta Sigma; es un `Get-Process` remoto, no un volcado |
 | 03:10:25.531 | SCRANTON | → NASHUA:445, `Initiated=true` | Sysmon 3 |
 | 03:11:20.087 | NASHUA | `PSEXESVC.exe` creado (`T1569.002`) | alerta Sigma |
 

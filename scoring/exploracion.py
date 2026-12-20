@@ -188,7 +188,7 @@ def main():
         if nombre in CULPABLES:
             print(f"   {nombre}: {(con & ~real).sum()} falsas, {(con & real).sum()} reales")
     print("   falsas sin ninguna de las cinco:", sum(not y and not CULPABLES & set(rs) for rs, y in zip(reglas, real)))
-    print(f"   potencia para detectar +0,10 de AUC con 54 reales y 15 falsas: {potencia(54, 15, 0.58, 0.68):.2f}")
+    print(f"   potencia para detectar +0,10 de AUC con 53 reales y 16 falsas: {potencia(53, 16, 0.58, 0.68):.2f}")
     print("\n2) Campañas reales frente a falsas")
     fila("severidad (B3)", severidad)
     fila("pesos iguales (v1)", iguales)
@@ -207,9 +207,6 @@ def main():
                            ("mes de la captura", [re.sub(r"SDWIN-(\d{4}).*", r"\1", d) for d in captura])):
         fila(f"fiabilidad de la regla, sin la {nombre}" if nombre == "captura" or nombre[0] == "f"
              else f"fiabilidad de la regla, sin el {nombre}", fiabilidad(reglas, real, grupos))
-    nashua = np.array([r and not i.startswith("585dd855") for i, r in zip(ids, real)])
-    fila("severidad, con NASHUA como falsa", severidad, nashua)
-    fila("pesos iguales, con NASHUA como falsa", iguales, nashua)
 
     print("\n3) Ataque frente a actividad normal, alerta a alerta, en la máquina virtual propia")
     vm = [a for a in alertas if a[1].startswith("VM-")]

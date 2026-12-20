@@ -80,7 +80,7 @@ Todo alineado con **MITRE ATT&CK** y con inteligencia de amenazas en formato **S
 
 - **F1.** Normalización a OCSF con **100 % de cobertura** sobre el dataset de referencia, validada en batch y en *streaming*. Prometheus sobre todo el *pipeline* y tres cuadros de mando de Grafana declarativos.
 - **F2.** **Pipeline propia de traducción Sigma → OCSF**, que corrige tres desviaciones semánticas de la oficial. Detección validada sobre APT29 (MITRE ATT&CK Evaluations).
-- **F3.** Tres patrones de campaña multi-etapa en Flink SQL (`MATCH_RECOGNIZE`). Agrupar en campañas **reduce un 85,9 % las alertas de la evidencia de campaña** (un 12,2 % sobre todas las alertas), con una precisión por campaña de 0,67. Los falsos positivos se revisaron a mano.
+- **F3.** Tres patrones de campaña multi-etapa en Flink SQL (`MATCH_RECOGNIZE`). Agrupar en campañas **reduce un 85,9 % las alertas de la evidencia de campaña** (un 12,2 % sobre todas las alertas), con una precisión por campaña de 0,65. Los falsos positivos se revisaron a mano.
 - **F4.**
   - ATT&CK y 136.000 IOCs de ThreatFox en Neo4j en segundos. OpenCTI, para los mismos datos, tarda horas y ocupa unas cuatro veces más memoria.
   - **ML-2**, extracción de técnicas de informes de amenazas. SecureBERT 2.0 afinado y combinado con un diccionario de ATT&CK, elegido por validación cruzada. Sobre AnnoCTR, **F1 de 0,59 por frase y 0,71 por informe**, frente a 0,33 y 0,49 del diccionario solo.

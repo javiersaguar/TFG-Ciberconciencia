@@ -197,4 +197,4 @@ La acumulación también cumple: gana en los siete y mejora 0,26 de media.
 - **La acumulación sí depende de ellos:** sin escaneos se queda en 0,56, casi al azar.
 - **En las campañas propias no añade orden.** Los patrones ya exigen varias reglas distintas, así que casi todas tienen una
   variedad muy alta: el factor valdría 0,99 en la campaña mediana. Como tercer factor, el AUC de F6 (reales frente a falsas)
-  bajaría de 0,68 a 0,65.
+  bajaría de 0,65 a 0,62 (0,68 y 0,65 antes de corregir la etiqueta de NASHUA el 20-12-2026).

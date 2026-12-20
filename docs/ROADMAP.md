@@ -611,7 +611,7 @@ solo tiene el corpus de F3 y FA; en los atómicos P2 no se puede medir así.
   | P2     |      1,00 |          0,17 |                   0    |
   | P3     |      0,46 |          0,75 |                   0,08 |
 
-  - Por campaña, la precisión es de **0,67** (18 falsas de 55; 0,69 y 17 antes de la corrección del 19-12-2026) y las de ruido benigno son 7 de 55.
+  - Por campaña, la precisión es de **0,65** (19 falsas de 55; 0,69 y 17 en el cierre, antes de las correcciones del 19 y el 20-12-2026) y las de ruido benigno son 7 de 55.
   - **P2** se pierde 24 capturas. En 18 de ellas las alertas caen en un solo equipo, y P2 necesita ver origen y
     destino: es un límite del conjunto de evaluación.
   - ⚠️ **Límite:** esto mide sobre todo confusión entre patrones sobre actividad maliciosa, no falsas alarmas sobre
@@ -624,7 +624,7 @@ solo tiene el corpus de F3 y FA; en los atómicos P2 no se puede medir así.
 2. 🟡 P1 detecta 6 de las 7 variantes de LSASS_campaign (corregido el 19-12-2026).
 3. ✅ ≥1 campaña multi-etapa detectada en apt29: P2 SCRANTON → NASHUA y P3 en SCRANTON.
 4. ✅ Ratio de reducción de alertas medido: 0,859 sobre la evidencia y 0,122 global.
-5. ✅ Falsos positivos cuantificados: 22 candidatas revisadas a mano y precisión de 0,67 por campaña.
+5. ✅ Falsos positivos cuantificados: 22 candidatas revisadas a mano y precisión de 0,65 por campaña.
 
 ---
 
@@ -1472,7 +1472,7 @@ informes de amenazas, mapeo a ATT&CK). Merece tratamiento de primera.**
 
 > ✅ **Núcleo cerrado el 19-12-2026.** Diseño, decisiones D1–D5, protocolo y resultados en `scoring/model.md`, que manda
 > si algo difiere. Resumen: la puntuación desempata (26 valores frente a los 4 de la severidad) y es estable ante los
-> pesos, pero **no se demuestra que ordene mejor que la severidad** (AUC 0,68 frente a 0,58; el intervalo de la
+> pesos, pero **no se demuestra que ordene mejor que la severidad** (AUC 0,65 frente a 0,58; el intervalo de la
 > diferencia incluye el cero).
 >
 > **Mejora propuesta:** `scoring/mejoras.md`. Protocolo escrito antes de medir y resultado en
@@ -1555,8 +1555,8 @@ Lo que cambió al mirar los datos (69 campañas v2):
 > base B1–B4. Todo con `eval/run_evaluation.py`.
 > **Extra:** cargas ×10 y ×100, Log4Shell, GoldenSAML, B5 (Wazuh) y ML-4.
 >
-> **Cuidado con el tamaño de la muestra.** Con 55 campañas, la precisión de 0,67 tiene un intervalo del 95 % de
-> 0,54 a 0,78. Toda proporción se informa con su intervalo.
+> **Cuidado con el tamaño de la muestra.** Con 55 campañas, la precisión de 0,65 tiene un intervalo del 95 % de
+> 0,52 a 0,77. Toda proporción se informa con su intervalo.
 
 - [ ] **1.** Escribir `docs/evaluation-protocol.md` **antes** de ejecutar experimentos.
 - [ ] **2.** Consolidar la verdad conocida (metadatos YAML de los datasets).
@@ -1987,7 +1987,7 @@ ninguna antes del 05-02-2027, y no hacerlas no deja nada a medias. Si no se hace
 **Idea.** Un modelo de decisión rápido (Jev) valora las alertas y campañas dudosas, y un agente con un LLM abierto
 (GPT-OSS-20B) investiga las que sigan sin estar claras consultando eventos, CTI y el grafo.
 
-**Qué puntos débiles ataca:** 18 de las 55 campañas del cierre de F3 son falsas, y hay alertas sin técnica ATT&CK que
+**Qué puntos débiles ataca:** 19 de las 55 campañas del cierre de F3 son falsas, y hay alertas sin técnica ATT&CK que
 ningún patrón recoge.
 
 Condiciones fijadas antes de empezar:

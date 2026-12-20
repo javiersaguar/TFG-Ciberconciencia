@@ -2,21 +2,21 @@
 
 Fecha: 19-12-2026. **Propuesta sin decidir.** No se ha cambiado la puntuación. Las cifras propias salen de
 `python -m scoring.exploracion`, que es una **exploración**: las etiquetas ya se habían visto, así que sirven para elegir
-qué probar y no para publicarlas.
+qué probar y no para publicarlas. Las que dependen de las etiquetas se recalcularon el 20-12-2026, tras marcar NASHUA como falsa.
 
 ## Por qué los resultados son flojos
 
-**1. La pregunta no es la buena.** Se midió si las campañas reales quedan por encima de las «falsas», pero 10 de las 15
-falsas son **ataques reales leídos con el patrón equivocado** y solo 5 son ruido. Un analista tiene que mirar las 10.
+**1. La pregunta no es la buena.** Se midió si las campañas reales quedan por encima de las «falsas», pero 11 de las 16
+falsas son **ataques reales leídos con el patrón equivocado** y solo 5 son ruido. Un analista tiene que mirar las 11.
 Distinguirlas es tarea de los patrones, no de la prioridad.
 
 **2. No hay actividad normal con la que comparar.** Los patrones no abren ninguna campaña en las 50,6 horas normales
 de COMISET. Entre campañas, por tanto, no hay «benignas» que dejar abajo.
 
-**3. Hay pocas falsas.** Con 15, una mejora real de 0,10 en el AUC solo se detectaría alrededor de una de cada cinco
+**3. Hay pocas falsas.** Con 16, una mejora real de 0,10 en el AUC solo se detectaría alrededor de una de cada cinco
 veces (simulación). Ningún cambio en la fórmula lo arregla.
 
-**4. El error viene de antes.** Cinco reglas de Sigma están en la evidencia de las 15 falsas:
+**4. El error viene de antes.** Cinco reglas de Sigma están en la evidencia de las 16 falsas:
 
 | Regla | Falsas | Reales |
 |---|---:|---:|
@@ -24,7 +24,7 @@ veces (simulación). Ningún cambio en la fórmula lo arregla.
 | Suspicious SYSTEM User Process Creation | 4 | 6 |
 | HackTool - Generic Process Access | 3 | 3 |
 | Dumping of Sensitive Hives Via Reg.EXE | 2 | 8 |
-| Remote LSASS Process Access Through Windows Remote Management | 1 | 3 |
+| Remote LSASS Process Access Through Windows Remote Management | 2 | 2 |
 
 ## Qué dice la literatura
 
@@ -61,10 +61,10 @@ en el tiempo.
 
 **Lo que no funciona:**
 
-- **Fiabilidad de cada regla según su historial.** Parecía lo mejor (AUC 0,83 sin la propia captura), pero baja a 0,68 al
-  apartar la familia de herramienta y a 0,51 al apartar el mes de la captura. Reconocía capturas hermanas.
-- **Las señales publicadas, aplicadas a campañas reales y falsas:** 0,53. Confirma que son dos preguntas distintas.
-- **Cambiar la media por un producto o una media geométrica:** 0,65 frente a 0,68.
+- **Fiabilidad de cada regla según su historial.** Parecía lo mejor (AUC 0,87 sin la propia captura), pero baja a 0,73 al
+  apartar la familia de herramienta y a 0,57 al apartar el mes de la captura. Reconocía capturas hermanas.
+- **Las señales publicadas, aplicadas a campañas reales y falsas:** 0,51. Confirma que son dos preguntas distintas.
+- **Cambiar la media por un producto o una media geométrica:** 0,61 frente a 0,65.
 
 ## Opciones
 
@@ -89,7 +89,7 @@ Cada paso termina con un resultado que revisa Javier. No se empieza el siguiente
 3. **Medir** en los siete escenarios nuevos: ✅ 19-12-2026. La variedad gana a la severidad en los siete (0,92 frente a 0,61
    de AUC ajustado). Resultado y fallos en el protocolo.
 4. **Decidir dónde se usa:** ✅ 20-12-2026. Javier lo delegó. **Se ordenan las alertas, y la puntuación de campañas se queda
-   como está.** Como factor de las campañas no ordena (casi todas tienen el máximo) y el AUC bajaría de 0,68 a 0,65.
+   como está.** Como factor de las campañas no ordena (casi todas tienen el máximo) y el AUC bajaría de 0,65 a 0,62.
 5. **Agrupar las repeticiones y validarlo en Windows**, con los pasos de abajo.
 6. **Memoria**, con lo que haya salido: ✅ 20-12-2026. Sección «Orden de las alertas» del Pilar C y Anexo J.
 
@@ -167,24 +167,37 @@ tienen un solo equipo.
 **Redondear la variedad y desempatar por severidad no lo arregla:** en AIT el AUC por filas baja de 0,97 a 0,90
 (`scoring/exploracion.py`, apartado 5). Es mejor resolverlo en cómo se muestra, dentro del paso 5d.
 
-## NASHUA: decidido, falta aplicarlo
+## NASHUA: campaña falsa
 
-La campaña de robo de credenciales en NASHUA (APT29, día 1, `585dd855…`) se apoya en un `Get-Process` remoto por WinRM,
-que abre LSASS al listar los procesos. El plan de emulación no tiene robo de credenciales en ese equipo. F3 marcó como
-falsa la misma evidencia en otra captura (`c3787879…`). Si se aplica el mismo criterio:
+La campaña de robo de credenciales en NASHUA (APT29, día 1, `585dd855…`) **es falsa, categoría M** (ataque real, patrón
+equivocado). Decidido el 20-12-2026: Javier delegó la decisión y después aprobó aplicarla. Comprobado en los eventos
+originales:
 
-- la precisión de F3 pasa de 0,67 a 0,65 (36 de 55);
-- el AUC de la puntuación actual pasa de 0,68 a 0,65 (el de la severidad se queda en 0,58);
-- cae el argumento de la transición bidireccional de P1, que se justificó por recuperar NASHUA;
-- cambia una de las campañas con grafo del día 1.
-
-**Decisión del 20-12-2026 (Javier la delegó): es falsa, categoría M.** Comprobado en los eventos originales:
-
-- La orden que llega por WinRM es `Get-Process -IncludeUserName`, para ver qué usuarios tienen sesión (paso 8.A del plan).
+- El plan de emulación no tiene robo de credenciales en ese equipo. La orden que llega por WinRM es
+  `Get-Process -IncludeUserName`, para ver qué usuarios tienen sesión (paso 8.A).
 - Ese proceso abre **120 procesos en un segundo, una vez cada uno y con el mismo permiso** (`0x1f3fff`). LSASS es uno más.
 - La «limpieza» es `Explorer.EXE` borrando `RunMRU` casi cinco minutos después.
-- `c3787879…`, ya marcada M, muestra el mismo recorrido por todos los procesos.
+- `c3787879…`, ya marcada M en F3, muestra el mismo recorrido por todos los procesos.
 - Las dos campañas de P2 que usan la misma alerta siguen siendo reales: el salto por WinRM ocurrió.
 
-**Falta aplicarlo:** la fila en `revision_campanas_v2.csv`, repetir `scoring.evaluar` y cambiar las cifras en `f3_revision_fp.md`,
-`model.md`, el ROADMAP y la memoria (Pilares A y C y anexo de revisión). **Hasta entonces, las cifras publicadas la cuentan como real.**
+**Qué cambia:**
+
+| Cifra | Antes | Ahora |
+|---|---:|---:|
+| Precisión de F3 por campaña | 0,67 (37 de 55) | 0,65 (36 de 55) |
+| AUC de la puntuación de incidentes | 0,68 | 0,65 |
+| AUC de la severidad | 0,58 | 0,58 |
+| AUC de la puntuación dentro de P1 | 0,85 | 0,76 |
+
+La conclusión de F6 es la misma: no se demuestra que la puntuación ordene mejor que la severidad.
+
+**La transición en los dos sentidos de P1 pierde su argumento.** Se adoptó para recuperar NASHUA. Se ha rehecho P1 sobre
+ClickHouse con y sin ella (coincide con las 38 campañas publicadas de v1 y las 41 de v2):
+
+- **Solo añade una campaña en todo el corpus, la de NASHUA.**
+- En la máquina virtual propia suma 2 evidencias de 19, y la campaña sale igual sin ellas.
+- No hay ningún caso en que haga falta para detectar un robo real.
+
+**El patrón no se toca.** Que la limpieza llegue después del robo es un orden razonable, y quitarla ahora sería ajustar con
+datos ya vistos: subiría la precisión a 36 de 54 sin demostrar nada. Se revisará si se hace una v3 (opción C), con capturas
+nuevas.

@@ -64,6 +64,14 @@ Cada campaña se ha clasificado por las reglas y los procesos de su evidencia, e
 
 Aparece además un falso positivo dentro del corpus que la evaluación por dataset no ve. Una de las 11 campañas de P1 de APT29 (`5e436f22…`) son solo 2 alertas: csrss y wininit abriendo lsass con `0x1fffff` en el mismo milisegundo, al arrancar lsass.
 
+La de NASHUA (`585dd855…`) también es falsa, categoría **M** *(añadida el 20-12-2026)*. Su único indicio de credenciales es un `Get-Process -IncludeUserName` lanzado por WinRM desde SCRANTON:
+
+- `wsmprovhost.exe` abre 120 procesos en un segundo, una vez cada uno y con el mismo permiso (`0x1f3fff`). lsass es uno más. Es el caso #6.
+- La «limpieza» es `Explorer.EXE` borrando `RunMRU` casi cinco minutos después.
+- El plan de emulación no tiene robo de credenciales en ese equipo: es el paso 8.A, movimiento lateral, que P2 sí detecta.
+
+P2 usa esa misma alerta como etapa «credenciales» (0,10 de su confianza). Su campaña es real sin ella: se apoya en 17 conexiones y en la ejecución remota.
+
 ## 4. Cifras tras la revisión
 
 | patrón | grupo   | VP | FP (M + R) | FN | VN | tasa de falsas alarmas | precisión | exhaustividad |
@@ -73,9 +81,11 @@ Aparece además un falso positivo dentro del corpus que la evaluación por datas
 | P3     | atómico |  6 | 7 (4 + 3)  |  2 | 86 |                  0,075 |     0,462 |         0,750 |
 
 **A nivel de campaña:**
-- Hay 18 falsas de 55: 11 de confusión de patrón y 7 de ruido, contando la de APT29. La precisión queda en 0,67.
+- Hay 19 falsas de 55: 12 de confusión de patrón y 7 de ruido, contando las dos de APT29. La precisión queda en 0,65
+  (intervalo del 95 %: 0,52 a 0,77).
   - *Corregido el 19-12-2026 (antes, 17 y 0,69).* Se añade la P1 de `LSASS_campaign_01` (`3518e710…`): solo son dos
     `reg export` de `gatherNetworkInfo.vbs`. Su patrón era esperado, así que no salió como candidata.
+  - *Corregido el 20-12-2026 (antes, 18 y 0,67).* Se añade la P1 de NASHUA, por la misma razón: ver el final del apartado 3.
 - Las de ruido benigno son 7 de 55 (12,7 %).
 
 ## 5. Causas

@@ -201,7 +201,7 @@ def campanas():
     p = [texto("**Pilar A.** Las alertas Sigma se agrupan en campañas con tres patrones en Flink (`MATCH_RECOGNIZE`): "
                "**P1** robo de credenciales, **P2** movimiento lateral y **P3** escalada con descubrimiento o persistencia. "
                "La *precisión automática* cuenta como acierto la campaña cuyo patrón espera la verdad conocida del dataset, "
-               "**antes de la revisión manual**. Cifras revisadas a mano: F3 0,67 (55 campañas); APT29 day2 0,80 (5 campañas).",
+               "**antes de la revisión manual**. Cifras revisadas a mano: F3 0,65 (55 campañas); APT29 day2 0,80 (5 campañas).",
                0, 0, 24, 3)]
     p.append(fila("Resumen (filtros: origen y dataset)", 3))
     p += [stat("Alertas distintas", f"SELECT count() FROM tfg.alerts FINAL WHERE {F}", 0, 4),
