@@ -1,7 +1,7 @@
 /**
  * La única puerta de datos de la SPA. Hay dos fuentes:
  *
- *   - `desdeApi`: la API de lectura (FastAPI, `/api`, por el mismo origen). De momento solo la usa la lista de alertas.
+ *   - `desdeApi`: la API de lectura (FastAPI, `/api`, por el mismo origen). De momento la usan Alertas e Incidentes.
  *   - `desdeSimulado`: resuelve contra `src/api/simulado` con una latencia ficticia, para que las páginas que aún no
  *     leen la API pasen por sus estados de carga igual que lo harán con red.
  *

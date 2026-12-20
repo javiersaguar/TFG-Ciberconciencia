@@ -21,7 +21,7 @@ export interface Comando {
   claves?: string
 }
 
-export const TITULO_TIPO: Record<TipoComando, string> = { accion: 'Acciones', seccion: 'Secciones', host: 'Hosts', campana: 'Campañas', tecnica: 'Técnicas ATT&CK' }
+export const TITULO_TIPO: Record<TipoComando, string> = { accion: 'Acciones', seccion: 'Secciones', host: 'Hosts', campana: 'Campañas · detección de octubre', tecnica: 'Técnicas ATT&CK' }
 const ORDEN_TIPO: TipoComando[] = ['accion', 'seccion', 'host', 'campana', 'tecnica']
 
 /** Acciones del shell: abrir el Copiloto e iniciar la presentación. */

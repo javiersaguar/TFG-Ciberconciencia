@@ -1,7 +1,7 @@
 # Portal web (F8)
 
 Portal de la plataforma de conciencia cibersituacional. Es un **extra del TFG**, no parte de su núcleo: un escaparate
-para enseñar hacia dónde va. **Solo la lista de alertas lee la API** (`GET /api/alerts`); las demás secciones sacan sus
+para enseñar hacia dónde va. **Alertas e Incidentes leen la API** (`GET /api/alerts` y `/api/incidents`); las demás secciones sacan sus
 datos de `src/api/` (cifras documentadas del corpus de F3 y resultados copiados del repositorio) y cada cifra dice si
 está **documentada** (con su fuente) o es **ilustrativa**. El WebSocket de alertas no existe.
 
@@ -14,8 +14,8 @@ mismo redibujado de los cuadros de Grafana. Las convenciones para trabajar en é
 | Grupo | Sección | Ruta | Qué hace |
 |---|---|---|---|
 | Investigación | Situación | `/` | Panel SOC que cabe en 1440 × 900 sin desplazarse: tres indicadores principales y tres secundarios (la reducción de P1, con su nota de no comparabilidad), alertas de APT29 day1 por minuto apiladas por nivel, reparto por severidad (263 altas, 413 medias, 55 bajas, 10 informativas), mapa de calor táctica × host y las campañas de day1 con enlace a su incidente |
-| | Incidentes | `/incidentes?id=<campaña>` | Maestro-detalle de las 12 campañas, agrupadas por dataset (las 7 variantes LSASS en un grupo plegable), sin columna de prioridad (el Pilar C no existe aún) y con el detalle al lado: confianza con sus factores, evidencia por etapa, técnicas, conexiones y enlaces al grafo, a la línea temporal y al asistente |
-| | Alertas | `/alertas?captura=<dataset>&fila=<id>` | Qué mirar primero: una fila por regla y equipo, por **variedad** (por defecto) o por **severidad**, con filtros de captura y nivel. Se abre por captura, y al elegir una fila se ven las reglas cercanas que explican su puesto. Avisa si las primeras filas casi empatan. Lee la API; sin ella, enseña una copia y lo dice |
+| | Incidentes | `/incidentes?id=<id>` | Las 69 campañas detectadas, por **prioridad** (Pilar C) y en dos listas, una por cobertura: la puntuación solo se compara entre incidentes con los mismos datos. Al elegir uno se ve cuánto suma cada factor, con qué evidencia y si es observado, derivado o sintético, y qué factores no tienen dato. Enlaza a sus alertas. Lee la API; sin ella, enseña una copia y lo dice |
+| | Alertas | `/alertas?captura=<dataset>&fila=<id>&incidente=<id>` | Qué mirar primero: una fila por regla y equipo, por **variedad** (por defecto) o por **severidad**, con filtros de captura y nivel. Se abre por captura, y al elegir una fila se ven las reglas cercanas que explican su puesto. Avisa si las primeras filas casi empatan. «En un incidente» lleva al incidente, y con `incidente=` solo se ven sus filas. Lee la API; sin ella, enseña una copia y lo dice |
 | | Grafo de ataque | `/ataque?sel=<id>` | React Flow en carriles por host con dos selectores: **Eje** «Por momentos» (una columna por momento con evidencia, con su hora y el tiempo entre columnas; por defecto) o «Tiempo real» (a escala, una marca cada 2 min), y **Cámara** «Seguir el ataque» (por defecto: al reproducir, la vista acompaña cada paso) o «Quieta». Pasos numerados sobre su elemento y, debajo, el **recorrido** de los diez pasos; fundamento de cada relación (observado, inferido, hipótesis); detalle en un panel sobre el lienzo al elegir algo y la lista de elementos abierta debajo |
 | | Línea temporal | `/cronologia?sel=<id>&desde=HH:MM&hasta=HH:MM` | Las 741 alertas de day1 en carriles por host, coloreadas por nivel, con las campañas como bandas y P2 como conectores; selector de rango arrastrando (y atajos accesibles), lista compacta sincronizada y detalle con «Ver en el grafo» |
 | | Matriz ATT&CK | `/attack?tecnica=<ID>` | Una columna por táctica (orden del catálogo v19), subtécnicas plegables, tres capas fechadas (potencial; observada en F2, 28-07, 34; observada hoy, 21-10, 47), punto de «observada» y tooltip con nombre, reglas, alertas y datasets |
@@ -172,7 +172,7 @@ concretos y llevan su fuente); lo que sobraba era de forma:
 
 - **Barra superior** fina en todas las páginas: dónde estás (grupo › sección), qué datos se ven (APT29 day1 · corpus F3),
   el aviso de datos simulados y el botón de búsqueda.
-- **Paleta de comandos** con **Ctrl/Cmd + K**: secciones, los cuatro hosts, las 12 campañas y las 47 técnicas observadas,
+- **Paleta de comandos** con **Ctrl/Cmd + K**: secciones, los cuatro hosts, las 12 campañas de octubre y las 47 técnicas observadas,
   buscando sin tildes (por ID o por nombre: «lsass memory» → T1003.001). Patrón combobox de WAI-ARIA sobre el diálogo de
   Radix, sin dependencias nuevas; su índice se descarga la primera vez que se abre.
 - **Barra lateral** reagrupada (Investigación, Respuesta, Plataforma, Demo, Próximamente) y sin etiquetas recortadas.
@@ -274,13 +274,19 @@ del sistema «reducir movimiento» (`prefers-reduced-motion`): el portal la resp
 
 La única puerta de datos es `src/api/`: las páginas consumen hooks de TanStack Query (`useSituacion`, `useIncidentes`,
 `useGrafoAtaque`, `useCronologia`, `useCoberturaAttack`, `useEvaluacion`, `useCuadro`…) y nunca el simulador.
-`fuente.ts` tiene dos caminos: `desdeApi`, que de momento solo usa la lista de alertas, y `desdeSimulado`, que resuelve con
+`fuente.ts` tiene dos caminos: `desdeApi`, que de momento usan Alertas e Incidentes, y `desdeSimulado`, que resuelve con
 una latencia ficticia de 250 ms (0 en los tests). Las demás secciones irán cambiando de uno a otro sin tocar sus páginas.
 
-**Alertas: API o copia** (`src/api/alertas.ts`). Primero se pide la lista de capturas a la API. Si no responde, si contesta
-con un error de servidor o si lo que hay detrás no es la API, se usa la copia de `src/api/datos/filas-alertas.jsonl`: las
-mismas 1.040 filas, con los mismos órdenes y filtros. La página dice cuál se está viendo y por qué, y deja volver a
-probar. Una petición que la API rechaza se enseña como error: no se tapa con la copia.
+**API o copia** (`src/api/copia.ts`; Alertas en `alertas.ts` e Incidentes en `prioridad.ts`). Primero se pide a la API. Si
+no responde, si contesta con un error de servidor o si lo que hay detrás no es la API, se usa una copia de
+`src/api/datos/`: las mismas 1.040 filas de alertas (`filas-alertas.jsonl`) y los mismos 69 incidentes con su desglose
+(`incidentes.jsonl`). La página dice cuál se está viendo y por qué, y deja volver a probar. Una petición que la API
+rechaza se enseña como error: no se tapa con la copia.
+
+**Dos detecciones.** Incidentes enseña la actual (69 campañas, reglas de diciembre). Situación, el grafo de ataque, la
+línea temporal, el asistente, la paleta y el Copiloto siguen con las 12 campañas de octubre (`useIncidentes`), que traen
+detalles que la API no da, y lo dicen. Sus enlaces a un incidente se traducen (`DE_OCTUBRE`, en
+`paginas/incidentes/vista.ts`). Solo la segunda campaña de SCRANTON no tiene equivalente: su enlace abre la lista con un aviso.
 
 - **documentado**: medido y escrito, con su referencia. Sale de `src/api/simulado/corpus.ts` (cifras del corpus de F3,
   ampliado ahora con el bloque de P1 alerta a alerta, las horas de P2 con la hora del evento, el proceso de cada puerto,
@@ -294,8 +300,7 @@ probar. Una petición que la API rechaza se enseña como error: no se tapa con l
 resultados de ML-1 (`ml/anomaly/resultados.json`), sin tocar los originales, y anota en `procedencia.json` la ruta de
 origen, el SHA-256, el tamaño y la fecha. Un test comprueba que cada copia coincide con su huella.
 
-Lo que **no** se enseña porque no está medido: precisión, exhaustividad, F1, falsos positivos y latencia (F3.4/F7) y la
-prioridad de incidentes reales (Pilar C). Y la reducción 0,991 de P1 va
+Lo que **no** se enseña porque no está medido: precisión, exhaustividad, F1, falsos positivos y latencia (F3.4/F7). Y la reducción 0,991 de P1 va
 siempre con su advertencia: **no es comparable** con la línea base 741 → 87 (88,3 %).
 
 ### Datos exportados de ClickHouse (21-10-2026)
@@ -481,7 +486,7 @@ frontend/
 
 ## Limitaciones y pendiente
 
-- Solo la lista de alertas lee la API. La autenticación y la separación por organización en el servidor (F8.2) y el
+- Solo Alertas e Incidentes leen la API. La autenticación y la separación por organización en el servidor (F8.2) y el
   WebSocket de alertas siguen fuera de este frontend. El copiloto con LLM y RAG está diseñado (`docs/copiloto-rag.md`), no construido.
 - El grafo de ataque y la línea temporal cubren APT29 day1; las campañas LSASS solo tienen su evidencia por etapa (no hay
   alertas una a una exportadas de esos datasets).

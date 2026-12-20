@@ -7,7 +7,7 @@
  * reconstruirse desde esas fuentes.
  */
 import ml1 from '@/api/datos/ml1-resultados.json'
-import { CORPUS, CRONOLOGIA_DAY1, DATASETS, DAY1, P2 } from '@/api/simulado/corpus'
+import { CORPUS, CRONOLOGIA_DAY1, DATASETS, DAY1, INCIDENTES_PRIORIZADOS, P2 } from '@/api/simulado/corpus'
 import { formatearDecimal, formatearEntero, formatearPorcentaje } from '@/componentes/datos/formato'
 
 export interface PasoPresentacion {
@@ -68,8 +68,9 @@ export function pasosPresentacion(): PasoPresentacion[] {
       ruta: '/incidentes',
       titulo: 'De alertas a incidentes',
       texto:
-        `${formatearEntero(CORPUS.alertas)} alertas se agrupan en ${formatearEntero(CORPUS.campanasP1 + CORPUS.campanasP2)} campañas: ` +
-        `${formatearEntero(CORPUS.campanasP1)} de robo de credenciales (P1) y ${formatearEntero(CORPUS.campanasP2)} de movimiento lateral (P2). ` +
+        `Cada campaña detectada es un incidente: ${formatearEntero(INCIDENTES_PRIORIZADOS)} en todas las capturas. ` +
+        'Se ordenan por una puntuación de cinco factores, y al elegir uno se ve cuánto suma cada uno y con qué evidencia. ' +
+        'Los datos que faltan se dicen y no cuentan. ' +
         `P1 detecta ${formatearEntero(CORPUS.variantesLsassDetectadas)} de las ${formatearEntero(variantesLsass)} variantes de volcado de LSASS, cada una hecha con una herramienta distinta; se le escapa Mimikatz ejecutado en memoria.`,
       foco: '#contenido [data-contenedor-tabla]',
     },

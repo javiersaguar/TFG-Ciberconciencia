@@ -22,7 +22,7 @@ describe('Situación (portada SOC)', () => {
     const severidad = screen.getByRole('region', { name: 'Reparto por severidad' })
     for (const n of ['263', '413', '55', '10']) expect(within(severidad).getByText(n)).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Tácticas por host' })).getByText('(sin táctica)')).toBeInTheDocument()
-    const campanas = screen.getByRole('region', { name: 'Campañas de APT29 day1' })
+    const campanas = screen.getByRole('region', { name: 'Campañas de APT29 day1 · octubre' })
     expect(within(campanas).getByRole('link', { name: 'SCRANTON → NASHUA' })).toHaveAttribute('href', '/incidentes?id=p2-scranton-nashua')
     expect(within(campanas).getAllByRole('row')).toHaveLength(5)
   })

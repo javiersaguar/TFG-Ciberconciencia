@@ -21,7 +21,7 @@ Plataforma que convierte telemetría de Windows en incidentes correlacionados (P
 un grafo (Pilar B, Neo4j + Datalog) y priorizados con explicación (Pilar C, FastAPI). El portal es un **extra (F8)**:
 un escaparate para la demo, no el núcleo.
 
-**Hay una API de solo lectura** (`api/`, F6.3), y de momento solo la usa la lista de alertas (`/alertas`). El WebSocket
+**Hay una API de solo lectura** (`api/`, F6.3), y de momento la usan Alertas (`/alertas`) e Incidentes (`/incidentes`). El WebSocket
 `/ws/alerts` no existe. No crees un backend falso ni simules un WebSocket. Autenticación, JWT y multi-tenancy (F8.2) están fuera de alcance.
 
 ## 2. Arquitectura del frontend
@@ -65,7 +65,11 @@ un escaparate para la demo, no el núcleo.
   `first_seen`/`last_seen`, contadores `trans_*` (cuentan TRANSICIONES, no alertas) y `confidence` descompuesta.
 - **Campaña P2** (`detection/patterns/p2_lateral_movement.sql`): origen → destino, `aristas`, `puertos`,
   `procesos_origen`, `ev_*` y `confidence` con seis factores.
-- Hasta F6, un **incidente** es una campaña (12 documentadas).
+- Un **incidente** es una campaña. Hay dos detecciones: la actual, con 69 y su prioridad (`useIncidentesPriorizados`, la
+  usa `/incidentes`), y la de octubre, con 12 (`useIncidentes`, la usan las demás páginas). No las mezcles: cada lista
+  dice de cuál es.
+- **Prioridad**: la da la API; el portal no la calcula ni la reordena. Solo se compara entre incidentes con la misma
+  cobertura, y cada factor dice si es observado, derivado o sintético.
 
 ## 5. ATT&CK
 
@@ -142,7 +146,8 @@ color, `prefers-reduced-motion`. Responsive desde 1280 px sin desbordamiento hor
 
 ## 10. Integración con la API
 
-Modelo: `src/api/alertas.ts`. Si la API no está (`ApiNoDisponible`), se usa una copia exportada con el mismo formato, y la
+Modelo: `src/api/prioridad.ts`, con `contrato.ts` (validación), `copia.ts` (API o copia) y `componentes/datos/Fuente.tsx`
+(el aviso). Si la API no está (`ApiNoDisponible`), se usa una copia exportada con el mismo formato, y la
 página dice cuál se ve y por qué; un error de la petición se enseña, no se tapa. En las demás secciones, cada hook cambia su `queryFn` por `fetch('/api/…')` tipado con `src/api/tipos.ts` (el proxy de
 `/api` ya está en `vite.config.ts`); las páginas no se enteran. La prueba de integración compara la respuesta con
 `corpus.ts`. La procedencia pasará a «medida»; lo ilustrativo desaparece o se marca.

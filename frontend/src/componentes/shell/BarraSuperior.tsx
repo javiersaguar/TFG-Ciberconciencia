@@ -13,7 +13,9 @@ import { AvisoSimulado } from './AvisoSimulado'
 import { seccionDe, TITULO_GRUPO } from './navegacion'
 
 /** Las páginas que no enseñan el escenario común dicen cuál enseñan. */
-const DATOS_DE: Record<string, string> = { '/mapa': 'Helios · demo geográfica', '/alertas': 'Alertas medidas, por captura' }
+const DATOS_DE: Record<string, string> = { '/mapa': 'Helios · demo geográfica', '/alertas': 'Alertas medidas, por captura', '/incidentes': 'Campañas medidas, por prioridad' }
+/** Las que leen la API: ellas mismas dicen de dónde salen sus datos. */
+const CON_API = ['/alertas', '/incidentes']
 
 export function BarraSuperior({ alBuscar }: { alBuscar: () => void }) {
   const { pathname } = useLocation()
@@ -30,8 +32,7 @@ export function BarraSuperior({ alBuscar }: { alBuscar: () => void }) {
         <Database className="size-3.5" aria-hidden />
         {DATOS_DE[pathname] ?? 'APT29 day1 · corpus F3'}
       </span>
-      {/* Alertas lee la API y dice ella misma de dónde salen sus filas. */}
-      {pathname !== '/alertas' && <AvisoSimulado className="@max-3xl/barra:ml-auto" />}
+      {!CON_API.includes(pathname) && <AvisoSimulado className="@max-3xl/barra:ml-auto" />}
       <BotonCopiloto mac={mac} />
       <button
         type="button"

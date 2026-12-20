@@ -1622,10 +1622,13 @@ Lo que cambió al mirar los datos (69 campañas v2):
 
 - [ ] **1.** Elegir la fuente en `frontend/src/api/fuente.ts`: API o datos locales. **Los datos locales se conservan**
   para poder hacer la demo sin servicios; el portal dice cuál está usando.
-  ↪️ *20-12-2026:* hecho para la lista de alertas (`/alertas`). Faltan las demás pantallas.
-- [ ] **2.** `useIncidentes`: prioridad, factores y cobertura. Cambia el test que hoy comprueba que **no** hay
+  ↪️ *20-12-2026:* hecho para Alertas e Incidentes. Faltan las demás pantallas.
+- [x] **2.** `useIncidentes`: prioridad, factores y cobertura. Cambia el test que hoy comprueba que **no** hay
   prioridad, porque ya la habrá.
+  ↪️ *20-12-2026:* hecho en `/incidentes`: los 69, en dos listas por cobertura. Las demás pantallas siguen con las 12
+  campañas de octubre y lo dicen.
 - [ ] **3.** Detalle del incidente: desglose de la puntuación y ruta de ataque, con lo sintético marcado.
+  ↪️ *20-12-2026:* el desglose, hecho. Falta la ruta.
 - [ ] **4.** Situación: indicadores desde `/api/stats/overview`.
 - [ ] **5.** Evaluación: los resultados de F7.
 - [ ] **6.** Playwright con la API levantada y sin ella.

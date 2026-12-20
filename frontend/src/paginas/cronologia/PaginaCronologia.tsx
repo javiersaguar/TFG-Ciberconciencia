@@ -194,7 +194,7 @@ function Detalle({ seleccion, campanas, legado }: { seleccion?: Seleccion; campa
       </dl>
       {suyas.length > 0 && (
         <p className="text-texto-suave">
-          En la campaña{suyas.length > 1 ? 's' : ''}{' '}
+          En la{suyas.length > 1 ? 's campañas' : ' campaña'} de octubre{' '}
           {suyas.map((c, i) => (
             <span key={c.id}>{i > 0 && ', '}<Link to={`/incidentes?id=${encodeURIComponent(c.id)}`} className="text-acento hover:underline">{c.patron} · {c.hosts.join(' → ')}</Link></span>
           ))}
@@ -252,7 +252,7 @@ export default function PaginaCronologia() {
         comoLeer={
           <>
             <p>Arrastra sobre el gráfico para ampliar un rango y haz doble clic para volver al día entero; los atajos de rango hacen lo mismo con el teclado.</p>
-            <p>Las bandas son las ventanas de las campañas; las líneas verdes entre SCRANTON y NASHUA, las 17 conexiones del salto lateral (P2). Horas UTC del dataset (2-5-2020), del evento.</p>
+            <p>Las bandas son las ventanas de las campañas de la detección de octubre (Incidentes usa la actual); las líneas verdes entre SCRANTON y NASHUA, las 17 conexiones del salto lateral (P2). Horas UTC del dataset (2-5-2020), del evento.</p>
           </>
         }
       />

@@ -1,155 +1,186 @@
 /**
- * Explorador de incidentes en maestro-detalle. Hasta F6 un incidente es una CAMPAÑA (12): tabla con búsqueda,
- * filtros y orden, agrupada por dataset (las 7 variantes LSASS en un grupo plegable), y el detalle al lado, con su
- * evidencia y enlaces al grafo, a la línea temporal y al asistente de respuesta. Host, ventana y confianza salen de
- * las exportaciones de los oráculos (21-10-2026). No hay columna de prioridad: el Pilar C no existe aún para datos
- * reales, y se dice una vez en la cabecera en vez de repetir «—» en cada fila.
+ * Incidentes por prioridad (F8; Pilar C, `scoring/model.md`), en maestro-detalle.
+ *
+ * Dos listas, una por cobertura, porque la puntuación solo se compara entre incidentes con los mismos datos. Al elegir
+ * uno se ve cuánto suma cada factor, con qué evidencia y de dónde sale, y qué factores no tienen dato.
  */
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, ChevronDown, ChevronRight, Search } from 'lucide-react'
+import { ArrowRight, Search } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
-import { useIncidentes, type Incidente } from '@/api/incidentes'
-import { ChipNivel, ChipProcedencia } from '@/componentes/datos/Chips'
-import { formatearEntero } from '@/componentes/datos/formato'
-import { formatearHora } from '@/componentes/datos/hora'
-import { esListaDeTextos, esObjeto, useEstadoSesion } from '@/componentes/datos/useEstadoSesion'
+import { useCapturas } from '@/api/alertas'
+import type { OrigenDatos } from '@/api/copia'
+import { useIncidentes } from '@/api/incidentes'
+import { PATRONES, useDesglose, useIncidentesPriorizados, type Desglose, type IncidentePriorizado, type OrigenFactor, type Patron } from '@/api/prioridad'
+import { ChipSeveridad } from '@/componentes/datos/Chips'
+import { tramo } from '@/componentes/datos/fechas'
+import { formatearDecimal, formatearEntero, formatearPorcentaje, pluralizar } from '@/componentes/datos/formato'
+import { Fuente } from '@/componentes/datos/Fuente'
+import { useEstadoSesion } from '@/componentes/datos/useEstadoSesion'
 import { EncabezadoPagina, EstadoError } from '@/componentes/shell'
 import { Skeleton } from '@/componentes/ui/skeleton'
-import { cn } from '@/lib/utils'
 import { BotonPreguntar } from '@/copiloto/BotonPreguntar'
+import { cn } from '@/lib/utils'
 
-import { CRITERIOS_INICIALES, filtrarIncidentes, grupoDe, leerIncidente, ORDEN_INICIAL, ordenarIncidentes, type CampoOrden, type CriteriosIncidentes, type GrupoDataset, type Orden } from './logica'
+import { esFiltros, filtrar, FILTROS_INICIALES, idDeOctubre, leerIncidente, porCobertura, SIN_EQUIVALENTE } from './vista'
 
-const PATRON = {
+const PATRON: Record<Patron, { texto: string; clase: string }> = {
   P1: { texto: 'P1 · credenciales', clase: 'bg-fam-violeta-fondo text-fam-violeta-texto' },
   P2: { texto: 'P2 · lateral', clase: 'bg-fam-coral-fondo text-fam-coral-texto' },
-} as const
+  P3: { texto: 'P3 · privilegios', clase: 'bg-fam-cian-fondo text-fam-cian-texto' },
+}
 
-const GRUPOS: { id: Exclude<GrupoDataset, 'todos'>; titulo: string; plegable: boolean }[] = [
-  { id: 'apt29', titulo: 'APT29 day1 (MITRE Evals)', plegable: false },
-  { id: 'lsass', titulo: 'Campañas LSASS · 7 variantes de volcado', plegable: true },
-  { id: 'atomico', titulo: 'Atómico de referencia', plegable: false },
-]
+const FACTOR: Record<string, string> = {
+  confidence: 'Confianza de la detección',
+  tactic_progress: 'Avance táctico',
+  asset_criticality: 'Criticidad del activo',
+  path_proximity: 'Cercanía al activo crítico',
+  exploitability: 'Explotabilidad',
+  cti_match: 'Inteligencia de amenazas',
+  anomaly: 'Anomalía',
+}
+const nombreFactor = (n: string) => FACTOR[n] ?? n
 
-const esCriterios = (v: unknown): v is CriteriosIncidentes =>
-  esObjeto(v) && typeof v.texto === 'string' && esListaDeTextos(v.patrones) && ['todos', 'apt29', 'lsass', 'atomico'].includes(String(v.grupo))
-const esOrden = (v: unknown): v is Orden =>
-  esObjeto(v) && ['inicio', 'alertas', 'confianza', 'patron', 'dataset'].includes(String(v.campo)) && (v.sentido === 'asc' || v.sentido === 'desc')
+const ORIGEN: Record<OrigenFactor, { texto: string; clase: string }> = {
+  observado: { texto: 'observado', clase: 'bg-ok/12 text-ok' },
+  derivado: { texto: 'derivado', clase: 'bg-fam-azul-fondo text-fam-azul-texto' },
+  sintetico: { texto: 'sintético', clase: 'bg-aviso/10 text-aviso' },
+}
 
-const confianza = (v: number | null) => (v == null ? '—' : v.toLocaleString('es-ES', { minimumFractionDigits: 2 }))
-const ventana = (i: Incidente) => `${i.inicio ? formatearHora(i.inicio) : '—'} → ${i.fin ? formatearHora(i.fin) : '—'}`
+/** Tres decimales. Con `toFixed`, 0,8955 se quedaría en 0,895. */
+const puntos = (v: number) => v.toLocaleString('es-ES', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+const equiposDe = (i: IncidentePriorizado) => i.equipos.join(i.patron === 'P2' ? ' → ' : ', ')
 
-function Cabecera({ campo, titulo, orden, alOrdenar, derecha }: { campo: CampoOrden; titulo: string; orden: Orden; alOrdenar: (c: CampoOrden) => void; derecha?: boolean }) {
-  const activo = orden.campo === campo
-  const Icono = !activo ? ArrowUpDown : orden.sentido === 'asc' ? ArrowUp : ArrowDown
+function Factores({ desglose }: { desglose: Desglose }) {
   return (
-    <th scope="col" aria-sort={activo ? (orden.sentido === 'asc' ? 'ascending' : 'descending') : 'none'} className={cn('px-2 py-2 font-semibold', derecha ? 'text-right' : 'text-left')}>
-      <button type="button" onClick={() => alOrdenar(campo)} className="inline-flex items-center gap-1 hover:text-texto">
-        {titulo}
-        <Icono className="size-3" aria-hidden />
-      </button>
-    </th>
+    <>
+      <section aria-label="Por qué tiene esa prioridad" className="space-y-2 text-xs">
+        <h3 className="text-[11.5px] font-semibold text-texto">Por qué tiene esa prioridad</h3>
+        <ul className="space-y-2">
+          {desglose.factores.map((f) => (
+            <li key={f.nombre} className="rounded-lg border border-borde p-2">
+              <span className="flex items-center gap-1.5">
+                <span className="min-w-0 flex-1 font-medium text-texto">{nombreFactor(f.nombre)}</span>
+                <span className={cn('rounded-full px-1.5 py-px text-[10.5px] font-semibold', ORIGEN[f.origen].clase)}>{ORIGEN[f.origen].texto}</span>
+                <span className="font-semibold text-texto tabular-nums">+{puntos(f.aporta)}</span>
+              </span>
+              {/* La barra repite el valor, que va escrito debajo. */}
+              <span className="my-1.5 block h-1.5 rounded-full bg-superficie-hundida" aria-hidden>
+                <span className="block h-full rounded-full bg-acento" style={{ width: `${f.valor * 100}%` }} />
+              </span>
+              <span className="block break-words text-texto-suave">
+                {f.evidencia} <span className="whitespace-nowrap tabular-nums">({formatearDecimal(f.valor, 2)} × {formatearDecimal(f.peso, 2)})</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {desglose.sinDato.length > 0 && (
+        <section aria-label="Sin dato" className="space-y-1 text-xs">
+          <h3 className="text-[11.5px] font-semibold text-texto">Sin dato: no cuentan</h3>
+          <ul className="space-y-1 text-texto-suave">
+            {desglose.sinDato.map((f) => <li key={f.nombre}><span className="text-texto">{nombreFactor(f.nombre)}</span>: {f.motivo}.</li>)}
+          </ul>
+        </section>
+      )}
+      <details className="text-xs">
+        <summary className="cursor-pointer font-medium text-acento">Resumen en texto</summary>
+        <p className="mt-1.5 break-words text-texto-suave">{desglose.resumen}</p>
+      </details>
+    </>
   )
 }
 
-function Detalle({ incidente }: { incidente: Incidente | undefined }) {
+const ENLACE = 'inline-flex items-center gap-1 font-medium text-acento hover:underline'
+
+function Detalle({ incidente, deSuGrupo, titulo, origen, volverAElegirFuente }: { incidente: IncidentePriorizado | undefined; deSuGrupo: number; titulo: string; origen: OrigenDatos; volverAElegirFuente: () => Promise<unknown> }) {
+  const consulta = useDesglose(origen, incidente?.id)
+  const octubre = useIncidentes()
   if (!incidente) {
-    return <p className="rounded-2xl border border-dashed border-borde-discontinuo p-4 text-xs text-texto-suave">Elige un incidente de la tabla para ver su evidencia.</p>
+    return <p className="rounded-2xl border border-dashed border-borde-discontinuo p-4 text-xs text-texto-suave">Elige un incidente para ver por qué tiene esa prioridad.</p>
   }
   const i = incidente
-  const etapas = i.etapas
+  const t = tramo(i.desde, i.hasta)
+  const viejo = octubre.data?.find((x) => x.id === idDeOctubre(i.id))
   return (
     <section aria-label="Detalle del incidente" className="space-y-3 rounded-2xl border border-borde bg-superficie p-4">
       <header className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', PATRON[i.patron].clase)}>{PATRON[i.patron].texto}</span>
-          <ChipProcedencia procedencia="documentada" fuente={i.fuente} />
+          <ChipSeveridad severidad={i.severidad} />
         </div>
-        <h2 className="text-base break-words">{i.hosts.length ? i.hosts.join(' → ') : i.descripcionDataset}</h2>
-        <p className="font-mono text-[11.5px] text-texto-suave">{i.dataset} · {i.descripcionDataset}</p>
+        <h2 className="text-base break-words">{equiposDe(i)}</h2>
+        <p className="text-[11.5px] break-words text-texto-suave">{titulo} · <span className="whitespace-nowrap">cobertura {formatearPorcentaje(i.cobertura * 100, 0)}</span></p>
       </header>
       <dl className="grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-lg bg-superficie-alterna p-2"><dt className="text-texto-suave">Alertas absorbidas</dt><dd className="text-lg font-semibold text-texto tabular-nums">{formatearEntero(i.alertas)}</dd></div>
-        <div className="rounded-lg bg-superficie-alterna p-2"><dt className="text-texto-suave">Confianza</dt><dd className="text-lg font-semibold text-texto tabular-nums" title={i.fuenteConfianza}>{confianza(i.confianza)}</dd></div>
+        <div className="rounded-lg bg-superficie-alterna p-2">
+          <dt className="text-texto-suave">Puntuación</dt>
+          <dd className="text-lg font-semibold text-texto tabular-nums">{puntos(i.puntuacion)}</dd>
+        </div>
+        <div className="rounded-lg bg-superficie-alterna p-2">
+          <dt className="text-texto-suave">Puesto</dt>
+          <dd className="text-lg font-semibold text-texto tabular-nums">{i.puesto} <span className="text-xs font-normal text-texto-suave">de {deSuGrupo}</span></dd>
+        </div>
         <div className="col-span-2 rounded-lg bg-superficie-alterna p-2">
-          <dt className="text-texto-suave">Ventana (UTC del dataset{i.fecha && i.dataset !== 'SDWIN-200501225525' ? `, ${i.fecha}` : ''})</dt>
-          <dd className="font-mono text-texto tabular-nums">{ventana(i)}</dd>
+          <dt className="text-texto-suave">Cuándo (UTC, {t.dia})</dt>
+          <dd className="font-mono text-texto tabular-nums">{t.horas}</dd>
         </div>
       </dl>
-      {i.factores.length > 0 && (
-        <ul className="space-y-0.5" aria-label="Factores de la confianza">
-          {i.factores.map((f) => (
-            <li key={f.factor} className={cn('flex justify-between gap-2 text-[11px]', f.presente ? 'text-texto' : 'text-texto-suave line-through')}>
-              <span><span className="sr-only">{f.presente ? 'Presente: ' : 'Ausente: '}</span>{f.factor}</span>
-              <span className="tabular-nums">+{f.peso.toLocaleString('es-ES', { minimumFractionDigits: 2 })}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {etapas && (
-        <dl className="grid grid-cols-4 gap-1.5 text-center text-[11px]" aria-label="Evidencia por etapa del detector P1">
-          {([['LSASS', etapas.lsass], ['Volcado', etapas.fichero], ['Herramienta', etapas.herramienta], ['Limpieza', etapas.limpieza]] as const).map(([t, v]) => (
-            <div key={t} className="rounded-lg bg-superficie-alterna px-1 py-1.5"><dt className="text-texto-suave">{t}</dt><dd className="text-sm font-semibold text-texto tabular-nums">{v}</dd></div>
-          ))}
-        </dl>
+      {consulta.isError ? (
+        <EstadoError error={consulta.error} alReintentar={() => void volverAElegirFuente().then(() => consulta.refetch())} reintentando={consulta.isFetching} />
+      ) : !consulta.data ? (
+        <div role="status" aria-label="Cargando el desglose"><Skeleton className="h-48 rounded-lg" /></div>
+      ) : (
+        <Factores desglose={consulta.data} />
       )}
       {i.tecnicas.length > 0 && (
-        <ul className="flex flex-wrap gap-1" aria-label="Técnicas ATT&CK">{i.tecnicas.map((t) => <li key={t} className="rounded-md bg-superficie-alterna px-1.5 py-0.5 font-mono text-[11px] text-texto">{t}</li>)}</ul>
+        <ul className="flex flex-wrap gap-1" aria-label="Técnicas ATT&CK">{i.tecnicas.map((x) => <li key={x} className="rounded-md bg-superficie-alterna px-1.5 py-0.5 font-mono text-[11px] text-texto">{x}</li>)}</ul>
       )}
-      {i.evidencia.length > 0 && (
-        <ol className="space-y-1" aria-label="Evidencia alerta a alerta">
-          {i.evidencia.map((a) => (
-            <li key={a.id} className="rounded-lg border border-borde p-2 text-xs">
-              <span className="flex flex-wrap items-center gap-1.5"><span className="font-mono text-texto tabular-nums">{formatearHora(a.hora)}</span><ChipNivel nivel={a.nivel} /></span>
-              <span className="mt-0.5 block font-medium text-texto">{a.regla}{a.veces > 1 ? ` (×${a.veces})` : ''}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-      {i.aristasP2.length > 0 && (
-        <table className="w-full text-xs">
-          <caption className="mb-1 text-left text-[11px] font-semibold text-texto-suave">Conexiones de P2 (Sysmon EID 3)</caption>
-          <thead className="text-texto-suave"><tr><th scope="col" className="text-left font-semibold">Servicio</th><th scope="col" className="text-right font-semibold">Conexiones</th><th scope="col" className="pl-2 text-left font-semibold">Proceso</th></tr></thead>
-          <tbody>{i.aristasP2.map((a) => <tr key={a.puerto} className="border-t border-borde"><td className="py-1 text-texto">{a.servicio} {a.puerto}</td><td className="text-right text-texto tabular-nums">{a.conexiones}</td><td className="pl-2 font-mono text-texto">{a.proceso}</td></tr>)}</tbody>
-        </table>
-      )}
-      {i.notas.map((n) => <p key={n} className="text-xs text-texto-suave">{n}</p>)}
       <nav aria-label="Ir a" className="flex flex-wrap gap-x-3 gap-y-1 border-t border-borde pt-2 text-xs">
-        {i.nodoGrafo && <Link to={`/ataque?sel=${encodeURIComponent(i.nodoGrafo)}`} className="inline-flex items-center gap-1 font-medium text-acento hover:underline">Grafo de ataque <ArrowRight className="size-3" aria-hidden /></Link>}
-        {i.eventoCronologia && <Link to={`/cronologia?sel=${encodeURIComponent(i.eventoCronologia)}`} className="inline-flex items-center gap-1 font-medium text-acento hover:underline">Línea temporal <ArrowRight className="size-3" aria-hidden /></Link>}
-        <Link to={`/respuesta?caso=${encodeURIComponent(i.id)}`} className="inline-flex items-center gap-1 font-medium text-acento hover:underline">Asistente de respuesta <ArrowRight className="size-3" aria-hidden /></Link>
-        {i.dataset === 'SDWIN-200501225525' && <BotonPreguntar pregunta="Explícame esta campaña" seleccion={{ tipo: 'incidente', id: i.id, etiqueta: `${i.patron} · ${i.hosts.join(' → ')}` }} />}
+        <Link to={`/alertas?captura=${encodeURIComponent(i.captura)}&incidente=${encodeURIComponent(i.id)}`} className={ENLACE}>Sus alertas <ArrowRight className="size-3" aria-hidden /></Link>
+        {viejo && (
+          <>
+            <span className="w-full text-texto-suave">En las pantallas con la detección de octubre:</span>
+            {viejo.nodoGrafo && <Link to={`/ataque?sel=${encodeURIComponent(viejo.nodoGrafo)}`} className={ENLACE}>Grafo de ataque <ArrowRight className="size-3" aria-hidden /></Link>}
+            {viejo.eventoCronologia && <Link to={`/cronologia?sel=${encodeURIComponent(viejo.eventoCronologia)}`} className={ENLACE}>Línea temporal <ArrowRight className="size-3" aria-hidden /></Link>}
+            <Link to={`/respuesta?caso=${encodeURIComponent(viejo.id)}`} className={ENLACE}>Asistente de respuesta <ArrowRight className="size-3" aria-hidden /></Link>
+            {viejo.nodoGrafo && <BotonPreguntar pregunta="Explícame esta campaña" seleccion={{ tipo: 'incidente', id: viejo.id, etiqueta: `${viejo.patron} · ${viejo.hosts.join(' → ')}` }} />}
+          </>
+        )}
       </nav>
     </section>
   )
 }
 
 export default function PaginaIncidentes() {
-  const consulta = useIncidentes()
+  const consulta = useIncidentesPriorizados()
+  const capturas = useCapturas()
   const [parametros, setParametros] = useSearchParams()
-  // Filtros, orden y grupo plegado sobreviven a ir a otra página y volver.
-  const [criterios, setCriterios] = useEstadoSesion('incidentes:criterios', CRITERIOS_INICIALES, esCriterios)
-  const [orden, setOrden] = useEstadoSesion('incidentes:orden', ORDEN_INICIAL, esOrden)
-  const [lsassAbierto, setLsassAbierto] = useEstadoSesion('incidentes:lsass', false, (v): v is boolean => typeof v === 'boolean')
-  const lista = useMemo(() => (consulta.data ? ordenarIncidentes(filtrarIncidentes(consulta.data, criterios), orden) : []), [consulta.data, criterios, orden])
-  const elegido = consulta.data ? leerIncidente(parametros.get('id'), consulta.data) : undefined
-  const ordenar = (campo: CampoOrden) => setOrden((o) => ({ campo, sentido: o.campo === campo && o.sentido === 'desc' ? 'asc' : 'desc' }))
-  // Elegir conserva el resto de la URL (filtros futuros, contexto de vuelta).
-  const elegir = (id: string) => setParametros((p) => { const n = new URLSearchParams(p); n.set('id', id); return n }, { replace: true })
-  // El grupo LSASS se abre solo si lo elegido o lo buscado está dentro.
-  const abierto = lsassAbierto || (elegido && grupoDe(elegido.dataset) === 'lsass') || criterios.texto.trim() !== '' || criterios.grupo === 'lsass'
+  const [filtros, setFiltros] = useEstadoSesion('incidentes:filtros', FILTROS_INICIALES, esFiltros)
+  const titulos = useMemo(() => new Map(capturas.data?.capturas.map((c) => [c.id, c.titulo])), [capturas.data])
+  const tituloDe = (id: string) => titulos.get(id) ?? id
+
+  const todos = consulta.data?.incidentes ?? []
+  const visibles = filtrar(todos, filtros, tituloDe)
+  const grupos = porCobertura(todos, visibles)
+  const id = parametros.get('id')
+  const elegido = leerIncidente(id, todos)
+  const elegir = (nuevo: string) => setParametros((p) => { const n = new URLSearchParams(p); n.set('id', nuevo); return n }, { replace: true })
+  const alternar = (p: Patron) => setFiltros((f) => ({ ...f, patrones: f.patrones.includes(p) ? f.patrones.filter((x) => x !== p) : [...f.patrones, p] }))
 
   return (
     <>
       <EncabezadoPagina
         titulo="Incidentes"
-        descripcion="Cada campaña detectada es un incidente."
+        descripcion="Cada campaña detectada es un incidente. Primero, los de mayor prioridad."
+        acciones={consulta.data && <Fuente datos={consulta.data} alReintentar={() => void consulta.refetch()} reintentando={consulta.isFetching} />}
         comoLeer={
           <>
-            <p>Las campañas las encuentran los patrones de correlación (CEP): P1, robo de credenciales, y P2, movimiento lateral.</p>
-            <p>No hay columna de prioridad: la priorización explicable (Pilar C) llega en la fase F6, con la API. Hasta entonces no se inventa.</p>
-            <p>La confianza es la suma de sus factores, cada uno con su peso. † marca una hora reconstruida, con resolución de segundo.</p>
+            <p>La puntuación suma cinco factores con el mismo peso. Si falta un dato, ese factor no cuenta y su peso se reparte entre los demás. La cobertura dice qué parte del peso tenía dato, y solo se comparan incidentes con la misma: por eso hay dos listas. Otros dos factores, la inteligencia de amenazas y la anomalía, no tienen dato en ninguno y quedan fuera.</p>
+            <p>La criticidad del activo y la explotabilidad son sintéticas: salen de un inventario creado para el proyecto, no de la telemetría.</p>
+            <p>No está demostrado que este orden sea mejor que el de la severidad. En la revisión manual del 20-12-2026, 16 de los 69 incidentes son falsos, casi siempre un ataque real con el patrón equivocado. La lista no los marca, porque un analista no lo sabría de antemano.</p>
+            <p>Los diez incidentes con cobertura completa son dos ataques, los dos días de APT29. Los empates comparten puesto.</p>
+            <p>Situación, el grafo, la línea temporal, el asistente, el buscador y el Copiloto siguen con las 12 campañas de la detección de octubre.</p>
           </>
         }
       />
@@ -158,104 +189,90 @@ export default function PaginaIncidentes() {
       ) : !consulta.data ? (
         <div role="status" aria-label="Cargando los incidentes"><Skeleton className="h-96 rounded-2xl" /></div>
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem] 2xl:grid-cols-[minmax(0,1fr)_25rem]">
-          <section aria-label="Lista de incidentes" className="min-w-0 rounded-2xl border border-borde bg-superficie p-3">
-            <div role="search" className="mb-3 flex flex-wrap items-center gap-3">
-              <label className="relative flex min-w-48 flex-1 items-center">
-                <span className="sr-only">Buscar incidentes</span>
-                <Search className="pointer-events-none absolute left-2 size-3.5 text-texto-suave" aria-hidden />
-                <input
-                  type="search"
-                  value={criterios.texto}
-                  maxLength={80}
-                  onChange={(e) => setCriterios((c) => ({ ...c, texto: e.target.value }))}
-                  placeholder="Host, dataset, técnica…"
-                  className="w-full rounded-lg border border-borde bg-superficie py-1.5 pr-2 pl-7 text-xs text-texto placeholder:text-texto-suave"
-                />
-              </label>
-              <span role="group" aria-label="Patrón" className="flex gap-1">
-                {(['P1', 'P2'] as const).map((p) => (
-                  <button key={p} type="button" aria-pressed={criterios.patrones.includes(p)} onClick={() => setCriterios((c) => ({ ...c, patrones: c.patrones.includes(p) ? c.patrones.filter((x) => x !== p) : [...c.patrones, p] }))} className={cn('rounded-full border px-2 py-0.5 text-[11.5px] font-medium', criterios.patrones.includes(p) ? 'border-acento bg-acento text-sobre-intenso' : 'border-dashed border-borde-discontinuo text-texto-suave line-through')}>
-                    {PATRON[p].texto}
-                  </button>
-                ))}
-              </span>
-              <label className="flex items-center gap-1.5 text-xs text-texto-suave">
-                Dataset
-                <select value={criterios.grupo} onChange={(e) => setCriterios((c) => ({ ...c, grupo: e.target.value as GrupoDataset }))} className="rounded-md border border-borde bg-superficie px-1.5 py-1 text-xs text-texto">
-                  <option value="todos">Todos</option>
-                  <option value="apt29">APT29 day1</option>
-                  <option value="lsass">Campañas LSASS</option>
-                  <option value="atomico">Atómico de referencia</option>
-                </select>
-              </label>
-              <p role="status" className="text-xs text-texto-suave">{lista.length} de {consulta.data.length}</p>
-            </div>
-            <div data-contenedor-tabla className="overflow-x-auto rounded-lg border border-borde/70">
-              <table className="w-full border-collapse text-xs">
-                <thead className="bg-superficie-alterna text-texto-suave">
-                  <tr>
-                    <Cabecera campo="patron" titulo="Patrón" orden={orden} alOrdenar={ordenar} />
-                    <th scope="col" className="px-2 py-2 text-left font-semibold">Hosts</th>
-                    <Cabecera campo="inicio" titulo="Ventana (UTC)" orden={orden} alOrdenar={ordenar} />
-                    <Cabecera campo="alertas" titulo="Alertas" orden={orden} alOrdenar={ordenar} derecha />
-                    <Cabecera campo="confianza" titulo="Confianza" orden={orden} alOrdenar={ordenar} derecha />
-                  </tr>
-                </thead>
-                {lista.length === 0 && (
-                  <tbody><tr><td colSpan={5} className="px-2.5 py-6 text-center text-texto-suave">Ningún incidente con estos filtros.</td></tr></tbody>
-                )}
-                {GRUPOS.map((g) => {
-                  const filas = lista.filter((i) => grupoDe(i.dataset) === g.id)
-                  if (filas.length === 0) return null
-                  const visible = !g.plegable || abierto
-                  return (
-                    <tbody key={g.id}>
+        <>
+          {id === SIN_EQUIVALENTE && (
+            <p role="note" className="mb-3 rounded-lg border border-borde bg-superficie px-3 py-2 text-xs text-texto">
+              Esa campaña, la segunda de SCRANTON, es de la detección de octubre y la actual ya no la da.{' '}
+              <Link to={`/ataque?sel=camp-${SIN_EQUIVALENTE}`} className={ENLACE}>Verla en el grafo de ataque <ArrowRight className="size-3" aria-hidden /></Link>
+            </p>
+          )}
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem] 2xl:grid-cols-[minmax(0,1fr)_25rem]">
+            <section aria-label="Lista de incidentes" className="min-w-0 rounded-2xl border border-borde bg-superficie p-3">
+              <div role="search" className="mb-3 flex flex-wrap items-center gap-3">
+                <label className="relative flex min-w-48 flex-1 items-center">
+                  <span className="sr-only">Buscar incidentes</span>
+                  <Search className="pointer-events-none absolute left-2 size-3.5 text-texto-suave" aria-hidden />
+                  <input
+                    type="search"
+                    value={filtros.texto}
+                    maxLength={80}
+                    onChange={(e) => setFiltros((f) => ({ ...f, texto: e.target.value }))}
+                    placeholder="Equipo, captura, técnica…"
+                    className="w-full rounded-lg border border-borde bg-superficie py-1.5 pr-2 pl-7 text-xs text-texto placeholder:text-texto-suave"
+                  />
+                </label>
+                <span role="group" aria-label="Patrón" className="flex gap-1">
+                  {PATRONES.map((p) => (
+                    <button key={p} type="button" aria-pressed={filtros.patrones.includes(p)} onClick={() => alternar(p)} className={cn('rounded-full border px-2 py-0.5 text-[11.5px] font-medium', filtros.patrones.includes(p) ? 'border-acento bg-acento text-sobre-intenso' : 'border-dashed border-borde-discontinuo text-texto-suave line-through')}>
+                      {PATRON[p].texto}
+                    </button>
+                  ))}
+                </span>
+                <p role="status" className="text-xs text-texto-suave tabular-nums">{visibles.length} de {todos.length}</p>
+              </div>
+              <div data-contenedor-tabla className="overflow-x-auto rounded-lg border border-borde/70">
+                <table className="w-full border-collapse text-xs">
+                  <thead className="bg-superficie-alterna text-left text-texto-suave">
+                    <tr>
+                      <th scope="col" aria-sort="ascending" className="px-2 py-2 text-right font-semibold">Puesto</th>
+                      <th scope="col" className="px-2 py-2 font-semibold">Equipos y captura</th>
+                      <th scope="col" className="px-2 py-2 text-right font-semibold">Puntuación</th>
+                      <th scope="col" className="px-2 py-2 font-semibold">Severidad</th>
+                      <th scope="col" className="px-2 py-2 text-right font-semibold">Evidencias</th>
+                      <th scope="col" className="px-2 py-2 font-semibold">Cuándo (UTC)</th>
+                    </tr>
+                  </thead>
+                  {visibles.length === 0 && <tbody><tr><td colSpan={6} className="px-2.5 py-6 text-center text-texto-suave">Ningún incidente con estos filtros.</td></tr></tbody>}
+                  {grupos.filter((g) => g.incidentes.length > 0).map((g) => (
+                    <tbody key={g.cobertura}>
                       <tr className="border-t border-borde bg-superficie-hundida/60">
-                        <th scope="rowgroup" colSpan={5} className="px-2.5 py-1 text-left text-[11px] font-semibold text-texto-suave">
-                          {g.plegable ? (
-                            <button type="button" aria-expanded={visible} onClick={() => setLsassAbierto(!visible)} className="inline-flex items-center gap-1 hover:text-texto">
-                              {visible ? <ChevronDown className="size-3.5" aria-hidden /> : <ChevronRight className="size-3.5" aria-hidden />}
-                              {g.titulo} ({filas.length})
-                            </button>
-                          ) : (
-                            <>{g.titulo} ({filas.length})</>
-                          )}
+                        <th scope="rowgroup" colSpan={6} className="px-2.5 py-1.5 text-left text-[11px] font-semibold text-texto">
+                          Cobertura {formatearPorcentaje(g.cobertura * 100, 0)} · {g.incidentes.length < g.total && `${g.incidentes.length} de `}{pluralizar(g.total, 'incidente')}
+                          <span className="font-normal text-texto-suave">{g.cobertura === 1 ? ' con los cinco factores' : ' con parte de los factores, en su propio orden'}</span>
                         </th>
                       </tr>
-                      {visible && filas.map((i) => (
-                        <tr key={i.id} aria-selected={i.id === elegido?.id} className={cn('border-t border-borde/60', i.id === elegido?.id ? 'bg-acento-suave/60' : 'hover:bg-superficie-alterna/60')}>
-                          <td className="px-2 py-1.5 whitespace-nowrap">
-                            <span title={PATRON[i.patron].texto} className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', PATRON[i.patron].clase)}>
-                              {i.patron}
-                              <span className="sr-only"> · {PATRON[i.patron].texto.split(' · ')[1]}</span>
-                            </span>
-                          </td>
-                          <td className="px-2 py-1.5">
-                            <button type="button" onClick={() => elegir(i.id)} className="text-left font-medium text-texto hover:text-acento hover:underline" aria-label={`Ver el incidente ${i.patron} de ${i.hosts.join(' → ') || i.dataset}`}>
-                              {i.hosts.join(' → ') || '—'}
-                            </button>
-                            {g.id !== 'apt29' && <span className="block max-w-[13rem] truncate text-[11px] text-texto-suave" title={i.descripcionDataset}>{i.descripcionDataset}</span>}
-                          </td>
-                          <td className="px-2 py-1.5 font-mono text-[11px] text-texto tabular-nums">
-                            {g.id !== 'apt29' && i.fecha && <span className="block text-[10.5px] text-texto-suave">{i.fecha}</span>}
-                            <span className="whitespace-nowrap">{ventana(i)}</span>
-                          </td>
-                          <td className="px-2 py-1.5 text-right text-texto tabular-nums">{formatearEntero(i.alertas)}</td>
-                          <td className="px-2 py-1.5 text-right text-texto tabular-nums">{confianza(i.confianza)}</td>
-                        </tr>
-                      ))}
+                      {g.incidentes.map((i) => {
+                        const t = tramo(i.desde, i.hasta)
+                        return (
+                          <tr key={i.id} aria-selected={i.id === elegido?.id} className={cn('border-t border-borde/60', i.id === elegido?.id ? 'bg-acento-suave/60' : 'hover:bg-superficie-alterna/60')}>
+                            <td className="px-2 py-1.5 text-right font-semibold text-texto tabular-nums">{i.puesto}</td>
+                            <td className="px-2 py-1.5">
+                              <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                                <span title={PATRON[i.patron].texto} className={cn('rounded-full px-1.5 py-px text-[10.5px] font-semibold', PATRON[i.patron].clase)}>{i.patron}</span>
+                                <button type="button" onClick={() => elegir(i.id)} aria-label={`Ver el incidente ${i.patron} de ${equiposDe(i)}, puesto ${i.puesto}`} className="text-left font-medium text-texto hover:text-acento hover:underline">{equiposDe(i)}</button>
+                              </span>
+                              <span className="line-clamp-1 text-[11px] wrap-anywhere text-texto-suave" title={tituloDe(i.captura)}>{tituloDe(i.captura)}</span>
+                            </td>
+                            <td className="px-2 py-1.5 text-right text-texto tabular-nums">{puntos(i.puntuacion)}</td>
+                            <td className="px-2 py-1.5 whitespace-nowrap"><ChipSeveridad severidad={i.severidad} corto /></td>
+                            <td className="px-2 py-1.5 text-right text-texto tabular-nums">{formatearEntero(i.evidencias)}</td>
+                            <td className="px-2 py-1.5 font-mono text-[11px] whitespace-nowrap text-texto tabular-nums">
+                              <span className="block text-[10.5px] text-texto-suave">{t.dia}</span>
+                              {t.horas}
+                            </td>
+                          </tr>
+                        )
+                      })}
                     </tbody>
-                  )
-                })}
-              </table>
-            </div>
-            <p className="mt-2 text-[11px] text-texto-suave">† hora reconstruida, con resolución de segundo. Las dos campañas de SCRANTON comparten 22 alertas.</p>
-          </section>
-          <aside aria-label="Incidente elegido" className="lg:sticky lg:top-4">
-            <Detalle incidente={elegido} />
-          </aside>
-        </div>
+                  ))}
+                </table>
+              </div>
+            </section>
+            <aside aria-label="Incidente elegido" className="lg:sticky lg:top-4">
+              <Detalle incidente={elegido} deSuGrupo={grupos.find((g) => g.cobertura === elegido?.cobertura)?.total ?? 0} titulo={elegido ? tituloDe(elegido.captura) : ''} origen={consulta.data.origen} volverAElegirFuente={consulta.refetch} />
+            </aside>
+          </div>
+        </>
       )}
     </>
   )

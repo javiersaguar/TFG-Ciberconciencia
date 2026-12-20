@@ -70,6 +70,9 @@ export const CORPUS = {
   alertasSinEtiquetaPct: 27.1,
 } as const
 
+/** Incidentes priorizados (`scoring/model.md`, 19-12-2026): las campañas de la detección actual. Un test los cuenta. */
+export const INCIDENTES_PRIORIZADOS = 69
+
 export interface Dataset {
   id: string
   descripcion: string

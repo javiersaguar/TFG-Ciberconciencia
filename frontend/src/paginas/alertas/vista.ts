@@ -1,5 +1,5 @@
 /**
- * Lógica de la página de alertas: qué captura se abre, qué filtros guardados valen y cómo se escribe cada hora.
+ * Lógica de la página de alertas: qué captura se abre y qué filtros de la URL y de la sesión valen.
  */
 import { esNivel, type CapturaAlertas, type FilaAlertas, type OrdenAlertas } from '@/api/alertas'
 import type { NivelRegla } from '@/api/tipos'
@@ -25,6 +25,9 @@ export const esFiltros = (v: unknown): v is Filtros =>
   (v.captura === null || typeof v.captura === 'string') &&
   (v.nivel === null || esNivel(v.nivel))
 
+/** `?incidente=`: solo un identificador con la forma de los de la API. */
+export const leerIncidente = (v: string | null): string | undefined => (v && /^[0-9a-f]{32}$/.test(v) ? v : undefined)
+
 /**
  * La captura que se enseña: la primera candidata que exista (la de la URL, la última elegida) o la inicial. Sin filtrar
  * mandaría un solo equipo que ejecutaba pruebas de ataque seguidas, así que «todas» solo sale si se pide.
@@ -39,16 +42,4 @@ export function casiEmpatan(filas: readonly FilaAlertas[]): boolean {
   const primeras = filas.slice(0, 10)
   const [a, b] = [primeras[0], primeras.at(-1)]
   return primeras.length > 1 && primeras.every((f) => f.captura === a.captura && f.equipo === a.equipo) && a.variedad - b!.variedad < 1
-}
-
-const dia = (iso: string) => new Date(iso).toISOString().slice(0, 10)
-
-/** `2020-05-02T03:08:34.120Z` → `03:08:34`. Al segundo: la lista junta eventos con y sin milisegundos. */
-export const horaUtc = (iso: string) => new Date(iso).toISOString().slice(11, 19)
-
-/** El día y el tramo horario (UTC) de una fila. El día del final solo se escribe si es otro. */
-export function tramo(desde: string, hasta: string): { dia: string; horas: string } {
-  const [a, b] = [dia(desde), dia(hasta)]
-  if (a === b && horaUtc(desde) === horaUtc(hasta)) return { dia: a, horas: horaUtc(desde) }
-  return { dia: a, horas: `${horaUtc(desde)} → ${a === b ? '' : `${b} `}${horaUtc(hasta)}` }
 }

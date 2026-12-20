@@ -307,14 +307,26 @@ test('línea temporal: el brush amplía el rango y la lista lo sigue', async ({ 
   await expect(page.getByText(/· 741 alertas/)).toHaveCount(0)
 })
 
-test('incidentes: el detalle se abre al lado de la tabla, con enlace al asistente', async ({ page }) => {
+test('incidentes: sin API enseña los 69 de la copia, y el desglose se abre al lado de la tabla', async ({ page }) => {
   await page.goto('/incidentes')
-  await page.getByRole('button', { name: /Ver el incidente P2/ }).click()
+  await expect(page.getByText('69 de 69')).toBeVisible()
+  await expect(page.getByText(/API no disponible · copia del/)).toBeVisible()
+  await page.getByRole('button', { name: 'Ver el incidente P2 de SCRANTON → NASHUA, puesto 6' }).click()
+  await expect(page.getByRole('region', { name: 'Por qué tiene esa prioridad' }).getByRole('listitem')).toHaveCount(5)
   const panel = page.getByRole('complementary', { name: 'Incidente elegido' })
   await expect(panel.getByRole('link', { name: /Asistente de respuesta/ })).toHaveAttribute('href', '/respuesta?caso=p2-scranton-nashua')
   const tabla = (await page.getByRole('region', { name: 'Lista de incidentes' }).boundingBox())!
   const lado = (await panel.boundingBox())!
   expect(lado.x).toBeGreaterThan(tabla.x + tabla.width - 5)
+})
+
+test('de una alerta a su incidente y de vuelta a sus alertas', async ({ page }) => {
+  await page.goto('/alertas')
+  await page.getByRole('link', { name: /^en un incidente/ }).first().click()
+  await expect(page).toHaveURL(/\/incidentes\?id=[0-9a-f]{32}$/)
+  await page.getByRole('link', { name: /Sus alertas/ }).click()
+  await expect(page.getByText(/Solo filas con evidencia del incidente/)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Lista de alertas' }).getByRole('button', { name: /^Ver .* en / }).first()).toBeVisible()
 })
 
 test('alertas: sin API enseña la copia, cambia de orden y explica el puesto de una fila', async ({ page }) => {
@@ -361,7 +373,7 @@ test('copiloto: responde con citas y remite las mitigaciones al asistente de res
 // --- Ronda 3, §1: pruebas que habrían detectado los fallos visuales del 21-10 ---
 
 test('ninguna tabla desborda su contenedor (incidentes con su panel, alertas, línea temporal, portada, asistente, evaluación, observabilidad)', async ({ page }) => {
-  for (const ruta of ['/incidentes?id=p2-scranton-nashua', '/incidentes?id=p1-lsass_campaign_02', '/alertas', '/alertas?captura=todas', '/cronologia?sel=al-0309-remota', '/', '/respuesta?caso=p2-scranton-nashua', '/evaluacion', '/observabilidad?cuadro=tfg-data-quality']) {
+  for (const ruta of ['/incidentes?id=p2-scranton-nashua', '/incidentes?id=p1-lsass_campaign_02', '/alertas', '/alertas?captura=todas', '/alertas?incidente=07c1426c17179d180b24073e097edfdc', '/cronologia?sel=al-0309-remota', '/', '/respuesta?caso=p2-scranton-nashua', '/evaluacion', '/observabilidad?cuadro=tfg-data-quality']) {
     await page.goto(ruta)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.locator('[role="status"][aria-label^="Cargando"]')).toHaveCount(0)

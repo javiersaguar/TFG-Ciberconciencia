@@ -365,7 +365,7 @@ export function responderLocal(pregunta: Pregunta, contexto: ContextoCopiloto): 
     }
     case 'incidentes': {
       const campanas = ev.filter((e) => e.tipo === 'campana')
-      return campanas.length ? [...campanas.map((c): Fragmento => ({ tipo: 'texto', bloque: 'inferencias', texto: `Campaña ${c.titulo}.`, citas: [cita(c)] })), { tipo: 'remision', texto: 'Todas, con su evidencia.', a: '/incidentes', etiqueta: 'Incidentes' }] : [sinDatos(contexto)]
+      return campanas.length ? [...campanas.map((c): Fragmento => ({ tipo: 'texto', bloque: 'inferencias', texto: `Campaña ${c.titulo}.`, citas: [cita(c)] })), { tipo: 'remision', texto: 'Son de la detección de octubre. Las de la actual, por prioridad.', a: '/incidentes', etiqueta: 'Incidentes' }] : [sinDatos(contexto)]
     }
     case 'host':
       return [...resumir(delHost(intencion.host!), `en ${intencion.host}`, `host = ${intencion.host}`, contexto), ...senales(contexto, intencion.host)]

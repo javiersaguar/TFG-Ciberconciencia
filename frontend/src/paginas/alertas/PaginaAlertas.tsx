@@ -5,22 +5,23 @@
  * como segundo orden y como filtro: la variedad dice qué equipo y qué momento mirar, y entre las filas de un mismo
  * equipo casi empata. Al elegir una fila se ve por qué está en su puesto.
  */
-import { ChevronLeft, ChevronRight, Database, HardDrive, RefreshCw } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 
-import { esNivel, FILAS_POR_PAGINA, NIVELES, useAlertas, useCapturas, type Capturas, type FilaAlertas, type OrdenAlertas } from '@/api/alertas'
+import { esNivel, FILAS_POR_PAGINA, NIVELES, useAlertas, useCapturas, type FilaAlertas, type OrdenAlertas } from '@/api/alertas'
+import { useIncidentesPriorizados } from '@/api/prioridad'
 import type { NivelRegla } from '@/api/tipos'
-import { Ayuda } from '@/componentes/datos/Ayuda'
 import { ChipNivel } from '@/componentes/datos/Chips'
+import { horaUtc, tramo } from '@/componentes/datos/fechas'
 import { formatearDecimal, formatearEntero, pluralizar } from '@/componentes/datos/formato'
+import { Fuente } from '@/componentes/datos/Fuente'
 import { useEstadoSesion } from '@/componentes/datos/useEstadoSesion'
 import { EncabezadoPagina, EstadoError } from '@/componentes/shell'
-import { Button } from '@/componentes/ui/button'
 import { Skeleton } from '@/componentes/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-import { casiEmpatan, elegirCaptura, esFiltros, FILTROS_INICIALES, horaUtc, TODAS, tramo, type Filtros } from './vista'
+import { casiEmpatan, elegirCaptura, esFiltros, FILTROS_INICIALES, leerIncidente, TODAS, type Filtros } from './vista'
 
 const ORDENES: { id: OrdenAlertas; titulo: string }[] = [
   { id: 'variedad', titulo: 'Variedad' },
@@ -30,26 +31,10 @@ const TEXTO_NIVEL: Record<NivelRegla, string> = { critical: 'Crítico', high: 'A
 const SELECTOR = 'rounded-md border border-borde bg-superficie px-1.5 py-1 text-xs text-texto'
 const BOTON_PAGINA = 'inline-flex items-center gap-1 rounded-md border border-borde bg-superficie px-2 py-1 text-texto enabled:hover:border-acento disabled:opacity-50'
 
-/** De dónde salen las filas que se ven. Con la copia, el motivo y un botón para volver a probar la API. */
-function Fuente({ datos, alReintentar, reintentando }: { datos: Capturas; alReintentar: () => void; reintentando: boolean }) {
-  const enVivo = datos.origen === 'api'
-  const Icono = enVivo ? Database : HardDrive
-  return (
-    <>
-      <Ayuda texto={enVivo ? 'Filas leídas de la API del proyecto.' : `${datos.motivo}. Estas filas son una copia de las que da la API, con las mismas cifras.`}>
-        <p role="status" tabIndex={0} className={cn('flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-medium', enVivo ? 'bg-ok/12 text-ok' : 'bg-aviso/10 text-aviso')}>
-          <Icono className="size-3.5" aria-hidden />
-          {enVivo ? 'Datos de la API' : `API no disponible · copia ${datos.fechaCopia ? `del ${datos.fechaCopia}` : 'local'}`}
-        </p>
-      </Ayuda>
-      {!enVivo && (
-        <Button variant="outline" size="sm" onClick={alReintentar} disabled={reintentando}>
-          <RefreshCw className={cn(reintentando && 'animate-spin motion-reduce:animate-none')} aria-hidden />
-          Probar la API
-        </Button>
-      )}
-    </>
-  )
+/** Enlace a un incidente por su patrón y sus equipos; mientras no se sepan, por «Incidente». */
+function EnlaceIncidente({ id }: { id: string }) {
+  const i = useIncidentesPriorizados().data?.incidentes.find((x) => x.id === id)
+  return <Link to={`/incidentes?id=${encodeURIComponent(id)}`} className="font-medium text-acento hover:underline">{i ? `${i.patron} · ${i.equipos.join(i.patron === 'P2' ? ' → ' : ', ')}` : 'Incidente'}</Link>
 }
 
 function Dato({ titulo, children }: { titulo: string; children: ReactNode }) {
@@ -108,9 +93,10 @@ function Detalle({ fila, captura }: { fila: FilaAlertas | undefined; captura?: s
           {fila.tecnicas.map((x) => <li key={x} className="rounded-md bg-superficie-alterna px-1.5 py-0.5 font-mono text-[11px] text-texto">{x}</li>)}
         </ul>
       )}
-      <p className="border-t border-borde pt-2 text-xs text-texto-suave">
-        {fila.incidentes.length === 0 ? 'Ninguna de sus alertas es evidencia de un incidente.' : `Alguna de sus alertas es evidencia de ${pluralizar(fila.incidentes.length, 'incidente')}.`}
-      </p>
+      <div className="border-t border-borde pt-2 text-xs text-texto-suave">
+        <p>{fila.incidentes.length === 0 ? 'Ninguna de sus alertas es evidencia de un incidente.' : `Alguna de sus alertas es evidencia de ${pluralizar(fila.incidentes.length, 'incidente')}:`}</p>
+        {fila.incidentes.length > 0 && <ul aria-label="Incidentes" className="mt-1 space-y-1">{fila.incidentes.map((id) => <li key={id}><EnlaceIncidente id={id} /></li>)}</ul>}
+      </div>
     </section>
   )
 }
@@ -124,7 +110,8 @@ export default function PaginaAlertas() {
   const capturas = fuente.data?.capturas ?? []
   const captura = elegirCaptura(capturas, parametros.get('captura'), filtros.captura)
   const todas = captura === TODAS
-  const consulta = useAlertas(fuente.data?.origen, { orden: filtros.orden, captura: todas ? undefined : captura, nivel: filtros.nivel ?? undefined }, pagina)
+  const incidente = leerIncidente(parametros.get('incidente'))
+  const consulta = useAlertas(fuente.data?.origen, { orden: filtros.orden, captura: todas ? undefined : captura, nivel: filtros.nivel ?? undefined, incidente }, pagina)
 
   const filas = consulta.data?.filas ?? []
   const total = consulta.data?.total ?? 0
@@ -132,11 +119,11 @@ export default function PaginaAlertas() {
   const tituloDe = (id: string) => capturas.find((c) => c.id === id)?.titulo ?? id
   const primera = pagina * FILAS_POR_PAGINA
 
-  /** Cambiar lo que se lista vuelve al principio y suelta la fila elegida. */
+  /** Cambiar lo que se lista vuelve al principio y suelta la fila elegida. Un incidente es de una sola captura. */
   const cambiar = (cambio: Partial<Filtros>) => {
     setFiltros((f) => ({ ...f, captura, ...cambio }))
     setPagina(0)
-    setParametros((p) => { const n = new URLSearchParams(p); n.delete('captura'); n.delete('fila'); return n }, { replace: true })
+    setParametros((p) => { const n = new URLSearchParams(p); n.delete('captura'); n.delete('fila'); if (cambio.captura) n.delete('incidente'); return n }, { replace: true })
   }
   // La captura va también en la URL: sin ella, el enlace a una fila se abriría en otra lista.
   const elegir = (fila: FilaAlertas) => setParametros((p) => { const n = new URLSearchParams(p); n.set('captura', captura); n.set('fila', fila.id); return n }, { replace: true })
@@ -193,6 +180,12 @@ export default function PaginaAlertas() {
               </span>
               <p role="status" className="ml-auto tabular-nums">{pluralizar(total, 'fila')}</p>
             </div>
+            {incidente && (
+              <p className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-texto-suave">
+                <span>Solo filas con evidencia del incidente <EnlaceIncidente id={incidente} /></span>
+                <button type="button" onClick={() => cambiar({ captura })} className="inline-flex items-center gap-1 rounded-md border border-borde px-1.5 py-0.5 text-texto hover:border-acento"><X className="size-3" aria-hidden />Ver todas</button>
+              </p>
+            )}
             {filtros.orden === 'variedad' && casiEmpatan(filas) && (
               <p className="mb-2 text-xs text-texto-suave">
                 Las primeras filas son de <span className="font-mono text-texto">{filas[0].equipo}</span> y casi empatan en variedad: para elegir entre ellas, fíjate en el nivel.
@@ -220,7 +213,8 @@ export default function PaginaAlertas() {
                           {todas && <span className="line-clamp-1 text-[11px] wrap-anywhere text-texto-suave" title={tituloDe(f.captura)}>{tituloDe(f.captura)}</span>}
                           <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[11px] text-texto-suave">
                             <span className="font-mono">{f.equipo}</span>
-                            {f.incidentes.length > 0 && <span className="rounded-full border border-borde px-1.5 text-[10.5px] text-texto">en un incidente</span>}
+                            {f.incidentes.length === 1 && <Link to={`/incidentes?id=${encodeURIComponent(f.incidentes[0])}`} aria-label={`en un incidente: verlo (${f.regla}, ${f.equipo})`} className="rounded-full border border-borde px-1.5 text-[10.5px] text-acento hover:border-acento">en un incidente</Link>}
+                            {f.incidentes.length > 1 && <span className="rounded-full border border-borde px-1.5 text-[10.5px] text-texto">en {f.incidentes.length} incidentes</span>}
                           </span>
                         </td>
                         <td className="px-2 py-1.5 whitespace-nowrap"><ChipNivel nivel={f.nivel} /></td>

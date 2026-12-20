@@ -49,3 +49,18 @@ export function ChipNivel({ nivel, className }: { nivel: NivelRegla; className?:
     </span>
   )
 }
+
+/** Severidad OCSF (1–5): los mismos colores que el nivel de la regla, de la que sale. */
+const SEVERIDAD: Record<number, { nivel: NivelRegla; texto: string }> = {
+  1: { nivel: 'informational', texto: 'informativa' },
+  2: { nivel: 'low', texto: 'baja' },
+  3: { nivel: 'medium', texto: 'media' },
+  4: { nivel: 'high', texto: 'alta' },
+  5: { nivel: 'critical', texto: 'crítica' },
+}
+
+/** `corto`, para una columna que ya se llama «Severidad». */
+export function ChipSeveridad({ severidad, corto }: { severidad: number; corto?: boolean }) {
+  const s = SEVERIDAD[severidad]
+  return <span className={cn('inline-flex shrink-0 rounded-full px-1.5 py-px text-[10.5px] font-semibold', s ? CLASE_NIVEL[s.nivel] : 'bg-superficie-hundida text-texto')}>{!corto && 'severidad '}{s?.texto ?? severidad}</span>
+}

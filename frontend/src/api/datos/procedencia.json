@@ -83,6 +83,14 @@
       "sha256": "b340f282cc034f92fdf32fef931a1b354b9ed0c0f9efce9751922e67b7597332",
       "bytes": 26724,
       "modificado": "2026-12-20T01:26:29.212Z"
+    },
+    {
+      "copia": "incidentes.jsonl",
+      "origen": "eval/portal/incidentes.jsonl",
+      "sha256": "e10376ef90ccbb01690bd96da5074b4a4ef8a69576f73d307d0f29082a19b5ad",
+      "bytes": 125501,
+      "filas": 69,
+      "modificado": "2026-12-20T01:43:55.494Z"
     }
   ],
   "derivados": [

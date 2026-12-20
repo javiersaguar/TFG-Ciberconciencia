@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import ml1 from '@/api/datos/ml1-resultados.json'
-import { CORPUS, CRONOLOGIA_DAY1, DATASETS, DAY1, P2 } from '@/api/simulado/corpus'
+import { CORPUS, CRONOLOGIA_DAY1, DATASETS, DAY1, INCIDENTES_PRIORIZADOS, P2 } from '@/api/simulado/corpus'
 import { formatearDecimal, formatearEntero, formatearPorcentaje } from '@/componentes/datos/formato'
 import { TODAS_LAS_SECCIONES } from '@/componentes/shell/navegacion'
 import { buscarComandos, comandosBase } from '@/componentes/shell/comandos'
@@ -31,10 +31,7 @@ describe('guion de la presentación', () => {
       formatearPorcentaje((DAY1.reglaDominante.alertas / DAY1.alertas) * 100, 0).replace(' %', ''),
       P2.primera.slice(0, 8),
       formatearEntero(P2.aristas),
-      formatearEntero(CORPUS.alertas),
-      formatearEntero(CORPUS.campanasP1 + CORPUS.campanasP2),
-      formatearEntero(CORPUS.campanasP1),
-      formatearEntero(CORPUS.campanasP2),
+      formatearEntero(INCIDENTES_PRIORIZADOS),
       formatearEntero(CORPUS.variantesLsassDetectadas),
       formatearEntero(DATASETS.filter((d) => d.id.startsWith('LSASS_campaign')).length),
       formatearEntero(CRONOLOGIA_DAY1.find((c) => c.tactica === 'impact' && c.host === 'NASHUA')!.alertas),

@@ -47,7 +47,7 @@ export const SECCIONES: readonly Seccion[] = [
   {
     ruta: '/incidentes',
     titulo: 'Incidentes',
-    descripcion: 'Las 12 campañas detectadas como incidentes: búsqueda, filtros, orden y su evidencia documentada.',
+    descripcion: 'Las campañas detectadas, por prioridad, con lo que suma cada factor y los datos que faltan.',
     icono: Siren,
     grupo: 'investigacion',
   },

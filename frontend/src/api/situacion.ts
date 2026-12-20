@@ -94,7 +94,7 @@ function construirSituacion(): Situacion {
         titulo: 'Campañas',
         valor: CORPUS.campanasP1 + CORPUS.campanasP2,
         unidad: 'entero',
-        detalle: `${CORPUS.campanasP1} de P1 · ${CORPUS.campanasP2} de P2`,
+        detalle: `${CORPUS.campanasP1} de P1 · ${CORPUS.campanasP2} de P2 · octubre`,
         procedencia: 'documentada',
         fuente: `${REF.p1Revalidado} · ${REF.p2Revalidado}`,
       },

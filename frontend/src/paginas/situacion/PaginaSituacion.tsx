@@ -182,7 +182,7 @@ const PATRON = { P1: 'bg-fam-violeta-fondo text-fam-violeta-texto', P2: 'bg-fam-
 function CampanasDay1({ incidentes }: { incidentes: Incidente[] }) {
   const day1 = incidentes.filter((i) => i.dataset === 'SDWIN-200501225525').sort((a, b) => (a.inicio?.hora ?? '').localeCompare(b.inicio?.hora ?? ''))
   return (
-    <Panel titulo="Campañas de APT29 day1" fuente="eval/portal/p1-campanas.jsonl · p2-campanas.jsonl (21-10-2026)" enlace={{ a: '/incidentes', texto: `Las ${incidentes.length} campañas` }}>
+    <Panel titulo="Campañas de APT29 day1 · octubre" fuente="eval/portal/p1-campanas.jsonl · p2-campanas.jsonl (21-10-2026)" enlace={{ a: '/incidentes', texto: 'Incidentes por prioridad' }}>
       <table className="w-full text-xs">
         <thead className="text-texto-suave">
           <tr>
@@ -228,7 +228,7 @@ export default function PaginaSituacion() {
         comoLeer={
           <>
             <p>Los tres indicadores grandes son del corpus completo (nueve datasets); el resto, de APT29 day1 (MITRE ATT&CK Evaluations, 2-5-2020).</p>
-            <p>La reducción del 99,1 % es solo del patrón P1 y no se compara con la línea base (741 → 87, 88,3 %): miden cosas distintas. F2 es la fase de detección del proyecto, cerrada el 30-07. El avance del proyecto está en «Proyecto».</p>
+            <p>La reducción del 99,1 % es solo del patrón P1 y no se compara con la línea base (741 → 87, 88,3 %): miden cosas distintas. Las campañas son las de la detección de octubre; Incidentes enseña las de la actual. F2 es la fase de detección del proyecto, cerrada el 30-07. El avance del proyecto está en «Proyecto».</p>
           </>
         }
       />

@@ -3,9 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { normalizarFila } from '@/api/alertas'
+import { tramo } from '@/componentes/datos/fechas'
 import { renderizarRutas } from '@/pruebas/utilidades'
 
-import { casiEmpatan, elegirCaptura, esFiltros, FILTROS_INICIALES, TODAS, tramo } from './vista'
+import { casiEmpatan, elegirCaptura, esFiltros, FILTROS_INICIALES, leerIncidente, TODAS } from './vista'
 
 const DAY1 = 'SDWIN-200501225525'
 const CAPTURAS = [
@@ -17,6 +18,10 @@ const fila = (id: string, titulo: string, extra: object = {}) => ({
   peak_at: '2020-05-02T03:08:34Z', nearby_rules: ['Regla vecina'], nearby_total: 8, alert_count: 3, first_seen: '2020-05-02T03:00:00Z',
   last_seen: '2020-05-02T03:08:34Z', technique_ids: ['T1003.001'], incident_ids: ['a'.repeat(32)], ...extra,
 })
+const INCIDENTE = {
+  incident_id: 'a'.repeat(32), attack_group: null, score: 0.7, coverage: 1, rank: 1, pattern_id: 'P2', dataset_id: DAY1, devices: ['SCRANTON.dmevals.local', 'NASHUA.dmevals.local'],
+  first_seen: '2020-05-02T03:00:00Z', last_seen: '2020-05-02T03:08:34Z', severity_id: 4, technique_ids: [], evidence_count: 8,
+}
 const json = (cuerpo: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(cuerpo), { status, headers: { 'content-type': 'application/json' } }))
 
 /** API falsa: apunta los parámetros de cada petición de filas. */
@@ -24,6 +29,7 @@ function conApi({ total = 2, filas = [fila('f1', 'Volcado de LSASS'), fila('f2',
   const pedidos: Record<string, string>[] = []
   vi.stubGlobal('fetch', (url: string) => {
     if (url === '/api/alerts/datasets') return json(CAPTURAS)
+    if (url.startsWith('/api/incidents')) return json({ total: 1, items: [INCIDENTE] })
     pedidos.push(Object.fromEntries(new URL(url, 'http://x').searchParams))
     return json({ total, items: filas })
   })
@@ -67,8 +73,30 @@ describe('página de alertas con la API', () => {
     const motivo = screen.getByRole('region', { name: 'Por qué está en este puesto' })
     expect(motivo).toHaveTextContent('Otras 8 reglas saltaron en este equipo a menos de 30 minutos de las 03:08:34. Las más cercanas:')
     expect(within(motivo).getByText('Regla vecina')).toBeInTheDocument()
-    expect(screen.getByText('Alguna de sus alertas es evidencia de 1 incidente.')).toBeInTheDocument()
+    const incidentes = within(screen.getByRole('region', { name: 'Detalle de la fila' })).getByRole('list', { name: 'Incidentes' })
+    expect(await within(incidentes).findByRole('link', { name: 'P2 · SCRANTON → NASHUA' })).toHaveAttribute('href', `/incidentes?id=${'a'.repeat(32)}`)
     expect(enrutador.state.location.search).toBe(`?captura=${DAY1}&fila=f1`)
+  })
+
+  it('«en un incidente» lleva a ese incidente; con varios, se eligen en el detalle', async () => {
+    conApi({ filas: [fila('f1', 'Volcado de LSASS'), fila('f2', 'Otra', { incident_ids: ['a'.repeat(32), 'b'.repeat(32)] }), fila('f3', 'Suelta', { incident_ids: [] })] })
+    renderizarRutas('/alertas')
+    const t = await tabla()
+    expect(within(t).getAllByRole('link')).toHaveLength(1)
+    expect(within(t).getByRole('link', { name: /^en un incidente/ })).toHaveAttribute('href', `/incidentes?id=${'a'.repeat(32)}`)
+    expect(within(t).getByText('en 2 incidentes')).toBeInTheDocument()
+  })
+
+  it('?incidente= deja solo sus filas, aguanta un cambio de orden y se quita con «Ver todas»', async () => {
+    const pedidos = conApi()
+    const usuario = userEvent.setup()
+    renderizarRutas(`/alertas?captura=${DAY1}&incidente=${'a'.repeat(32)}`)
+    await tabla()
+    expect(pedidos).toEqual([{ order: 'variety', dataset: DAY1, incident: 'a'.repeat(32), limit: '50', offset: '0' }])
+    await usuario.click(screen.getByRole('button', { name: 'Severidad' }))
+    await waitFor(() => expect(pedidos.at(-1)).toMatchObject({ order: 'severity', incident: 'a'.repeat(32) }))
+    await usuario.click(screen.getByRole('button', { name: 'Ver todas' }))
+    await waitFor(() => expect(pedidos.at(-1)).toEqual({ order: 'severity', dataset: DAY1, limit: '50', offset: '0' }))
   })
 
   it('una fila sola lo dice, y el nombre de una regla se pinta como texto', async () => {
@@ -114,7 +142,7 @@ describe('página de alertas sin la API', () => {
     expect(within(t).getAllByRole('row')).toHaveLength(51) // cabecera y 50 de las 67 filas
     expect(screen.getByText('67 filas')).toBeInTheDocument()
     expect(screen.getByText(/API no disponible · copia del \d{4}-\d{2}-\d{2}/)).toBeInTheDocument()
-    expect(screen.getByText(/ClickHouse no está disponible\. Estas filas son una copia/)).toBeInTheDocument()
+    expect(screen.getByText(/ClickHouse no está disponible\. Esto es una copia/)).toBeInTheDocument()
 
     conApi()
     await usuario.click(screen.getByRole('button', { name: 'Probar la API' }))
@@ -151,6 +179,11 @@ describe('vista', () => {
     expect(casiEmpatan([con(31.7), con(31.2, 'PC2')])).toBe(false)
     expect(casiEmpatan([con(31.7)])).toBe(false)
     expect(casiEmpatan([])).toBe(false)
+  })
+
+  it('?incidente= solo vale con la forma de un identificador de la API', () => {
+    expect(leerIncidente('a'.repeat(32))).toBe('a'.repeat(32))
+    for (const malo of [null, '', 'p2-scranton-nashua', 'A'.repeat(32), `${'a'.repeat(32)}'`]) expect(leerIncidente(malo)).toBeUndefined()
   })
 
   it('los filtros guardados que no valen se descartan', () => {

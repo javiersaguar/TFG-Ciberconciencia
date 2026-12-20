@@ -156,7 +156,7 @@ export default function PaginaRespuesta() {
   const casos = useMemo(() => {
     if (!datos) return []
     return [
-      ...datos.incidentes.map((i) => ({ id: i.id, grupo: 'Campañas detectadas', texto: `${i.patron} · ${i.hosts.join(' → ') || i.dataset}`, detalle: i.descripcionDataset })),
+      ...datos.incidentes.map((i) => ({ id: i.id, grupo: 'Campañas de octubre', texto: `${i.patron} · ${i.hosts.join(' → ') || i.dataset}`, detalle: i.descripcionDataset })),
       ...ORGANIZACIONES.map((o) => ({ id: o.id, grupo: 'Demo', texto: o.nombre, detalle: o.sector })),
     ]
   }, [datos])
@@ -192,7 +192,7 @@ export default function PaginaRespuesta() {
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <nav aria-label="Casos" className="grid gap-3 rounded-2xl border border-borde bg-superficie p-2">
-            {['Campañas detectadas', 'Demo'].map((grupo) => (
+            {['Campañas de octubre', 'Demo'].map((grupo) => (
               <div key={grupo}>
                 <p className="px-2 pb-1 text-[11px] font-semibold tracking-wide text-texto-suave uppercase">{grupo}</p>
                 <ul className="space-y-0.5">

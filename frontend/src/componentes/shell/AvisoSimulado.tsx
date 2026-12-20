@@ -1,6 +1,7 @@
 /**
- * Aviso de que la página no está conectada a nada: lo que enseña sale de `src/api/simulado`. Solo falta en Alertas, que
- * lee la API. Vive en la barra superior, siempre visible, para que no se pueda confundir una captura con el sistema en marcha.
+ * Aviso de que la página no está conectada a nada: lo que enseña sale de `src/api/simulado`. Solo falta en Alertas e
+ * Incidentes, que leen la API. Vive en la barra superior, siempre visible, para que no se pueda confundir una captura con
+ * el sistema en marcha.
  */
 import { FlaskConical } from 'lucide-react'
 
@@ -12,7 +13,7 @@ export function AvisoSimulado({ className }: { className?: string }) {
     <Ayuda
       texto={
         <>
-        Esta página todavía no lee la API; solo lo hace Alertas. Las cifras marcadas «documentado» son medidas reales del corpus de F3, con su fuente; las
+        Esta página todavía no lee la API; solo lo hacen Alertas e Incidentes. Las cifras marcadas «documentado» son medidas reales del corpus de F3, con su fuente; las
         marcadas «ilustrativo» son inventadas para dar forma a los paneles o a la demo.
         </>
       }

@@ -12,11 +12,12 @@
  */
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
+import { campo, esFecha, esLista, esNumero, esTexto, esUnoDe, objeto, sonTextos } from './contrato'
+import { apiOCopia, unaVez, type OrigenDatos } from './copia'
 import { hostCorto, parsearJsonl } from './exportaciones'
-import { ApiNoDisponible, desdeApi } from './fuente'
+import { desdeApi } from './fuente'
 import type { NivelRegla } from './tipos'
 
-export type OrigenAlertas = 'api' | 'copia'
 export type OrdenAlertas = 'variedad' | 'severidad'
 
 export interface FilaAlertas {
@@ -53,6 +54,8 @@ export interface CriteriosAlertas {
   /** `undefined`: todas las capturas. */
   captura?: string
   nivel?: NivelRegla
+  /** Solo las filas con evidencia de este incidente. */
+  incidente?: string
 }
 
 export interface PaginaFilas {
@@ -65,25 +68,7 @@ export const NIVELES: readonly NivelRegla[] = ['critical', 'high', 'medium', 'lo
 
 const ORDEN_API: Record<OrdenAlertas, string> = { variedad: 'variety', severidad: 'severity' }
 
-/* --- Validación: lo que no tiene la forma del contrato es un error, no una fila a medias ----------------------- */
-
-type Objeto = Record<string, unknown>
-
-const objeto = (v: unknown): Objeto => {
-  if (typeof v !== 'object' || v === null || Array.isArray(v)) throw new Error('La lista de alertas no tiene el formato esperado')
-  return v as Objeto
-}
-function campo<T>(o: Objeto, nombre: string, valido: (v: unknown) => v is T): T {
-  const v = o[nombre]
-  if (!valido(v)) throw new Error(`La lista de alertas no tiene el formato esperado (${nombre})`)
-  return v
-}
-const esTexto = (v: unknown): v is string => typeof v === 'string'
-const esNumero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
-const esLista = (v: unknown): v is unknown[] => Array.isArray(v)
-const sonTextos = (v: unknown): v is string[] => Array.isArray(v) && v.every(esTexto)
-const esFecha = (v: unknown): v is string => esTexto(v) && !Number.isNaN(Date.parse(v))
-export const esNivel = (v: unknown): v is NivelRegla => NIVELES.includes(v as NivelRegla)
+export const esNivel = esUnoDe(NIVELES)
 
 export function normalizarFila(v: unknown): FilaAlertas {
   const f = objeto(v)
@@ -131,58 +116,37 @@ export function ordenarFilas(filas: readonly FilaAlertas[], orden: OrdenAlertas)
   })
 }
 
-export function consultarCopia(filas: readonly FilaAlertas[], { orden, captura, nivel }: CriteriosAlertas, pagina: number): PaginaFilas {
-  const elegidas = filas.filter((f) => (!captura || f.captura === captura) && (!nivel || f.nivel === nivel))
+export function consultarCopia(filas: readonly FilaAlertas[], { orden, captura, nivel, incidente }: CriteriosAlertas, pagina: number): PaginaFilas {
+  const elegidas = filas.filter((f) => (!captura || f.captura === captura) && (!nivel || f.nivel === nivel) && (!incidente || f.incidentes.includes(incidente)))
   const desde = pagina * FILAS_POR_PAGINA
   return { total: elegidas.length, filas: ordenarFilas(elegidas, orden).slice(desde, desde + FILAS_POR_PAGINA) }
 }
 
-let copia: Promise<FilaAlertas[]> | undefined
-/** Se lee una sola vez; un fallo no se queda guardado. */
-function cargarCopia(): Promise<FilaAlertas[]> {
-  copia ??= import('./datos/filas-alertas.jsonl?raw')
-    .then(({ default: crudo }) => parsearJsonl(crudo, 'filas-alertas.jsonl').map(normalizarFila))
-    .catch((error) => {
-      copia = undefined
-      throw error
-    })
-  return copia
-}
+const cargarCopia = unaVez(async () => {
+  const { default: crudo } = await import('./datos/filas-alertas.jsonl?raw')
+  return parsearJsonl(crudo, 'filas-alertas.jsonl').map(normalizarFila)
+})
 
 /* --- Hooks -------------------------------------------------------------------------------------------------------- */
 
-export interface Capturas {
-  origen: OrigenAlertas
-  capturas: CapturaAlertas[]
-  /** Por qué se usa la copia, si se usa. */
-  motivo?: string
-  /** Día de la copia (`2026-12-20`), si se usa. */
-  fechaCopia?: string
-}
-
-async function elegirFuente(): Promise<Capturas> {
-  try {
-    return { origen: 'api', capturas: normalizarCapturas(await desdeApi('/api/alerts/datasets')) }
-  } catch (error) {
-    if (!(error instanceof ApiNoDisponible)) throw error
-    const [{ default: capturas }, { default: procedencia }] = await Promise.all([import('./datos/capturas-alertas.json'), import('./datos/procedencia.json')])
-    const fichero = procedencia.ficheros.find((f) => f.copia === 'filas-alertas.jsonl')
-    return { origen: 'copia', capturas: normalizarCapturas(capturas), motivo: error.message, fechaCopia: fichero?.modificado.slice(0, 10) }
-  }
-}
+const copiaDeCapturas = async () => ({ capturas: normalizarCapturas((await import('./datos/capturas-alertas.json')).default) })
 
 /** Las capturas con alertas y la fuente que se está usando. Volver a consultarla vuelve a probar la API. */
 export function useCapturas() {
-  return useQuery({ queryKey: ['alertas', 'capturas'], queryFn: elegirFuente })
+  return useQuery({
+    queryKey: ['alertas', 'capturas'],
+    queryFn: () => apiOCopia(async () => ({ capturas: normalizarCapturas(await desdeApi('/api/alerts/datasets')) }), copiaDeCapturas, 'filas-alertas.jsonl'),
+  })
 }
 
-async function pedirFilas(origen: OrigenAlertas, criterios: CriteriosAlertas, pagina: number): Promise<PaginaFilas> {
+async function pedirFilas(origen: OrigenDatos, criterios: CriteriosAlertas, pagina: number): Promise<PaginaFilas> {
   if (origen === 'copia') return consultarCopia(await cargarCopia(), criterios, pagina)
   const r = objeto(
     await desdeApi('/api/alerts', {
       order: ORDEN_API[criterios.orden],
       dataset: criterios.captura,
       level: criterios.nivel,
+      incident: criterios.incidente,
       limit: FILAS_POR_PAGINA,
       offset: pagina * FILAS_POR_PAGINA,
     }),
@@ -191,7 +155,7 @@ async function pedirFilas(origen: OrigenAlertas, criterios: CriteriosAlertas, pa
 }
 
 /** Una página de filas. Espera a que se sepa la fuente y deja la página anterior a la vista mientras llega la nueva. */
-export function useAlertas(origen: OrigenAlertas | undefined, criterios: CriteriosAlertas, pagina: number) {
+export function useAlertas(origen: OrigenDatos | undefined, criterios: CriteriosAlertas, pagina: number) {
   return useQuery({
     queryKey: ['alertas', 'filas', origen, criterios, pagina],
     queryFn: () => pedirFilas(origen!, criterios, pagina),

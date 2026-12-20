@@ -50,6 +50,13 @@ describe('copia local de la lista', () => {
     expect(altas.filas.every((f) => f.nivel === 'high' && f.captura === criterios.captura)).toBe(true)
   })
 
+  it('filtra por incidente: las de la P2 de SCRANTON a NASHUA son suyas y de su captura', () => {
+    const incidente = '07c1426c17179d180b24073e097edfdc'
+    const suyas = consultarCopia(filas, { orden: 'variedad', incidente }, 0)
+    expect(suyas.total).toBeGreaterThan(0)
+    expect(suyas.filas.every((f) => f.incidentes.includes(incidente) && f.captura === 'SDWIN-200501225525')).toBe(true)
+  })
+
   it('una fila que no cumple el contrato es un error que dice qué campo falla', () => {
     const buena = JSON.parse(leer('filas-alertas.jsonl').split('\n')[0]) as Record<string, unknown>
     expect(() => normalizarFila({ ...buena, rule_level: 'urgente' })).toThrow('rule_level')
