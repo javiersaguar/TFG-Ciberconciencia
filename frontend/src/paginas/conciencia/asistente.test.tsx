@@ -35,11 +35,9 @@ describe('asistente: hechos, inferencias, recomendaciones y autonomía (demo)', 
 })
 
 describe('situación como panel SOC', () => {
-  it('avisa (en una nota) de que el 99,1 % no es comparable con la línea base y enlaza a investigar desde cada bloque', async () => {
+  it('enlaza a investigar desde cada bloque', async () => {
     renderizarRutas('/')
-    const reduccion = await screen.findByRole('region', { name: 'Reducción de alertas' })
-    expect(within(reduccion).getByRole('button', { name: /no es comparable con la línea base 741 → 87 \(88,3 %\)/ })).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Tácticas por host' })).getByRole('link', { name: /Matriz ATT&CK/ })).toHaveAttribute('href', '/attack')
+    expect(within(await screen.findByRole('region', { name: 'Tácticas por host' })).getByRole('link', { name: /Matriz ATT&CK/ })).toHaveAttribute('href', '/attack')
     expect(within(screen.getByRole('region', { name: 'Actividad de APT29 day1 por minuto' })).getByRole('link', { name: /Línea temporal/ })).toHaveAttribute('href', '/cronologia')
   })
 })

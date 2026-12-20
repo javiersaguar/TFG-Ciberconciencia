@@ -1,7 +1,7 @@
 # Portal web (F8)
 
 Portal de la plataforma de conciencia cibersituacional. Es un **extra del TFG**, no parte de su núcleo: un escaparate
-para enseñar hacia dónde va. **Alertas e Incidentes leen la API** (`GET /api/alerts` y `/api/incidents`); las demás secciones sacan sus
+para enseñar hacia dónde va. **Alertas, Incidentes y los indicadores de Situación leen la API** (`GET /api/alerts`, `/api/incidents` y `/api/stats/overview`); las demás secciones sacan sus
 datos de `src/api/` (cifras documentadas del corpus de F3 y resultados copiados del repositorio) y cada cifra dice si
 está **documentada** (con su fuente) o es **ilustrativa**. El WebSocket de alertas no existe.
 
@@ -13,7 +13,7 @@ mismo redibujado de los cuadros de Grafana. Las convenciones para trabajar en é
 
 | Grupo | Sección | Ruta | Qué hace |
 |---|---|---|---|
-| Investigación | Situación | `/` | Panel SOC que cabe en 1440 × 900 sin desplazarse: tres indicadores principales y tres secundarios (la reducción de P1, con su nota de no comparabilidad), alertas de APT29 day1 por minuto apiladas por nivel, reparto por severidad (263 altas, 413 medias, 55 bajas, 10 informativas), mapa de calor táctica × host y las campañas de day1 con enlace a su incidente |
+| Investigación | Situación | `/` | Panel SOC que cabe en 1440 × 900 sin desplazarse: arriba, los indicadores de toda la detección (incidentes, alertas, eventos guardados, severidad, grafo y patrón), leídos de la API o de su copia; debajo, APT29 day1 con la detección de octubre: alertas por minuto apiladas por nivel, reparto por severidad (263 altas, 413 medias, 55 bajas, 10 informativas), mapa de calor táctica × host y las campañas de day1 con enlace a su incidente |
 | | Incidentes | `/incidentes?id=<id>` | Las 69 campañas detectadas, por **prioridad** (Pilar C) y en dos listas, una por cobertura: la puntuación solo se compara entre incidentes con los mismos datos. Al elegir uno se ve cuánto suma cada factor, con qué evidencia y si es observado, derivado o sintético, y qué factores no tienen dato. Los diez que tienen grafo enseñan también las **rutas de ataque** hacia cada activo: qué pasos ha confirmado una detección, y de qué incidente, y cuáles son solo posibles. Enlaza a sus alertas. Lee la API; sin ella, enseña una copia y lo dice |
 | | Alertas | `/alertas?captura=<dataset>&fila=<id>&incidente=<id>` | Qué mirar primero: una fila por regla y equipo, por **variedad** (por defecto) o por **severidad**, con filtros de captura y nivel. Se abre por captura, y al elegir una fila se ven las reglas cercanas que explican su puesto. Avisa si las primeras filas casi empatan. «En un incidente» lleva al incidente, y con `incidente=` solo se ven sus filas. Lee la API; sin ella, enseña una copia y lo dice |
 | | Grafo de ataque | `/ataque?sel=<id>` | React Flow en carriles por host con dos selectores: **Eje** «Por momentos» (una columna por momento con evidencia, con su hora y el tiempo entre columnas; por defecto) o «Tiempo real» (a escala, una marca cada 2 min), y **Cámara** «Seguir el ataque» (por defecto: al reproducir, la vista acompaña cada paso) o «Quieta». Pasos numerados sobre su elemento y, debajo, el **recorrido** de los diez pasos; fundamento de cada relación (observado, inferido, hipótesis); detalle en un panel sobre el lienzo al elegir algo y la lista de elementos abierta debajo |
@@ -274,17 +274,17 @@ del sistema «reducir movimiento» (`prefers-reduced-motion`): el portal la resp
 
 La única puerta de datos es `src/api/`: las páginas consumen hooks de TanStack Query (`useSituacion`, `useIncidentes`,
 `useGrafoAtaque`, `useCronologia`, `useCoberturaAttack`, `useEvaluacion`, `useCuadro`…) y nunca el simulador.
-`fuente.ts` tiene dos caminos: `desdeApi`, que de momento usan Alertas e Incidentes, y `desdeSimulado`, que resuelve con
+`fuente.ts` tiene dos caminos: `desdeApi`, que de momento usan Alertas, Incidentes y los indicadores de Situación, y `desdeSimulado`, que resuelve con
 una latencia ficticia de 250 ms (0 en los tests). Las demás secciones irán cambiando de uno a otro sin tocar sus páginas.
 
-**API o copia** (`src/api/copia.ts`; Alertas en `alertas.ts` e Incidentes en `prioridad.ts`). Primero se pide a la API. Si
+**API o copia** (`src/api/copia.ts`; Alertas en `alertas.ts`, Incidentes en `prioridad.ts` y los indicadores en `resumen.ts`). Primero se pide a la API. Si
 no responde, si contesta con un error de servidor o si lo que hay detrás no es la API, se usa una copia de
 `src/api/datos/`: las mismas 1.040 filas de alertas (`filas-alertas.jsonl`) y los mismos 69 incidentes con su desglose
 (`incidentes.jsonl`). Las rutas de ataque (`rutas.ts`, copia en `rutas-incidentes.jsonl`) salen de Neo4j, que puede faltar
 aunque el resto de la API responda: entonces solo ellas vienen de la copia, y se avisa ahí mismo. La página dice cuál se está viendo y por qué, y deja volver a probar. Una petición que la API
 rechaza se enseña como error: no se tapa con la copia.
 
-**Dos detecciones.** Incidentes enseña la actual (69 campañas, reglas de diciembre). Situación, el grafo de ataque, la
+**Dos detecciones.** Incidentes y los indicadores de Situación enseñan la actual (69 campañas, reglas de diciembre). Los paneles de APT29 day1, el grafo de ataque, la
 línea temporal, el asistente, la paleta y el Copiloto siguen con las 12 campañas de octubre (`useIncidentes`), que traen
 detalles que la API no da, y lo dicen. Sus enlaces a un incidente se traducen (`DE_OCTUBRE`, en
 `paginas/incidentes/vista.ts`). Solo la segunda campaña de SCRANTON no tiene equivalente: su enlace abre la lista con un aviso.
@@ -487,7 +487,7 @@ frontend/
 
 ## Limitaciones y pendiente
 
-- Solo Alertas e Incidentes leen la API. La autenticación y la separación por organización en el servidor (F8.2) y el
+- Solo Alertas, Incidentes y los indicadores de Situación leen la API. La autenticación y la separación por organización en el servidor (F8.2) y el
   WebSocket de alertas siguen fuera de este frontend. El copiloto con LLM y RAG está diseñado (`docs/copiloto-rag.md`), no construido.
 - El grafo de ataque y la línea temporal cubren APT29 day1; las campañas LSASS solo tienen su evidencia por etapa (no hay
   alertas una a una exportadas de esos datasets).

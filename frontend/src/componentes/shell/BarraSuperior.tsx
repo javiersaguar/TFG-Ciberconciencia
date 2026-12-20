@@ -13,9 +13,9 @@ import { AvisoSimulado } from './AvisoSimulado'
 import { seccionDe, TITULO_GRUPO } from './navegacion'
 
 /** Las páginas que no enseñan el escenario común dicen cuál enseñan. */
-const DATOS_DE: Record<string, string> = { '/mapa': 'Helios · demo geográfica', '/alertas': 'Alertas medidas, por captura', '/incidentes': 'Campañas medidas, por prioridad' }
+const DATOS_DE: Record<string, string> = { '/': 'Toda la detección y APT29 day1', '/mapa': 'Helios · demo geográfica', '/alertas': 'Alertas medidas, por captura', '/incidentes': 'Campañas medidas, por prioridad' }
 /** Las que leen la API: ellas mismas dicen de dónde salen sus datos. */
-const CON_API = ['/alertas', '/incidentes']
+const CON_API = ['/', '/alertas', '/incidentes']
 
 export function BarraSuperior({ alBuscar }: { alBuscar: () => void }) {
   const { pathname } = useLocation()

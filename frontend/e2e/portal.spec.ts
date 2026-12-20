@@ -261,7 +261,7 @@ test('peso de la primera carga: la portada no descarga Recharts, React Flow ni l
     if (r.request().resourceType() === 'script') scripts.set(new URL(r.url()).pathname, (await r.body()).byteLength)
   })
   await page.goto('/')
-  await expect(page.getByRole('region', { name: 'Eventos normalizados' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Eventos guardados' })).toBeVisible()
   const portada = [...scripts.entries()]
   const total = portada.reduce((s, [, b]) => s + b, 0)
   console.log(`JS de la portada: ${(total / 1000).toFixed(2)} kB en ${portada.length} ficheros (${portada.map(([r, b]) => `${r.split('/').pop()} ${(b / 1000).toFixed(1)}`).join(', ')})`)
@@ -357,7 +357,7 @@ test('alertas: sin API enseña la copia, cambia de orden y explica el puesto de 
 
 test('Ctrl+K: buscar una técnica por su nombre y saltar a la matriz', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('region', { name: 'Eventos normalizados' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Eventos guardados' })).toBeVisible()
   await page.keyboard.press('Control+k')
   await page.getByRole('combobox', { name: /Buscar secciones/ }).fill('lsass memory')
   await expect(page.getByRole('option').first()).toContainText('T1003.001')

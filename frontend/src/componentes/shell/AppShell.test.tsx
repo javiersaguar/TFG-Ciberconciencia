@@ -18,7 +18,7 @@ describe('shell y navegación', () => {
     for (const seccion of SECCIONES_FUTURAS) {
       expect(within(nav).getByRole('link', { name: new RegExp(`${seccion.titulo}.*${seccion.fase}`) })).toBeInTheDocument()
     }
-    expect(screen.getByText('Datos simulados · sin backend')).toBeInTheDocument()
+    expect(screen.queryByText('Datos simulados · sin backend')).not.toBeInTheDocument() // la portada lee la API
   })
 
   it('navega a Observabilidad desde el menú', async () => {

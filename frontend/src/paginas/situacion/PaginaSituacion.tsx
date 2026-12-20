@@ -1,21 +1,24 @@
 /**
- * Situación: la portada, un panel SOC de un vistazo sobre APT29 day1. Arriba los indicadores (tres principales y el
- * resto secundarios); en el centro la actividad por minuto apilada por nivel y el reparto por severidad; abajo el
- * mapa de calor táctica × host y las campañas con enlace a su incidente. Todo documentado; la procedencia va por
- * bloque. El avance del proyecto y el estado del pipeline están en `/proyecto`: son contexto del TFG, no del SOC.
+ * Situación: la portada, de un vistazo. Arriba, los indicadores de toda la detección actual, leídos de la API (o de su
+ * copia). Debajo, un solo ataque, APT29 day1, con la exportación de octubre: actividad por minuto, severidad, mapa de
+ * calor táctica × host y campañas. Son dos alcances distintos y cada bloque dice el suyo. El avance del proyecto y el
+ * estado del pipeline están en `/proyecto`: son contexto del TFG, no del SOC.
  *
  * Sin librerías de gráficos: barras y mapa de calor en HTML, así la portada no descarga Recharts ni React Flow.
  */
-import { ArrowRight, Info, NotebookText } from 'lucide-react'
+import { ArrowRight, Info } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { useIncidentes, type Incidente } from '@/api/incidentes'
-import { useActividadDay1, useSituacion, type ActividadDay1, type Cifra } from '@/api/situacion'
+import { PATRONES } from '@/api/prioridad'
+import { useResumen } from '@/api/resumen'
+import { useActividadDay1, type ActividadDay1 } from '@/api/situacion'
 import { NIVELES_ORDEN } from '@/api/simulado/actividad'
 import type { NivelRegla } from '@/api/tipos'
 import { Ayuda } from '@/componentes/datos/Ayuda'
 import { ChipProcedencia } from '@/componentes/datos/Chips'
-import { formatearEntero, formatearPorcentaje } from '@/componentes/datos/formato'
+import { formatearEntero, formatearPorcentaje, pluralizar } from '@/componentes/datos/formato'
+import { Fuente } from '@/componentes/datos/Fuente'
 import { formatearHora } from '@/componentes/datos/hora'
 import { useNumeroAnimado } from '@/componentes/datos/useNumeroAnimado'
 import { EncabezadoPagina, EstadoError } from '@/componentes/shell'
@@ -34,11 +37,13 @@ const NIVEL: Record<NivelRegla, { texto: string; fondo: string }> = {
 const CALOR = ['', 'bg-chart-1/10', 'bg-chart-1/18', 'bg-chart-1/26', 'bg-chart-1/34', 'bg-chart-1/42'] as const
 const nivelCalor = (v: number, max: number) => (v <= 0 || max <= 0 ? 0 : Math.max(1, Math.min(5, Math.ceil((5 * Math.log1p(v)) / Math.log1p(max)))))
 
+const REJILLA = 'grid gap-3 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.35fr)]'
+
 function Panel({ titulo, fuente, enlace, children, className }: { titulo: string; fuente: string; enlace?: { a: string; texto: string }; children: React.ReactNode; className?: string }) {
   return (
-    <section aria-label={titulo} className={cn('flex min-w-0 flex-col rounded-2xl border border-borde bg-superficie p-3.5', className)}>
+    <section aria-label={titulo} className={cn('flex min-w-0 flex-col rounded-2xl border border-borde bg-superficie p-3', className)}>
       <header className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[14px]">{titulo}</h2>
+        <h3 className="text-[14px] leading-5">{titulo}</h3>
         <span className="flex items-center gap-2">
           <ChipProcedencia procedencia="documentada" fuente={fuente} />
           {enlace && (
@@ -53,36 +58,66 @@ function Panel({ titulo, fuente, enlace, children, className }: { titulo: string
   )
 }
 
-function KpiPrincipal({ cifra }: { cifra: Cifra }) {
-  const animado = useNumeroAnimado(cifra.valor)
+function KpiPrincipal({ titulo, valor, detalle, nota, a }: { titulo: string; valor: number; detalle: string; nota?: string; a?: string }) {
+  const animado = useNumeroAnimado(valor)
   return (
-    <section aria-label={cifra.titulo} className="flex flex-col gap-0.5 rounded-2xl border border-borde bg-superficie px-4 py-3">
-      <h2 className="flex items-center justify-between gap-2 text-[13px] font-semibold text-texto-suave">
-        {cifra.titulo}
-        <Ayuda texto={`Documentado en: ${cifra.fuente}`}>
-          <span tabIndex={0} className="text-ok" aria-label={`Fuente: ${cifra.fuente}`}>
-            <NotebookText className="size-3.5" aria-hidden />
-          </span>
-        </Ayuda>
-      </h2>
+    <section aria-label={titulo} className="flex h-full flex-col gap-0.5 rounded-2xl border border-borde bg-superficie px-4 py-3">
+      <h3 className="flex items-center justify-between gap-2 text-[13px] font-semibold text-texto-suave">
+        {a ? <Link to={a} className="inline-flex items-center gap-1 text-acento hover:underline">{titulo} <ArrowRight className="size-3" aria-hidden /></Link> : titulo}
+        {nota && <Nota texto={nota} />}
+      </h3>
       <p className="text-[1.8rem] leading-none font-semibold tracking-tight text-primario tabular-nums">{formatearEntero(animado == null ? null : Math.round(animado))}</p>
-      <p className="text-xs text-texto-suave">{cifra.detalle}</p>
+      <p className="text-xs text-texto-suave">{detalle}</p>
     </section>
   )
 }
 
-function KpiSecundaria({ titulo, valor, detalle, nota }: { titulo: string; valor: string; detalle: string; nota?: string }) {
+function KpiSecundaria({ titulo, valor, detalle, nota }: { titulo: string; valor: string; detalle?: string; nota: string }) {
   return (
     <section aria-label={titulo} className="flex items-baseline gap-2 rounded-xl border border-borde bg-superficie px-3 py-1.5">
-      <h2 className="min-w-0 flex-1 text-xs leading-tight font-semibold text-texto-suave">{titulo}</h2>
+      <h3 className="min-w-0 flex-1 text-xs leading-tight font-semibold text-texto-suave">{titulo}</h3>
       <span className="text-[15px] font-semibold text-texto tabular-nums">{valor}</span>
-      <span className="text-[11px] text-texto-suave">{detalle}</span>
-      {nota && (
-        <Ayuda texto={nota} className="self-center">
-          <button type="button" className="text-texto-suave hover:text-acento" aria-label={`Nota: ${nota}`}>
-            <Info className="size-3.5" aria-hidden />
-          </button>
-        </Ayuda>
+      {detalle && <span className="text-[11px] text-texto-suave">{detalle}</span>}
+      <Nota texto={nota} className="self-center" />
+    </section>
+  )
+}
+
+function Nota({ texto, className }: { texto: string; className?: string }) {
+  return (
+    <Ayuda texto={texto} className={className}>
+      <button type="button" className="text-texto-suave hover:text-acento" aria-label={`Nota: ${texto}`}>
+        <Info className="size-3.5" aria-hidden />
+      </button>
+    </Ayuda>
+  )
+}
+
+/** Las cifras de toda la detección. Si fallan, los paneles de debajo se siguen viendo. */
+function Indicadores({ consulta }: { consulta: ReturnType<typeof useResumen> }) {
+  const r = consulta.data
+  return (
+    <section aria-label="Toda la detección">
+      <h2 className="sr-only">Toda la detección</h2>
+      {consulta.isError ? (
+        <EstadoError error={consulta.error} alReintentar={() => void consulta.refetch()} reintentando={consulta.isFetching} />
+      ) : !r ? (
+        <div role="status" aria-label="Cargando los indicadores" className={REJILLA}>{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-24 rounded-2xl" />)}</div>
+      ) : (
+        <div className={cn('entrada-escalonada', REJILLA)}>
+          <div><KpiPrincipal titulo="Incidentes" a="/incidentes" valor={r.incidentes} detalle={`en ${pluralizar(r.capturas, 'captura')}`} /></div>
+          <div style={{ '--i': 1 } as React.CSSProperties}>
+            <KpiPrincipal titulo="Alertas" a="/alertas?captura=todas" valor={r.alertas} detalle={`${formatearEntero(r.alertasEnIncidentes)} son evidencia de algún incidente${r.alertas > 0 ? ` (${formatearPorcentaje((r.alertasEnIncidentes / r.alertas) * 100)})` : ''}`} />
+          </div>
+          <div style={{ '--i': 2 } as React.CSSProperties}>
+            <KpiPrincipal titulo="Eventos guardados" valor={r.eventos} detalle="sin los de las capturas atómicas" nota="Las capturas atómicas son pruebas cortas de una sola técnica. Sus alertas sí cuentan, pero sus eventos no se guardaron: no se pueden dividir las alertas entre los eventos." />
+          </div>
+          <div className="grid gap-1.5" style={{ '--i': 3 } as React.CSSProperties}>
+            <KpiSecundaria titulo="Severidad alta o crítica" valor={`${formatearEntero(r.altos + r.criticos)} de ${formatearEntero(r.incidentes)}`} nota={`${pluralizar(r.altos, 'incidente')} de severidad alta y ${formatearEntero(r.criticos)} de severidad crítica.`} />
+            <KpiSecundaria titulo="Con grafo de ataque" valor={`${formatearEntero(r.incidentesConGrafo)} de ${formatearEntero(r.incidentes)}`} nota={`Son de ${pluralizar(r.ataques, 'ataque')}. Solo ellos tienen rutas de ataque y todos los datos de la prioridad.`} />
+            <KpiSecundaria titulo="Por patrón" valor={PATRONES.map((p) => `${p} ${formatearEntero(r.porPatron[p])}`).join(', ')} nota="P1 es robo de credenciales; P2, movimiento lateral; P3, escalada de privilegios." />
+          </div>
+        </div>
       )}
     </section>
   )
@@ -96,7 +131,7 @@ function Actividad({ actividad }: { actividad: ActividadDay1 }) {
       <div className="flex gap-2">
         <span className="pt-0.5 text-right font-mono text-[11px] text-texto-suave tabular-nums" aria-hidden>{maximo}</span>
         <div className="min-w-0 flex-1">
-          <div className="flex h-32 items-end gap-[3px] border-b border-borde" aria-hidden>
+          <div className="flex h-26 items-end gap-[3px] border-b border-borde" aria-hidden>
             {actividad.porMinuto.map((m) => (
               <div
                 key={m.minuto}
@@ -160,7 +195,7 @@ function MapaCalor({ actividad }: { actividad: ActividadDay1 }) {
   )
   return (
     <Panel titulo="Tácticas por host" fuente={actividad.fuente} enlace={{ a: '/attack', texto: 'Matriz ATT&CK' }}>
-      <table className="w-full table-fixed border-separate border-spacing-[2px] text-[11.5px]">
+      <table className="w-full table-fixed border-separate border-spacing-[2px] text-[11.5px] leading-[15px]">
         <thead>
           <tr>
             <th scope="col" className="w-[42%] text-left font-normal text-texto-suave">Táctica</th>
@@ -213,56 +248,48 @@ function CampanasDay1({ incidentes }: { incidentes: Incidente[] }) {
 }
 
 export default function PaginaSituacion() {
-  const situacion = useSituacion()
+  const resumen = useResumen()
   const actividad = useActividadDay1()
   const incidentes = useIncidentes()
-  const error = situacion.error ?? actividad.error ?? incidentes.error
-  const datos = situacion.data
-  const cifra = (clave: string) => datos?.cifras.find((c) => c.clave === clave)
+  const error = actividad.error ?? incidentes.error
 
   return (
     <>
       <EncabezadoPagina
         titulo="Situación"
-        descripcion="APT29 day1: actividad, severidad, tácticas y campañas."
+        acciones={resumen.data && <Fuente datos={resumen.data} alReintentar={() => void resumen.refetch()} reintentando={resumen.isFetching} />}
+        descripcion="Las cifras de toda la detección y, debajo, un ataque de cerca: APT29 day1."
         comoLeer={
           <>
-            <p>Los tres indicadores grandes son del corpus completo (nueve datasets); el resto, de APT29 day1 (MITRE ATT&CK Evaluations, 2-5-2020).</p>
-            <p>La reducción del 99,1 % es solo del patrón P1 y no se compara con la línea base (741 → 87, 88,3 %): miden cosas distintas. Las campañas son las de la detección de octubre; Incidentes enseña las de la actual. F2 es la fase de detección del proyecto, cerrada el 30-07. El avance del proyecto está en «Proyecto».</p>
+            <p>Arriba está la detección actual en todas las capturas. Una alerta es un aviso de una regla; un incidente es una campaña, varias alertas que juntas siguen un patrón de ataque.</p>
+            <p>Debajo está solo APT29 day1 (MITRE ATT&CK Evaluations, 2-5-2020), con las alertas y las campañas de la detección de octubre. Por eso sus cifras no son una parte exacta de las de arriba.</p>
+            <p>El avance del proyecto está en «Proyecto», y las técnicas observadas, en «Matriz ATT&CK».</p>
           </>
         }
       />
-      {error ? (
-        <EstadoError error={error} alReintentar={() => { void situacion.refetch(); void actividad.refetch(); void incidentes.refetch() }} reintentando={situacion.isFetching || actividad.isFetching} />
-      ) : !datos || !actividad.data || !incidentes.data ? (
-        <div role="status" aria-label="Cargando la situación" className="grid gap-3">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-24 rounded-2xl" />)}</div>
-          <Skeleton className="h-52 rounded-2xl" />
-          <Skeleton className="h-72 rounded-2xl" />
-        </div>
-      ) : (
-        <div className="grid gap-3">
-          <div className="entrada-escalonada grid gap-3 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.35fr)]">
-            {(['alertas', 'campanas', 'eventos'] as const).map((clave, i) => {
-              const c = cifra(clave)
-              return c ? <div key={clave} style={{ '--i': i } as React.CSSProperties}><KpiPrincipal cifra={c} /></div> : null
-            })}
-            <div className="grid gap-1.5" style={{ '--i': 3 } as React.CSSProperties}>
-              <KpiSecundaria titulo="Reducción de alertas" valor={formatearPorcentaje(cifra('reduccion')!.valor)} detalle="en P1" nota={cifra('reduccion')!.detalle} />
-              <KpiSecundaria titulo="Variantes LSASS detectadas" valor="6 de 7" detalle="batch y Flink" />
-              <KpiSecundaria titulo="Técnicas observadas" valor={String(actividad.data.tecnicas.hoy)} detalle={`hoy (21-10) · ${actividad.data.tecnicas.f2} en F2 (28-07)`} />
+      <div className="grid gap-3">
+        <Indicadores consulta={resumen} />
+        {error ? (
+          <EstadoError error={error} alReintentar={() => { void actividad.refetch(); void incidentes.refetch() }} reintentando={actividad.isFetching || incidentes.isFetching} />
+        ) : !actividad.data || !incidentes.data ? (
+          <div role="status" aria-label="Cargando APT29 day1" className="grid gap-3">
+            <Skeleton className="h-52 rounded-2xl" />
+            <Skeleton className="h-72 rounded-2xl" />
+          </div>
+        ) : (
+          <section aria-labelledby="titulo-day1" className="grid gap-3">
+            <h2 id="titulo-day1" className="-mb-1 text-[14px]">APT29 day1, con la detección de octubre</h2>
+            <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <Actividad actividad={actividad.data} />
+              <Severidad actividad={actividad.data} />
             </div>
-          </div>
-          <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <Actividad actividad={actividad.data} />
-            <Severidad actividad={actividad.data} />
-          </div>
-          <div className="grid items-stretch gap-3 xl:grid-cols-2">
-            <MapaCalor actividad={actividad.data} />
-            <CampanasDay1 incidentes={incidentes.data} />
-          </div>
-        </div>
-      )}
+            <div className="grid items-stretch gap-3 xl:grid-cols-2">
+              <MapaCalor actividad={actividad.data} />
+              <CampanasDay1 incidentes={incidentes.data} />
+            </div>
+          </section>
+        )}
+      </div>
     </>
   )
 }

@@ -75,14 +75,14 @@
       "sha256": "4977c55e277bd7ca96b7dd32a19a3fbe46ba3b30a404b23a89dc864b7124acd2",
       "bytes": 748397,
       "filas": 1040,
-      "modificado": "2026-12-20T11:58:10.682Z"
+      "modificado": "2026-12-20T12:07:24.104Z"
     },
     {
       "copia": "capturas-alertas.json",
       "origen": "eval/portal/capturas-alertas.json",
       "sha256": "b340f282cc034f92fdf32fef931a1b354b9ed0c0f9efce9751922e67b7597332",
       "bytes": 26724,
-      "modificado": "2026-12-20T11:58:10.689Z"
+      "modificado": "2026-12-20T12:07:24.106Z"
     },
     {
       "copia": "incidentes.jsonl",
@@ -90,7 +90,7 @@
       "sha256": "e10376ef90ccbb01690bd96da5074b4a4ef8a69576f73d307d0f29082a19b5ad",
       "bytes": 125501,
       "filas": 69,
-      "modificado": "2026-12-20T11:58:10.868Z"
+      "modificado": "2026-12-20T12:07:24.291Z"
     },
     {
       "copia": "rutas-incidentes.jsonl",
@@ -98,7 +98,14 @@
       "sha256": "20a10506641b619af210dc00378a7516fae8a11446bca9d3976a9d1807899fd6",
       "bytes": 46259,
       "filas": 10,
-      "modificado": "2026-12-20T11:58:11.159Z"
+      "modificado": "2026-12-20T12:07:24.620Z"
+    },
+    {
+      "copia": "resumen.json",
+      "origen": "eval/portal/resumen.json",
+      "sha256": "c976a74e09564ff2523d90115cab7ee78c5b18795a9f3c86e9736f3fc800559c",
+      "bytes": 481,
+      "modificado": "2026-12-20T12:07:24.718Z"
     }
   ],
   "derivados": [

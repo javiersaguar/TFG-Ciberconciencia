@@ -5,6 +5,7 @@ Escribe en eval/portal/, en el orden de la API:
   capturas-alertas.json  las capturas con alertas
   incidentes.jsonl       un incidente por línea, con el desglose de su puntuación
   rutas-incidentes.jsonl las rutas de ataque de cada incidente con grafo
+  resumen.json           las cifras de toda la detección
 
 Uso (desde la raíz del repo, con ClickHouse y Neo4j levantados):
   .venv/bin/python -m api.exportar_portal
@@ -36,6 +37,7 @@ def main():
     (DESTINO / "rutas-incidentes.jsonl").write_text(
         "".join(modelos.IncidentPaths(incident_id=i, has_graph=True, paths=almacen.rutas(i)).model_dump_json() + "\n" for i in con_grafo),
         encoding="utf-8")
+    (DESTINO / "resumen.json").write_text(modelos.Overview(**almacen.resumen()).model_dump_json(indent=2) + "\n", encoding="utf-8")
     print(f"{total} filas, {len(capturas)} capturas, {total_incidentes} incidentes y las rutas de {len(con_grafo)} en {DESTINO}/")
 
 

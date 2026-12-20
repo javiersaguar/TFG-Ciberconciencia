@@ -39,7 +39,7 @@ describe('paleta de comandos', () => {
   it('se abre con Ctrl+K, se recorre con flechas y lleva al destino con Intro', async () => {
     const usuario = userEvent.setup()
     renderizarRutas('/')
-    await screen.findByRole('region', { name: 'Campañas' })
+    await screen.findByRole('region', { name: 'Incidentes' })
     await usuario.keyboard('{Control>}k{/Control}')
     const caja = await screen.findByRole('combobox', { name: /Buscar secciones/ })
     await usuario.type(caja, 'grafo de ataque')
