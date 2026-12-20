@@ -28,6 +28,7 @@ import {
 } from '@/paginasDiferidas'
 
 export const rutas: RouteObject[] = [
+  { path: '/demo', lazy: async () => ({ Component: (await import('@/paginas/demo/PortalDemo')).default }) },
   {
     element: <AppShell />,
     children: [

@@ -14,10 +14,7 @@
  * Mismo lienzo que el grafo del pipeline: se ajusta al hueco, y se acerca, aleja y mueve con la rueda, el panel
  * táctil, arrastrando o con los botones (`paginas/grafo/zoom.ts`).
  */
-import {
-  Archive, Bug, Crown, Database, Factory, Globe, KeyRound, Lock, Mail, Monitor, Server, ShieldCheck, Skull, TriangleAlert, Unplug,
-  type LucideIcon,
-} from 'lucide-react'
+import { Bug, Crown, ShieldCheck, TriangleAlert, Unplug, type LucideIcon } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 import { useMovimientoReducido } from '@/componentes/datos/useMovimientoReducido'
@@ -26,24 +23,12 @@ import { cn } from '@/lib/utils'
 import { ControlesZoom } from '@/paginas/grafo/ControlesZoom'
 import { useZoomLienzo } from '@/paginas/grafo/zoom'
 
-import { NOMBRE_TACTICA, porId, TARJETA, type Activo, type Organizacion, type TipoActivo } from './modelo'
+import { ICONO_ACTIVO } from './iconos'
+import { NOMBRE_TACTICA, porId, TARJETA, type Activo, type Organizacion } from './modelo'
 import type { RutaProbable } from './razonamiento'
 import type { EstadoActivo, Evaluacion } from './simulacion'
 
 const ANCHO_ZONA = 236
-
-const ICONO: Record<TipoActivo, LucideIcon> = {
-  atacante: Skull,
-  estacion: Monitor,
-  servidor: Server,
-  dc: KeyRound,
-  datos: Database,
-  backup: Archive,
-  web: Globe,
-  vpn: Lock,
-  correo: Mail,
-  ot: Factory,
-}
 
 /** Colores de las líneas: tokens, para que cambien con el tema (la de red cumple 3:1 sobre el lienzo en los dos). */
 const COLOR = {
@@ -136,7 +121,7 @@ export function FichaActivo({ org, ev, activo, alCerrar }: { org: Organizacion; 
   const activos = porId(org.activos)
   const pasos = ev.pasos.filter((p) => p.paso.desde === activo.id || p.paso.hasta === activo.id)
   const vecinos = org.enlaces.filter((e) => e.desde === activo.id || e.hasta === activo.id)
-  const Icono = ICONO[activo.tipo]
+  const Icono = ICONO_ACTIVO[activo.tipo]
   const estado = ev.estado.get(activo.id) ?? 'normal'
   return (
     <Dialog open onOpenChange={(abierto) => !abierto && alCerrar()}>
@@ -145,7 +130,7 @@ export function FichaActivo({ org, ev, activo, alCerrar }: { org: Organizacion; 
           <DialogTitle className="flex items-center gap-2 text-lg text-primario">
             <Icono className="size-5 text-texto-suave" aria-hidden />
             {activo.nombre}
-            {activo.joya && <span className="rounded-full bg-sev-media/15 px-2 py-0.5 text-[11px] font-semibold text-sev-media">Joya de la corona</span>}
+            {activo.joya && <span className="rounded-full bg-sev-media/15 px-2 py-0.5 text-[0.6875rem] font-semibold text-sev-media">Joya de la corona</span>}
           </DialogTitle>
           <DialogDescription>
             {activo.area} · {org.zonas.find((z) => z.id === activo.zona)?.titulo}
@@ -153,13 +138,13 @@ export function FichaActivo({ org, ev, activo, alCerrar }: { org: Organizacion; 
           </DialogDescription>
         </DialogHeader>
         <section className="space-y-1.5">
-          <h3 className="text-[13px] font-semibold text-acento">Lo que ha pasado aquí</h3>
+          <h3 className="text-[0.8125rem] font-semibold text-acento">Lo que ha pasado aquí</h3>
           {pasos.length === 0 ? (
             <p className="text-texto-suave">Nada todavía.</p>
           ) : (
             <ul className="space-y-1.5">
               {pasos.map(({ paso, ocurrido, motivo }) => (
-                <li key={paso.id} className={cn('rounded-lg px-2.5 py-1.5 text-[13px]', ocurrido ? 'bg-sev-critica/10' : 'bg-superficie-alterna')}>
+                <li key={paso.id} className={cn('rounded-lg px-2.5 py-1.5 text-[0.8125rem]', ocurrido ? 'bg-sev-critica/10' : 'bg-superficie-alterna')}>
                   <span className="font-medium text-texto">{paso.hora} · {paso.titulo}</span>
                   <span className="block text-xs text-texto-suave">
                     {NOMBRE_TACTICA[paso.tactica]} · {paso.tecnica}
@@ -171,7 +156,7 @@ export function FichaActivo({ org, ev, activo, alCerrar }: { org: Organizacion; 
           )}
         </section>
         <section className="space-y-1.5">
-          <h3 className="text-[13px] font-semibold text-acento">Conexiones de red</h3>
+          <h3 className="text-[0.8125rem] font-semibold text-acento">Conexiones de red</h3>
           <ul className="flex flex-wrap gap-1.5">
             {vecinos.map((e) => (
               <li key={`${e.desde}-${e.hasta}`} className="rounded-full bg-superficie-alterna px-2 py-0.5 text-xs text-texto">
@@ -301,7 +286,7 @@ export function GrafoOrganizacion({ org, ev, ruta, riesgo, enMarcha = false }: P
         </svg>
 
         {org.activos.map((activo) => {
-          const Icono = ICONO[activo.tipo]
+          const Icono = ICONO_ACTIVO[activo.tipo]
           const estadoBase = ev.estado.get(activo.id) ?? 'normal'
           const estado = estadoBase === 'normal' && riesgo.has(activo.id) ? 'riesgo' : estadoBase
           const estilo = ESTILO_ESTADO[estado]

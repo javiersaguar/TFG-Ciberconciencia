@@ -1,0 +1,248 @@
+{
+  "run": "LOCAL",
+  "revision": 0,
+  "speed": 5,
+  "blind": false,
+  "status": "finished",
+  "total": 7,
+  "steps": [
+    {
+      "title": "Comienza el cierre de facturación",
+      "detail": "Ventas registra pedidos. Finanzas necesita seguir trabajando.",
+      "hosts": "SCRANTON · NASHUA",
+      "tag": "Contexto",
+      "time": ""
+    },
+    {
+      "title": "Escalada de privilegios",
+      "detail": "16 evidencias · Confianza 90/100 · Prioridad previa 0.6396",
+      "hosts": "SCRANTON",
+      "tag": "P3",
+      "time": "02:58:30",
+      "finding": {
+        "id": "8959033dce5c3738135f1db84e6244de",
+        "confidence": 90,
+        "coverage": 1.0,
+        "evidence_count": 16,
+        "stages": [
+          "escalada",
+          "descubrimiento",
+          "persistencia"
+        ],
+        "score_before_review": 0.6396,
+        "factors": [
+          {
+            "contribution": 0.18,
+            "name": "confidence",
+            "origin": "observado"
+          },
+          {
+            "contribution": 0.0933,
+            "name": "tactic_progress",
+            "origin": "observado"
+          },
+          {
+            "contribution": 0.1,
+            "name": "asset_criticality",
+            "origin": "sintetico"
+          },
+          {
+            "contribution": 0.0667,
+            "name": "path_proximity",
+            "origin": "derivado"
+          },
+          {
+            "contribution": 0.1996,
+            "name": "exploitability",
+            "origin": "sintetico"
+          }
+        ],
+        "missing": [
+          "cti_match",
+          "anomaly"
+        ],
+        "exclude_from_automatic_response": false
+      }
+    },
+    {
+      "title": "Indicios de acceso a credenciales",
+      "detail": "3 evidencias · Confianza 85/100 · Prioridad previa 0.6563",
+      "hosts": "SCRANTON",
+      "tag": "P1",
+      "time": "03:00:29",
+      "finding": {
+        "id": "bd92a84c8a7746f7cbb7f63bcaaaf568",
+        "confidence": 85,
+        "coverage": 1.0,
+        "evidence_count": 3,
+        "stages": [
+          "volcado_a_disco",
+          "acceso_lsass"
+        ],
+        "score_before_review": 0.6563,
+        "factors": [
+          {
+            "contribution": 0.17,
+            "name": "confidence",
+            "origin": "observado"
+          },
+          {
+            "contribution": 0.12,
+            "name": "tactic_progress",
+            "origin": "observado"
+          },
+          {
+            "contribution": 0.1,
+            "name": "asset_criticality",
+            "origin": "sintetico"
+          },
+          {
+            "contribution": 0.0667,
+            "name": "path_proximity",
+            "origin": "derivado"
+          },
+          {
+            "contribution": 0.1996,
+            "name": "exploitability",
+            "origin": "sintetico"
+          }
+        ],
+        "missing": [
+          "cti_match",
+          "anomaly"
+        ],
+        "exclude_from_automatic_response": false
+      }
+    },
+    {
+      "title": "Movimiento lateral",
+      "detail": "8 evidencias · Confianza 100/100 · Prioridad previa 0.7130",
+      "hosts": "SCRANTON → NASHUA",
+      "tag": "P2",
+      "time": "03:09:23",
+      "finding": {
+        "id": "07c1426c17179d180b24073e097edfdc",
+        "confidence": 100,
+        "coverage": 1.0,
+        "evidence_count": 8,
+        "stages": [
+          "conexion_lateral",
+          "ejecucion_remota",
+          "credenciales",
+          "servicio"
+        ],
+        "score_before_review": 0.713,
+        "factors": [
+          {
+            "contribution": 0.2,
+            "name": "confidence",
+            "origin": "observado"
+          },
+          {
+            "contribution": 0.1467,
+            "name": "tactic_progress",
+            "origin": "observado"
+          },
+          {
+            "contribution": 0.1,
+            "name": "asset_criticality",
+            "origin": "sintetico"
+          },
+          {
+            "contribution": 0.0667,
+            "name": "path_proximity",
+            "origin": "derivado"
+          },
+          {
+            "contribution": 0.1996,
+            "name": "exploitability",
+            "origin": "sintetico"
+          }
+        ],
+        "missing": [
+          "cti_match",
+          "anomaly"
+        ],
+        "exclude_from_automatic_response": false,
+        "routes": [
+          {
+            "asset": "Documentos de usuario en NASHUA",
+            "hosts": [
+              "SCRANTON",
+              "NASHUA"
+            ],
+            "confirmed": 4,
+            "total": 4
+          }
+        ]
+      }
+    },
+    {
+      "title": "Indicios de acceso a credenciales",
+      "detail": "3 evidencias · Confianza 80/100 · Prioridad previa 0.6730",
+      "hosts": "NASHUA",
+      "tag": "P1",
+      "time": "03:09:29",
+      "finding": {
+        "id": "585dd85597067feb6f034d6745061d50",
+        "confidence": 80,
+        "coverage": 1.0,
+        "evidence_count": 3,
+        "stages": [
+          "acceso_lsass",
+          "limpieza"
+        ],
+        "score_before_review": 0.673,
+        "factors": [
+          {
+            "contribution": 0.16,
+            "name": "confidence",
+            "origin": "observado"
+          },
+          {
+            "contribution": 0.1467,
+            "name": "tactic_progress",
+            "origin": "observado"
+          },
+          {
+            "contribution": 0.1,
+            "name": "asset_criticality",
+            "origin": "sintetico"
+          },
+          {
+            "contribution": 0.0667,
+            "name": "path_proximity",
+            "origin": "derivado"
+          },
+          {
+            "contribution": 0.1996,
+            "name": "exploitability",
+            "origin": "sintetico"
+          }
+        ],
+        "missing": [
+          "cti_match",
+          "anomaly"
+        ],
+        "exclude_from_automatic_response": true
+      }
+    },
+    {
+      "title": "Falso positivo en Finanzas",
+      "detail": "Enumeración de procesos. No acredita robo de credenciales en NASHUA. El movimiento lateral P2 es independiente. Excluido de la respuesta automática.",
+      "hosts": "NASHUA",
+      "tag": "Revisión",
+      "time": ""
+    },
+    {
+      "title": "El salto exige atención primero",
+      "detail": "P2 encabeza la lista. Investigar los dos puestos y mantener visible la revisión de NASHUA.",
+      "hosts": "SCRANTON → NASHUA",
+      "tag": "Prioridad",
+      "time": ""
+    }
+  ],
+  "title": "De Ventas a Finanzas",
+  "source": "DMEVALS · D1 verificado · 75ea7901",
+  "caseId": "C01"
+}

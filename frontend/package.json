@@ -6,6 +6,7 @@
   "description": "Portal web de la plataforma de conciencia cibersituacional (TFG, F8). Alertas e Incidentes leen la API; el resto, datos documentados o simulados.",
   "scripts": {
     "dev": "vite",
+    "build:demo": "node scripts/build-demo.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "vitest",

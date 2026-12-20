@@ -35,6 +35,7 @@ import { leerPaleta3D, type Paleta3D } from './paleta3d'
 import { PanelPorQue } from './PanelPorQue'
 import type { RutaProbable } from './razonamiento'
 import type { Evaluacion } from './simulacion'
+import { sinGrafica } from './webgl'
 
 export type ModoCamara = 'general' | 'seguir'
 
@@ -191,10 +192,12 @@ function Cable({ arco, pal, opacidad }: { arco: Arco; pal: Paleta3D; opacidad: n
 /** El punto (con estela) que recorre el último paso mientras la simulación avanza: «esto está pasando ahora». */
 function Avance({ arco, color }: { arco: Arco; color: string }) {
   const grupo = useRef<THREE.Group>(null)
+  const inicio = useRef<number | null>(null)
   const curva = useMemo(() => curvaDe(arco), [arco])
   useFrame(({ clock }) => {
     const hijos = grupo.current?.children ?? []
-    const t = (clock.getElapsedTime() / 1.8) % 1
+    inicio.current ??= clock.getElapsedTime()
+    const t = ((clock.getElapsedTime() - inicio.current) / 1.8) % 1
     hijos.forEach((h, i) => h.position.copy(curva.getPointAt(Math.max(0, t - i * 0.025))))
   })
   return (
@@ -550,12 +553,14 @@ interface Props {
   acciones: readonly AccionAplicada[]
   /** La simulación avanza: solo entonces se anima el último paso. */
   enMarcha: boolean
+  /** Solo la escena y la cámara: quien la incluye ya cuenta qué está pasando y qué significa cada línea. */
+  soloLectura?: boolean
   alIniciar: () => void
   alPausar: () => void
   alVolverA2D: () => void
 }
 
-export default function Maqueta3D({ org, ev, ruta, riesgo, acciones, enMarcha, alIniciar, alPausar, alVolverA2D }: Props) {
+export default function Maqueta3D({ org, ev, ruta, riesgo, acciones, enMarcha, soloLectura = false, alIniciar, alPausar, alVolverA2D }: Props) {
   const { tema } = useTema()
   const reducido = useMovimientoReducido()
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `tema` no se usa dentro, pero marca cuándo releer los tokens
@@ -566,14 +571,14 @@ export default function Maqueta3D({ org, ev, ruta, riesgo, acciones, enMarcha, a
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `claveEscena` resume todo lo de `ev`, `ruta` y `riesgo` que se dibuja
   const escena = useMemo(() => construirEscena(org, ev, ruta, riesgo), [org, claveEscena])
   const [modo, setModo] = useState<ModoCamara>('general')
-  const [girar, setGirar] = useState(true)
+  const [girar, setGirar] = useState(!soloLectura)
   const [tocando, setTocando] = useState(false)
   const [seleccion, setSeleccion] = useState<string | null>(null)
   const [fichaId, setFichaId] = useState<string | null>(null)
   const [bajoRaton, setBajoRaton] = useState<string | null>(null)
   const [ampliada, setAmpliada] = useState(false)
   const [orden, setOrden] = useState<OrdenCamara | null>(null)
-  const [ligero, setLigero] = useState(false)
+  const [ligero, setLigero] = useState(sinGrafica)
   const etiquetas = useRef(new Map<string, HTMLElement>())
   const activos = porId(org.activos)
   const ficha = fichaId ? activos.get(fichaId) : undefined
@@ -590,7 +595,7 @@ export default function Maqueta3D({ org, ev, ruta, riesgo, acciones, enMarcha, a
     setModo(m)
     if (m === 'seguir') {
       setSeleccion(null)
-      if (!enMarcha) alIniciar()
+      if (!enMarcha && !soloLectura) alIniciar()
     }
   }
 
@@ -703,12 +708,12 @@ export default function Maqueta3D({ org, ev, ruta, riesgo, acciones, enMarcha, a
         {/* Etiquetas: botones de verdad (teclado y lector de pantalla), colocados sobre el lienzo por el proyector. */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           {escena.plataformas.map((z) => (
-            <span key={z.id} ref={registrar(`zona-${z.id}`)} className="absolute top-0 left-0 -translate-x-1/2 translate-y-1.5 text-[11px] font-semibold tracking-wide whitespace-nowrap text-texto-suave uppercase" style={{ visibility: 'hidden' }} aria-hidden>
+            <span key={z.id} ref={registrar(`zona-${z.id}`)} className="absolute top-0 left-0 -translate-x-1/2 translate-y-1.5 text-[0.6875rem] font-semibold tracking-wide whitespace-nowrap text-texto-suave uppercase" style={{ visibility: 'hidden' }} aria-hidden>
               {z.titulo}
             </span>
           ))}
           {escena.arcos.filter((a) => a.tipo === 'impedido').map((a) => (
-            <span key={a.id} ref={registrar(`impedido-${a.id}`)} title={`Impedido: ${a.pasos.join(' · ')}`} className="absolute top-0 left-0 flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-borde bg-superficie text-[11px] font-bold text-texto-suave" style={{ visibility: 'hidden' }} aria-hidden>
+            <span key={a.id} ref={registrar(`impedido-${a.id}`)} title={`Impedido: ${a.pasos.join(' · ')}`} className="absolute top-0 left-0 flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-borde bg-superficie text-[0.6875rem] font-bold text-texto-suave" style={{ visibility: 'hidden' }} aria-hidden>
               ✕
             </span>
           ))}
@@ -727,7 +732,7 @@ export default function Maqueta3D({ org, ev, ruta, riesgo, acciones, enMarcha, a
                 aria-pressed={seleccion === p.id}
                 aria-label={`${p.nombre} · ${activos.get(p.id)?.area ?? ''} · ${p.estado === 'atacante' ? 'atacante' : p.estado}${p.joya ? ' · joya de la corona' : ''}`}
                 className={cn(
-                  'pointer-events-auto absolute top-0 left-0 flex -translate-x-1/2 items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap shadow-sm',
+                  'pointer-events-auto absolute top-0 left-0 flex -translate-x-1/2 items-center gap-1 rounded-md border px-1.5 py-0.5 text-[0.6875rem] font-semibold whitespace-nowrap shadow-sm',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento',
                   p.estado === 'atacante' ? 'border-atacante-borde bg-atacante-fondo text-atacante-texto' : 'border-borde bg-superficie text-texto',
                   (bajoRaton === p.id || seleccion === p.id) && 'ring-2 ring-acento',
@@ -766,7 +771,7 @@ export default function Maqueta3D({ org, ev, ruta, riesgo, acciones, enMarcha, a
           ))}
         </div>
 
-        {ligero && (
+        {ligero && !soloLectura && (
           <p className="absolute top-14 left-1/2 z-10 -translate-x-1/2 rounded-md border border-borde bg-superficie px-2 py-0.5 text-[11px] text-texto-suave">
             Modo ligero: este equipo va justo para la 3D; se bajó la resolución y se quitaron sombras y reflejos.
           </p>
@@ -795,7 +800,7 @@ export default function Maqueta3D({ org, ev, ruta, riesgo, acciones, enMarcha, a
         </div>
 
         {/* Lo que está pasando: el último paso, con la reproducción a mano */}
-        <div role="status" aria-live="polite" className="absolute bottom-3 left-3 z-10 flex max-w-[min(34rem,calc(100%-1.5rem))] items-start gap-2 rounded-lg border border-borde bg-superficie px-3 py-2 shadow-sm">
+        {!soloLectura && <div role="status" aria-live="polite" className="absolute bottom-3 left-3 z-10 flex max-w-[min(34rem,calc(100%-1.5rem))] items-start gap-2 rounded-lg border border-borde bg-superficie px-3 py-2 shadow-sm">
           <button type="button" onClick={enMarcha ? alPausar : alIniciar} title={enMarcha ? 'Pausar el ataque' : ev.empezado && !ev.terminado ? 'Reanudar el ataque' : 'Simular el ataque'} className={cn(BOTON, 'size-7 shrink-0')}>
             {enMarcha ? <Pause className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
             <span className="sr-only">{enMarcha ? 'Pausar el ataque' : 'Simular el ataque'}</span>
@@ -811,9 +816,9 @@ export default function Maqueta3D({ org, ev, ruta, riesgo, acciones, enMarcha, a
           ) : (
             <p className="text-xs text-texto-suave">En calma. «Seguir el ataque» lo lanza y la cámara acompaña cada paso; pincha un activo para ver por qué está así.</p>
           )}
-        </div>
+        </div>}
 
-        <ul aria-label="Leyenda de la maqueta" className="absolute right-3 bottom-3 z-10 hidden flex-col gap-0.5 rounded-lg border border-borde bg-superficie px-2.5 py-1.5 text-[11px] text-texto-suave xl:flex">
+        {!soloLectura && <ul aria-label="Leyenda de la maqueta" className="absolute right-3 bottom-3 z-10 hidden flex-col gap-0.5 rounded-lg border border-borde bg-superficie px-2.5 py-1.5 text-[11px] text-texto-suave xl:flex">
           {[
             { texto: 'Paso del ataque', color: 'var(--sev-critica)', trazo: undefined, ancho: 3 },
             { texto: 'Paso impedido', color: 'var(--linea-bloqueada)', trazo: undefined, ancho: 2 },
@@ -827,7 +832,7 @@ export default function Maqueta3D({ org, ev, ruta, riesgo, acciones, enMarcha, a
               {l.texto}
             </li>
           ))}
-        </ul>
+        </ul>}
 
         {explicacion && (
           <PanelPorQue

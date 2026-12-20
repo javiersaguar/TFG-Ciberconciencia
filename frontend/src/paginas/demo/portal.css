@@ -1,0 +1,1430 @@
+/*
+ * La pantalla del ataque (`/demo`). Se proyecta o se graba, así que todo se mide en `rem` y la letra base crece con la
+ * ventana: en 1080p se lee de lejos, y en un portátil sigue cabiendo entera y sin barras de desplazamiento.
+ *
+ * Color: rojo es lo detectado, ámbar es lo posible y el acento solo señala de quién se habla. Además, lo detectado va
+ * en línea continua y lo posible en discontinua, para que se distinga también sin color.
+ * Movimiento: cada cosa se mueve una vez, cuando llega, y acaba en la misma imagen que se ve al recargar. Un hito nuevo
+ * se cuenta con calma, a los tiempos de `coreografia.ts`. Volver a uno ya visto es una respuesta a quien maneja la
+ * pantalla: no repite nada y acaba en menos de 0,4 s.
+ * Esquinas: 0,5 rem en los controles y 0,7 rem en tarjetas y grupos.
+ */
+html:has(.demo) {
+  font-size: clamp(14px, min(1.04vw, 1.85vh), 40px);
+}
+
+/* Los neutros del portal son grises de baja luminancia, pensados para turnos largos. Un proyector los apaga: aquí van
+ * más claros. El resto de colores, y el modo oscuro entero, son los del portal. */
+html:has(.demo):not(.dark) {
+  --fondo: #f4f6f8;
+  --superficie: #fcfdfe;
+  --superficie-alterna: #edf1f5;
+  --borde: #dbe2e9;
+  --maqueta-base: #fafcff;
+}
+
+.demo {
+  --entrar: cubic-bezier(0.23, 1, 0.32, 1);
+  --mover: cubic-bezier(0.77, 0, 0.175, 1);
+  --dura-estado: 240ms;
+  --dura-avance: 280ms;
+  --en-llegada: 0ms;
+  --margen: 2.5rem;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.4;
+}
+
+.demo[data-anima='true'] {
+  --dura-estado: 420ms;
+  --dura-avance: 700ms;
+  --en-llegada: 420ms;
+}
+
+.demo h1,
+.demo h2,
+.demo h3,
+.demo p {
+  margin: 0;
+}
+
+/* --- Piezas comunes --------------------------------------------------------------------------------------------- */
+
+/* Un dato y, debajo, qué es. */
+.demo-dato {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+  line-height: 1.25;
+}
+.demo-dato h1,
+.demo-dato strong {
+  overflow: hidden;
+  color: var(--texto);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.demo-dato small {
+  overflow: hidden;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demo-rotulo {
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+.demo-boton,
+.demo-conmutador button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 2.3rem;
+  padding: 0 0.9rem;
+  border-radius: 0.5rem;
+  color: var(--texto);
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 160ms var(--entrar), background-color 160ms ease, color 160ms ease;
+}
+.demo-boton {
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+}
+.demo-boton[data-principal] {
+  border-color: transparent;
+  background: var(--acento);
+  color: var(--sobre-intenso);
+}
+.demo-boton svg,
+.demo-conmutador svg,
+.demo-conexion svg,
+.demo-aviso svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.demo-boton:active:not(:disabled),
+.demo-tema:active {
+  transform: scale(0.97);
+}
+.demo-boton:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.demo-tema {
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: transform 160ms var(--entrar), background-color 160ms ease;
+}
+.demo-tema svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .demo-boton:hover:not(:disabled, [data-principal]) {
+    background: var(--superficie-alterna);
+  }
+  .demo-boton[data-principal]:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--acento) 88%, var(--texto));
+  }
+}
+
+/* El bloque que sale se apaga detrás del que entra, y más deprisa. */
+.demo-relevo {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+.demo-relevo > div {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  transition: opacity 280ms var(--entrar);
+}
+.demo-relevo > [data-sale='true'] {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 160ms;
+}
+
+/* --- Cabecera --------------------------------------------------------------------------------------------------- */
+
+.demo-cabecera {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  height: 4rem;
+  padding: 0 var(--margen);
+  border-bottom: 1px solid var(--borde);
+  background: var(--superficie);
+}
+.demo-titulo,
+.demo-mandos {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.demo-mandos {
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.demo-logo {
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
+}
+.demo-reloj {
+  text-align: center;
+}
+.demo-reloj[data-vacio='true'] {
+  visibility: hidden;
+}
+.demo-reloj strong {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.demo-conexion {
+  margin-left: 0.6rem;
+  text-align: right;
+}
+.demo-conexion span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.demo-conexion code {
+  color: var(--texto-suave);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+.demo-conexion[data-conexion='cortada'] span,
+.demo-conexion[data-conexion='caducada'] span {
+  color: var(--sev-critica);
+}
+
+/* Dos vistas del mismo mapa: la marca se desliza a la elegida. */
+.demo-conmutador {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.2rem;
+  border-radius: 0.7rem;
+  background: var(--superficie-alterna);
+}
+.demo-conmutador::before {
+  position: absolute;
+  inset: 0.2rem 50% 0.2rem 0.2rem;
+  border-radius: 0.5rem;
+  background: var(--superficie);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--texto) 14%, transparent);
+  content: '';
+  transition: transform 240ms var(--mover);
+}
+.demo-conmutador:has(button:last-child[aria-pressed='true'])::before {
+  transform: translateX(100%);
+}
+.demo-conmutador button {
+  position: relative;
+  height: 1.95rem;
+  color: var(--texto-suave);
+}
+.demo-conmutador button[aria-pressed='true'] {
+  color: var(--texto);
+}
+.demo-conmutador button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* --- Mapa ------------------------------------------------------------------------------------------------------- */
+
+.demo-escenario {
+  overflow: hidden;
+}
+.demo-red {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.demo-red[data-arrastrando='true'] {
+  cursor: grabbing;
+}
+/* La capa propia, y el fondo casi opaco de las tarjetas, hacen que la letra se suavice siempre igual: si no, la de los
+ * equipos que no cambian parpadea cada vez que empieza o acaba una animación a su lado. */
+.demo-red-lienzo {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+}
+.demo-red-lienzo > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.demo-red-lienzo > svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.demo-zona {
+  position: absolute;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* En una pantalla estrecha las zonas son filas: el rótulo va a la derecha y tapa las líneas que pasan por detrás. */
+.demo-red[data-vertical='true'] .demo-zona {
+  z-index: 1;
+  padding: 0 0.3rem;
+  background: var(--fondo);
+  font-size: 0.8rem;
+  transform: translateX(-100%);
+}
+.demo-red[data-vertical='true'] .demo-nodo-cara svg {
+  display: none;
+}
+.demo-red[data-vertical='true'] .demo-nodo-nota {
+  background: var(--fondo);
+}
+.demo-procedencia-mapa {
+  position: absolute;
+  bottom: 0.7rem;
+  left: var(--margen);
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+.demo-red > [role='group'] {
+  inset: auto auto 2.6rem var(--margen);
+  flex-direction: row;
+}
+/* Con ratón, los botones de zoom y de cámara solo se ven cuando está encima del mapa: en la grabación no pintan nada. */
+@media (hover: hover) and (pointer: fine) {
+  .demo-red > [role='group'],
+  .demo-maqueta [role='region'] > :is([role='group'], [role='radiogroup']) {
+    opacity: 0;
+    transition: opacity 180ms ease;
+  }
+  :is(.demo-red, .demo-maqueta):hover :is([role='group'], [role='radiogroup']),
+  :is(.demo-red, .demo-maqueta) :is([role='group'], [role='radiogroup']):focus-within {
+    opacity: 1;
+  }
+}
+
+/* La maqueta 3D es la de `/conciencia`: aquí va a sangre, como el grafo, y con los rótulos del tamaño de los suyos. */
+.demo-maqueta {
+  position: relative;
+  display: grid;
+  height: 100%;
+}
+.demo-maqueta > [role='region'] {
+  border: 0;
+  border-radius: 0;
+}
+/* El nombre, a la izquierda del equipo: delante taparía el salto hacia el de al lado. */
+.demo-maqueta [role='region'] [data-activo] {
+  gap: 0.4rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  translate: calc(-100% - 1.5rem) -75%;
+}
+.demo-maqueta [role='region'] span[aria-hidden='true'].uppercase {
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.demo-maqueta > .demo-vacio {
+  justify-self: center;
+}
+.demo-leyenda {
+  position: absolute;
+  right: var(--margen);
+  bottom: 0.7rem;
+  display: flex;
+  gap: 1.5rem;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+.demo-leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.demo-leyenda li::before {
+  width: 1.5rem;
+  border-top: 0.1rem solid var(--linea-red);
+  content: '';
+}
+.demo-leyenda li[data-linea='salto']::before {
+  border-top: 0.2rem solid var(--sev-critica);
+}
+.demo-leyenda li[data-linea='ruta']::before {
+  border-top: 0.2rem dotted var(--sev-media);
+}
+
+/* Por dónde se comunican los equipos: está, pero no compite. */
+.demo-enlace {
+  opacity: 0.65;
+  stroke: var(--linea-red);
+  stroke-width: 0.08rem;
+  transition: opacity 500ms ease var(--en-ruta);
+}
+.demo-enlace[data-cubierto='true'] {
+  opacity: 0;
+}
+
+/* Lo detectado se dibuja, en su sentido. */
+.demo-salto {
+  stroke: var(--sev-critica);
+  stroke-width: 0.2rem;
+}
+.demo-red-lienzo > svg .demo-salto-linea {
+  stroke-dasharray: 1;
+  stroke-linecap: butt;
+}
+.demo-salto-punta,
+.demo-ruta-punta {
+  offset-distance: 100%;
+}
+.demo-salto[data-nuevo='true'] .demo-salto-linea {
+  animation: demo-dibujar var(--dura-trazo) var(--mover) var(--en-trazo) backwards;
+}
+.demo-salto[data-nuevo='true'] .demo-salto-punta {
+  animation: demo-recorrer var(--dura-trazo) var(--mover) var(--en-trazo) backwards;
+}
+@keyframes demo-dibujar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes demo-recorrer {
+  from {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+}
+
+/* Al volver atrás, las líneas que ya no tocan se apagan en su sitio. */
+.demo-red-lienzo [data-sale='true'] {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+/* Lo posible solo aparece: todavía no ha ocurrido. */
+.demo-ruta,
+.demo-ruta-rotulo {
+  transition: opacity 600ms ease var(--en-ruta);
+}
+.demo-ruta {
+  stroke: var(--sev-media);
+  stroke-width: 0.15rem;
+}
+.demo-red-lienzo > svg .demo-ruta-linea {
+  stroke-dasharray: 0.45rem 0.42rem;
+  stroke-linecap: butt;
+}
+.demo-ruta-rotulo {
+  position: absolute;
+  color: var(--sev-media);
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 0.45rem));
+}
+
+/* Las evidencias: en una detección se reúnen en el equipo; en un salto marcan el camino que luego se dibuja. */
+.demo-evidencias circle {
+  fill: var(--sev-critica);
+  stroke: var(--fondo);
+  stroke-width: 0.1rem;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: demo-reunir var(--dura-marca) var(--mover) calc(var(--i) * var(--en-marca)) backwards;
+}
+.demo-evidencias[data-tipo='salto'] circle {
+  animation-name: demo-marcar;
+  animation-timing-function: var(--entrar);
+}
+/* Si la revisión las descarta, se acercan pero no llegan. */
+.demo-evidencias[data-descartadas='true'] circle {
+  --llega: 0.3;
+  fill: var(--texto-suave);
+}
+@keyframes demo-reunir {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  35% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * var(--llega, 0.85)), calc(var(--dy) * var(--llega, 0.85)));
+  }
+}
+@keyframes demo-marcar {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  30%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* --- Equipos ---------------------------------------------------------------------------------------------------- */
+
+.demo-nodo {
+  position: absolute;
+  border-radius: 0.7rem;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms var(--entrar), opacity 500ms var(--entrar) calc(var(--columna) * 80ms);
+}
+.demo-nodo:active {
+  transform: scale(0.98);
+}
+/* Al volver de la maqueta 3D basta con el fundido del relevo: entrar por columnas es solo para la primera vez. */
+.demo-escenario:has(> [data-sale='true']) :is(.demo-nodo, .demo-ruta, .demo-ruta-rotulo) {
+  transition: none;
+}
+.demo-nodo-cara {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--borde-discontinuo);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--superficie) 99.5%, transparent);
+  isolation: isolate;
+}
+.demo-nodo-cara svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--texto-suave);
+  transition: color var(--dura-estado) ease var(--en-estado);
+}
+.demo-nodo-texto {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.demo-nodo-texto > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.demo-nodo-texto strong {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+/* Un nombre largo encoge un poco antes que cortarse. */
+.demo-nodo-texto strong[data-largo='true'] {
+  font-size: 0.98rem;
+}
+.demo-nodo-texto small {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+/* Cada estado es una capa que ya está puesta y solo cambia de opacidad. La que llega empieza cuando la otra ya casi se
+ * ha ido: a medias, las dos juntas no se entenderían. */
+.demo-nodo-cara::before,
+.demo-nodo-cara::after {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  content: '';
+  opacity: 0;
+  transition: opacity 180ms ease max(0ms, var(--en-estado) - 180ms);
+}
+.demo-nodo-cara::before {
+  border: 0.17rem solid var(--sev-critica);
+  background: color-mix(in srgb, var(--sev-critica) 7%, transparent);
+}
+.demo-nodo-cara::after {
+  border: 0.14rem dashed var(--sev-media);
+}
+.demo-nodo[data-estado='objetivo'] .demo-nodo-cara::after {
+  background: color-mix(in srgb, var(--sev-media) 12%, transparent);
+}
+.demo-nodo[data-estado='detectado'] .demo-nodo-cara::before,
+.demo-nodo[data-estado='riesgo'] .demo-nodo-cara::after,
+.demo-nodo[data-estado='objetivo'] .demo-nodo-cara::after {
+  opacity: 1;
+  transition: opacity var(--dura-estado) ease max(120ms, var(--en-ruta));
+}
+.demo-nodo[data-estado='detectado'] .demo-nodo-cara::before {
+  transition-delay: max(120ms, var(--en-estado));
+}
+.demo-nodo[data-estado='detectado'] .demo-nodo-cara svg {
+  color: var(--sev-critica);
+}
+.demo-nodo[data-estado='atacante'] .demo-nodo-cara {
+  border-color: var(--atacante-borde);
+  background: color-mix(in srgb, var(--atacante-fondo) 99.5%, transparent);
+  color: var(--atacante-texto);
+}
+.demo-nodo[data-estado='atacante'] .demo-nodo-cara svg {
+  color: var(--atacante-icono);
+}
+.demo-nodo[data-estado='atacante'] small {
+  color: var(--atacante-suave);
+}
+
+/* De quién habla el hito: un halo, del color de su estado. */
+.demo-nodo-foco {
+  position: absolute;
+  inset: -0.38rem;
+  border-radius: 1.08rem;
+  background: color-mix(in srgb, var(--acento) 20%, transparent);
+  opacity: 0;
+  transition: opacity 280ms ease, background-color var(--dura-estado) ease var(--en-estado);
+}
+.demo-nodo[data-foco='true'] .demo-nodo-foco {
+  opacity: 1;
+}
+.demo-nodo[data-estado='detectado'] .demo-nodo-foco {
+  background: color-mix(in srgb, var(--sev-critica) 18%, transparent);
+}
+/* La detección llega al equipo: una onda, una vez. Crece lo mismo a lo ancho que a lo alto. */
+.demo-nodo-onda {
+  position: absolute;
+  inset: 0;
+  border: 0.14rem solid var(--sev-critica);
+  border-radius: inherit;
+  opacity: 0;
+  animation: demo-onda 900ms var(--entrar) var(--en-estado);
+}
+@keyframes demo-onda {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.09, 1.28);
+  }
+}
+
+.demo-nodo-nota {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0.1rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.2;
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 180ms ease max(0ms, var(--en-estado) - 180ms);
+}
+.demo-nodo-nota[data-nota='detectado'] {
+  color: var(--sev-critica);
+}
+.demo-nodo-nota[data-nota='riesgo'],
+.demo-nodo-nota[data-nota='objetivo'] {
+  color: var(--sev-media);
+}
+.demo-nodo-nota[data-activa='true'] {
+  opacity: 1;
+  transition: opacity var(--dura-estado) ease max(120ms, var(--en-ruta));
+}
+.demo-nodo-nota[data-nota='detectado'][data-activa='true'] {
+  transition-delay: max(120ms, var(--en-estado));
+}
+
+/* --- Lo que se cuenta ------------------------------------------------------------------------------------------- */
+
+.demo-banda {
+  height: 13.5rem;
+  overflow: hidden;
+  border-top: 1px solid var(--borde);
+  background: var(--superficie);
+}
+.demo-relato {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.5rem;
+  padding: 1.15rem var(--margen) 0;
+}
+.demo-relato:has(> :nth-child(2)) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+}
+.demo-relato:has(> :nth-child(3)) {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr) minmax(0, 1.25fr);
+}
+/* El texto nuevo espera a que el anterior casi no se vea: dos a la vez no se leen. */
+.demo-relato > * {
+  transition: opacity 240ms var(--entrar) 90ms;
+}
+/* En un hito nuevo, primero qué pasa, luego cómo lo sabemos y al final por qué importa, al paso del mapa. */
+.demo[data-anima='true'] .demo-relato > * {
+  transition: opacity 460ms var(--entrar) 90ms, transform 560ms var(--entrar) 90ms;
+}
+.demo[data-anima='true'] .demo-relato > .demo-prueba {
+  transition-delay: var(--en-prueba);
+}
+.demo[data-anima='true'] .demo-relato > :is(.demo-prioridad, .demo-orden, .demo-etapas) {
+  transition-delay: var(--en-importa);
+}
+.demo-que h2 {
+  max-width: 24ch;
+  margin: 0.3rem 0 0.55rem;
+  color: var(--texto);
+  font-size: 1.95rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+.demo-que > p:not(.demo-rotulo, .demo-aviso) {
+  max-width: 46ch;
+  font-size: 1.15rem;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.demo-relato:not(:has(> :nth-child(2))) .demo-que h2 {
+  max-width: 44ch;
+}
+.demo-relato:not(:has(> :nth-child(2))) .demo-que > p {
+  max-width: 72ch;
+}
+.demo-aviso {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem !important;
+  color: var(--texto-suave);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.demo-aviso svg {
+  margin-top: 0.15rem;
+}
+
+.demo-cifras {
+  display: flex;
+  align-items: flex-end;
+  gap: 2rem;
+  margin: 0.3rem 0 0.6rem;
+}
+.demo-cifras p {
+  display: grid;
+  color: var(--texto-suave);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.demo-cifras strong {
+  color: var(--texto);
+  font-size: 1.95rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.14;
+}
+.demo-prueba > p {
+  max-width: 34ch;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.demo-prueba > p + p {
+  margin-top: 0.4rem;
+  color: var(--texto-suave);
+}
+
+/* La cifra grande y lo que aporta cada factor: la suma de las barras es la prioridad. */
+.demo-prioridad .demo-cifras {
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+}
+.demo-prioridad .demo-cifras p {
+  display: block;
+}
+.demo-prioridad .demo-cifras strong {
+  margin-right: 0.35rem;
+  font-size: 2.4rem;
+  line-height: 1;
+}
+.demo-prioridad small,
+.demo-orden small {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+.demo-prioridad ul {
+  display: grid;
+  gap: 0.18rem;
+}
+.demo-prioridad li,
+.demo-orden li {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.demo-prioridad li {
+  grid-template-columns: 15.5rem minmax(0, 1fr) 3.4rem;
+}
+.demo-prioridad li i,
+.demo-orden li i {
+  width: calc(var(--largo) * 100%);
+  height: 0.6rem;
+  border-radius: 0 0.2rem 0.2rem 0;
+  background: var(--acento);
+  clip-path: inset(0);
+}
+.demo-prioridad li b,
+.demo-orden li b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  text-align: right;
+}
+.demo[data-anima='true'] .demo-prioridad li i {
+  animation: demo-crecer 700ms var(--entrar) calc(var(--en-importa) + 160ms + var(--i) * 60ms) backwards;
+}
+@keyframes demo-crecer {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* Qué se atiende primero. Cuando la revisión descarta una detección, baja al final delante de quien mira. */
+.demo-orden ol {
+  position: relative;
+  height: calc(var(--filas) * 2.3rem);
+  margin-top: 0.5rem;
+}
+.demo-orden li {
+  position: absolute;
+  inset: 0 0 auto;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 7rem;
+  height: 2.3rem;
+  font-size: 1.05rem;
+  transform: translateY(calc(var(--puesto) * 2.3rem));
+}
+.demo-orden li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.demo-orden li:first-child span {
+  font-weight: 600;
+}
+.demo-orden li[data-descartada='true'] {
+  color: var(--texto-suave);
+}
+.demo-orden li[data-descartada='true'] span {
+  text-decoration: line-through;
+}
+.demo-orden li small {
+  display: inline-block;
+  margin-left: 0.25rem;
+}
+.demo-orden li[data-descartada='true'] i {
+  background: var(--linea-red);
+  opacity: 0.5;
+}
+.demo[data-anima='true'] .demo-orden[data-reordena='true'] li {
+  animation: demo-reordenar 900ms var(--mover) calc(var(--en-importa) + 700ms) backwards;
+}
+@keyframes demo-reordenar {
+  from {
+    transform: translateY(calc(var(--antes) * 2.3rem));
+  }
+}
+
+.demo-etapas {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.7rem;
+  padding-top: 1.75rem;
+}
+.demo-etapas li {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--borde-discontinuo);
+  border-radius: 0.7rem;
+  font-size: 1.15rem;
+  font-weight: 500;
+  transition: opacity 420ms var(--entrar) calc(var(--en-importa) + var(--i) * 80ms);
+}
+
+/* --- Línea de tiempo -------------------------------------------------------------------------------------------- */
+
+.demo-tiempo {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1.5rem;
+  height: 5.1rem;
+  padding: 0.85rem var(--margen) 0;
+  background: var(--superficie);
+}
+.demo-tiempo ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--total), minmax(0, 1fr));
+}
+.demo-tiempo ol::before,
+.demo-tiempo ol::after {
+  position: absolute;
+  top: 0.48rem;
+  left: 0.5rem;
+  width: calc(100% - 100% / var(--total));
+  height: 0.12rem;
+  background: var(--borde);
+  content: '';
+  transform-origin: left;
+}
+.demo-tiempo ol::after {
+  background: var(--acento);
+  transform: scaleX(var(--avance));
+  transition: transform var(--dura-avance) var(--mover);
+}
+.demo-tiempo li {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 1.1rem;
+}
+.demo-tiempo li::before,
+.demo-tiempo li::after {
+  position: absolute;
+  top: 0.14rem;
+  left: 0.1rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 0.13rem solid var(--linea-red);
+  border-radius: 50%;
+  background: var(--superficie);
+  content: '';
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+/* Cada marca se llena cuando la barra llega a ella; al volver atrás se vacía enseguida. */
+.demo-tiempo li[data-visto='true']::before {
+  border-color: var(--acento);
+  background: var(--acento);
+  transition-delay: var(--en-llegada);
+}
+/* Un anillo alrededor del que se está viendo. */
+.demo-tiempo li::after {
+  border-color: var(--acento);
+  background: none;
+  opacity: 0;
+  transform: scale(1.15);
+  transition: opacity 160ms ease, transform 160ms var(--entrar);
+}
+.demo-tiempo li[data-actual='true']::after {
+  opacity: 1;
+  transform: scale(1.65);
+  transition: opacity 240ms ease var(--en-llegada), transform 280ms var(--entrar) var(--en-llegada);
+}
+.demo-tiempo li button {
+  display: grid;
+  grid-template-rows: 1.1rem auto;
+  gap: 0.3rem;
+  width: 100%;
+  border-radius: 0.3rem;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 420ms var(--entrar) 260ms;
+}
+.demo-tiempo li time {
+  grid-row: 1;
+  justify-self: start;
+  margin-left: 0.5rem;
+  padding: 0 0.5rem 0 1rem;
+  background: var(--superficie);
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1rem;
+}
+.demo-tiempo li button span {
+  display: -webkit-box;
+  grid-row: 2;
+  overflow: hidden;
+  padding-right: 1rem;
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.demo-tiempo li[data-actual='true'] button span {
+  color: var(--texto);
+  font-weight: 600;
+}
+@media (hover: hover) and (pointer: fine) {
+  .demo-tiempo li button:hover span {
+    color: var(--texto);
+    text-decoration: underline;
+    text-decoration-color: var(--borde-discontinuo);
+    text-underline-offset: 0.2em;
+  }
+}
+.demo-ensayo {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* --- Casos que no transcurren en el mapa ------------------------------------------------------------------------ */
+
+.demo-vacio {
+  align-self: center;
+  max-width: 46ch;
+  color: var(--texto-suave);
+  font-size: 1.3rem;
+  line-height: 1.45;
+}
+.demo-lista,
+.demo-decision,
+.demo-laboratorio {
+  display: grid;
+  align-content: center;
+  height: 100%;
+  padding: 1.5rem var(--margen);
+}
+.demo-lista li,
+.demo-laboratorio li {
+  transition: opacity 520ms var(--entrar), transform 520ms var(--entrar);
+}
+.demo-lista li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) 11rem minmax(0, 0.9fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 2.5rem;
+  padding: 0.95rem 0;
+  font-size: 1.2rem;
+}
+.demo-lista li + li {
+  border-top: 1px solid var(--borde);
+}
+.demo-lista li strong {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.demo-lista li small {
+  color: var(--texto-suave);
+  font-size: 1.05rem;
+}
+/* Un tramo por paso: continuo si hay evidencia, discontinuo si solo es una dependencia. Como en el mapa. */
+.demo-pasos {
+  display: flex;
+  gap: 0.35rem;
+}
+.demo-pasos i {
+  width: 2.4rem;
+  height: 0;
+  border-top: 0.3rem dashed var(--sev-media);
+}
+.demo-pasos i[data-lleno='true'] {
+  border-top: 0.3rem solid var(--sev-critica);
+}
+.demo-lista ol[data-pistas] li {
+  grid-template-columns: 9rem minmax(0, 1fr);
+}
+.demo-lista time {
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+.demo-lista ol[data-pistas] strong,
+.demo-lista ol[data-pistas] strong > span {
+  display: inline-flex;
+  align-items: center;
+  white-space: pre;
+}
+.demo-lista ol[data-pistas] svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0 0.6rem;
+  color: var(--texto-suave);
+}
+
+.demo-decision ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+.demo-decision li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 9rem;
+  padding: 1.5rem 2rem;
+  border: 1px solid var(--borde-discontinuo);
+  border-radius: 0.7rem;
+  background: var(--superficie);
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: balance;
+  transition: opacity 420ms ease;
+}
+.demo-decision li::after {
+  position: absolute;
+  inset: -1px;
+  border: 0.17rem solid var(--acento);
+  border-radius: inherit;
+  content: '';
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+.demo-decision li svg {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  color: var(--acento);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 320ms ease 120ms, transform 320ms var(--entrar) 120ms;
+}
+.demo-decision[data-resuelta='true'] li[data-elegida='false'] {
+  opacity: 0.55;
+}
+.demo-decision li[data-elegida='true']::after {
+  opacity: 1;
+}
+.demo-decision li[data-elegida='true'] svg {
+  opacity: 1;
+  transform: none;
+}
+
+.demo-laboratorio > p {
+  margin-bottom: 2.6rem;
+  color: var(--texto-suave);
+  font-size: 1.15rem;
+}
+.demo-laboratorio > p strong {
+  margin-right: 0.4rem;
+  color: var(--texto);
+  font-weight: 600;
+}
+.demo-laboratorio ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem 0;
+}
+.demo-laboratorio li {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0 3.5rem;
+}
+.demo-laboratorio li:first-child {
+  padding-left: 0;
+}
+.demo-laboratorio li + li {
+  border-left: 1px solid var(--borde-discontinuo);
+}
+.demo-laboratorio li strong {
+  font-size: 4.6rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.demo-laboratorio li span {
+  color: var(--texto-suave);
+  font-size: 1.25rem;
+}
+
+/* Todavía no hay sesión. */
+.demo-espera {
+  grid-template-rows: auto;
+  align-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+.demo-espera > svg {
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.6rem;
+  color: var(--texto-suave);
+}
+.demo-espera h1 {
+  color: var(--texto);
+  font-size: 1.95rem;
+  letter-spacing: -0.02em;
+}
+.demo-espera p {
+  color: var(--texto-suave);
+  font-size: 1.15rem;
+}
+
+/* Las notas se abren en un diálogo, fuera de `.demo`. */
+.demo-notas {
+  gap: 1.4rem;
+  padding: 1.75rem 2rem;
+  line-height: 1.5;
+}
+.demo-notas h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.demo-notas dl {
+  display: grid;
+  gap: 1.1rem;
+}
+.demo-notas dt {
+  color: var(--texto);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.demo-notas dd {
+  color: var(--texto-suave);
+  font-size: 1rem;
+}
+
+/* --- Entradas --------------------------------------------------------------------------------------------------- */
+
+@starting-style {
+  .demo-escenario > div,
+  .demo-nodo,
+  .demo-ruta,
+  .demo-ruta-rotulo,
+  .demo-relato > *,
+  .demo-etapas li,
+  .demo-lista li,
+  .demo-laboratorio li,
+  .demo-tiempo li button {
+    opacity: 0;
+  }
+  .demo[data-anima='true'] .demo-relato > *,
+  .demo[data-anima='true'] .demo-lista li,
+  .demo[data-anima='true'] .demo-laboratorio li {
+    transform: translateY(0.6rem);
+  }
+}
+
+/* --- Pantallas estrechas: se apila y se desplaza ---------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .demo-conmutador button {
+    gap: 0;
+    padding: 0 0.7rem;
+    font-size: 0;
+  }
+}
+@media (max-width: 900px) {
+  html:has(.demo) {
+    font-size: 16px;
+  }
+  .demo {
+    --margen: 1.1rem;
+    grid-template-rows: auto auto auto auto;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  /* Primera fila: el caso y la conexión. Segunda: la hora y los controles. */
+  .demo-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 0.5rem;
+    height: auto;
+    padding-block: 0.7rem;
+  }
+  .demo-mandos {
+    display: contents;
+  }
+  .demo-titulo {
+    flex: 1 1 calc(100% - 9rem);
+  }
+  .demo-titulo h1 {
+    white-space: normal;
+  }
+  .demo-conexion {
+    margin-left: 0;
+  }
+  .demo-conexion small,
+  .demo-conexion code {
+    display: none;
+  }
+  .demo-reloj {
+    order: 1;
+    flex: 1 0 auto;
+    text-align: left;
+  }
+  .demo-reloj small {
+    font-size: 0.8rem;
+  }
+  .demo-conmutador,
+  .demo-cabecera .demo-boton,
+  .demo-tema {
+    order: 2;
+  }
+  .demo-escenario > div {
+    min-height: 20rem;
+  }
+  .demo-escenario > div:has(.demo-red, canvas) {
+    height: max(26rem, 62dvh);
+  }
+  .demo-red {
+    touch-action: pan-y;
+  }
+  .demo-red > [role='group'] {
+    inset: auto var(--margen) 0.6rem auto;
+  }
+  .demo-nodo-cara {
+    padding: 0 0.5rem;
+  }
+  .demo-nodo-texto strong,
+  .demo-nodo-texto strong[data-largo='true'] {
+    font-size: 0.85rem;
+  }
+  /* Cuatro equipos por fila: el nombre va en dos líneas y el área se queda en su ficha. */
+  .demo-red[data-denso='true'] .demo-nodo-cara {
+    padding: 0 0.35rem;
+  }
+  .demo-red[data-denso='true'] .demo-nodo-texto strong {
+    font-size: 0.72rem;
+    letter-spacing: 0;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .demo-red[data-denso='true'] .demo-nodo-texto small {
+    display: none;
+  }
+  .demo-nodo-texto small,
+  .demo-nodo-nota {
+    font-size: 0.7rem;
+  }
+  .demo-banda {
+    height: auto;
+    overflow: visible;
+  }
+  .demo-relato,
+  .demo-relato:has(> :nth-child(2)),
+  .demo-relato:has(> :nth-child(3)) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    padding-block: 1.25rem;
+  }
+  .demo-etapas {
+    padding-top: 0;
+  }
+  .demo-prioridad li {
+    grid-template-columns: minmax(0, 1fr) 5rem 3.4rem;
+  }
+  .demo-prioridad li small,
+  .demo-orden li i {
+    display: none;
+  }
+  .demo-orden li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .demo-tiempo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    height: auto;
+    padding-bottom: 1.25rem;
+    border-top: 1px solid var(--borde);
+  }
+  .demo-tiempo li button span,
+  .demo-tiempo li time {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .demo-tiempo li button {
+    height: 1.1rem;
+  }
+  .demo-lista li,
+  .demo-decision ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .demo-decision li {
+    min-height: 5rem;
+    padding: 1.1rem 1.25rem;
+    font-size: 1.2rem;
+  }
+  .demo-laboratorio li,
+  .demo-laboratorio li + li {
+    width: 50%;
+    padding: 0 1rem 0 0;
+    border: 0;
+  }
+  .demo-laboratorio li strong {
+    font-size: 2.2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .demo-cabecera .demo-boton {
+    gap: 0;
+    padding: 0 0.7rem;
+    font-size: 0;
+  }
+  .demo-nodo-nota {
+    font-size: clamp(0.6rem, 2.85vw, 0.7rem);
+  }
+}
+
+/* Sin movimiento: todo llega ya en su sitio. `PortalDemo` tampoco marca ningún hito como nuevo. */
+@media (prefers-reduced-motion: reduce) {
+  .demo,
+  .demo *,
+  .demo *::before,
+  .demo *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
