@@ -1559,6 +1559,7 @@ Lo que cambió al mirar los datos (69 campañas v2):
 > 0,52 a 0,77. Toda proporción se informa con su intervalo.
 
 - [ ] **1.** Escribir `docs/evaluation-protocol.md` **antes** de ejecutar experimentos.
+  ↪️ *20-12-2026:* escrito, pendiente del visto bueno de Javier. Nada medido todavía.
 - [ ] **2.** Consolidar la verdad conocida (metadatos YAML de los datasets).
 - [ ] **3.** Conjunto de evaluación: LSASS_campaign_01..07, apt29 day1/day2, Log4Shell,
   GoldenSAML + ≥10 atómicos de distintas tácticas.
