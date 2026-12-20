@@ -1627,8 +1627,9 @@ Lo que cambió al mirar los datos (69 campañas v2):
   prioridad, porque ya la habrá.
   ↪️ *20-12-2026:* hecho en `/incidentes`: los 69, en dos listas por cobertura. Las demás pantallas siguen con las 12
   campañas de octubre y lo dicen.
-- [ ] **3.** Detalle del incidente: desglose de la puntuación y ruta de ataque, con lo sintético marcado.
-  ↪️ *20-12-2026:* el desglose, hecho. Falta la ruta.
+- [x] **3.** Detalle del incidente: desglose de la puntuación y ruta de ataque, con lo sintético marcado.
+  ↪️ *20-12-2026:* hecho. La ruta sale en los 10 incidentes con grafo; en los otros 59 se dice que no la hay. Cada paso
+  está confirmado por una detección o es solo posible.
 - [ ] **4.** Situación: indicadores desde `/api/stats/overview`.
 - [ ] **5.** Evaluación: los resultados de F7.
 - [ ] **6.** Playwright con la API levantada y sin ella.

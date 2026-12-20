@@ -9,6 +9,9 @@ export interface Filtros {
   patrones: Patron[]
 }
 
+/** Los equipos de un incidente; en P2, de dónde a dónde. */
+export const equiposDe = (i: Pick<IncidentePriorizado, 'equipos' | 'patron'>) => i.equipos.join(i.patron === 'P2' ? ' → ' : ', ')
+
 export const FILTROS_INICIALES: Filtros = { texto: '', patrones: [...PATRONES] }
 
 export const esFiltros = (v: unknown): v is Filtros =>

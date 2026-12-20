@@ -2,7 +2,7 @@
 
 Datos **medidos** que el portal necesita y que no estaban en ningún fichero del repositorio. Salen de ClickHouse
 (corpus reproducible de F3, tras la recarga del 11-09 y la detección del 14-09) y del catálogo oficial de MITRE
-ATT&CK. Se generaron el **21-10-2026**, salvo las alertas agrupadas y los incidentes (20-12-2026). El portal no los lee directamente: `frontend/scripts/sincronizar-datos.mjs`
+ATT&CK. Se generaron el **21-10-2026**, salvo las alertas agrupadas, los incidentes y sus rutas (20-12-2026). El portal no los lee directamente: `frontend/scripts/sincronizar-datos.mjs`
 los copia a `frontend/src/api/datos/` con su huella.
 
 Comprobación previa: `tfg.events FINAL` = **530.401** filas y `tfg.alerts FINAL` = **1.184**, las cifras documentadas.
@@ -18,6 +18,7 @@ Comprobación previa: `tfg.events FINAL` = **530.401** filas y `tfg.alerts FINAL
 | `filas-alertas.jsonl` | 1.040 | La lista de alertas agrupadas, tal como la da `GET /api/alerts` (20-12-2026). El portal la enseña si la API no está | Suman 6.927 alertas. Los dos órdenes coinciden con la API |
 | `capturas-alertas.json` | 128 | Las capturas con alertas, como `GET /api/alerts/datasets` | Sus filas y alertas cuadran con el fichero anterior |
 | `incidentes.jsonl` | 69 | Los incidentes con el desglose de su prioridad, como `GET /api/incidents/{id}` y en el orden de `GET /api/incidents` (20-12-2026). El portal los enseña si la API no está | Iguales que los de la API. Los factores de cada uno suman su puntuación |
+| `rutas-incidentes.jsonl` | 10 | Las rutas de ataque de los incidentes con grafo, como `GET /api/incidents/{id}/path` (20-12-2026). El portal las enseña si la API o Neo4j no están | Cinco rutas el día 1 de APT29 y seis el día 2. Cada confirmación es de un incidente del mismo ataque |
 
 Hallazgos al generarlas:
 
@@ -58,8 +59,9 @@ $CH "SELECT t AS technique_id, count() AS alertas, uniqExact(rule_id) AS reglas,
      GROUP BY t ORDER BY alertas DESC FORMAT JSONEachRow" > eval/portal/tecnicas-observadas.jsonl
 ```
 
-Las alertas agrupadas y los incidentes se exportan con el código de la API: `.venv/bin/python -m api.exportar_portal`. Hay
-que repetirlo tras volver a ejecutar `scoring.cargar` o `scoring.cargar_alertas`.
+Las alertas agrupadas, los incidentes y sus rutas se exportan con el código de la API, con ClickHouse y Neo4j levantados:
+`.venv/bin/python -m api.exportar_portal`. Hay que repetirlo tras volver a ejecutar `scoring.cargar`,
+`scoring.cargar_alertas` o el ciclo del grafo (`graph.pipeline`).
 
 El catálogo se extrajo de
 `https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-19.0.json`

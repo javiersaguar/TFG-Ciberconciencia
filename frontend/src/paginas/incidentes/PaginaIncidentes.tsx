@@ -2,10 +2,10 @@
  * Incidentes por prioridad (F8; Pilar C, `scoring/model.md`), en maestro-detalle.
  *
  * Dos listas, una por cobertura, porque la puntuación solo se compara entre incidentes con los mismos datos. Al elegir
- * uno se ve cuánto suma cada factor, con qué evidencia y de dónde sale, y qué factores no tienen dato.
+ * uno se ve cuánto suma cada factor, con qué evidencia y de dónde sale, qué factores no tienen dato y las rutas de ataque.
  */
 import { ArrowRight, Search } from 'lucide-react'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { useCapturas } from '@/api/alertas'
@@ -22,7 +22,8 @@ import { Skeleton } from '@/componentes/ui/skeleton'
 import { BotonPreguntar } from '@/copiloto/BotonPreguntar'
 import { cn } from '@/lib/utils'
 
-import { esFiltros, filtrar, FILTROS_INICIALES, idDeOctubre, leerIncidente, porCobertura, SIN_EQUIVALENTE } from './vista'
+import { RutaAtaque } from './RutaAtaque'
+import { equiposDe, esFiltros, filtrar, FILTROS_INICIALES, idDeOctubre, leerIncidente, porCobertura, SIN_EQUIVALENTE } from './vista'
 
 const PATRON: Record<Patron, { texto: string; clase: string }> = {
   P1: { texto: 'P1 · credenciales', clase: 'bg-fam-violeta-fondo text-fam-violeta-texto' },
@@ -49,7 +50,6 @@ const ORIGEN: Record<OrigenFactor, { texto: string; clase: string }> = {
 
 /** Tres decimales. Con `toFixed`, 0,8955 se quedaría en 0,895. */
 const puntos = (v: number) => v.toLocaleString('es-ES', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
-const equiposDe = (i: IncidentePriorizado) => i.equipos.join(i.patron === 'P2' ? ' → ' : ', ')
 
 function Factores({ desglose }: { desglose: Desglose }) {
   return (
@@ -93,7 +93,7 @@ function Factores({ desglose }: { desglose: Desglose }) {
 
 const ENLACE = 'inline-flex items-center gap-1 font-medium text-acento hover:underline'
 
-function Detalle({ incidente, deSuGrupo, titulo, origen, volverAElegirFuente }: { incidente: IncidentePriorizado | undefined; deSuGrupo: number; titulo: string; origen: OrigenDatos; volverAElegirFuente: () => Promise<unknown> }) {
+function Detalle({ incidente, todos, deSuGrupo, titulo, origen, volverAElegirFuente }: { incidente: IncidentePriorizado | undefined; todos: readonly IncidentePriorizado[]; deSuGrupo: number; titulo: string; origen: OrigenDatos; volverAElegirFuente: () => Promise<unknown> }) {
   const consulta = useDesglose(origen, incidente?.id)
   const octubre = useIncidentes()
   if (!incidente) {
@@ -133,6 +133,7 @@ function Detalle({ incidente, deSuGrupo, titulo, origen, volverAElegirFuente }: 
       ) : (
         <Factores desglose={consulta.data} />
       )}
+      <RutaAtaque key={i.id} incidente={i} origen={origen} todos={todos} />
       {i.tecnicas.length > 0 && (
         <ul className="flex flex-wrap gap-1" aria-label="Técnicas ATT&CK">{i.tecnicas.map((x) => <li key={x} className="rounded-md bg-superficie-alterna px-1.5 py-0.5 font-mono text-[11px] text-texto">{x}</li>)}</ul>
       )}
@@ -166,6 +167,17 @@ export default function PaginaIncidentes() {
   const id = parametros.get('id')
   const elegido = leerIncidente(id, todos)
   const elegir = (nuevo: string) => setParametros((p) => { const n = new URLSearchParams(p); n.set('id', nuevo); return n }, { replace: true })
+  const panel = useRef<HTMLElement>(null)
+  const anterior = useRef(elegido?.id)
+  useEffect(() => {
+    if (anterior.current === elegido?.id) return
+    const habia = anterior.current !== undefined
+    anterior.current = elegido?.id
+    if (!panel.current) return
+    panel.current.scrollTop = 0
+    // Al seguir un enlace de las rutas, el propio enlace desaparece: el foco pasa al panel en vez de perderse.
+    if (habia && document.activeElement === document.body) panel.current.focus({ preventScroll: true })
+  }, [elegido?.id])
   const alternar = (p: Patron) => setFiltros((f) => ({ ...f, patrones: f.patrones.includes(p) ? f.patrones.filter((x) => x !== p) : [...f.patrones, p] }))
 
   return (
@@ -180,7 +192,8 @@ export default function PaginaIncidentes() {
             <p>La criticidad del activo y la explotabilidad son sintéticas: salen de un inventario creado para el proyecto, no de la telemetría.</p>
             <p>No está demostrado que este orden sea mejor que el de la severidad. En la revisión manual del 20-12-2026, 16 de los 69 incidentes son falsos, casi siempre un ataque real con el patrón equivocado. La lista no los marca, porque un analista no lo sabría de antemano.</p>
             <p>Los diez incidentes con cobertura completa son dos ataques, los dos días de APT29. Los empates comparten puesto.</p>
-            <p>Situación, el grafo, la línea temporal, el asistente, el buscador y el Copiloto siguen con las 12 campañas de la detección de octubre.</p>
+            <p>Las rutas de ataque salen del grafo y solo las tienen esos diez incidentes. Un paso está confirmado si una detección lo respalda; si no, es solo posible. Las que usan datos sintéticos dependen de una vulnerabilidad asignada a un equipo para el proyecto, que no sale de la telemetría.</p>
+            <p>Situación, la página del grafo, la línea temporal, el asistente, el buscador y el Copiloto siguen con las 12 campañas de la detección de octubre.</p>
           </>
         }
       />
@@ -268,8 +281,9 @@ export default function PaginaIncidentes() {
                 </table>
               </div>
             </section>
-            <aside aria-label="Incidente elegido" className="lg:sticky lg:top-4">
-              <Detalle incidente={elegido} deSuGrupo={grupos.find((g) => g.cobertura === elegido?.cobertura)?.total ?? 0} titulo={elegido ? tituloDe(elegido.captura) : ''} origen={consulta.data.origen} volverAElegirFuente={consulta.refetch} />
+            {/* El detalle es más alto que la pantalla: se desplaza solo, sin tener que bajar toda la lista. */}
+            <aside ref={panel} aria-label="Incidente elegido" tabIndex={0} className="rounded-2xl lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
+              <Detalle incidente={elegido} todos={todos} deSuGrupo={grupos.find((g) => g.cobertura === elegido?.cobertura)?.total ?? 0} titulo={elegido ? tituloDe(elegido.captura) : ''} origen={consulta.data.origen} volverAElegirFuente={consulta.refetch} />
             </aside>
           </div>
         </>

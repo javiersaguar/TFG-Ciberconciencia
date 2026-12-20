@@ -320,6 +320,22 @@ test('incidentes: sin API enseña los 69 de la copia, y el desglose se abre al l
   expect(lado.x).toBeGreaterThan(tabla.x + tabla.width - 5)
 })
 
+test('las rutas de ataque se leen junto a la lista y llevan al incidente que confirma cada paso', async ({ page }) => {
+  await page.goto('/incidentes?id=p2-scranton-nashua')
+  const panel = page.getByRole('complementary', { name: 'Incidente elegido' })
+  const rutas = panel.getByRole('region', { name: 'Rutas de ataque' })
+  await expect(rutas.getByText('Lo confirma este incidente.')).toBeVisible()
+  // El panel cabe en la pantalla y se desplaza por dentro: no hay que bajar las 69 filas.
+  expect((await panel.boundingBox())!.height).toBeLessThanOrEqual(page.viewportSize()!.height)
+  await rutas.getByText('Directorio activo del dominio').click()
+  await expect(rutas.getByText(/la vulnerabilidad se le asignó al equipo/).first()).toBeVisible()
+  await expect(rutas.getByText('Lo confirma este incidente.')).toBeHidden()
+  await rutas.getByText('Documentos de usuario en NASHUA').first().click()
+  await rutas.getByRole('link', { name: /^P1 de SCRANTON, puesto/ }).click()
+  await expect(panel.getByText('P1 · credenciales')).toBeInViewport()
+  await expect(panel).toBeFocused()
+})
+
 test('de una alerta a su incidente y de vuelta a sus alertas', async ({ page }) => {
   await page.goto('/alertas')
   await page.getByRole('link', { name: /^en un incidente/ }).first().click()

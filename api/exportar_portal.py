@@ -4,8 +4,9 @@ Escribe en eval/portal/, en el orden de la API:
   filas-alertas.jsonl    una fila de alertas por línea
   capturas-alertas.json  las capturas con alertas
   incidentes.jsonl       un incidente por línea, con el desglose de su puntuación
+  rutas-incidentes.jsonl las rutas de ataque de cada incidente con grafo
 
-Uso (desde la raíz del repo, con ClickHouse levantado):
+Uso (desde la raíz del repo, con ClickHouse y Neo4j levantados):
   .venv/bin/python -m api.exportar_portal
   cd frontend && npm run sincronizar-datos
 """
@@ -31,7 +32,11 @@ def main():
     (DESTINO / "incidentes.jsonl").write_text(
         "".join(modelos.Incident(**almacen.incidente(i["incident_id"])).model_dump_json() + "\n" for i in resumenes),
         encoding="utf-8")
-    print(f"{total} filas, {len(capturas)} capturas y {total_incidentes} incidentes en {DESTINO}/")
+    con_grafo = [i["incident_id"] for i in resumenes if i["attack_group"]]
+    (DESTINO / "rutas-incidentes.jsonl").write_text(
+        "".join(modelos.IncidentPaths(incident_id=i, has_graph=True, paths=almacen.rutas(i)).model_dump_json() + "\n" for i in con_grafo),
+        encoding="utf-8")
+    print(f"{total} filas, {len(capturas)} capturas, {total_incidentes} incidentes y las rutas de {len(con_grafo)} en {DESTINO}/")
 
 
 if __name__ == "__main__":

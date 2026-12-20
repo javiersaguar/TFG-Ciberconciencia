@@ -20,6 +20,7 @@ export function campo<T>(o: Objeto, nombre: string, valido: (v: unknown) => v is
 export const esTexto = (v: unknown): v is string => typeof v === 'string'
 export const esTextoONulo = (v: unknown): v is string | null => v === null || esTexto(v)
 export const esNumero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+export const esLogico = (v: unknown): v is boolean => typeof v === 'boolean'
 export const esLista = (v: unknown): v is unknown[] => Array.isArray(v)
 export const sonTextos = (v: unknown): v is string[] => Array.isArray(v) && v.every(esTexto)
 export const esFecha = (v: unknown): v is string => esTexto(v) && !Number.isNaN(Date.parse(v))

@@ -17,11 +17,12 @@ import { DE_OCTUBRE, esFiltros, filtrar, FILTROS_INICIALES, idDeOctubre, leerInc
 type Crudo = Record<string, unknown> & { incident_id: string; rank: number; score: number }
 const crudos = parsearJsonl(readFileSync(resolve(process.cwd(), 'src/api/datos/incidentes.jsonl'), 'utf8'), 'incidentes.jsonl') as unknown as Crudo[]
 const incidentes = crudos.map(normalizarIncidente)
+const rutas = parsearJsonl(readFileSync(resolve(process.cwd(), 'src/api/datos/rutas-incidentes.jsonl'), 'utf8'), 'rutas-incidentes.jsonl') as unknown as { incident_id: string }[]
 const P2_DAY1 = DE_OCTUBRE['p2-scranton-nashua']
 const json = (cuerpo: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(cuerpo), { status, headers: { 'content-type': 'application/json' } }))
 
 /** API falsa con los incidentes que se le den, en ese orden y de `porPagina` en `porPagina`. */
-function conApi(lista: Crudo[] = crudos, porPagina = 500) {
+function conApi(lista: Crudo[] = crudos, porPagina = 500, grafo = true) {
   const pedidos: string[] = []
   vi.stubGlobal('fetch', (url: string) => {
     pedidos.push(url)
@@ -31,6 +32,8 @@ function conApi(lista: Crudo[] = crudos, porPagina = 500) {
       const desde = Number(searchParams.get('offset'))
       return json({ total: lista.length, items: lista.slice(desde, desde + porPagina) })
     }
+    const deRutas = pathname.match(/^\/api\/incidents\/(\w+)\/path$/)
+    if (deRutas) return grafo ? json(rutas.find((r) => r.incident_id === deRutas[1])) : json({ detail: 'Neo4j no está disponible' }, 503)
     const uno = lista.find((i) => pathname === `/api/incidents/${i.incident_id}`)
     return uno ? json(uno) : json({ detail: 'No existe el incidente' }, 404)
   })
@@ -96,6 +99,46 @@ describe('página de incidentes con la API', () => {
     expect(within(screen.getByRole('region', { name: 'Detalle del incidente' })).queryByRole('link', { name: /Asistente de respuesta/ })).not.toBeInTheDocument()
   })
 
+  it('las rutas separan lo confirmado de lo posible y marcan lo sintético', async () => {
+    conApi()
+    const usuario = userEvent.setup()
+    const { enrutador } = renderizarRutas(`/incidentes?id=${P2_DAY1}`)
+    const seccion = await screen.findByRole('region', { name: 'Rutas de ataque' })
+    await within(seccion).findByText('Directorio activo del dominio')
+    const abiertas = () => [...seccion.querySelectorAll('details[open]')]
+    expect(seccion.querySelectorAll('details')).toHaveLength(5)
+    expect(abiertas()).toHaveLength(1) // la que confirma este incidente
+    expect(abiertas()[0]).toHaveTextContent('Documentos de usuario en NASHUA4 de 4 pasos confirmadosLa que tiene más evidencia')
+    expect([...abiertas()[0].querySelectorAll('li')].map((l) => l.querySelector('.font-medium')!.textContent)).toEqual([
+      'Entra en SCRANTON', 'Se hace administrador de SCRANTON', 'Roba las credenciales de pbeesly', 'Salta a NASHUA con credenciales robadas',
+    ])
+    expect(abiertas()[0]).toHaveTextContent('Confirmado por el primer contacto con el atacante, 192.168.0.5.')
+    expect(abiertas()[0]).toHaveTextContent('Lo confirma este incidente.')
+    const dominio = within(seccion).getByText('Directorio activo del dominio').closest('details')!
+    expect(dominio).toHaveTextContent('1 de 3 pasos confirmadosusa datos sintéticos')
+    expect(dominio).toHaveTextContent('Posible: la vulnerabilidad se le asignó al equipo para el proyecto')
+    await usuario.click(within(seccion).getByRole('link', { name: /^P1 de SCRANTON, puesto \d+$/ }))
+    expect(enrutador.state.location.search).toBe(`?id=${DE_OCTUBRE['p1-scranton-1']}`)
+  })
+
+  it('un incidente que no confirma ningún paso lo dice, y uno sin grafo no pide rutas', async () => {
+    const pedidos = conApi()
+    const { unmount } = renderizarRutas('/incidentes?id=p1-nashua')
+    expect(await screen.findByText(/Este incidente no confirma ningún paso/)).toBeInTheDocument()
+    unmount()
+    pedidos.length = 0
+    renderizarRutas(`/incidentes?id=${incidentes.find((i) => i.ataque === null)!.id}`)
+    expect(await screen.findByText(/no tiene grafo de ataque/)).toBeInTheDocument()
+    expect(pedidos.filter((u) => u.endsWith('/path'))).toEqual([])
+  })
+
+  it('si solo falta el grafo, las rutas son de la copia y se dice', async () => {
+    conApi(crudos, 500, false)
+    renderizarRutas(`/incidentes?id=${P2_DAY1}`)
+    expect(await screen.findByText(/El grafo no responde\. Estas rutas son de la copia del \d{4}-\d{2}-\d{2}/)).toBeInTheDocument()
+    expect(screen.getByText('Datos de la API')).toBeInTheDocument()
+  })
+
   it('un enlace de octubre abre el incidente actual, y el que ya no existe abre la lista con un aviso', async () => {
     conApi()
     const { unmount } = renderizarRutas('/incidentes?id=p2-scranton-nashua')
@@ -129,6 +172,8 @@ describe('página de incidentes sin la API', () => {
     renderizarRutas(`/incidentes?id=${P2_DAY1}`)
     expect(filas(await lista()).map((f) => f[0])).toEqual(crudos.map((i) => String(i.rank)))
     expect(await screen.findByRole('region', { name: 'Por qué tiene esa prioridad' })).toBeInTheDocument()
+    expect(await screen.findByText('Salta a NASHUA con credenciales robadas')).toBeInTheDocument()
+    expect(screen.queryByText(/El grafo no responde/)).not.toBeInTheDocument()
     expect(screen.getByText(/API no disponible · copia del \d{4}-\d{2}-\d{2}/)).toBeInTheDocument()
     conApi()
     await usuario.click(screen.getByRole('button', { name: 'Probar la API' }))
