@@ -1,0 +1,60 @@
+x-flink: &flink
+  image: apache/flink:2.2.1-java17
+  environment:
+    FLINK_PROPERTIES: |
+      jobmanager.rpc.address: flink-jobmanager
+      taskmanager.numberOfTaskSlots: 4
+      taskmanager.memory.process.size: 3g
+      table.exec.source.idle-timeout: 5s
+  volumes:
+    - ../infra/flink/lib/flink-sql-connector-kafka-5.0.0-2.2.jar:/opt/flink/lib/flink-sql-connector-kafka-5.0.0-2.2.jar:ro
+    - ../infra/flink/jobs/v2:/opt/d1:ro
+
+services:
+  redpanda:
+    image: redpandadata/redpanda:v25.2.1
+    command:
+      - redpanda
+      - start
+      - --smp=2
+      - --memory=2G
+      - --reserve-memory=0M
+      - --overprovisioned
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=PLAINTEXT://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:29092,EXTERNAL://127.0.0.1:${D1_BROKER_PORT:-19092}
+    ports: ["127.0.0.1:${D1_BROKER_PORT:-19092}:9092"]
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 3s
+      retries: 20
+  warehouse:
+    image: clickhouse/clickhouse-server:25.3
+    environment:
+      CLICKHOUSE_DB: tfg
+      CLICKHOUSE_USER: tfg
+      CLICKHOUSE_PASSWORD: tfg
+    ports: ["127.0.0.1:${D1_SQL_PORT:-18123}:8123"]
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--user", "tfg", "--password", "tfg", "--query", "SELECT 1"]
+      interval: 3s
+      retries: 20
+  flink-jobmanager:
+    <<: *flink
+    command: jobmanager
+  flink-taskmanager:
+    <<: *flink
+    command: taskmanager
+    depends_on: [flink-jobmanager]
+  graph:
+    image: neo4j:5.26.31-community
+    environment:
+      NEO4J_AUTH: neo4j/d1-local-only
+      NEO4J_server_memory_heap_max__size: 768m
+      NEO4J_server_memory_pagecache_size: 256m
+    ports: ["127.0.0.1:${D1_GRAPH_PORT:-17687}:7687"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474/ >/dev/null"]
+      interval: 5s
+      retries: 22
