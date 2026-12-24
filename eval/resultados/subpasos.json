@@ -1,0 +1,451 @@
+{
+  "captures": {
+    "excluded": {
+      "T0000": 1
+    },
+    "tactics": {
+      "TA0001": {
+        "expected": 1,
+        "hits": 0
+      },
+      "TA0002": {
+        "expected": 27,
+        "hits": 23
+      },
+      "TA0003": {
+        "expected": 18,
+        "hits": 13
+      },
+      "TA0004": {
+        "expected": 25,
+        "hits": 15
+      },
+      "TA0005": {
+        "expected": 27,
+        "hits": 18
+      },
+      "TA0006": {
+        "expected": 31,
+        "hits": 22
+      },
+      "TA0007": {
+        "expected": 32,
+        "hits": 16
+      },
+      "TA0008": {
+        "expected": 19,
+        "hits": 9
+      },
+      "TA0009": {
+        "expected": 9,
+        "hits": 1
+      },
+      "TA0010": {
+        "expected": 7,
+        "hits": 0
+      },
+      "TA0011": {
+        "expected": 6,
+        "hits": 0
+      },
+      "TA0042": {
+        "expected": 14,
+        "hits": 0
+      },
+      "TA0112": {
+        "expected": 10,
+        "hits": 6
+      }
+    },
+    "techniques": {
+      "T1003": {
+        "expected": 26,
+        "hits": 22,
+        "percent": 84.62
+      },
+      "T1005": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1012": {
+        "expected": 2,
+        "hits": 0
+      },
+      "T1018": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1021": {
+        "expected": 16,
+        "hits": 8,
+        "percent": 50.0
+      },
+      "T1027": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1033": {
+        "expected": 8,
+        "hits": 7,
+        "percent": 87.5
+      },
+      "T1036": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1037": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1041": {
+        "expected": 7,
+        "hits": 0,
+        "percent": 0.0
+      },
+      "T1047": {
+        "expected": 6,
+        "hits": 5,
+        "percent": 83.33
+      },
+      "T1049": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1053": {
+        "expected": 4,
+        "hits": 3,
+        "percent": 75.0
+      },
+      "T1055": {
+        "expected": 8,
+        "hits": 3,
+        "percent": 37.5
+      },
+      "T1056": {
+        "expected": 2,
+        "hits": 0
+      },
+      "T1057": {
+        "expected": 3,
+        "hits": 0,
+        "percent": 0.0
+      },
+      "T1059": {
+        "expected": 5,
+        "hits": 3,
+        "percent": 60.0
+      },
+      "T1069": {
+        "expected": 4,
+        "hits": 0,
+        "percent": 0.0
+      },
+      "T1070": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1074": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1078": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1082": {
+        "expected": 8,
+        "hits": 7,
+        "percent": 87.5
+      },
+      "T1083": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1087": {
+        "expected": 2,
+        "hits": 1
+      },
+      "T1105": {
+        "expected": 5,
+        "hits": 0,
+        "percent": 0.0
+      },
+      "T1106": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1110": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1112": {
+        "expected": 2,
+        "hits": 2
+      },
+      "T1113": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1115": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1119": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1123": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1134": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1135": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1140": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1197": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1204": {
+        "expected": 8,
+        "hits": 8,
+        "percent": 100.0
+      },
+      "T1210": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1218": {
+        "expected": 10,
+        "hits": 8,
+        "percent": 80.0
+      },
+      "T1220": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1222": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1505": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1518": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1543": {
+        "expected": 3,
+        "hits": 1,
+        "percent": 33.33
+      },
+      "T1546": {
+        "expected": 2,
+        "hits": 1
+      },
+      "T1547": {
+        "expected": 3,
+        "hits": 3,
+        "percent": 100.0
+      },
+      "T1548": {
+        "expected": 2,
+        "hits": 2
+      },
+      "T1550": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1552": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1558": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1560": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1569": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1570": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1571": {
+        "expected": 1,
+        "hits": 0
+      },
+      "T1574": {
+        "expected": 1,
+        "hits": 1
+      },
+      "T1587": {
+        "expected": 7,
+        "hits": 0,
+        "percent": 0.0
+      },
+      "T1608": {
+        "expected": 7,
+        "hits": 0,
+        "percent": 0.0
+      },
+      "T1685": {
+        "expected": 6,
+        "hits": 3,
+        "percent": 50.0
+      },
+      "T1686": {
+        "expected": 1,
+        "hits": 1
+      }
+    },
+    "total": {
+      "counts": {
+        "expected": 190,
+        "hits": 102,
+        "without_alerts": 14
+      },
+      "groups": 104,
+      "metrics": {
+        "coverage": {
+          "ci95": [
+            0.480769,
+            0.615395
+          ],
+          "valid_draws": 10000,
+          "value": 0.536842
+        }
+      }
+    }
+  },
+  "days": {
+    "1": {
+      "candidate": 79,
+      "counts": {
+        "alert": 6,
+        "aligned": 5,
+        "aligned_without": 5,
+        "any_campaign": 3,
+        "campaign": 2,
+        "confirmed": 33,
+        "direct_campaign": 1,
+        "normalized": 32,
+        "without_specific": 6
+      },
+      "dataset": "SDWIN-200501225525",
+      "distinct_alerts": 8,
+      "queue": 67,
+      "specific_alerts": 20,
+      "stages": {
+        "alerta_sin_campaña": 4,
+        "campaña": 2,
+        "indicio": 27,
+        "ocsf_incompleto": 1,
+        "sin_alerta": 26,
+        "sin_rastro": 8,
+        "sin_sensor": 11
+      }
+    },
+    "2": {
+      "candidate": 55,
+      "counts": {
+        "alert": 7,
+        "aligned": 4,
+        "aligned_without": 4,
+        "any_campaign": 2,
+        "campaign": 2,
+        "confirmed": 18,
+        "direct_campaign": 0,
+        "normalized": 17,
+        "without_specific": 7
+      },
+      "dataset": "SDWIN-200502035409",
+      "distinct_alerts": 15,
+      "queue": 74,
+      "specific_alerts": 11,
+      "stages": {
+        "alerta_sin_campaña": 5,
+        "campaña": 2,
+        "indicio": 23,
+        "ocsf_incompleto": 1,
+        "omitido": 6,
+        "sin_alerta": 10,
+        "sin_rastro": 11,
+        "sin_sensor": 3
+      }
+    }
+  },
+  "draws": 10000,
+  "reference_commit": "be8b155",
+  "rows_sha256": "eb214cf6ee36a593d82e3eb7f625a6139216b95cb880d50644af72990ade406a",
+  "seed": 20261224,
+  "sha256": {
+    "cti/attack_ids.py": "3e835c769c2e09eb4aff40f88c8dde52ffbf1db823b01798a5617e57560f0f07",
+    "data/cti/attack/enterprise-attack-19.2.json": "dc1639caa5501d720e280cf1cbd8fbe009884a0c9b3e6e9ed9d0c25166c3d8f4",
+    "data/f7/originals.json": "8943e6e99a1b420c6ef31fd39fff77986ab7c33f595a7bbc937f5305d3ec879e",
+    "data/sigma/deprecated/windows/registry_add_sysinternals_sdelete_registry_keys.yml": "20bdd731d4340ad9fab8a06357bd3c738c135ecd1a6e4ec9b0717f78b9585f9e",
+    "data/sigma/rules-threat-hunting/windows/file/file_event/file_event_win_pfx_file_creation.yml": "b58c9201b53459c8849cf1ee97c41eeef4de47386c0d5fc369a476db78e2fc1a",
+    "data/sigma/rules-threat-hunting/windows/image_load/image_load_dll_system_drawing_load.yml": "e2f2d739b2f24c589230ce17ad1093adb5b4ca6eb826e266c29a788a4a7d5e12",
+    "data/sigma/rules/network/zeek/zeek_http_executable_download_from_webdav.yml": "7267af9edbe6a8be0afe9c70ff3ba3fb965710f27392e6f31c17292071e80f0d",
+    "data/sigma/rules/network/zeek/zeek_http_webdav_put_request.yml": "ca22bd7c8e38f56d3e7c59bd4ae2d6253b20a90a704764e8df159716004e15bb",
+    "data/sigma/rules/windows/file/file_delete/file_delete_win_sysinternals_sdelete_file_deletion.yml": "fa38ce9eb37125cc5a01ea4553e35bd2adb522d9388776bcf8c2829766c2ffd8",
+    "data/sigma/rules/windows/file/file_event/file_event_win_startup_folder_file_write.yml": "651a2ccddb72c7e95453a2e35d3c3c15a58d3fcb610cd085fa9b539ae1408e9b",
+    "data/sigma/rules/windows/powershell/powershell_module/posh_pm_decompress_commands.yml": "b2728904de0dd6798342e85e72161b1e3286d5e19866ba3ddea4f9d5c2fa371c",
+    "data/sigma/rules/windows/powershell/powershell_module/posh_pm_get_clipboard.yml": "88254f9c9f5fc3f61e866c8ff2ce8579eb7f1fc5818fd49a7f5776a9098f9d12",
+    "data/sigma/rules/windows/process_creation/proc_creation_win_powershell_get_clipboard.yml": "4d4dfe82db51691b5a752f86c935e92a854f4613e8c2c562416299c87734a8e3",
+    "data/sigma/rules/windows/process_creation/proc_creation_win_rundll32_webdav_client_execution.yml": "8cea6ebbf93a2de605476f9974cc994027b73a0de74fe40906f98f6872edf41a",
+    "data/sigma/rules/windows/process_creation/proc_creation_win_sdclt_child_process.yml": "7601b823a0e92d84db9c6d659e095faac6c26108cb7a03d619d05bcdcd87e404",
+    "data/sigma/rules/windows/process_creation/proc_creation_win_uac_bypass_sdclt.yml": "6e1ad7fdb469284eeed14e366f0bc92ecc0baf34cca95d71318b5c50e630019b",
+    "data/sigma/rules/windows/registry/registry_delete/registry_delete_removal_com_hijacking_registry_key.yml": "334ff2d7a7283e4812a69c5fc309634c41e36ea38f46e32bab352dced72bc7d6",
+    "data/sigma/rules/windows/registry/registry_set/registry_set_new_application_appcompat.yml": "b1b40080b430cbef36ff4fdd5a0ea2c980d94957d0ac1852d8c0b9b23fe58c15",
+    "data/sigma/unsupported/zeek/zeek_dce_rpc_domain_user_enumeration.yml": "7926b0a0ea96cc6c2dc713c2f4368485e9028fce9c8a36c78791e907336301c6",
+    "data/sigma/unsupported/zeek/zeek_http_exfiltration_compressed_files.yml": "456b5b34136e5495d6e3471c7dccacee88e93a59b7fadf8a611b2990016c1361",
+    "detection/evaluation/revision_campanas_v2.csv": "c572e7e13447c1365cdbf310786a6b1ce545cc516dc9467b721fb3519a0b7546",
+    "detection/evaluation/verdad_datasets.csv": "fce07a003ff273a42791293a48ea43f71637b9c892c1a15a7701352d608a8341",
+    "docs/evaluation-protocol.md": "4dbbdf07ae05915b682f32644296e580c997bff1570bb119ea83e7e68c1c41bf",
+    "eval/apt29.csv": "3262e93f41bd3f7f9a2776da44ce03b197d8bf5bedca94a6e7724c51b83a0ce9",
+    "eval/apt29_reference.py": "9615c7443032dff9ab9d5ea6024fa0f91cdd0add6809dc2afdf9c1b44e903c74",
+    "eval/metrics.py": "818b616b65be143758726e09203f31a5daa63450a19fd1d5e06cc96736e627b0",
+    "eval/run_evaluation.py": "d2bf0b705699f10fdef863bb735df3aae5cad167901612c0ae8a162b55123dd0",
+    "eval/substeps.py": "3b15b4a2deae7e2c6814ac3516e18580c38f0ca1de8ece1f60745eee27b70bdf",
+    "tfg/alerts_v2": "37b14f932b65e1f835fe7920fe7dd81c79889247096eb31667ace2543007f9b9",
+    "tfg/campaigns_v2": "632cce4e1b43eb639558ab183bfc6df7367d4f5baa0a1d3199cb7c50e2fb1723",
+    "tfg/catalog": "94d6a7af1834838548413c1a43be8dce384041d764008be7969be82ee3e5a566",
+    "tfg/events_1": "09ecf3cb0db078880b5364d081d208dfac16ecee57061439f44ba8c90c4a046b",
+    "tfg/events_2": "fa7c6682e6300d6cc90fd2ee8bb10c323bd74efb93f560c6d9e1359e2a079c88",
+    "tfg/queue_1": "f3676cd2216cd053fdc29d5c00b9afb8f02b0f009391f803e9f232e95107af24",
+    "tfg/queue_2": "088605ad2f59057c960094e3d4288d86e32e2d76ee5645c82fc86e3755e3421c",
+    "tfg/tags_v2": "7d97d2f3093023afa94b2d1cb7edbe402bb03d83d1820107279a58111e366890",
+    "tfg/verdad_datasets": "dbd2e36f29ea2fad5775364cd646c5a861d9a2eb6aa611373501d035d4ec4979"
+  },
+  "specific": {
+    "cited_all": 17,
+    "cited_windows": 10,
+    "compiled": [
+      "2aa0a6b4-a865-495b-ab51-c28249537b75",
+      "2dbd9d3d-9e27-42a8-b8df-f13825c6c3d5",
+      "40f9af16-589d-4984-b78d-8c2aec023197",
+      "60936b49-fca0-4f32-993d-7415edcf9a5d",
+      "96f697b0-b499-4e5d-9908-a67bec11cdb6",
+      "b9aeac14-2ffd-4ad3-b967-1354a4e628c3",
+      "da2738f2-fadb-4394-afa7-0a0674885afa"
+    ],
+    "loaded": 7
+  },
+  "trace_sha256": "aa37e81eb37029c0614d54582cbcfbccfafc00af0bfeb42f669ccd6d34c000fa"
+}

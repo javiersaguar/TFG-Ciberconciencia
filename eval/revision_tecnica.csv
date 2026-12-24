@@ -1,0 +1,77 @@
+evidence,finding,reason
+0a22049502ff6044cb7b76e9325bc61de03af93e206449e53c385fdc653c28a2,duda,Mención en bloques o registros del intérprete. Falta una segunda fuente para distinguir texto de uso efectivo.
+0d00309a5d80746ff4e0d14e9c502ea2502af9af40f2bf424f2329b930fa21e3,duda,Ejecución ya elevada y consulta de identidad. No se observa transición.
+10ad349c450d423ebdef1917783c6dab5aa6901b5d0506b69a6b2097a3fd7f76,P1,Proceso o archivo de volcado y acceso a memoria o referencia al proceso de sesión. Falta validar el contenido.
+11b778b4c3287b35cfcb11faeea7122ae9f04bf421d969ceb3d8e80aae803aeb,duda,Ejecución en contexto de servicio y consulta de identidad. Falta acreditar qué cuenta ganó privilegios.
+13c5c09a0d3fe94734b1f067929612c8e379a82c35836b5d87553262ca19d9a4,P2,Comunicación entrante en 5985 y actividad del proveedor remoto. El acceso a memoria por sí solo no confirma extracción.
+13fdc925a3d1d58091e16813d0cf8a6ac9faa9a0238098e013b04fd6de82c6ad,P1,Lanzamiento de utilidad de credenciales y acceso al registro de seguridad.
+15cdb371b05d7b7cbb81c5d9442761abc6ca37a8f0de2ab90724875cc6439989,duda,Acceso al registro por un proceso que consulta información de seguridad. Falta identificar el objeto extraído.
+1a2b7fc5d5fa03cafa9332d8daddc1e4f9d7e9002200d7359b753fed5fbf39b9,duda,Referencia a herramienta de credenciales en lanzamiento. Falta el acceso al recurso.
+1cdec009098d121ca6c3684653d6272f4e70e81b96a86ed229d08f264f027772,duda,Acceso al registro por un proceso que consulta información de seguridad. Falta identificar el objeto extraído.
+1d0abdf1ad27db41fd48d819c670a0da8477ccd8ec26ab495970dc0dbb1ab4e8,duda,Mención en bloques o registros del intérprete. Falta una segunda fuente para distinguir texto de uso efectivo.
+1e5c7cc382fe85dc33fb76f90ea193b1110700bafb0b50d031a0e5d0458d8254,P2,Tráfico administrativo entrante inmediatamente anterior al servicio que inicia un intérprete.
+1e71b0d38e18f7a790c4f67cc194553b9c77006da2939fadee98728be5afbbb4,P3,Cambio de asociación de apertura y cadena de ejecución elevada junto a consulta del sistema o arranque.
+1f0aaa22c44ed352ddb418cd465d4902d246c3406411053d82aaad5148dae1c6,duda,Apertura de otro proceso. El permiso de acceso no acredita cambio de privilegios.
+2635e809911e5796c697a5d66f65dcea01e03b77dac9ad9b24ebc9b6b0fcfb06,duda,Proceso administrado y consulta o tarea. Falta el nexo con origen remoto o cambio de privilegios.
+2697aef591ad7f2f7f9e48f4d279fc1a6477b39142a8c9a0ce0c0dafa4a65fa9,duda,Proceso administrado y consulta o tarea. Falta el nexo con origen remoto o cambio de privilegios.
+28210b73882736a3154001255f636be7f448d92883a2d5b9b0a30a166fe0a722,P1,Proceso o archivo de volcado y acceso a memoria o referencia al proceso de sesión. Falta validar el contenido.
+292187de60644ea2877d7383d1192913c47efad03236c38aea7c80b2148a2053,P2,Comunicación entrante en 5985 y actividad del proveedor remoto. El acceso a memoria por sí solo no confirma extracción.
+2b8153fcf6de7b7b2136c9f735450e968107301287d4a3e9f633c30c6eb2ff62,proceso,Creación de proceso. Los campos disponibles no bastan para atribuir intención.
+2e8e59d1ae26ba0ed946fc97a43ed6d202a54a3023b73510ea381edaf5c83409,duda,Ejecución en contexto de servicio y consulta de identidad. Falta acreditar qué cuenta ganó privilegios.
+310ac568ae1b6312de7ab0faa85c0e3a2fb04b9bf80d38d54c15d253d662af0e,P1,Texto de credenciales de sesión junto a acceso al proceso de sesión desde el intérprete.
+31475675f84aba2055a7726c014be336b29c9ea5810ae027de8e740ba65c8b63,P2,Conexión entrante y proceso hijo del proveedor remoto en el destino. Verificar autorización.
+344ce30f3d9212fab2d46c776859990979d71eb5efd427181a8c372b93aa2119,P1,Proceso o archivo de volcado y acceso a memoria o referencia al proceso de sesión. Falta validar el contenido.
+364e81988f9c5ea77b793d449668478ae084525d5cc0728bc61532e02d56c10c,P1,Proceso o archivo de volcado y acceso a memoria o referencia al proceso de sesión. Falta validar el contenido.
+3b31fc62daaada8fc861c34ddccd9b24619e810522129d6e65eb7a0ac296a650,P1,Creación de copia del directorio en zona temporal acompañada por una utilidad de administración.
+3dfad4b1ff0f62ee835e842ec63b31c73f58afff54a5c2d1200ec16116b81713,P2,Comunicación entrante en 5985 y actividad del proveedor remoto. El acceso a memoria por sí solo no confirma extracción.
+4178b9456dacf9a4a7090c57b163e570543b5e8a10dbb91e851e07bd9e6332ad,P2,Conexión entrante y proceso hijo del proveedor remoto en el destino. Verificar autorización.
+42d05a5f739cc725c95a578f3bb060c362bc376a94acb3067e6f30e66eb033b3,P1,Proceso o archivo de volcado y acceso a memoria o referencia al proceso de sesión. Falta validar el contenido.
+43d7a4395ced8028137d4a9794e48de80c76444c89d3d06c4aa62b4ba44672d2,duda,Acceso al registro por un proceso que consulta información de seguridad. Falta identificar el objeto extraído.
+4424c6b00e440d4bb66330f6a7ffa13eba17af641cbe5f6a128cf453a08e5376,P2,Tráfico administrativo entrante inmediatamente anterior al servicio que inicia un intérprete.
+4944b00550f8396d40d90ac2960fc1eda43d9c1509512dac9e46451110f3027e,duda,Cambios de configuración y escritura por la utilidad de bases de datos. Destino oculto.
+4ef3849d8cc5387fe0436960e4772fa246f8d6e8a161d6ca0ceafa51f4add5b3,P1,Utilidad de volcado y acceso al proceso de sesión en el mismo equipo.
+4f1c3e8c83ce3bb7c9898d4c8471579c48236130c8100c07852bdd0ecb564d8f,P3,Cambio de asociación de apertura y cadena de ejecución elevada junto a consulta del sistema o arranque.
+55518de2fb0164d503c6ad54139a9a03ed1b91f790cc433c8f7e8a39a29ae67a,duda,Apertura de otro proceso. El permiso de acceso no acredita cambio de privilegios.
+668de3f8b3d26c65ddd246f3cef39ad287b82be70137a7e9616b2731d898568f,P2,Sesión entrante y actividad del proveedor remoto o su hijo. Comprobar la identidad del origen.
+67f9722e18a4c5bab8f9026e7ceba5eaafa96753d93a3bb0e30eb480e104e713,duda,Apertura de otro proceso. El permiso de acceso no acredita cambio de privilegios.
+693c8b308f34c9d77bfe25d5af63f59552b52d8ccfab72b43161203e74a5e81b,P1,Texto de credenciales de sesión junto a acceso al proceso de sesión desde el intérprete.
+6a92f50248dde532ac8a0bb750198604d2eaa47a14bc1eab7b4324543d7dcd6e,duda,Uso del editor del registro. Faltan la operación exacta y el objeto de destino.
+6d9ae3c43485cf82e8bda314cb6bc16cd0e8a557f738da2b273cee43d86bf534,P1,Proceso o archivo de volcado y acceso a memoria o referencia al proceso de sesión. Falta validar el contenido.
+6f646762b6f364fd02cf4dfb8a8b301f273a0cb454fb5d17a658f8f2ad46be83,P1,Proceso o archivo de volcado y acceso a memoria o referencia al proceso de sesión. Falta validar el contenido.
+71680ece45c3178adb2b263688364d3f8f1f17e8ec3175093aafaca2972b04ee,duda,Red desde un editor de texto. Falta justificar el origen de la actividad y el cambio de privilegios.
+718d8d5e685b8f93dbe9e8628b1ed5fd1bdb42eb1df7776df398099e9186bb7b,duda,Acceso al registro por un proceso que consulta información de seguridad. Falta identificar el objeto extraído.
+7b20c7b18af39a82613a400dc8e44f4398bd59fc4d2339cae90ae0756e805482,duda,Uso del editor del registro. Faltan la operación exacta y el objeto de destino.
+83c9596b701012d1fc90ce071366e95d9748922abd691426fb22f9f8c3e2237f,P2,Sesión entrante y actividad del proveedor remoto o su hijo. Comprobar la identidad del origen.
+8543f41b50bc6bc12ceb4f4718dea42b76a1f87e6e67adcb45290e575815dde8,duda,Gestión de servicios o tareas en contexto alto. No se identifica transición ni procedencia remota.
+8be77de303210f5c438280a0348750d15bbffaa41d2c2761c5aff47ced650427,duda,Red desde un editor de texto. Falta justificar el origen de la actividad y el cambio de privilegios.
+8e8502b399a2ef445a32b9e7e8a3630102c874e5f01b9e9d398009ed49a1b27a,duda,Coinciden creación y carga de biblioteca. Se necesita comprobar el contenido y el origen de la escritura.
+9736aea12ab9e82c6d29af1d4416cf4bfc56052018460f908821c71456f83af7,P2,Tráfico administrativo entrante inmediatamente anterior al servicio que inicia un intérprete.
+9754255093d7343b361ac8184c1fa3364679491ce24c08a7bebb72e43b711828,proceso,Creación de proceso. Los campos disponibles no bastan para atribuir intención.
+9ae645404765aa107e0a54b8a70dbdce5c42f8ef470f3cd1e511e549d7038ecd,P1,Utilidad de volcado y acceso al proceso de sesión en el mismo equipo.
+9e8c4c38621314d264e1ddccf7567e8daa51e72dc30485fa74f83df3deb7f6fe,P2,Tráfico administrativo entrante inmediatamente anterior al servicio que inicia un intérprete.
+a2983af8529ffbefbd8d3045e89bb8582f24840bf2e580bc6bd88717401a0f92,P1,Creación de copia del directorio en zona temporal acompañada por una utilidad de administración.
+a4927cfa67bc6545020d9be50ae63372bfd485b249c95835f79209aeb285260c,P2,Conexión entrante y proceso hijo del proveedor remoto en el destino. Verificar autorización.
+a4a073e02511ed9d83736813c3bbc4eadd18293af0c62fed99ff995022c26d80,registro,Cambio de registro de errores por un servicio. Comprobar política local.
+a86ab536f9851bdddab8b2c9478d608c9854dbf604b02424fe3aa441165bc723,duda,Uso del editor del registro. Faltan la operación exacta y el objeto de destino.
+add14e748c4644a1a3da936b713954308c615ec4707eba17adc9a134ef56a564,duda,Referencia a herramienta de credenciales en lanzamiento. Falta el acceso al recurso.
+b0932ef6a25180f75c131e1a32b13815f4fa7fb3d26cb3da8e1fde34170989ac,duda,Referencia a herramienta de credenciales en lanzamiento. Falta el acceso al recurso.
+b0bae7a5b0af6056eb39b7e0ead8b78c622ab91f65bfc9862410006f51f13a46,duda,Mención en bloques o registros del intérprete. Falta una segunda fuente para distinguir texto de uso efectivo.
+b5e4e374badbef6d39dd7b22b30b9ebb737ff1a4587cf645bccd8c78ad843593,duda,Mención en bloques o registros del intérprete. Falta una segunda fuente para distinguir texto de uso efectivo.
+b624a0d84f03afb5b8c9375932b71bddbbf13d58038fb8051b39a973748fd04d,duda,Mención en bloques o registros del intérprete. Falta una segunda fuente para distinguir texto de uso efectivo.
+bee9269379670081bb8e0bf30e3e93ed910fec65a5eccbaaf42cca593615f552,duda,Proceso administrado y consulta o tarea. Falta el nexo con origen remoto o cambio de privilegios.
+c1b99ca45d275bee00cdb74432f4725f857a1c3d86c14be2d3f421dfa3a2226e,duda,Apertura de otro proceso. El permiso de acceso no acredita cambio de privilegios.
+c76f9f469b32a0c3b9e0d853fe6cd822d08243e1eba02b9ef8d4cc047612765c,duda,Mención en bloques o registros del intérprete. Falta una segunda fuente para distinguir texto de uso efectivo.
+ca4534aa4d10b843ff73530520fb67a5bf5c5d4cc8111417bad2237fa2208a0e,P2,Conexión entrante y proceso hijo del proveedor remoto en el destino. Verificar autorización.
+cbc05d74db696f28fa3276ed866aa38adf133d7cfa6f229eaad21e803f57374b,P2,Tráfico administrativo entrante inmediatamente anterior al servicio que inicia un intérprete.
+cc5699e09830bf1b92b6dfd74c3058b5398241cf616e1216432c82b84890af92,P2,Sesión entrante y actividad del proveedor remoto o su hijo. Comprobar la identidad del origen.
+d6398e855c725a084a2ac630600040cce86e2f5f1297e386907147a156e7e412,inicio,Configuración de inicio por un servicio. Contrastar con política de mantenimiento.
+dbba7f0705791a9861b559fe6777f91189230210e1e2c911d544677d4fee930d,descriptor,Registro de tareas. Escritura de descriptor por servicios. Comprobar permisos anteriores y posteriores.
+df7f67b5f626160fa1bd7beeaefdc80a4d3ef69cbe9cb0d782917426c3d9a4e0,duda,Uso del editor del registro. Faltan la operación exacta y el objeto de destino.
+e1905293b075fa3d4002ff47370dce67cf61202834d47c63078c070d68480485,duda,Gestión de servicios o tareas en contexto alto. No se identifica transición ni procedencia remota.
+ea544fb57e3fb0a715faccc86c52dd5ecf66703fcd5b2988038c4ed14c159645,duda,Acceso al registro por un proceso que consulta información de seguridad. Falta identificar el objeto extraído.
+efe19a48c7dae290e255c49af7fc661666ee61102c3469e597e8f85e228f129f,proceso,Creación de proceso. Los campos disponibles no bastan para atribuir intención.
+f035234db5dd99195400610a8accf6a40e08d5534faea69034a79bf792b02c2c,P1,Proceso o archivo de volcado y acceso a memoria o referencia al proceso de sesión. Falta validar el contenido.
+f4d05c6bcaf4172c88a3af321d325759f8e4686f626ce85d014e5132815950a6,P3,Cambio de asociación de apertura y cadena de ejecución elevada junto a consulta del sistema o arranque.
+f5611ec3226d9bfb9f962607b49ab3981896a4596c1df3326764ccc61b0519a8,P1,Proceso o archivo de volcado y acceso a memoria o referencia al proceso de sesión. Falta validar el contenido.
+f670cd3374a7a46580b030cd4ce0270d863e078b27713fd3835692e57f31c0a8,indice,Registro de tareas. Índice 3 escrito por el proceso de servicios. Revisar tarea y contexto de creación.
+fa72f5394808249d87f23e89230ab26104036d18c12d186492993f32c17c2bf1,P1,Proceso o archivo de volcado y acceso a memoria o referencia al proceso de sesión. Falta validar el contenido.

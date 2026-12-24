@@ -71,7 +71,8 @@ Se reproduce para cotejar las cifras de F6. No debe compararse directamente con 
 | P9, AIT | Promediar los AUC ajustados de siete escenarios guardados | 0,923 frente a 0,610. Son alertas con contexto retrospectivo |
 
 No se han vuelto a entrenar modelos, cargado datos, ejecutado reglas ni medido latencia.
-P4, P5 independiente, P9 por presupuesto y P10 permanecen abiertos.
+El [siguiente corte de F7](f7-subpasos.md) mide P4 y documenta el contraste técnico de las etiquetas.
+Quedan la revisión humana, P5 independiente, P9 por presupuesto y P10.
 
 ## APT3 como posible reserva
 

@@ -3,7 +3,7 @@
 **Proyecto:** Plataforma de conciencia cibersituacional — detección de ataques multi-etapa, grafo de ataque razonado y priorización explicable
 **Autor:** Javier Saguar Antona · Grado en Ingeniería y Sistemas de Datos, ETSIT-UPM
 **Horizonte:** agosto 2026 → defensa junio 2027
-**Última actualización:** 2026-12-24 · *(rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
+**Última actualización:** 2026-12-24 · *(rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
 
 ---
 
@@ -61,7 +61,7 @@
 | **F4** | Plano CTI + **extracción de TTPs con NLP 🧠** — ✅ **cerrada el 08-11-2026** | 🟠 | 4–5 sem |
 | **F5** | **Pilar B** — grafo razonado + **GNN neurosimbólico 🧠** — ✅ **cerrada el 15-11-2026** | 🔴 | 4–5 sem |
 | **F6** | **Pilar C** — priorización explicable + **scoring aprendido 🧠** | 🟠 | 2–3 sem |
-| **F7** | [Evaluación cuantitativa](evaluation-protocol.md) · [consolidación reproducida](f7-consolidacion.md) | 🔴 | 2–3 sem |
+| **F7** | [Evaluación cuantitativa](evaluation-protocol.md) · [consolidación](f7-consolidacion.md) · [P4 y revisión](f7-subpasos.md) | 🟡 | 2–3 sem |
 | **F8** | Frontend SaaS | 🟢 | 3–4 sem |
 | **FA** | Ampliación de la cobertura de detección (Linux, más ataques, datos propios) — **condicionada** | 🟢 | 2–4 sem |
 | **FB** | Detección híbrida (Jev y agente) y comparativa con HydraDB — **extra, sin compromiso** | 🟢 | 2–4 sem |
@@ -1563,16 +1563,22 @@ Lo que cambió al mirar los datos (69 campañas v2):
 - [x] **1.** Fijar el protocolo antes de las pruebas nuevas. Original del 20-12 y revisión del 24-12.
 - [x] **2.** Consolidar las fichas y revisiones históricas, reconstruir P1–P3 y verificar los resultados
   preexistentes con `.venv/bin/python eval/run_evaluation.py --check`. Sin cambios en las tablas.
-- [ ] **3.** Revisión a ciegas de 69 campañas y 48 alertas. Fijar inventario independiente por subpaso
-  en APT29 y evaluar P4. APT3 como posible reserva. Integridad y formato comprobados con
-  `.venv/bin/python eval/check_apt3.py`, pendientes adaptador y trazabilidad de los planes.
+- [ ] **3.** [Revisión de etiquetas y cobertura por subpaso](f7-subpasos.md).
+  - [x] **3.1** Fijar la referencia de APT29 antes del cruce. 140 subpasos, seis omitidos, 134 candidatos.
+  - [x] **3.2** Medir P4. Con evidencia directa en los originales, 13 de 51 tienen alerta exacta y nueve
+    coinciden en técnica padre. Cinco llegan a campaña, uno por registro directo.
+  - [x] **3.3** Contraste técnico de 69 campañas y 48 alertas. Lote local seudonimizado para revisión.
+  - [ ] **3.4** Recoger las valoraciones humanas independientes, medir acuerdo si hay dos y adjudicar.
+    Mantener abiertas las siete confirmaciones históricas y estudiar el caso de doble patrón.
+  - [ ] **Reserva APT3.** Integridad y formato comprobados con `.venv/bin/python eval/check_apt3.py`.
+    Pendientes adaptador y trazabilidad de los planes.
 - [ ] **4.** P5 con coste conjunto y P9 sobre las filas de alertas.
 - [ ] **5.** P10 en recursos aislados.
 - [ ] **6.** Informe final, figuras y memoria.
 
 ### Métricas clásicas
 
-- [ ] **Detección.** Cobertura por subpaso, pérdida de evidencia y comparación con y sin reglas específicas.
+- [x] **Detección.** [Cobertura por subpaso](f7-subpasos.md), pérdida de evidencia y comparación con y sin reglas específicas.
   Coincidencia por técnica en 104 capturas como análisis complementario. Sin F1 por técnica con fichas incompletas.
 - [x] **Correlación.** Precisión estricta y amplia, cobertura por captura y reducción sobre evidencia y global.
   Falta la revisión independiente del paso 3.
