@@ -70,10 +70,11 @@ Se reproduce para cotejar las cifras de F6. No debe compararse directamente con 
 | P9 | Recalcular el orden sobre los dos factores comunes a las 69 campañas y verificar la salida de F6 | AUC 0,649 frente a 0,577 por severidad. Diferencia 0,072 [−0,125 a 0,271]. Precisión a diez de 0,800 frente a 0,902 |
 | P9, AIT | Promediar los AUC ajustados de siete escenarios guardados | 0,923 frente a 0,610. Son alertas con contexto retrospectivo |
 
-No se han vuelto a entrenar modelos, cargado datos, ejecutado reglas ni medido latencia.
+La consolidación inicial usó resultados guardados, sin volver a entrenar modelos, cargar datos, ejecutar reglas ni medir latencia.
 El [siguiente corte de F7](f7-subpasos.md) mide P4 y documenta el contraste técnico de las etiquetas.
 El [paso 4](f7-presupuestos.md) mide P5 con etiquetas independientes de Sigma y P9 por presupuesto de filas.
-Quedan la revisión humana, la decisión sobre la reserva APT3, P10 y el informe final.
+El [paso 5](f7-rendimiento.md) mide capacidad, latencia, recursos, API y coste de los modelos.
+Quedan la revisión humana, la decisión sobre la reserva APT3 y el informe final.
 
 ## APT3 como posible reserva
 

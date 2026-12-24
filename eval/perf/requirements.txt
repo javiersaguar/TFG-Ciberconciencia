@@ -1,0 +1,20 @@
+# P10, versiones directas del entorno Linux con Python 3.14.4. Para la GPU ver ml/requirements-ml2.txt.
+clickhouse-connect==1.6.0
+confluent-kafka==2.15.0
+fastapi==0.140.12
+httpx==0.29.0
+joblib==1.5.3
+neo4j==5.28.8
+numpy==2.5.1
+pandas==2.3.3
+pyarrow==24.0.0
+pydantic==2.13.4
+pySigma==1.4.0
+pysigma-backend-clickhouse==1.1.0
+pySigma-pipeline-ocsf==0.1.2
+pytest==9.2.0
+python-dateutil==2.9.0.post0
+PyYAML==6.0.3
+scikit-learn==1.9.0
+scipy==1.18.0
+uvicorn==0.51.0

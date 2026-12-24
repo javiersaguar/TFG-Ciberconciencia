@@ -3,7 +3,7 @@
 **Proyecto:** Plataforma de conciencia cibersituacional — detección de ataques multi-etapa, grafo de ataque razonado y priorización explicable
 **Autor:** Javier Saguar Antona · Grado en Ingeniería y Sistemas de Datos, ETSIT-UPM
 **Horizonte:** agosto 2026 → defensa junio 2027
-**Última actualización:** 2026-12-24 · *(rev. 15 — P5 y P9 de F7 reproducidas. rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
+**Última actualización:** 2026-12-24 · *(rev. 16 — P10 de F7 medida y verificada. rev. 15 — P5 y P9 de F7 reproducidas. rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
 
 ---
 
@@ -1551,8 +1551,8 @@ Lo que cambió al mirar los datos (69 campañas v2):
 > aprueba, se hace y se revisa antes de empezar el siguiente. Ningún agente hace una fase entera de una vez.
 >
 > **MVP (05-02-2027).** Protocolo previo, consolidación de F3 a F6, comparación con las líneas
-> base B1–B4 y rendimiento por etapa con la carga actual. La consolidación, los subpasos y los
-> presupuestos tienen comandos de reproducción separados hasta integrar el informe final.
+> base B1–B4 y rendimiento por etapa con la carga actual. La consolidación, los subpasos, los
+> presupuestos y el rendimiento tienen comandos de reproducción separados hasta integrar el informe final.
 > **Extra:** cargas ×10 y ×100, Log4Shell, GoldenSAML, B5 (Wazuh) y ML-4.
 >
 > **Corte del 24-12-2026.** [Protocolo](evaluation-protocol.md) · [Análisis](f7-consolidacion.md) ·
@@ -1579,7 +1579,17 @@ Lo que cambió al mirar los datos (69 campañas v2):
     Las alertas de la ventana de T1055 corresponden a otra técnica y son posteriores al intento bloqueado.
   - [x] **4.2 · P9.** En las 67 y 74 filas de APT29, la severidad muestra más hitos en seis de ocho
     comparaciones. La variedad gana en el primer día con presupuestos de diez y cincuenta filas.
-- [ ] **5.** P10 en recursos aislados.
+- [x] **5.** [P10 en recursos aislados](f7-rendimiento.md) · [Criterios previos](f7-p10-metodo.md) ·
+  [Mediciones y huellas](../eval/resultados/p10.json). Comprobar con `.venv/bin/python -m eval.perf.report --check`.
+  - [x] **A · Capacidad.** Tres repeticiones del día 1. Sigma pasa de 178 a 836 eventos/s con seis
+    procesos. Coinciden las 742 alertas y Flink reproduce las cuatro campañas.
+  - [x] **B · Tiempo real.** Seis reproducciones válidas entre los dos días, sin crecimiento sostenido
+    ni pérdidas sin explicar. El p99 medio hasta consulta fue de 10,62 y 15,71 s. [Colas](../eval/resultados/p10-colas.svg).
+    La primera alerta se midió en 13 de 51 subpasos confirmados. Los otros 38 siguen sin alerta.
+  - [x] **C · Recursos.** CPU y memoria por proceso y contenedor cada cinco segundos y en los límites.
+  - [x] **D · API.** Nueve consultas con un cliente local, 20 llamadas de calentamiento y 200 medidas
+    por consulta y repetición. [Control con arranque TCP](../eval/resultados/p10-tcp.json).
+  - [x] **E · Modelos.** Ajuste de ML-1 y ML-3 e inferencia de ML-2 con los pesos existentes.
 - [ ] **6.** Informe final, figuras y memoria.
 
 ### Métricas clásicas
@@ -1592,7 +1602,7 @@ Lo que cambió al mirar los datos (69 campañas v2):
   entre las primeras 5, 10, 20 y 50 filas por día, con esperanza sobre empates y recuento de alertas subyacentes.
 - [x] **Razonamiento.** Recuento de campañas explicadas por Datalog v1 y v2. Una de las cuatro del primer
   día se explica aun con el patrón incorrecto. La anticipación hasta el movimiento lateral es una ampliación.
-- [ ] **Rendimiento.** Capacidad por etapa y latencias p50, p95 y p99 a velocidad real. Estrés como ampliación.
+- [x] **Rendimiento.** Capacidad por etapa y latencias p50, p95 y p99 a velocidad real. Estrés como ampliación.
 
 ### Métricas de los componentes de aprendizaje
 
@@ -1602,7 +1612,7 @@ Lo que cambió al mirar los datos (69 campañas v2):
 - [x] **ML-2.** Contraste de las salidas guardadas de validación cruzada por frase e informe.
 - [x] **ML-3.** MRR de vecinos frente a popularidad y resultados de los modelos aprendidos.
 - [ ] **ML-4.** Ampliación de prioridad aprendida y sensibilidad.
-- [ ] **Coste computacional.** Entrenamiento, memoria y latencia de inferencia.
+- [x] **Coste computacional.** [Tiempos de ajuste e inferencia y memoria](f7-rendimiento.md). Entrenamiento de ML-2 histórico.
 
 ### Líneas base (esencial)
 
