@@ -142,10 +142,16 @@ sistema para IDs, hashes, rutas y procesos, y `prefers-reduced-motion` respetado
 
 ### Zenit (24-12-2026)
 
-La Z combina dos barras y una diagonal plegada en azul y cian. [Logo.tsx](src/componentes/shell/Logo.tsx)
-sigue el tema del portal y de la pantalla de la demo. El [SVG independiente](public/favicon.svg) adapta
-las barras al tema del navegador y se comparte con el mando. Mantener la geometría de ambos sincronizada.
-El [logotipo anterior](docs/marca/logo-original.png) se conserva como referencia histórica.
+La Z de Zenit es una silueta de tinta plana con dos esquinas redondeadas y un corte central en forma de rayo.
+La diagonal se reconoce incluso a 16 px. Azul `#3457eb` en claro y `#88a4ff` en oscuro.
+[Logo.tsx](src/componentes/shell/Logo.tsx) sigue el tema del portal y la demo.
+El [icono](public/favicon.svg) se adapta a la preferencia del navegador y se comparte con el mando.
+Al cambiar la silueta, mantener idéntico el trazado en los dos ficheros.
+
+Se consultaron las guías de [Linear](https://linear.app/brand) para el uso del símbolo en espacios pequeños,
+[Vercel](https://vercel.com/geist/brands) para separar símbolo y nombre y
+[Stripe](https://stripe.com/newsroom/information) para la adaptación al fondo. El trazado es propio.
+La [marca de octubre](docs/marca/logo-original.png) se conserva como referencia histórica.
 
 ### Sobriedad: lo que se quitó por parecer hecho en serie (24-10-2026)
 

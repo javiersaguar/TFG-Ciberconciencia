@@ -1,9 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#3457eb">
   <style>
-    .bars { fill: #22324a }
-    @media (prefers-color-scheme: dark) { .bars { fill: #f0f4f9 } }
+    @media (prefers-color-scheme: dark) { svg { fill: #88a4ff } }
   </style>
-  <path class="bars" d="M14 7H62L34 20H3Z M30 44H61L50 57H2Z"/>
-  <path fill="#0666ea" d="M62 7 32 44 2 57 32 20Z"/>
-  <path fill="#22c1df" d="M62 7 32 44 2 57Z"/>
+  <path d="M5 22Q5 6 21 6H55Q61 6 57 10L34 33L10 37L25 22Z M59 42Q59 58 43 58H9Q3 58 7 54L30 31L54 27L39 42Z"/>
 </svg>
