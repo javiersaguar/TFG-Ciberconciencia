@@ -72,7 +72,8 @@ Se reproduce para cotejar las cifras de F6. No debe compararse directamente con 
 
 No se han vuelto a entrenar modelos, cargado datos, ejecutado reglas ni medido latencia.
 El [siguiente corte de F7](f7-subpasos.md) mide P4 y documenta el contraste técnico de las etiquetas.
-Quedan la revisión humana, P5 independiente, P9 por presupuesto y P10.
+El [paso 4](f7-presupuestos.md) mide P5 con etiquetas independientes de Sigma y P9 por presupuesto de filas.
+Quedan la revisión humana, la decisión sobre la reserva APT3, P10 y el informe final.
 
 ## APT3 como posible reserva
 

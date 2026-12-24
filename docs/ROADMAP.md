@@ -3,7 +3,7 @@
 **Proyecto:** Plataforma de conciencia cibersituacional — detección de ataques multi-etapa, grafo de ataque razonado y priorización explicable
 **Autor:** Javier Saguar Antona · Grado en Ingeniería y Sistemas de Datos, ETSIT-UPM
 **Horizonte:** agosto 2026 → defensa junio 2027
-**Última actualización:** 2026-12-24 · *(rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
+**Última actualización:** 2026-12-24 · *(rev. 15 — P5 y P9 de F7 reproducidas. rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
 
 ---
 
@@ -61,7 +61,7 @@
 | **F4** | Plano CTI + **extracción de TTPs con NLP 🧠** — ✅ **cerrada el 08-11-2026** | 🟠 | 4–5 sem |
 | **F5** | **Pilar B** — grafo razonado + **GNN neurosimbólico 🧠** — ✅ **cerrada el 15-11-2026** | 🔴 | 4–5 sem |
 | **F6** | **Pilar C** — priorización explicable + **scoring aprendido 🧠** | 🟠 | 2–3 sem |
-| **F7** | [Evaluación cuantitativa](evaluation-protocol.md) · [consolidación](f7-consolidacion.md) · [P4 y revisión](f7-subpasos.md) | 🟡 | 2–3 sem |
+| **F7** | [Evaluación cuantitativa](evaluation-protocol.md) · [consolidación](f7-consolidacion.md) · [P4 y revisión](f7-subpasos.md) · [P5 y P9](f7-presupuestos.md) | 🟡 | 2–3 sem |
 | **F8** | Frontend SaaS | 🟢 | 3–4 sem |
 | **FA** | Ampliación de la cobertura de detección (Linux, más ataques, datos propios) — **condicionada** | 🟢 | 2–4 sem |
 | **FB** | Detección híbrida (Jev y agente) y comparativa con HydraDB — **extra, sin compromiso** | 🟢 | 2–4 sem |
@@ -1543,16 +1543,16 @@ Lo que cambió al mirar los datos (69 campañas v2):
 
 ---
 
-## F7 — Evaluación cuantitativa 🔴
+## F7 — Evaluación cuantitativa 🟡
 
 **Estimación:** 2–3 semanas · **Prerrequisitos:** F3 mínimo, idealmente F5–F6
 
 > **Forma de trabajo desde F7 (decidida por Javier el 19-12-2026): paso a paso.** Cada paso se propone, Javier lo
 > aprueba, se hace y se revisa antes de empezar el siguiente. Ningún agente hace una fase entera de una vez.
 >
-> **MVP (05-02-2027):** el protocolo, escrito antes de medir; consolidar en un solo sitio lo ya medido (F3, v2, ML-1,
-> ML-2, ML-3 y el razonador); lo que falta de priorización; rendimiento por etapa con la carga actual; y las líneas
-> base B1–B4. Todo con `eval/run_evaluation.py`.
+> **MVP (05-02-2027).** Protocolo previo, consolidación de F3 a F6, comparación con las líneas
+> base B1–B4 y rendimiento por etapa con la carga actual. La consolidación, los subpasos y los
+> presupuestos tienen comandos de reproducción separados hasta integrar el informe final.
 > **Extra:** cargas ×10 y ×100, Log4Shell, GoldenSAML, B5 (Wazuh) y ML-4.
 >
 > **Corte del 24-12-2026.** [Protocolo](evaluation-protocol.md) · [Análisis](f7-consolidacion.md) ·
@@ -1572,7 +1572,13 @@ Lo que cambió al mirar los datos (69 campañas v2):
     Mantener abiertas las siete confirmaciones históricas y estudiar el caso de doble patrón.
   - [ ] **Reserva APT3.** Integridad y formato comprobados con `.venv/bin/python eval/check_apt3.py`.
     Pendientes adaptador y trazabilidad de los planes.
-- [ ] **4.** P5 con coste conjunto y P9 sobre las filas de alertas.
+- [x] **4.** [P5 y P9 por presupuesto](f7-presupuestos.md) · [Método](f7-presupuestos-metodo.md) ·
+  [Resultados](../eval/resultados/presupuestos.json). Reproducir con `.venv/bin/python -m eval.budgets --check`.
+  - [x] **4.1 · P5.** Calibración en 440 ventanas de 15 equipos. En la VM, con Sigma desde nivel medio,
+    ML-1 mantiene 4/4 ventanas de prueba y eleva de 3 a 58 las marcadas entre 65 de referencia.
+    Las alertas de la ventana de T1055 corresponden a otra técnica y son posteriores al intento bloqueado.
+  - [x] **4.2 · P9.** En las 67 y 74 filas de APT29, la severidad muestra más hitos en seis de ocho
+    comparaciones. La variedad gana en el primer día con presupuestos de diez y cincuenta filas.
 - [ ] **5.** P10 en recursos aislados.
 - [ ] **6.** Informe final, figuras y memoria.
 
@@ -1582,15 +1588,16 @@ Lo que cambió al mirar los datos (69 campañas v2):
   Coincidencia por técnica en 104 capturas como análisis complementario. Sin F1 por técnica con fichas incompletas.
 - [x] **Correlación.** Precisión estricta y amplia, cobertura por captura y reducción sobre evidencia y global.
   Falta la revisión independiente del paso 3.
-- [ ] **Priorización.** AUC y precisión a diez y veinte reproducidas. Quedan los hitos distintos entre las
-  primeras 5, 10, 20 y 50 filas por día.
+- [x] **Priorización.** AUC y precisión a diez y veinte reproducidas. [Hitos distintos](../eval/resultados/p9-filas.csv)
+  entre las primeras 5, 10, 20 y 50 filas por día, con esperanza sobre empates y recuento de alertas subyacentes.
 - [x] **Razonamiento.** Recuento de campañas explicadas por Datalog v1 y v2. Una de las cuatro del primer
   día se explica aun con el patrón incorrecto. La anticipación hasta el movimiento lateral es una ampliación.
 - [ ] **Rendimiento.** Capacidad por etapa y latencias p50, p95 y p99 a velocidad real. Estrés como ampliación.
 
 ### Métricas de los componentes de aprendizaje
 
-- [ ] **ML-1.** Aportación adicional de las reglas combinadas con el detector frente al control de volumen.
+- [x] **ML-1.** [Aportación adicional y control de volumen](../eval/resultados/p5-cortes.csv). Sin mejora
+  observada con el mismo coste externo. Se conserva como señal experimental.
   Las pruebas secuenciales y de autoencoder quedan como ampliaciones.
 - [x] **ML-2.** Contraste de las salidas guardadas de validación cruzada por frase e informe.
 - [x] **ML-3.** MRR de vecinos frente a popularidad y resultados de los modelos aprendidos.
@@ -1600,8 +1607,8 @@ Lo que cambió al mirar los datos (69 campañas v2):
 ### Líneas base (esencial)
 
 - [x] **B1.** Todas las alertas de Sigma sin correlación.
-- [ ] **B2.** Sigma frente a Sigma con ML-1 y Sigma con volumen a igual presupuesto.
-- [ ] **B3.** Severidad frente al contexto. Reproducida en campañas, pendiente por presupuesto de filas.
+- [x] **B2.** Sigma, Sigma con ML-1 y Sigma con volumen. Presupuestos medio y alto y coste real externo.
+- [x] **B3.** Severidad frente al contexto en campañas y frente a variedad en filas de alerta.
 - [x] **B4.** Popularidad como referencia de ML-3. Las rutas de Datalog no dependen de ML-3.
 - [ ] **B5:** 🟢 mismas reglas en un SIEM abierto (Wazuh) → comparación externa.
 

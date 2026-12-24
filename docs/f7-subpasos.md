@@ -4,6 +4,9 @@
 [Consolidación](f7-consolidacion.md) · [Inventario](../eval/apt29.csv) ·
 [Resultados por subpaso](../eval/resultados/subpasos.csv) · [Cómputos y huellas](../eval/resultados/subpasos.json)
 
+El [paso 4 de F7](f7-presupuestos.md) usa las 51 acciones con evidencia directa para etiquetar ventanas
+y los 13 subpasos con alerta atribuible para comparar el orden de las filas.
+
 ## Qué detectó Zenit
 
 Se localizaron **51 acciones observables** con evidencia directa en los originales de OTRF.
