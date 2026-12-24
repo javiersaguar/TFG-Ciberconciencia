@@ -1,0 +1,141 @@
+step,technique,day,host,start,end,level,ids,fields,reason
+1.A.1,T1204,1,SCRANTON,025550,025605,directo,1,"{""base:ParentImage"":""explorer.exe"",""has:Image"":""cod.3aka3.scr""}",
+1.A.2,T1036,1,SCRANTON,025550,025605,directo,1,"{""base:ParentImage"":""explorer.exe"",""has:Image"":""\u00e2\u20ac\u00aecod.3aka3.scr""}",
+1.A.3,T1065,1,SCRANTON,025550,025605,directo,3,"{""has:Image"":""cod.3aka3.scr"",""eq:DestinationIp"":""192.168.0.5"",""eq:DestinationPort"":""1234""}",
+1.A.4,T1032,1,SCRANTON,025550,025605,sin_sensor,,,sin contenido de red para verificar cifrado
+1.B.1,T1059,1,SCRANTON,025600,025616,directo,1,"{""has:ParentImage"":""cod.3aka3.scr"",""base:Image"":""cmd.exe""}",
+1.B.2,T1086,1,SCRANTON,025600,025616,directo,1,"{""base:ParentImage"":""cmd.exe"",""base:Image"":""powershell.exe""}",
+2.A.1,T1083,1,SCRANTON,025615,025650,directo,4103,"{""has:Payload"":""commandinvocation(get-childitem)""}",
+2.A.2,T1119,1,SCRANTON,025615,025650,indicio,4104,"{""has:ScriptBlockText"":""childitem|zip""}",texto de script sin garantía de invocación
+2.A.3,T1005,1,SCRANTON,025615,025650,directo,4663,"{""base:ProcessName"":""powershell.exe"",""has:ObjectName"":""\\users\\"",""eq:AccessMask"":""0x1""}",
+2.A.4,T1002,1,SCRANTON,025615,025650,directo,4103,"{""has:Payload"":""commandinvocation(compress-archive)""}",
+2.A.5,T1074,1,SCRANTON,025615,025650,directo,11,"{""base:Image"":""powershell.exe"",""base:TargetFilename"":""draft.zip""}",
+2.B.1,T1041,1,SCRANTON,025615,025650,sin_sensor,,,sin atribución de los bytes transferidos
+3.A.1,T1105,1,SCRANTON,025650,025715,directo,11,"{""has:Image"":""cod.3aka3.scr"",""base:TargetFilename"":""monkey.png""}",
+3.A.2,T1027,1,SCRANTON,025650,025715,sin_sensor,,,sin contenido del fichero
+3.B.1,T1122,1,SCRANTON,025820,025900,directo,13,"{""base:Image"":""powershell.exe"",""has:TargetObject"":""\\shell\\open\\command\\delegateexecute""}",
+3.B.2,T1088,1,SCRANTON,025820,025900,indicio,1,"{""base:ParentImage"":""control.exe"",""base:Image"":""powershell.exe"",""eq:IntegrityLevel"":""high""}",elevación sin cadena completa
+3.B.3,T1043,1,SCRANTON,025820,025900,directo,3,"{""base:Image"":""powershell.exe"",""eq:DestinationIp"":""192.168.0.5"",""eq:DestinationPort"":""443""}",
+3.B.4,T1071,1,SCRANTON,025820,025900,sin_sensor,,,el puerto no prueba el protocolo
+3.B.5,T1032,1,SCRANTON,025820,025900,sin_sensor,,,sin contenido de red para verificar cifrado
+3.C.1,T1112,1,SCRANTON,025900,025935,directo,12,"{""base:Image"":""powershell.exe"",""has:TargetObject"":""\\shell\\open\\command"",""eq:EventType"":""deletekey""}",
+4.A.1,T1105,1,SCRANTON,025930,030040,directo,11,"{""base:Image"":""powershell.exe"",""base:TargetFilename"":""sysinternalssuite.zip""}",
+4.A.2,T1086,1,SCRANTON,025930,030040,directo,1,"{""base:ParentImage"":""powershell.exe"",""base:Image"":""powershell.exe""}",
+4.A.3,T1140,1,SCRANTON,025930,030040,directo,4103,"{""has:Payload"":""commandinvocation(expand-archive)""}",
+4.B.1,T1057,1,SCRANTON,030100,030350,directo,4103,"{""has:Payload"":""commandinvocation(get-process)""}",
+4.B.2,T1107,1,SCRANTON,030100,030350,indicio,1,"{""base:Image"":""sdelete64.exe"",""has:CommandLine"":""3aka""}",intento sin confirmar el borrado
+4.B.3,T1107,1,SCRANTON,030100,030350,indicio,1,"{""base:Image"":""sdelete64.exe"",""has:CommandLine"":""draft.zip""}",intento sin confirmar el borrado
+4.B.4,T1107,1,SCRANTON,030100,030350,indicio,1,"{""base:Image"":""sdelete64.exe"",""has:CommandLine"":""sysinternalssuite.zip""}",intento sin confirmar el borrado
+4.C.1,T1083,1,SCRANTON,030350,030415,indicio,4104,"{""has:ScriptBlockText"":""env:temp""}",texto de script sin garantía de invocación
+4.C.2,T1033,1,SCRANTON,030350,030415,indicio,4104,"{""has:ScriptBlockText"":""env:username""}",texto de script sin garantía de invocación
+4.C.3,T1082,1,SCRANTON,030350,030415,indicio,4104,"{""has:ScriptBlockText"":""env:computername""}",texto de script sin garantía de invocación
+4.C.4,T1016,1,SCRANTON,030350,030415,indicio,4104,"{""has:ScriptBlockText"":""env:userdomain""}",texto de script sin garantía de invocación
+4.C.5,T1057,1,SCRANTON,030350,030415,indicio,4104,"{""has:ScriptBlockText"":""$pid""}",texto de script sin garantía de invocación
+4.C.6,T1082,1,SCRANTON,030350,030415,indicio,4104,"{""has:ScriptBlockText"":""win32_operatingsystem""}",texto de script sin garantía de invocación
+4.C.7,T1063,1,SCRANTON,030350,030415,indicio,4104,"{""has:ScriptBlockText"":""antivirusproduct""}",texto de script sin garantía de invocación
+4.C.8,T1063,1,SCRANTON,030350,030415,indicio,4104,"{""has:ScriptBlockText"":""firewallproduct""}",texto de script sin garantía de invocación
+4.C.9,T1069,1,SCRANTON,030350,030415,indicio,4104,"{""has:ScriptBlockText"":""netusergetgroups""}",texto de script sin garantía de invocación
+4.C.10,T1106,1,SCRANTON,030350,030415,sin_sensor,,,sin traza directa de la llamada
+4.C.11,T1069,1,SCRANTON,030350,030415,indicio,4104,"{""has:ScriptBlockText"":""netusergetlocalgroups""}",texto de script sin garantía de invocación
+4.C.12,T1106,1,SCRANTON,030350,030415,sin_sensor,,,sin traza directa de la llamada
+5.A.1,T1050,1,SCRANTON,030410,030420,directo,7045,"{""has:Message"":""javamtsup""}",
+5.B.1,T1060,1,SCRANTON,030418,030430,directo,11,"{""base:Image"":""powershell.exe"",""base:TargetFilename"":""hostui.lnk"",""has:TargetFilename"":""\\startup\\""}",
+6.A.1,T1081,1,SCRANTON,030430,030450,directo,4663,"{""base:ProcessName"":""accesschk.exe"",""has:ObjectName"":""login data"",""eq:AccessMask"":""0x1""}",
+6.A.2,T1003,1,SCRANTON,030430,030450,sin_sensor,,,sin traza directa de la llamada
+6.A.3,T1036,1,SCRANTON,030430,030450,indicio,1,"{""base:ParentImage"":""powershell.exe"",""base:Image"":""accesschk.exe""}",nombre sin identidad binaria
+6.B.1,T1145,1,SCRANTON,030450,030510,indicio,11,"{""base:Image"":""powershell.exe"",""has:TargetFilename"":"".pfx""}",extensión sin contenido de clave
+6.C.1,T1003,1,SCRANTON,030510,030530,indicio,8,"{""base:SourceImage"":""powershell.exe"",""base:TargetImage"":""lsass.exe""}",hilo remoto sin prueba de extracción
+7.A.1,T1113,1,SCRANTON,030550,030740,indicio,4104,"{""has:ScriptBlockText"":""copyfromscreen""}",texto de script sin garantía de invocación
+7.A.2,T1115,1,SCRANTON,030550,030740,directo,4103,"{""has:Payload"":""commandinvocation(get-clipboard)""}",
+7.A.3,T1056,1,SCRANTON,030550,030740,indicio,4104,"{""has:ScriptBlockText"":""getasynckeystate""}",texto de script sin garantía de invocación
+7.B.1,T1005,1,SCRANTON,030800,030900,directo,4663,"{""base:ProcessName"":""powershell.exe"",""has:ObjectName"":""\\downloads\\"",""eq:AccessMask"":""0x1""}",
+7.B.2,T1002,1,SCRANTON,030800,030900,directo,11,"{""base:Image"":""powershell.exe"",""base:TargetFilename"":""officesupplies.7z""}",
+7.B.3,T1022,1,SCRANTON,030800,030900,indicio,4104,"{""has:ScriptBlockText"":""compress-7zip|password""}",texto de script sin garantía de invocación
+7.B.4,T1048,1,SCRANTON,030800,030900,indicio,4104,"{""has:ScriptBlockText"":""copy-item|webdav""}",texto de script sin garantía de invocación
+8.A.1,T1018,1,SCRANTON,030900,031000,indicio,3,"{""base:Image"":""powershell.exe"",""eq:DestinationIp"":""10.0.0.4"",""eq:DestinationPort"":""389""}",puerto sin contenido de consulta
+8.A.2,T1028,1,SCRANTON,030900,031000,directo,3,"{""base:Image"":""powershell.exe"",""eq:DestinationIp"":""10.0.1.6"",""eq:DestinationPort"":""5985""}",
+8.A.3,T1057,1,NASHUA,030900,031000,directo,4103,"{""has:Payload"":""commandinvocation(get-process)""}",
+8.B.1,T1105,1,NASHUA,031000,031100,directo,11,"{""base:Image"":""system"",""base:TargetFilename"":""python.exe""}",
+8.B.2,T1045,1,NASHUA,031000,031100,sin_sensor,,,sin inspección del binario
+8.C.1,T1078,1,NASHUA,031010,031210,directo,4624,"{""eq:TargetUserName"":""pbeesly"",""eq:LogonType"":""3"",""eq:IpAddress"":""10.0.1.4""}",
+8.C.2,T1077,1,SCRANTON,031010,031210,indicio,3,"{""eq:DestinationIp"":""10.0.1.6"",""eq:DestinationPort"":""445""}",puerto sin confirmar recurso compartido
+8.C.3,T1035,1,NASHUA,031010,031210,directo,1,"{""base:ParentImage"":""psexesvc.exe"",""base:Image"":""python.exe""}",
+9.A.1,T1105,1,NASHUA,031400,031548,directo,11,"{""base:Image"":""python.exe"",""base:TargetFilename"":""rar.exe""}",
+9.A.2,T1105,1,NASHUA,031400,031548,directo,11,"{""base:Image"":""python.exe"",""base:TargetFilename"":""sdelete64.exe""}",
+9.B.1,T1086,1,NASHUA,031530,031655,directo,1,"{""base:ParentImage"":""python.exe"",""base:Image"":""powershell.exe""}",
+9.B.2,T1083,1,NASHUA,031530,031655,directo,4103,"{""has:Payload"":""commandinvocation(get-childitem)""}",
+9.B.3,T1119,1,NASHUA,031530,031655,indicio,4104,"{""has:ScriptBlockText"":""childitem|zip""}",texto de script sin garantía de invocación
+9.B.4,T1005,1,NASHUA,031530,031655,directo,4663,"{""base:ProcessName"":""powershell.exe"",""has:ObjectName"":""\\users\\"",""eq:AccessMask"":""0x1""}",
+9.B.5,T1074,1,NASHUA,031530,031655,directo,11,"{""base:Image"":""powershell.exe"",""base:TargetFilename"":""working.zip""}",
+9.B.6,T1022,1,NASHUA,031530,031655,indicio,1,"{""base:Image"":""rar.exe"",""has:CommandLine"":""working.zip|-p""}",argumento sin verificar cifrado
+9.B.7,T1002,1,NASHUA,031530,031655,directo,1,"{""base:ParentImage"":""powershell.exe"",""base:Image"":""rar.exe"",""has:CommandLine"":""working.zip""}",
+9.B.8,T1041,1,NASHUA,031530,031655,sin_sensor,,,sin atribución de los bytes transferidos
+9.C.1,T1107,1,NASHUA,031640,031830,directo,23,"{""base:Image"":""sdelete64.exe"",""base:TargetFilename"":""rar.exe""}",
+9.C.2,T1107,1,NASHUA,031640,031830,directo,23,"{""base:Image"":""sdelete64.exe"",""has:TargetFilename"":""\\desktop\\working.zip""}",
+9.C.3,T1107,1,NASHUA,031640,031830,directo,23,"{""base:Image"":""sdelete64.exe"",""has:TargetFilename"":""\\roaming\\working.zip""}",
+9.C.4,T1107,1,NASHUA,031640,031830,directo,23,"{""base:Image"":""cmd.exe"",""base:TargetFilename"":""sdelete64.exe""}",
+10.A.1,T1035,1,SCRANTON,031900,032830,directo,1,"{""base:ParentImage"":""services.exe"",""base:Image"":""javamtsup.exe""}",
+10.B.1,T1060,1,SCRANTON,031900,032830,indicio,1,"{""base:Image"":""cmd.exe"",""has:CommandLine"":""hostui.bat""}",origen del arranque sin confirmar
+10.B.2,T1106,1,SCRANTON,031900,032830,sin_sensor,,,sin traza directa de la llamada
+10.B.3,T1134,1,SCRANTON,031900,032830,indicio,1,"{""base:ParentImage"":""hostui.exe"",""base:Image"":""powershell.exe""}",sin evidencia del token
+11.A.1,T1204,2,UTICA,075500,075535,directo,1,"{""base:ParentImage"":""explorer.exe"",""base:Image"":""powershell.exe""}",
+11.A.2,T1096,2,UTICA,075500,075535,indicio,4104,"{""has:ScriptBlockText"":""schemas""}",texto de script sin garantía de invocación
+11.A.3,T1497,2,UTICA,075500,075535,indicio,4104,"{""has:ScriptBlockText"":""win32_bios""}",texto de script sin garantía de invocación
+11.A.4,T1082,2,UTICA,075500,075535,indicio,4104,"{""has:ScriptBlockText"":""win32_bios|win32_computersystem""}",texto de script sin garantía de invocación
+11.A.5,T1120,2,UTICA,075500,075535,indicio,4104,"{""has:ScriptBlockText"":""win32_pnpentity""}",texto de script sin garantía de invocación
+11.A.6,T1033,2,UTICA,075500,075535,indicio,4104,"{""has:ScriptBlockText"":""win32_computersystem|username""}",texto de script sin garantía de invocación
+11.A.7,T1016,2,UTICA,075500,075535,indicio,4104,"{""has:ScriptBlockText"":""win32_computersystem|domain""}",texto de script sin garantía de invocación
+11.A.8,T1057,2,UTICA,075500,075535,indicio,4104,"{""has:ScriptBlockText"":""win32_process""}",texto de script sin garantía de invocación
+11.A.9,T1083,2,UTICA,075500,075535,directo,4103,"{""has:Payload"":""commandinvocation(get-item)""}",
+11.A.10,T1140,2,UTICA,075500,075535,directo,1,"{""base:ParentImage"":""powershell.exe"",""base:Image"":""certutil.exe"",""has:CommandLine"":""kxwn.lock|decode""}",
+11.A.11,T1060,2,UTICA,075500,075535,directo,13,"{""base:Image"":""powershell.exe"",""has:TargetObject"":""\\run\\webcache""}",
+11.A.12,T1086,2,UTICA,075500,075535,indicio,1,"{""base:Image"":""powershell.exe"",""base:ParentImage"":""powershell.exe""}",sin verificar el origen del script
+11.A.13,T1043,2,UTICA,075500,075535,directo,3,"{""base:Image"":""powershell.exe"",""eq:DestinationIp"":""192.168.0.4"",""eq:DestinationPort"":""443""}",
+11.A.14,T1071,2,UTICA,075500,075535,sin_sensor,,,el puerto no prueba el protocolo
+11.A.15,T1032,2,UTICA,075500,075535,sin_sensor,,,sin contenido de red para verificar cifrado
+12.A.1,T1083,2,UTICA,075615,075635,directo,4103,"{""has:Payload"":""commandinvocation(get-childitem)""}",
+12.A.2,T1099,2,UTICA,075615,075635,directo,2,"{""base:Image"":""powershell.exe"",""base:TargetFilename"":""kxwn.lock""}",
+12.B.1,T1063,2,UTICA,075635,075650,indicio,4104,"{""has:ScriptBlockText"":""antivirusproduct""}",texto de script sin garantía de invocación
+12.C.1,T1012,2,UTICA,075635,075704,indicio,4104,"{""has:ScriptBlockText"":""wow6432node|uninstall""}",texto de script sin garantía de invocación
+12.C.2,T1012,2,UTICA,075635,075704,indicio,4104,"{""has:ScriptBlockText"":""software\\microsoft\\windows\\currentversion\\uninstall""}",texto de script sin garantía de invocación
+13.A.1,T1082,2,UTICA,075705,075800,indicio,4104,"{""has:ScriptBlockText"":""getcomputernameex""}",texto de script sin garantía de invocación
+13.B.1,T1016,2,UTICA,075705,075800,indicio,4104,"{""has:ScriptBlockText"":""netwkstagetinfo""}",texto de script sin garantía de invocación
+13.C.1,T1033,2,UTICA,075705,075800,indicio,4104,"{""has:ScriptBlockText"":""getusernameex""}",texto de script sin garantía de invocación
+13.D.1,T1057,2,UTICA,075705,075800,indicio,4104,"{""has:ScriptBlockText"":""createtoolhelp32snapshot""}",texto de script sin garantía de invocación
+14.A.1,T1122,2,UTICA,075800,075850,directo,13,"{""base:Image"":""powershell.exe"",""has:TargetObject"":""\\shell\\open\\command\\delegateexecute""}",
+14.A.2,T1088,2,UTICA,075800,075850,indicio,1,"{""base:ParentImage"":""control.exe"",""base:Image"":""powershell.exe"",""eq:IntegrityLevel"":""high""}",elevación sin cadena completa
+14.A.3,T1112,2,UTICA,075800,075850,directo,12,"{""base:Image"":""powershell.exe"",""has:TargetObject"":""\\shell\\open\\command"",""eq:EventType"":""deletekey""}",
+14.B.1,T1047,2,UTICA,075850,075950,directo,1,"{""base:ParentImage"":""wmiprvse.exe"",""base:Image"":""powershell.exe""}",
+14.B.2,T1057,2,UTICA,075850,075950,directo,4103,"{""has:Payload"":""commandinvocation(get-process)""}",
+14.B.3,T1105,2,UTICA,075850,075950,directo,11,"{""base:Image"":""powershell.exe"",""base:TargetFilename"":""m.exe""}",
+14.B.4,T1003,2,UTICA,075850,075950,indicio,10,"{""base:SourceImage"":""m.exe"",""base:TargetImage"":""lsass.exe""}",acceso sin prueba de extracción
+14.B.5,T1027,2,UTICA,075850,075950,indicio,4104,"{""has:ScriptBlockText"":""set-wmiinstance""}",texto de script sin garantía de invocación
+14.B.6,T1140,2,UTICA,075850,075950,indicio,4104,"{""has:ScriptBlockText"":""get-wmiinstance""}",texto de script sin garantía de invocación
+15.A.1,T1033,2,UTICA,075950,080035,indicio,4104,"{""has:ScriptBlockText"":""env:username""}",texto de script sin garantía de invocación
+15.A.2,T1084,2,UTICA,075950,080035,directo,19+20+21,"{""has:Message"":""windowsparentalcontrolmigration""}",
+16.A.1,T1018,2,UTICA,080040,080100,indicio,3,"{""base:Image"":""powershell.exe"",""eq:DestinationIp"":""10.0.0.4"",""eq:DestinationPort"":""389""}",puerto sin contenido de consulta
+16.B.1,T1033,2,UTICA,080100,080230,indicio,4104,"{""has:ScriptBlockText"":""convertsidtostringsid""}",texto de script sin garantía de invocación
+16.B.2,T1106,2,UTICA,080100,080230,sin_sensor,,,sin traza directa de la llamada
+16.C.1,T1028,2,UTICA,080235,080320,directo,3,"{""base:Image"":""powershell.exe"",""eq:DestinationIp"":""10.0.0.4"",""eq:DestinationPort"":""5985""}",
+16.C.2,T1078,2,NEWYORK,080235,080320,directo,4624,"{""eq:TargetUserName"":""mscott"",""eq:LogonType"":""3"",""eq:IpAddress"":""10.0.1.5""}",
+16.D.1,T1105,2,NEWYORK,080340,080450,directo,11,"{""base:Image"":""wsmprovhost.exe"",""base:TargetFilename"":""m.exe""}",
+16.D.2,T1003,2,NEWYORK,080340,080450,indicio,8,"{""base:SourceImage"":""m.exe"",""base:TargetImage"":""lsass.exe""}",hilo remoto sin prueba de extracción
+17.A.1,T1114,2,UTICA,080500,080730,indicio,1,"{""base:ParentImage"":""svchost.exe"",""base:Image"":""outlook.exe""}",apertura sin verificar lectura de correo
+17.B.1,T1005,2,UTICA,080530,080730,directo,4663,"{""base:ProcessName"":""powershell.exe"",""has:ObjectName"":""mitre-attack-evals.html"",""eq:AccessMask"":""0x1""}",
+17.B.2,T1074,2,UTICA,080530,080730,directo,11,"{""base:Image"":""powershell.exe"",""base:TargetFilename"":""mitre-attack-evals.html""}",
+17.C.1,T1002,2,UTICA,080850,080940,indicio,4104,"{""has:ScriptBlockText"":""createfromdirectory""}",texto de script sin garantía de invocación
+17.C.2,T1027,2,UTICA,080850,080940,indicio,4104,"{""has:ScriptBlockText"":""set-content""}",texto de script sin garantía de invocación
+18.A.1,T1102,2,UTICA,080950,081050,indicio,3,"{""base:Image"":""net.exe"",""eq:DestinationPort"":""443"",""eq:DestinationIp"":""13.107.42.12""}",servicio sin atribución inequívoca
+18.A.2,T1048,2,UTICA,080950,081050,indicio,4104,"{""has:ScriptBlockText"":""copy-item|onedrive""}",texto de script sin garantía de invocación
+19.A.1,T1107,2,NA,,,omitido,,,omisión MITRE por ejecución inconsistente
+19.A.2,T1055,2,NA,,,omitido,,,omisión MITRE por ejecución inconsistente
+19.B.1,T1107,2,NA,,,omitido,,,omisión MITRE por ejecución inconsistente
+19.B.2,T1055,2,NA,,,omitido,,,omisión MITRE por ejecución inconsistente
+19.C.1,T1107,2,NA,,,omitido,,,omisión MITRE por ejecución inconsistente
+19.C.2,T1055,2,NA,,,omitido,,,omisión MITRE por ejecución inconsistente
+20.A.1,T1085,2,UTICA,081230,081500,directo,1,"{""base:ParentImage"":""explorer.exe"",""base:Image"":""rundll32.exe"",""has:CommandLine"":""kxwn.lock""}",
+20.A.2,T1084,2,UTICA,081230,081500,indicio,1,"{""base:ParentImage"":""wmiprvse.exe"",""base:Image"":""powershell.exe"",""eq:IntegrityLevel"":""system""}",atribución a suscripción sin confirmar
+20.A.3,T1086,2,UTICA,081230,081500,directo,1,"{""base:ParentImage"":""powershell.exe"",""base:Image"":""powershell.exe"",""eq:IntegrityLevel"":""system""}",
+20.B.1,T1097,2,UTICA,081600,082000,indicio,4104,"{""has:ScriptBlockText"":""ticket""}",texto de script sin garantía de invocación
+20.B.2,T1028,2,UTICA,081600,082000,directo,3,"{""base:Image"":""powershell.exe"",""eq:DestinationIp"":""10.0.1.4"",""eq:DestinationPort"":""5985""}",
+20.B.3,T1136,2,SCRANTON,081600,082000,directo,1,"{""base:ParentImage"":""wsmprovhost.exe"",""base:Image"":""net.exe"",""has:CommandLine"":""toby|/add""}",
