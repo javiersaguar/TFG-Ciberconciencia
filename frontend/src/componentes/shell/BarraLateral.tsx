@@ -78,7 +78,7 @@ export function BarraLateral({ abierta, alAlternar }: { abierta: boolean; alAlte
         <div className="flex items-center gap-2 px-4 pt-5 pb-4">
           <Logo className="shrink-0" />
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-[15px] font-semibold tracking-tight text-primario">Ciberconciencia</p>
+            <p className="truncate text-xl leading-none font-bold tracking-[-0.045em] text-primario">Zenit</p>
             <p className="text-[11.5px] leading-tight text-texto-suave">TFG · ETSIT-UPM</p>
           </div>
           <button

@@ -10,7 +10,7 @@ def main():
     addresses = [a for a in socket.gethostbyname_ex(socket.gethostname())[2]
                  if ipaddress.ip_address(a).is_private and not ipaddress.ip_address(a).is_link_local
                  and not ipaddress.ip_address(a).is_loopback]
-    print("Ciberconciencia · Demo Lab\n")
+    print("Zenit · Demo Lab\n")
     print("0   Solo este equipo")
     for n, addr in enumerate(addresses, 1):
         print(f"{n}   {addr}")

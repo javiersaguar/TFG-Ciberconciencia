@@ -140,13 +140,12 @@ corrigieron con el ajuste mínimo de luminancia, **sin cambiar el tono**, y cada
 Severidad, fundamento y tipo nunca van solo por color (texto, icono o trazo). Cifras tabulares, monoespaciada del
 sistema para IDs, hashes, rutas y procesos, y `prefers-reduced-motion` respetado.
 
-### Logotipo (24-10-2026)
+### Zenit (24-12-2026)
 
-El de Javier: un hexágono biselado con un escudo en el centro, un pulso que lo atraviesa y seis nodos conectados. Se
-**redibujó en SVG** a partir de su imagen (guardada como referencia en `docs/marca/logo-original.png`) para que se vea
-nítido de 16 a 400 px: `componentes/shell/Logo.tsx` (colores en tokens `--logo-*`; en oscuro el marco se aclara para no
-perderse sobre la barra lateral) y `public/favicon.svg` (los colores del tema claro, que el favicon no puede leer
-tokens). Bajo el nombre, «TFG · ETSIT-UPM» en vez de repetir «Conciencia cibersituacional».
+La Z combina dos barras y una diagonal plegada en azul y cian. [Logo.tsx](src/componentes/shell/Logo.tsx)
+sigue el tema del portal y de la pantalla de la demo. El [SVG independiente](public/favicon.svg) adapta
+las barras al tema del navegador y se comparte con el mando. Mantener la geometría de ambos sincronizada.
+El [logotipo anterior](docs/marca/logo-original.png) se conserva como referencia histórica.
 
 ### Sobriedad: lo que se quitó por parecer hecho en serie (24-10-2026)
 
@@ -504,7 +503,6 @@ frontend/
 - **Mapa mundial**: hecho como demo ilustrativa (ver «El mundo»). Para que sea real hace falta telemetría con IP públicas
   (o los IOC de la CTI de F4), una base GeoIP local en el servidor (p. ej. GeoLite2, sin llamadas a terceros desde el
   navegador) y el WebSocket de alertas de F6.3.
-- F8.0: nombre y marca definitivos (el logotipo y «Ciberconciencia» son provisionales).
 - `npm audit`: avisos en dependencias que ya estaban (cadena de `shadcn` y `vite`); esta ronda solo añade dos de desarrollo para generar el mapamundi.
 - Grafo de ataque: con todo el día a la vista el texto queda pequeño (el eje cubre 28 min); «Reproducir ataque» y el zoom
   acercan cada paso. Se compactó la escala de tiempo (34 px por minuto, antes 46).
@@ -512,6 +510,5 @@ frontend/
   de laboratorio (10.0.x.x y 192.168.0.4). Para que sea real hace falta telemetría con IP
   públicas (o los IOC de la CTI de F4) y una base GeoIP local (p. ej. GeoLite2, sin llamadas a terceros desde el
   navegador), además del WebSocket de alertas de F6.3.
-- F8.0: nombre y marca definitivos (el logotipo y «Ciberconciencia» son provisionales).
 - `npm audit`: se mantienen los 11 avisos anteriores tras incorporar `d3-geo` y sus tipos.
 

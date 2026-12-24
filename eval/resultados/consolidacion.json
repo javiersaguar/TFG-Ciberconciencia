@@ -1,0 +1,1211 @@
+{
+  "stage": "F7-consolidation",
+  "generated_utc": "2026-12-24T13:03:49.929457+00:00",
+  "base_commit": "ae49f2bfbeb326e366f3400ce524aa132d9299b2",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "packages": {
+    "numpy": "2.5.1",
+    "scipy": "1.18.0",
+    "clickhouse-connect": "1.6.0"
+  },
+  "fingerprint": "cbc83c2f66682dd447178f25da101b76154ae640f6c1bde14c0b860101d4bfe0",
+  "results": {
+    "datasets_by_origin": {
+      "corpus": 9,
+      "atomico": 101,
+      "fa": 1,
+      "fa_red": 2,
+      "fa_benigno": 108,
+      "fa_art": 4,
+      "fa_lab": 18,
+      "fa_vm": 2
+    },
+    "P1_P2": {
+      "F3_v1": {
+        "total": {
+          "groups": 110,
+          "counts": {
+            "alerts": 2740,
+            "evidence": 390,
+            "ungrouped": 2350,
+            "campaigns": 55,
+            "saved": 335,
+            "V": 36,
+            "M": 12,
+            "R": 7,
+            "flipped": 35,
+            "malicious": 48,
+            "expected": 66,
+            "matched": 30,
+            "confirmed": 29
+          },
+          "metrics": {
+            "precision": {
+              "value": 0.654545,
+              "ci95": [
+                0.542857,
+                0.772727
+              ],
+              "valid_draws": 10000
+            },
+            "precision_flipped": {
+              "value": 0.636364,
+              "ci95": [
+                0.522727,
+                0.754394
+              ],
+              "valid_draws": 10000
+            },
+            "malicious_share": {
+              "value": 0.872727,
+              "ci95": [
+                0.782589,
+                0.95122
+              ],
+              "valid_draws": 10000
+            },
+            "recall": {
+              "value": 0.439394,
+              "ci95": [
+                0.31746,
+                0.565217
+              ],
+              "valid_draws": 10000
+            },
+            "raw_recall": {
+              "value": 0.454545,
+              "ci95": [
+                0.328119,
+                0.584926
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_global": {
+              "value": 0.122263,
+              "ci95": [
+                0.071239,
+                0.213215
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_evidence": {
+              "value": 0.858974,
+              "ci95": [
+                0.802573,
+                0.897436
+              ],
+              "valid_draws": 10000
+            }
+          }
+        },
+        "P1": {
+          "groups": 110,
+          "counts": {
+            "alerts": 2740,
+            "evidence": 253,
+            "ungrouped": 2487,
+            "campaigns": 32,
+            "saved": 221,
+            "V": 20,
+            "M": 8,
+            "R": 4,
+            "flipped": 20,
+            "malicious": 28,
+            "expected": 28,
+            "matched": 18,
+            "confirmed": 17
+          },
+          "metrics": {
+            "precision": {
+              "value": 0.625,
+              "ci95": [
+                0.454545,
+                0.794872
+              ],
+              "valid_draws": 10000
+            },
+            "precision_flipped": {
+              "value": 0.625,
+              "ci95": [
+                0.454545,
+                0.794872
+              ],
+              "valid_draws": 10000
+            },
+            "malicious_share": {
+              "value": 0.875,
+              "ci95": [
+                0.758621,
+                0.970588
+              ],
+              "valid_draws": 10000
+            },
+            "recall": {
+              "value": 0.607143,
+              "ci95": [
+                0.423077,
+                0.785714
+              ],
+              "valid_draws": 10000
+            },
+            "raw_recall": {
+              "value": 0.642857,
+              "ci95": [
+                0.461538,
+                0.814815
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_global": {
+              "value": 0.080657,
+              "ci95": [
+                0.041424,
+                0.151553
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_evidence": {
+              "value": 0.873518,
+              "ci95": [
+                0.8125,
+                0.910448
+              ],
+              "valid_draws": 10000
+            }
+          }
+        },
+        "P2": {
+          "groups": 110,
+          "counts": {
+            "alerts": 2740,
+            "evidence": 45,
+            "ungrouped": 2695,
+            "campaigns": 7,
+            "saved": 38,
+            "V": 7,
+            "M": 0,
+            "R": 0,
+            "flipped": 7,
+            "malicious": 7,
+            "expected": 30,
+            "matched": 6,
+            "confirmed": 6
+          },
+          "metrics": {
+            "precision": {
+              "value": 1.0,
+              "ci95": null,
+              "valid_draws": 9978
+            },
+            "precision_flipped": {
+              "value": 1.0,
+              "ci95": null,
+              "valid_draws": 9978
+            },
+            "malicious_share": {
+              "value": 1.0,
+              "ci95": null,
+              "valid_draws": 9978
+            },
+            "recall": {
+              "value": 0.2,
+              "ci95": [
+                0.064516,
+                0.352941
+              ],
+              "valid_draws": 10000
+            },
+            "raw_recall": {
+              "value": 0.2,
+              "ci95": [
+                0.064516,
+                0.352941
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_global": {
+              "value": 0.013869,
+              "ci95": [
+                0.003811,
+                0.027768
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_evidence": {
+              "value": 0.844444,
+              "ci95": [
+                0.736842,
+                0.904586
+              ],
+              "valid_draws": 9978
+            }
+          }
+        },
+        "P3": {
+          "groups": 110,
+          "counts": {
+            "alerts": 2740,
+            "evidence": 116,
+            "ungrouped": 2624,
+            "campaigns": 16,
+            "saved": 100,
+            "V": 9,
+            "M": 4,
+            "R": 3,
+            "flipped": 8,
+            "malicious": 13,
+            "expected": 8,
+            "matched": 6,
+            "confirmed": 6
+          },
+          "metrics": {
+            "precision": {
+              "value": 0.5625,
+              "ci95": [
+                0.307692,
+                0.807738
+              ],
+              "valid_draws": 10000
+            },
+            "precision_flipped": {
+              "value": 0.5,
+              "ci95": [
+                0.25,
+                0.75
+              ],
+              "valid_draws": 10000
+            },
+            "malicious_share": {
+              "value": 0.8125,
+              "ci95": [
+                0.6,
+                1.0
+              ],
+              "valid_draws": 10000
+            },
+            "recall": {
+              "value": 0.75,
+              "ci95": [
+                0.4,
+                1.0
+              ],
+              "valid_draws": 10000
+            },
+            "raw_recall": {
+              "value": 0.75,
+              "ci95": [
+                0.4,
+                1.0
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_global": {
+              "value": 0.036496,
+              "ci95": [
+                0.012942,
+                0.089657
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_evidence": {
+              "value": 0.862069,
+              "ci95": [
+                0.742857,
+                0.926533
+              ],
+              "valid_draws": 10000
+            }
+          }
+        }
+      },
+      "F3_v2": {
+        "total": {
+          "groups": 110,
+          "counts": {
+            "alerts": 4362,
+            "evidence": 403,
+            "ungrouped": 3959,
+            "campaigns": 58,
+            "saved": 345,
+            "V": 43,
+            "M": 11,
+            "R": 4,
+            "flipped": 41,
+            "malicious": 54,
+            "expected": 66,
+            "matched": 35,
+            "confirmed": 34
+          },
+          "metrics": {
+            "precision": {
+              "value": 0.741379,
+              "ci95": [
+                0.630769,
+                0.851064
+              ],
+              "valid_draws": 10000
+            },
+            "precision_flipped": {
+              "value": 0.706897,
+              "ci95": [
+                0.59375,
+                0.821429
+              ],
+              "valid_draws": 10000
+            },
+            "malicious_share": {
+              "value": 0.931034,
+              "ci95": [
+                0.854839,
+                0.985075
+              ],
+              "valid_draws": 10000
+            },
+            "recall": {
+              "value": 0.515152,
+              "ci95": [
+                0.391877,
+                0.64
+              ],
+              "valid_draws": 10000
+            },
+            "raw_recall": {
+              "value": 0.530303,
+              "ci95": [
+                0.40322,
+                0.657895
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_global": {
+              "value": 0.079092,
+              "ci95": [
+                0.040426,
+                0.167108
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_evidence": {
+              "value": 0.856079,
+              "ci95": [
+                0.799319,
+                0.89375
+              ],
+              "valid_draws": 10000
+            }
+          }
+        },
+        "P1": {
+          "groups": 110,
+          "counts": {
+            "alerts": 4362,
+            "evidence": 263,
+            "ungrouped": 4099,
+            "campaigns": 35,
+            "saved": 228,
+            "V": 26,
+            "M": 8,
+            "R": 1,
+            "flipped": 26,
+            "malicious": 34,
+            "expected": 28,
+            "matched": 23,
+            "confirmed": 22
+          },
+          "metrics": {
+            "precision": {
+              "value": 0.742857,
+              "ci95": [
+                0.592593,
+                0.882353
+              ],
+              "valid_draws": 10000
+            },
+            "precision_flipped": {
+              "value": 0.742857,
+              "ci95": [
+                0.592593,
+                0.882353
+              ],
+              "valid_draws": 10000
+            },
+            "malicious_share": {
+              "value": 0.971429,
+              "ci95": [
+                0.90625,
+                1.0
+              ],
+              "valid_draws": 10000
+            },
+            "recall": {
+              "value": 0.785714,
+              "ci95": [
+                0.624892,
+                0.928571
+              ],
+              "valid_draws": 10000
+            },
+            "raw_recall": {
+              "value": 0.821429,
+              "ci95": [
+                0.666667,
+                0.958333
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_global": {
+              "value": 0.05227,
+              "ci95": [
+                0.024469,
+                0.115716
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_evidence": {
+              "value": 0.86692,
+              "ci95": [
+                0.804544,
+                0.903155
+              ],
+              "valid_draws": 10000
+            }
+          }
+        },
+        "P2": {
+          "groups": 110,
+          "counts": {
+            "alerts": 4362,
+            "evidence": 45,
+            "ungrouped": 4317,
+            "campaigns": 7,
+            "saved": 38,
+            "V": 7,
+            "M": 0,
+            "R": 0,
+            "flipped": 7,
+            "malicious": 7,
+            "expected": 30,
+            "matched": 6,
+            "confirmed": 6
+          },
+          "metrics": {
+            "precision": {
+              "value": 1.0,
+              "ci95": null,
+              "valid_draws": 9978
+            },
+            "precision_flipped": {
+              "value": 1.0,
+              "ci95": null,
+              "valid_draws": 9978
+            },
+            "malicious_share": {
+              "value": 1.0,
+              "ci95": null,
+              "valid_draws": 9978
+            },
+            "recall": {
+              "value": 0.2,
+              "ci95": [
+                0.064516,
+                0.352941
+              ],
+              "valid_draws": 10000
+            },
+            "raw_recall": {
+              "value": 0.2,
+              "ci95": [
+                0.064516,
+                0.352941
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_global": {
+              "value": 0.008712,
+              "ci95": [
+                0.001905,
+                0.020967
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_evidence": {
+              "value": 0.844444,
+              "ci95": [
+                0.736842,
+                0.904586
+              ],
+              "valid_draws": 9978
+            }
+          }
+        },
+        "P3": {
+          "groups": 110,
+          "counts": {
+            "alerts": 4362,
+            "evidence": 118,
+            "ungrouped": 4244,
+            "campaigns": 16,
+            "saved": 102,
+            "V": 10,
+            "M": 3,
+            "R": 3,
+            "flipped": 8,
+            "malicious": 13,
+            "expected": 8,
+            "matched": 6,
+            "confirmed": 6
+          },
+          "metrics": {
+            "precision": {
+              "value": 0.625,
+              "ci95": [
+                0.375,
+                0.857143
+              ],
+              "valid_draws": 10000
+            },
+            "precision_flipped": {
+              "value": 0.5,
+              "ci95": [
+                0.25,
+                0.75
+              ],
+              "valid_draws": 10000
+            },
+            "malicious_share": {
+              "value": 0.8125,
+              "ci95": [
+                0.6,
+                1.0
+              ],
+              "valid_draws": 10000
+            },
+            "recall": {
+              "value": 0.75,
+              "ci95": [
+                0.4,
+                1.0
+              ],
+              "valid_draws": 10000
+            },
+            "raw_recall": {
+              "value": 0.75,
+              "ci95": [
+                0.4,
+                1.0
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_global": {
+              "value": 0.023384,
+              "ci95": [
+                0.007226,
+                0.064744
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_evidence": {
+              "value": 0.864407,
+              "ci95": [
+                0.746032,
+                0.92742
+              ],
+              "valid_draws": 10000
+            }
+          }
+        }
+      },
+      "all_v2": {
+        "total": {
+          "groups": 245,
+          "counts": {
+            "alerts": 6927,
+            "evidence": 609,
+            "ungrouped": 6318,
+            "campaigns": 69,
+            "saved": 540,
+            "V": 53,
+            "M": 11,
+            "R": 5,
+            "flipped": 52,
+            "malicious": 64,
+            "expected": 70,
+            "matched": 39,
+            "confirmed": 38
+          },
+          "metrics": {
+            "precision": {
+              "value": 0.768116,
+              "ci95": [
+                0.66129,
+                0.867474
+              ],
+              "valid_draws": 10000
+            },
+            "precision_flipped": {
+              "value": 0.753623,
+              "ci95": [
+                0.641971,
+                0.857143
+              ],
+              "valid_draws": 10000
+            },
+            "malicious_share": {
+              "value": 0.927536,
+              "ci95": [
+                0.857143,
+                0.984615
+              ],
+              "valid_draws": 10000
+            },
+            "recall": {
+              "value": 0.542857,
+              "ci95": [
+                0.413333,
+                0.666667
+              ],
+              "valid_draws": 10000
+            },
+            "raw_recall": {
+              "value": 0.557143,
+              "ci95": [
+                0.424658,
+                0.68001
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_global": {
+              "value": 0.077956,
+              "ci95": [
+                0.046077,
+                0.126056
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_evidence": {
+              "value": 0.8867,
+              "ci95": [
+                0.839055,
+                0.916161
+              ],
+              "valid_draws": 10000
+            }
+          }
+        },
+        "P1": {
+          "groups": 245,
+          "counts": {
+            "alerts": 6927,
+            "evidence": 399,
+            "ungrouped": 6528,
+            "campaigns": 41,
+            "saved": 358,
+            "V": 32,
+            "M": 8,
+            "R": 1,
+            "flipped": 32,
+            "malicious": 40,
+            "expected": 30,
+            "matched": 25,
+            "confirmed": 24
+          },
+          "metrics": {
+            "precision": {
+              "value": 0.780488,
+              "ci95": [
+                0.648636,
+                0.9
+              ],
+              "valid_draws": 10000
+            },
+            "precision_flipped": {
+              "value": 0.780488,
+              "ci95": [
+                0.648636,
+                0.9
+              ],
+              "valid_draws": 10000
+            },
+            "malicious_share": {
+              "value": 0.97561,
+              "ci95": [
+                0.914894,
+                1.0
+              ],
+              "valid_draws": 10000
+            },
+            "recall": {
+              "value": 0.8,
+              "ci95": [
+                0.647059,
+                0.933333
+              ],
+              "valid_draws": 10000
+            },
+            "raw_recall": {
+              "value": 0.833333,
+              "ci95": [
+                0.692308,
+                0.96
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_global": {
+              "value": 0.051682,
+              "ci95": [
+                0.028042,
+                0.089115
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_evidence": {
+              "value": 0.897243,
+              "ci95": [
+                0.841461,
+                0.929766
+              ],
+              "valid_draws": 10000
+            }
+          }
+        },
+        "P2": {
+          "groups": 245,
+          "counts": {
+            "alerts": 6927,
+            "evidence": 65,
+            "ungrouped": 6862,
+            "campaigns": 9,
+            "saved": 56,
+            "V": 9,
+            "M": 0,
+            "R": 0,
+            "flipped": 9,
+            "malicious": 9,
+            "expected": 31,
+            "matched": 7,
+            "confirmed": 7
+          },
+          "metrics": {
+            "precision": {
+              "value": 1.0,
+              "ci95": null,
+              "valid_draws": 9993
+            },
+            "precision_flipped": {
+              "value": 1.0,
+              "ci95": null,
+              "valid_draws": 9993
+            },
+            "malicious_share": {
+              "value": 1.0,
+              "ci95": null,
+              "valid_draws": 9993
+            },
+            "recall": {
+              "value": 0.225806,
+              "ci95": [
+                0.083333,
+                0.38241
+              ],
+              "valid_draws": 10000
+            },
+            "raw_recall": {
+              "value": 0.225806,
+              "ci95": [
+                0.083333,
+                0.38241
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_global": {
+              "value": 0.008084,
+              "ci95": [
+                0.002131,
+                0.017271
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_evidence": {
+              "value": 0.861538,
+              "ci95": [
+                0.772727,
+                0.903614
+              ],
+              "valid_draws": 9993
+            }
+          }
+        },
+        "P3": {
+          "groups": 245,
+          "counts": {
+            "alerts": 6927,
+            "evidence": 174,
+            "ungrouped": 6753,
+            "campaigns": 19,
+            "saved": 155,
+            "V": 12,
+            "M": 3,
+            "R": 4,
+            "flipped": 11,
+            "malicious": 15,
+            "expected": 9,
+            "matched": 7,
+            "confirmed": 7
+          },
+          "metrics": {
+            "precision": {
+              "value": 0.631579,
+              "ci95": [
+                0.4,
+                0.846154
+              ],
+              "valid_draws": 10000
+            },
+            "precision_flipped": {
+              "value": 0.578947,
+              "ci95": [
+                0.35,
+                0.8
+              ],
+              "valid_draws": 10000
+            },
+            "malicious_share": {
+              "value": 0.789474,
+              "ci95": [
+                0.588235,
+                0.952381
+              ],
+              "valid_draws": 10000
+            },
+            "recall": {
+              "value": 0.777778,
+              "ci95": [
+                0.454545,
+                1.0
+              ],
+              "valid_draws": 10000
+            },
+            "raw_recall": {
+              "value": 0.777778,
+              "ci95": [
+                0.454545,
+                1.0
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_global": {
+              "value": 0.022376,
+              "ci95": [
+                0.006978,
+                0.04867
+              ],
+              "valid_draws": 10000
+            },
+            "reduction_evidence": {
+              "value": 0.890805,
+              "ci95": [
+                0.754379,
+                0.938569
+              ],
+              "valid_draws": 10000
+            }
+          }
+        }
+      }
+    },
+    "F3_paired_v2_minus_v1": {
+      "precision": {
+        "value": 0.086834,
+        "ci95": [
+          0.035292,
+          0.150002
+        ],
+        "valid_draws": 10000
+      },
+      "recall": {
+        "value": 0.075758,
+        "ci95": [
+          0.015873,
+          0.147059
+        ],
+        "valid_draws": 10000
+      },
+      "reduction_global": {
+        "value": -0.043171,
+        "ci95": [
+          -0.115212,
+          -0.002596
+        ],
+        "valid_draws": 10000
+      },
+      "reduction_evidence": {
+        "value": -0.002895,
+        "ci95": [
+          -0.015279,
+          0.008606
+        ],
+        "valid_draws": 10000
+      }
+    },
+    "F3_exploratory_alert_changes": {
+      "retained": 2740,
+      "removed": 0,
+      "new_by_rule": {
+        "78bc5783-81d9-4d73-ac97-59f6db4f72a8": {
+          "title": "Relevant Anti-Virus Signature Keywords In Application Log",
+          "added": 1605,
+          "evidence": 0
+        },
+        "06d71506-7beb-4f22-8888-e2e5e2ca7fd8": {
+          "title": "Mimikatz Use",
+          "added": 17,
+          "evidence": 17
+        }
+      }
+    },
+    "P3_volume_not_false_positives": {
+      "fragments": 106,
+      "rules": 7,
+      "groups": 15,
+      "counts": {
+        "hours": 50.610976944444445,
+        "alerts": 48,
+        "high": 3,
+        "campaigns": 0
+      },
+      "metrics": {
+        "alerts_per_hour": {
+          "value": 0.948411,
+          "ci95": [
+            0.416837,
+            1.694262
+          ],
+          "valid_draws": 10000
+        },
+        "high_per_hour": {
+          "value": 0.059276,
+          "ci95": [
+            0.0,
+            0.123297
+          ],
+          "valid_draws": 10000
+        },
+        "campaigns_per_hour": {
+          "value": 0.0,
+          "ci95": null,
+          "valid_draws": 10000
+        }
+      }
+    },
+    "P5_agreement_with_sigma_only": {
+      "C": {
+        "estrategia": "C: limpias, SIN feats circulares",
+        "auc_roc": 0.995,
+        "auc_pr": 0.996,
+        "positivos": 15,
+        "muestras": 28,
+        "n_entrenamiento": 132,
+        "n_features": 34
+      },
+      "E": {
+        "estrategia": "E: control, solo n_eventos",
+        "auc_roc": 0.941,
+        "auc_pr": 0.92,
+        "positivos": 15,
+        "muestras": 28,
+        "n_entrenamiento": 132,
+        "n_features": 1
+      }
+    },
+    "P6_saved_cv": {
+      "union": {
+        "f1_frase": 0.5182,
+        "p_frase": 0.5926,
+        "r_frase": 0.4604,
+        "f1_macro": 0.3824,
+        "f1_informe": 0.7003
+      },
+      "dictionary": {
+        "f1_frase": 0.2487,
+        "p_frase": 0.6089,
+        "r_frase": 0.1563,
+        "f1_macro": 0.2783,
+        "r_explicitas": 0.3273,
+        "r_implicitas": 0.0962,
+        "f1_informe": 0.4794
+      }
+    },
+    "P7_graph": {
+      "apt29-day1": {
+        "v1": {
+          "total": 4,
+          "explained": 4,
+          "explained_wrong": 1
+        },
+        "v2": {
+          "total": 4,
+          "explained": 4,
+          "explained_wrong": 1
+        }
+      },
+      "apt29-day2": {
+        "v1": {
+          "total": 6,
+          "explained": 3,
+          "explained_wrong": 0
+        },
+        "v2": {
+          "total": 6,
+          "explained": 6,
+          "explained_wrong": 0
+        }
+      }
+    },
+    "P8_saved": {
+      "popularidad": {
+        "r@5": 0.2513,
+        "r@10": 0.3816,
+        "mrr": 0.6099,
+        "map": 0.319,
+        "auc": 0.8627
+      },
+      "knn_tecnicas": {
+        "r@5": 0.2791,
+        "r@10": 0.4117,
+        "mrr": 0.6704,
+        "map": 0.3578,
+        "auc": 0.8721
+      },
+      "knn_entidades": {
+        "r@5": 0.2831,
+        "r@10": 0.4153,
+        "mrr": 0.6908,
+        "map": 0.3721,
+        "auc": 0.8641
+      },
+      "fastrp": {
+        "r@5": 0.2213,
+        "r@10": 0.3363,
+        "mrr": 0.5976,
+        "map": 0.2866,
+        "auc": 0.8295
+      },
+      "combinado": {
+        "r@5": 0.278,
+        "r@10": 0.4242,
+        "mrr": 0.6791,
+        "map": 0.3717,
+        "auc": 0.8779
+      }
+    },
+    "P9_campaigns": {
+      "b3": {
+        "auc": 0.577,
+        "auc_ic95": [
+          0.483,
+          0.69
+        ],
+        "diferencia_b3": 0.0,
+        "diferencia_b3_ic95": null,
+        "precision_10": 0.902,
+        "precision_20": 0.828,
+        "rr": 1.0,
+        "valores_distintos": 4
+      },
+      "solo_confianza": {
+        "auc": 0.626,
+        "auc_ic95": [
+          0.513,
+          0.753
+        ],
+        "diferencia_b3": 0.05,
+        "diferencia_b3_ic95": [
+          -0.126,
+          0.23
+        ],
+        "precision_10": 0.9,
+        "precision_20": 0.85,
+        "rr": 1.0,
+        "valores_distintos": 11
+      },
+      "solo_avance_tactico": {
+        "auc": 0.59,
+        "auc_ic95": [
+          0.441,
+          0.735
+        ],
+        "diferencia_b3": 0.013,
+        "diferencia_b3_ic95": [
+          -0.191,
+          0.206
+        ],
+        "precision_10": 0.8,
+        "precision_20": 0.829,
+        "rr": 1.0,
+        "valores_distintos": 7
+      },
+      "pesos_iguales": {
+        "auc": 0.649,
+        "auc_ic95": [
+          0.508,
+          0.798
+        ],
+        "diferencia_b3": 0.072,
+        "diferencia_b3_ic95": [
+          -0.125,
+          0.271
+        ],
+        "precision_10": 0.8,
+        "precision_20": 0.8,
+        "rr": 1.0,
+        "valores_distintos": 26
+      }
+    },
+    "P9_flipped": {
+      "b3": 0.499,
+      "solo_confianza": 0.602,
+      "solo_avance_tactico": 0.549,
+      "pesos_iguales": 0.59
+    },
+    "P9_ait_alerts_retrospective": {
+      "variedad": 0.923055,
+      "severidad": 0.609617
+    }
+  },
+  "sha256": {
+    "detection/evaluation/verdad_datasets.csv": "fce07a003ff273a42791293a48ea43f71637b9c892c1a15a7701352d608a8341",
+    "tfg/verdad_datasets": "dbd2e36f29ea2fad5775364cd646c5a861d9a2eb6aa611373501d035d4ec4979",
+    "tfg/alerts": "2d9c76c7dd3bbd16ad4e9702049f9110a2376ea28e3d52d9d401426f780c3cb5",
+    "tfg/campaigns": "30de32a80832bba8cc49d2d9a876cac90f809047153f294b8b9f16cdd446b908",
+    "eval/revision_v1.csv": "0c4cefcb9c096ae3191cdb2cab4c8c43e763b4be1963674ff9fab9c94383576d",
+    "tfg/alerts_v2": "37b14f932b65e1f835fe7920fe7dd81c79889247096eb31667ace2543007f9b9",
+    "tfg/campaigns_v2": "632cce4e1b43eb639558ab183bfc6df7367d4f5baa0a1d3199cb7c50e2fb1723",
+    "detection/evaluation/revision_campanas_v2.csv": "c572e7e13447c1365cdbf310786a6b1ce545cc516dc9467b721fb3519a0b7546",
+    "tfg/comiset_v2": "a66e5e71f9e18dc44ce0cb88d351c882c7ce728fb4c08440f5ced2435f116328",
+    "ml/anomaly/resultados.json": "f017f9378f9e6228b71ce0afaf390efb14dab3094f258887720d3165165c9e6a",
+    "data/ml2/cv_aug/resultado.json": "e0523c95d888e60ab877cfd3f4bef1a502c55c202840ae3d2a332850ad45db19",
+    "data/ml2/cv/resultado.json": "5d26ffd49ba36f544934edf99c5e5246ebf787c69f7d7c4db3d4486e9d893499",
+    "data/ml3/resultados.json": "ba1df1051c14f7d24723cfa4d213475ddeaecde0b42b624f77ad943f043fd3f7",
+    "data/graph/inventario-apt29-day1.json": "ca40311372cf235699d1dad534b290d654abfaa127655096dba843f5d45ae02e",
+    "data/graph/sintetica-apt29-day1.json": "3fd8ce75b8ef9e4c5689e50c2ffa7dc0a3aa6c377594a591214fd4878aacd146",
+    "data/graph/derivada-apt29-day1-v1.json": "64b87a6a234f8523dbedd9ff14414958ea75fb0241faca47c929f4a8546338ea",
+    "data/graph/derivada-apt29-day1-v2.json": "f109cedcfe342cfc506300efd8d0625fb04a992fc39cf0082c769a3ec659c51b",
+    "data/graph/inventario-apt29-day2.json": "b4a9fb2ca74db90e9a3192ff3c9310b74e692f95d9bd5b51df4e47ac01ac259a",
+    "data/graph/sintetica-apt29-day2.json": "2b3ffd2ed8cc12024594770a2e7dd9a9fe7a192241a8b27a3e5f9001057152e7",
+    "data/graph/derivada-apt29-day2-v1.json": "d588ac43f42ce4f395d28ff5f60fed5cc7b2867bfa97c0fc8043d3dc0536f6f1",
+    "data/graph/derivada-apt29-day2-v2.json": "2876494aa67c96c30869ec98a007f411f77a5f8f4693e6736ebd62c41d1944df",
+    "eval/portal/attack-catalogo-v19.json": "0e30ff2f68a37d21b9e6f08262ad0b0e58e681fb247fe0e618be2518b143e099",
+    "scoring/resultados.json": "0894566e05c0c424f952cfbad13c72fead17428eee1fd6a457832370ea4ea333",
+    "scoring/ataque_normal.json": "9f179a1c56f5aa07fe142e634b41c5869ada897139fbd3a361ab5f83f0137942",
+    "docs/evaluation-protocol.md": "4dbbdf07ae05915b682f32644296e580c997bff1570bb119ea83e7e68c1c41bf",
+    "graph/inventory/extraer.py": "93793e52b9a93b6e801bef6bf660f040e79a024088fcc1b899b63f95dd6ccb87",
+    "eval/metrics.py": "818b616b65be143758726e09203f31a5daa63450a19fd1d5e06cc96736e627b0",
+    "eval/run_evaluation.py": "d2bf0b705699f10fdef863bb735df3aae5cad167901612c0ae8a162b55123dd0",
+    "scoring/evaluar.py": "1a32e88a38e8b469032a6fda25bf4a25fc55d0a4f2de0c1cea4091daaff17f01",
+    "scoring/score.py": "2705baafdf820e1bbc6b8a1a2bb54a0d239516af23c98bec6a73d59466980cae",
+    "scoring/factors.py": "f56df5ac3334ab3d4b9430625135d6376f87233691a5a2023be123e5a2f5d5ec"
+  },
+  "seed": 20261224,
+  "draws": 10000
+}

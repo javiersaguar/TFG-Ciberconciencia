@@ -3,7 +3,7 @@
 **Proyecto:** Plataforma de conciencia cibersituacional — detección de ataques multi-etapa, grafo de ataque razonado y priorización explicable
 **Autor:** Javier Saguar Antona · Grado en Ingeniería y Sistemas de Datos, ETSIT-UPM
 **Horizonte:** agosto 2026 → defensa junio 2027
-**Última actualización:** 2026-12-20 · *(rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
+**Última actualización:** 2026-12-24 · *(rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
 
 ---
 
@@ -61,7 +61,7 @@
 | **F4** | Plano CTI + **extracción de TTPs con NLP 🧠** — ✅ **cerrada el 08-11-2026** | 🟠 | 4–5 sem |
 | **F5** | **Pilar B** — grafo razonado + **GNN neurosimbólico 🧠** — ✅ **cerrada el 15-11-2026** | 🔴 | 4–5 sem |
 | **F6** | **Pilar C** — priorización explicable + **scoring aprendido 🧠** | 🟠 | 2–3 sem |
-| **F7** | Evaluación cuantitativa (incluye los modelos) | 🔴 | 2–3 sem |
+| **F7** | [Evaluación cuantitativa](evaluation-protocol.md) · [consolidación reproducida](f7-consolidacion.md) | 🔴 | 2–3 sem |
 | **F8** | Frontend SaaS | 🟢 | 3–4 sem |
 | **FA** | Ampliación de la cobertura de detección (Linux, más ataques, datos propios) — **condicionada** | 🟢 | 2–4 sem |
 | **FB** | Detección híbrida (Jev y agente) y comparativa con HydraDB — **extra, sin compromiso** | 🟢 | 2–4 sem |
@@ -1555,44 +1555,48 @@ Lo que cambió al mirar los datos (69 campañas v2):
 > base B1–B4. Todo con `eval/run_evaluation.py`.
 > **Extra:** cargas ×10 y ×100, Log4Shell, GoldenSAML, B5 (Wazuh) y ML-4.
 >
-> **Cuidado con el tamaño de la muestra.** Con 55 campañas, la precisión de 0,65 tiene un intervalo del 95 % de
-> 0,52 a 0,77. Toda proporción se informa con su intervalo.
+> **Corte del 24-12-2026.** [Protocolo](evaluation-protocol.md) · [Análisis](f7-consolidacion.md) ·
+> [JSON reproducible](../eval/resultados/consolidacion.json). Sobre las mismas 110 capturas de F3 la
+> precisión estricta pasa de 36/55 a 43/58 y la reducción global de 12,23 % a 7,91 %. La v2 completa
+> alcanza 53/69 sobre una muestra ampliada. Son resultados retrospectivos con revisión pendiente.
 
-- [ ] **1.** Escribir `docs/evaluation-protocol.md` **antes** de ejecutar experimentos.
-  ↪️ *20-12-2026:* escrito, pendiente del visto bueno de Javier. Nada medido todavía.
-- [ ] **2.** Consolidar la verdad conocida (metadatos YAML de los datasets).
-- [ ] **3.** Conjunto de evaluación: LSASS_campaign_01..07, apt29 day1/day2, Log4Shell,
-  GoldenSAML + ≥10 atómicos de distintas tácticas.
+- [x] **1.** Fijar el protocolo antes de las pruebas nuevas. Original del 20-12 y revisión del 24-12.
+- [x] **2.** Consolidar las fichas y revisiones históricas, reconstruir P1–P3 y verificar los resultados
+  preexistentes con `.venv/bin/python eval/run_evaluation.py --check`. Sin cambios en las tablas.
+- [ ] **3.** Revisión a ciegas de 69 campañas y 48 alertas. Fijar inventario independiente por subpaso
+  en APT29 y evaluar P4. APT3 como posible reserva. Integridad y formato comprobados con
+  `.venv/bin/python eval/check_apt3.py`, pendientes adaptador y trazabilidad de los planes.
+- [ ] **4.** P5 con coste conjunto y P9 sobre las filas de alertas.
+- [ ] **5.** P10 en recursos aislados.
+- [ ] **6.** Informe final, figuras y memoria.
 
 ### Métricas clásicas
 
-- [ ] **Detección:** precisión, recall y F1 por técnica y agregado; falsos positivos sobre
-  la porción benigna; cobertura ATT&CK.
-- [ ] **Correlación multi-etapa:** campañas correctamente reconstruidas; completitud de
-  etapas; **ratio de reducción de alertas**.
-- [ ] **Priorización:** precision@K, MRR; correlación puntuación ↔ gravedad real.
-- [ ] **Razonamiento:** ¿coincide la ruta derivada con la del plan de emulación?
-- [ ] **Rendimiento:** throughput por etapa, latencia p50/p95/p99, recursos, carga ×10 y ×100.
+- [ ] **Detección.** Cobertura por subpaso, pérdida de evidencia y comparación con y sin reglas específicas.
+  Coincidencia por técnica en 104 capturas como análisis complementario. Sin F1 por técnica con fichas incompletas.
+- [x] **Correlación.** Precisión estricta y amplia, cobertura por captura y reducción sobre evidencia y global.
+  Falta la revisión independiente del paso 3.
+- [ ] **Priorización.** AUC y precisión a diez y veinte reproducidas. Quedan los hitos distintos entre las
+  primeras 5, 10, 20 y 50 filas por día.
+- [x] **Razonamiento.** Recuento de campañas explicadas por Datalog v1 y v2. Una de las cuatro del primer
+  día se explica aun con el patrón incorrecto. La anticipación hasta el movimiento lateral es una ampliación.
+- [ ] **Rendimiento.** Capacidad por etapa y latencias p50, p95 y p99 a velocidad real. Estrés como ampliación.
 
-### 🧠 Métricas de los componentes de aprendizaje
+### Métricas de los componentes de aprendizaje
 
-- [ ] **ML-1 anomalías:** AUC-ROC y AUC-PR; ¿detecta lo que las reglas ven? ¿algo que no ven?
-  tasa de falsos positivos; comparación Isolation Forest vs. autoencoder vs. secuencial.
-- [ ] **ML-2 extracción:** precisión/recall/F1 por técnica, líneas base (diccionario y preentrenado) frente
-  al afinado; matriz de confusión entre técnicas; análisis de errores; evaluación sobre el corpus
-  (cobertura del perfil de APT29 frente a ATT&CK y frente a lo detectado; parecido campaña–actor).
-- [ ] **ML-3 grafo:** AUC y precision@K en predicción de enlaces; nº de rutas nuevas
-  descubiertas y proporción verificada como plausible por el razonador.
-- [ ] **ML-4 scoring:** mejora en el ranking frente a pesos fijos; estabilidad; análisis SHAP.
-- [ ] **Coste computacional del ML:** tiempo de entrenamiento, memoria, latencia de inferencia.
-  Relevante para argumentar viabilidad operativa.
+- [ ] **ML-1.** Aportación adicional de las reglas combinadas con el detector frente al control de volumen.
+  Las pruebas secuenciales y de autoencoder quedan como ampliaciones.
+- [x] **ML-2.** Contraste de las salidas guardadas de validación cruzada por frase e informe.
+- [x] **ML-3.** MRR de vecinos frente a popularidad y resultados de los modelos aprendidos.
+- [ ] **ML-4.** Ampliación de prioridad aprendida y sensibilidad.
+- [ ] **Coste computacional.** Entrenamiento, memoria y latencia de inferencia.
 
 ### Líneas base (esencial)
 
-- [ ] **B1:** solo reglas Sigma, sin correlación → demuestra el valor del CEP.
-- [ ] **B2:** solo reglas, sin anomalías → demuestra el valor de ML-1.
-- [ ] **B3:** priorización por severidad de la regla → demuestra el valor del scoring contextual.
-- [ ] **B4:** razonamiento sin el modelo de grafo → demuestra el valor de ML-3.
+- [x] **B1.** Todas las alertas de Sigma sin correlación.
+- [ ] **B2.** Sigma frente a Sigma con ML-1 y Sigma con volumen a igual presupuesto.
+- [ ] **B3.** Severidad frente al contexto. Reproducida en campañas, pendiente por presupuesto de filas.
+- [x] **B4.** Popularidad como referencia de ML-3. Las rutas de Datalog no dependen de ML-3.
 - [ ] **B5:** 🟢 mismas reglas en un SIEM abierto (Wazuh) → comparación externa.
 
 - [ ] Automatizar todo en `eval/run_evaluation.py` (un comando → métricas + gráficas).
@@ -1639,8 +1643,8 @@ Lo que cambió al mirar los datos (69 campañas v2):
 Fuera del MVF: F8.2 (varias organizaciones y JWT), informes PDF, WebSocket y cambiar los pesos desde la interfaz.
 
 - [ ] **F8.0** Nombre y marca · 2–3 *personas* · `docs/product-brief.md`.
-  ↪️ *24-10-2026:* logotipo definitivo de Javier, redibujado en SVG (`frontend/src/componentes/shell/Logo.tsx` y
-  `frontend/public/favicon.svg`). El nombre «Ciberconciencia» sigue provisional; faltan las *personas* y el brief.
+  ↪️ *24-12-2026.* **Zenit**, con Z geométrica en el portal y en la demo. Se conserva la imagen de octubre
+  en `frontend/docs/marca/`. Pendientes las personas y el documento de producto.
 - [ ] **F8.1** React 18 + TypeScript + Vite · Tailwind + shadcn/ui · TanStack Query ·
   Recharts · Cytoscape.js (grafo) · Zustand. Sistema de diseño (tema oscuro, códigos de severidad).
   ↪️ **Base hecha (23-09-2026), con el stack del portal de PIDS:** React 19 + Vite 8 + Tailwind 4 +

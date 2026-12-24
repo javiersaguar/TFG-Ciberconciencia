@@ -188,7 +188,7 @@ def connect_page(base, tokens, alone):
 <a data-rol="mando" href="{remote}" target="_blank" rel="noopener">Abrir el mando aquí</a>
 <details><summary>Enlace para otro portátil</summary><code>{remote}</code></details>"""
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark"><title>Conectar · Demo Lab</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/app.css"></head>
+<meta name="color-scheme" content="light dark"><title>Zenit · Conectar</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/app.css"></head>
 <body><main class="conectar"><h1>Conecta la pantalla y el mando</h1>
 <div><section><h2>Pantalla</h2>{screen}</section>
 <section><h2>Mando</h2>{phone}</section></div>
