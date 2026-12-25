@@ -3,7 +3,7 @@
 **Proyecto:** Plataforma de conciencia cibersituacional — detección de ataques multi-etapa, grafo de ataque razonado y priorización explicable
 **Autor:** Javier Saguar Antona · Grado en Ingeniería y Sistemas de Datos, ETSIT-UPM
 **Horizonte:** agosto 2026 → defensa junio 2027
-**Última actualización:** 2026-12-24 · *(rev. 16 — P10 de F7 medida y verificada. rev. 15 — P5 y P9 de F7 reproducidas. rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
+**Última actualización:** 2026-12-25 · *(rev. 17 — portal rehecho: todas las pantallas leen la API. rev. 16 — P10 de F7 medida y verificada. rev. 15 — P5 y P9 de F7 reproducidas. rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
 
 ---
 
@@ -1648,20 +1648,32 @@ Lo que cambió al mirar los datos (69 campañas v2):
 
 **MVF, en orden:**
 
-- [ ] **1.** Elegir la fuente en `frontend/src/api/fuente.ts`: API o datos locales. **Los datos locales se conservan**
+- [x] **1.** Elegir la fuente en `frontend/src/api/fuente.ts`: API o datos locales. **Los datos locales se conservan**
   para poder hacer la demo sin servicios; el portal dice cuál está usando.
   ↪️ *20-12-2026:* hecho para Alertas, Incidentes y los indicadores de Situación. Faltan las demás pantallas.
+  ↪️ *25-12-2026:* hecho en todas. La API da además la situación de cada ataque en el tiempo, sus alertas una a una, las
+  pruebas de cada incidente, la cobertura de las reglas, los cuadros de observabilidad y los grupos, informes e
+  indicadores. Sin ella se usa su copia, exportada con el mismo código, y la barra superior lo dice.
 - [x] **2.** `useIncidentes`: prioridad, factores y cobertura. Cambia el test que hoy comprueba que **no** hay
   prioridad, porque ya la habrá.
-  ↪️ *20-12-2026:* hecho en `/incidentes`: los 69, en dos listas por cobertura. Las demás pantallas siguen con las 12
-  campañas de octubre y lo dicen.
+  ↪️ *20-12-2026:* hecho en `/incidentes`: los 69, en dos listas por cobertura. Desde el 25-12-2026 ninguna pantalla usa
+  ya las 12 campañas de octubre.
 - [x] **3.** Detalle del incidente: desglose de la puntuación y ruta de ataque, con lo sintético marcado.
   ↪️ *20-12-2026:* hecho. La ruta sale en los 10 incidentes con grafo; en los otros 59 se dice que no la hay. Cada paso
   está confirmado por una detección o es solo posible.
 - [x] **4.** Situación: indicadores desde `/api/stats/overview`.
-  ↪️ *20-12-2026:* hecho. Los paneles de APT29 day1, debajo, siguen con la detección de octubre y lo dicen.
-- [ ] **5.** Evaluación: los resultados de F7.
-- [ ] **6.** Playwright con la API levantada y sin ella.
+  ↪️ *20-12-2026:* hecho. Los paneles de APT29, debajo, usan la detección actual desde el 25-12-2026.
+- [x] **5.** Evaluación: los resultados de F7.
+  ↪️ *25-12-2026:* seis preguntas con lo publicado hasta P10. `python -m api.exportar_evaluacion` lo reúne de los ficheros
+  de resultados y `--check` falla si se queda atrás. Cada pregunta termina con lo que falta por medir.
+- [x] **6.** Playwright con la API levantada y sin ella.
+  ↪️ *25-12-2026:* a 1280, 1440 y 1920 px. Con `E2E_API=1` comprueba que las 17 páginas leen la API y ninguna, la copia.
+- [x] **7.** ➕ **Rediseño del portal** *(25-12-2026, pedido por Javier)*. Las quince entradas del menú pasan a cinco secciones
+  con submenú y diecisiete apartados. No se pierde ninguna función. Detalle en `frontend/README.md`.
+  - La red de APT29 en 3D con el tiempo real del ataque, y qué medidas lo cortan: el navegador aplica las reglas de
+    `graph/datalog/contencion.dl` y una prueba lo compara con Soufflé en 2.118 casos.
+  - Nuevo: la rueda de técnicas en 3D para comparar lo visto con los grupos de ATT&CK, la huella de cada informe frente a
+    las reglas y la consulta de indicadores.
 
 Fuera del MVF: F8.2 (varias organizaciones y JWT), informes PDF, WebSocket y cambiar los pesos desde la interfaz.
 
@@ -1676,6 +1688,7 @@ Fuera del MVF: F8.2 (varias organizaciones y JWT), informes PDF, WebSocket y cam
   **paleta gris de baja luminancia** (sin superficies blancas, pensada para turnos largos en un SOC)
   con escala de severidad propia. Sin backend: datos simulados con la procedencia de cada cifra
   marcada. Detalle en `frontend/README.md`.
+  ↪️ *25-12-2026:* dos temas con el contraste medido y los datos de la API. Recharts se quita: los gráficos son propios.
 - [ ] **F8.2** Multi-tenancy (`tenant_id` filtrado **en la capa de datos**) + JWT con roles.
   Sembrar 2–3 organizaciones de demostración.
 - [ ] **F8.3 MVF:** Panel de situación · Cola de incidentes · **Detalle de incidente**

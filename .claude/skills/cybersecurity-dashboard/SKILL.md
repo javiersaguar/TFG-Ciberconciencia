@@ -1,332 +1,178 @@
 ---
 name: cybersecurity-dashboard
-description: Convenciones del portal web del TFG de conciencia cibersituacional (frontend/, F8). Cárgala SIEMPRE antes de crear, modificar o revisar cualquier cosa en frontend/ (páginas, componentes, tokens y temas, grafos con React Flow, datos de src/api, tests o Playwright), y al presentar en el portal cifras de detección, alertas, campañas o ATT&CK.
+description: Convenciones de Zenit, el portal web del TFG de conciencia cibersituacional (frontend/, F8). Cárgala SIEMPRE antes de crear, modificar o revisar cualquier cosa en frontend/ (páginas, componentes, tokens y temas, escenas 3D, grafos con React Flow, datos de src/api, tests o Playwright), y al presentar en el portal cifras de detección, alertas, incidentes o ATT&CK.
 ---
 
-# Portal de conciencia cibersituacional (frontend/)
+# Zenit, el portal de conciencia cibersituacional (frontend/)
 
-Guía de trabajo para el portal del TFG. No sustituye a las fuentes: léelas antes de tocar nada.
+Guía de trabajo. No sustituye a las fuentes: léelas antes de tocar nada.
 
-- `AGENTS.md` (raíz): reglas de autoría y decisiones de arquitectura. **Nunca `git commit` ni `git push`**; nada de
-  `Co-Authored-By` ni atribuciones a IA.
-- `frontend/README.md`: secciones, temas, procedencia de los datos, cómo probar y limitaciones.
-- `~/proyectos/tfg-memoria/BITACORA.md`: §2 decisiones (diseño del portal, frontend, asistente), §3 convenciones y el
-  diario (entradas del 23-09-2026 y 21-10-2026 sobre el portal).
-- `docs/ROADMAP.md` F8 (portal) y F2.1 (esquema de alerta).
-- `frontend/docs/plan-mejora.md`: matriz existe / mejorar / nuevo / bloqueado.
+- `AGENTS.md` (raíz): reglas de autoría y decisiones de arquitectura. **Nunca `git commit` ni `git push`** sin permiso
+  expreso de Javier; nada de `Co-Authored-By` ni atribuciones a IA.
+- `frontend/README.md`: secciones, parámetros de la URL, datos, cómo probar y limitaciones.
+- `~/proyectos/tfg-memoria/BITACORA.md`: decisiones (§2), convenciones (§3) y diario. El portal actual es del 25-12-2026.
+- `docs/ROADMAP.md` F8. `graph/model.md` para el grafo y las rutas. `frontend/docs/plan-mejora.md` es historia.
 
-## 1. Qué es y qué no es
+## 1. Qué es
 
-Plataforma que convierte telemetría de Windows en incidentes correlacionados (Pilar A, CEP en Flink), razonados sobre
-un grafo (Pilar B, Neo4j + Datalog) y priorizados con explicación (Pilar C, FastAPI). El portal es un **extra (F8)**:
-un escaparate para la demo, no el núcleo.
+El portal convierte lo que calculan los tres pilares (campañas en Flink, rutas en Neo4j y Datalog, prioridad explicable)
+en respuestas para quien vigila la red: qué ha pasado, hasta dónde puede llegar, qué se hace primero y cuánto fiarse.
 
-**Hay una API de solo lectura** (`api/`, F6.3), y de momento la usan Alertas (`/alertas`) e Incidentes (`/incidentes`). El WebSocket
-`/ws/alerts` no existe. No crees un backend falso ni simules un WebSocket. Autenticación, JWT y multi-tenancy (F8.2) están fuera de alcance.
+Lee una **API de solo lectura** (`api/`). El WebSocket no existe. No crees un backend falso ni simules un WebSocket.
+Usuarios, JWT y varias organizaciones (F8.2) están fuera de alcance.
 
-## 2. Arquitectura del frontend
+**Regla de trabajo de Javier: un rediseño no quita funciones en silencio.** «Menos cargado» significa unir lo repetido y
+quitar información que no ayuda. Si una función sobra, se pregunta antes o se deja como opción.
 
-- React 19 + TypeScript estricto + Vite 8 (rolldown) + Tailwind 4 + shadcn/ui (Radix) + TanStack Query + Recharts 3 +
-  react-router 7 + lucide-react + `@xyflow/react` (solo el explorador del grafo de ataque) + `three` y
-  `@react-three/fiber` (solo la maqueta 3D de `/conciencia`, chunk `tresd`). Sin Zustand propio y sin drei.
-- **Una sola puerta de datos**: `src/api/fuente.ts` (`desdeApi` y `desdeSimulado`). Las páginas consumen hooks de `src/api/*.ts`
-  (`useSituacion`, `useGrafoAtaque`, `useIncidentes`, `useCronologia`, `useCoberturaAttack`, `useEvaluacion`,
-  `useCuadro`…) y **nunca** importan `src/api/simulado/` directamente.
-- Contrato futuro con la API: `src/api/tipos.ts` (copiado de `build_alert()`, `p1_05_emision.sql` y la vista de P2).
-- Lógica pura en `.ts` con su test (filtros, orden, secuencias, simulación, reglas, puntuación); la UI en `.tsx`.
-- Carga diferida: cada página es un chunk (`src/paginasDiferidas.tsx` + `Suspense` en `AppShell`). React Flow va en
-  el grupo `flujo` y Recharts en `graficos` (`vite.config.ts`); la portada no descarga ninguno de los dos.
-- Estados comunes: `componentes/shell/Estados.tsx` (error con reintento) y esqueletos con `role="status"`.
+## 2. Secciones y submenús
 
-## 3. Datos: procedencia y honestidad
+Cinco secciones en el menú y sus apartados en el submenú centrado de la barra superior
+(`componentes/shell/navegacion.ts`, la única lista):
 
-- Toda cifra lleva chip **documentado** (con su fuente) o **ilustrativo** (`componentes/datos/Chips.tsx`).
-- Las documentadas salen SOLO de `src/api/simulado/corpus.ts` (oráculo de la futura prueba de integración) o de las
-  copias de `src/api/datos/`, que genera `npm run sincronizar-datos` desde `eval/attack-coverage/*.json` y
-  `ml/anomaly/resultados.json`, con origen y SHA-256 en `datos/procedencia.json` (un test comprueba las huellas). No
-  edites esas copias a mano ni los originales.
-- Si falta un dato (las 1.184 alertas una a una, la hora de cada una de las 17 aristas de P2, la confianza de las
-  campañas P1 de apt29): **no lo inventes**. Enséñalo como «no documentado» y propone a Javier la consulta de
-  ClickHouse que lo exporta (README §Datos).
-- Prohibido: inventar precisión, exhaustividad, F1, falsos positivos o latencia (son F3.4/F7: «pendiente», sin
-  número); presentar la reducción 0,991 de P1 como mejora sobre la línea base 741 → 87 (88,3 %): **no son
-  comparables**; mostrar como real algo simulado. La prioridad del Pilar C solo existe en la demo.
-- Horas: UTC del dataset (2-5-2020) y hora del EVENTO, no la de recogida. Respeta la resolución
-  (`componentes/datos/hora.ts`): milisegundos solo para Sysmon; las reconstruidas llevan † y van al segundo.
+- **Situación**: Resumen `/`, Red `/conciencia`, Mundo `/mapa`.
+- **Investigación**: Incidentes `/incidentes`, Alertas `/alertas`, Grafo `/ataque`, Cronología `/cronologia`.
+- **Respuesta**: Plan `/respuesta`, Copiloto `/copiloto`.
+- **Amenazas**: Matriz ATT&CK `/attack`, Actores `/inteligencia`, Informes `/informes`, Indicadores `/indicadores`.
+- **Plataforma**: Flujo de datos `/grafo`, Observabilidad `/observabilidad`, Evaluación `/evaluacion`, Proyecto `/proyecto`.
 
-## 4. Esquemas reales (resumen; la fuente manda)
+Las rutas no se cambian: hay enlaces a ellas en la presentación, la memoria y la demo. Una página nueva va en una sección
+que ya existe. Antes de diseñar una pantalla, escribe en una frase para qué se usa.
 
-- **Evento**: OCSF (`class_uid`, `type_uid`, `time`, `device.hostname`, `actor.user`, `actor.process`…) con extensión
-  `tfg.*` (`dataset_id`, `source_channel`, `source_event_id`, `time_source`) y `unmapped`. Lo no mapeable va a su
-  `dlq.*` con el motivo: nada se descarta en silencio.
-- **Alerta** (`det.alerts`, `pipeline/jobs/detect_job.py:build_alert`): `alert_id` determinista, `event_hash`, `time`,
-  `rule_*`, `attack.technique_ids[]`, `attack.tactic_ids[]`, `device`, `actor`, `source_event`, `matched_fields`.
-- **Campaña P1** (`infra/flink/jobs/p1_05_emision.sql`): `campaign_id`, `pattern_id`, `device_hostname`,
-  `first_seen`/`last_seen`, contadores `trans_*` (cuentan TRANSICIONES, no alertas) y `confidence` descompuesta.
-- **Campaña P2** (`detection/patterns/p2_lateral_movement.sql`): origen → destino, `aristas`, `puertos`,
-  `procesos_origen`, `ev_*` y `confidence` con seis factores.
-- Un **incidente** es una campaña. Hay dos detecciones: la actual, con 69 y su prioridad (`useIncidentesPriorizados`, la
-  usa `/incidentes`), y la de octubre, con 12 (`useIncidentes`, la usan las demás páginas). No las mezcles: cada lista
-  dice de cuál es.
-- **Prioridad**: la da la API; el portal no la calcula ni la reordena. Solo se compara entre incidentes con la misma
-  cobertura, y cada factor dice si es observado, derivado o sintético.
+`/demo` va aparte, fuera del marco del portal, con sus estilos en `paginas/demo/`. La comparte con el mando
+(`demo/remote/`). Un cambio en el portal no puede alterarla: usa `conciencia/{GrafoOrganizacion,Maqueta3D,modelos3d}`,
+`componentes/datos/`, `ui/{button,dialog}`, `shell/Logo`, `tema/` y `paginas/grafo/zoom`.
 
-## 5. ATT&CK
+## 3. Arquitectura
 
-- Técnicas siempre como array de IDs (`T1003.001`); tácticas con su **nombre** (`credential-access`), nunca `TAxxxx`.
-- Solo las técnicas que vienen en los datos. Nombres y tácticas de técnica no están en las capas Navigator: no los
-  rellenes de memoria (la matriz agrupa por familia por eso).
-- `T1685` está verificado en ATT&CK v19 (*Disable or Modify Tools*, `defense-impairment`; `T1685.001` = *Disable or Modify
-  Windows Event Log*). Nombres y tácticas salen del catálogo `attack-catalogo-v19.json`.
-- Técnicas observadas: **47 en el corpus actual (21-10) y 34 en la capa de F2 (28-07)**. Las dos son ciertas para su
-  alcance: donde salga la cifra, di cuál es y de cuándo. La matriz va por táctica (una columna por táctica, una técnica
-  con varias tácticas en cada columna).
+- React 19 + TypeScript estricto + Vite 8 + Tailwind 4 + Radix + TanStack Query + react-router 7 + lucide-react;
+  `@xyflow/react` solo en `/ataque`; `three` y `@react-three/fiber` (sin drei) en las escenas. Los gráficos son SVG y HTML
+  propios. Sin biblioteca de animación. Una dependencia nueva se consulta con Javier.
+- **Capas**, y cada una solo usa las de arriba:
+  1. `src/dominio/`: qué significan los datos. Funciones puras, sin React, cada una con sus pruebas.
+  2. `src/api/`: los hooks de datos. La API o su copia (`copia.ts`), con el contrato validado (`contrato.ts`).
+  3. `src/estado/`: el ataque, el momento y las medidas, en la URL; el triaje y las acciones hechas, en `localStorage`.
+  4. `src/componentes/`: el marco, la barra del tiempo, la presentación y las piezas comunes.
+  5. `src/copiloto/` y `src/paginas/`.
+- Una página es un titular calculado, su lista o su lienzo y un panel. La lógica va en `.ts` y la interfaz en `.tsx`.
+- Carga diferida por página (`paginasDiferidas.tsx`) y por escena. La carga inicial no puede traer `tresd`, `flujo`, el
+  mapa ni las copias grandes: lo comprueba Playwright.
+- Estados comunes: `Cargando.tsx` (esqueletos con la forma de lo que llega), `Aviso.tsx` (error con «Reintentar» y vacío).
 
-## 6. Diseño: tokens y los DOS temas
+## 4. Datos y honestidad
 
-- Tokens en `src/estilos/globales.css`, mapeados a shadcn y expuestos como utilidades (`bg-superficie`,
-  `text-texto-suave`, `border-borde`, `text-sev-alta`, `bg-fam-violeta-fondo`, `stroke` con `var(--fund-*)`…).
-  **Nada de hexadecimales en componentes**: si falta un color, se crea un token en los dos temas.
-- **Claro** (`:root`, por defecto): gris de baja luminancia, sin superficies blancas (decisión del proyecto: no lo
-  sustituyas). **Oscuro** (`.dark` en `<html>`): pizarra profunda, sin negro puro ni neón. Los componentes no cambian de
-  clases: solo cambian los tokens.
-- Tema: `componentes/tema/` (`tema.ts` puro, `useTema`, `BotonTema`), preferencia en `localStorage` (`tfg-tema`, con
-  try/catch) y script en línea en `index.html` que lo aplica antes del primer pintado (sin parpadeo).
-- Color intenso reservado a la severidad (`--sev-info` → `--sev-critica`); texto sobre color intenso con
-  `text-sobre-intenso`. Nunca el color como único portador: severidad, fundamento o tipo llevan también texto, icono o
-  trazo.
-- Contraste AA **comprobado**: `src/estilos/contraste.test.ts` mide ≥ 4,5:1 (texto) y ≥ 3:1 (gráficos) en los dos
-  temas. Si añades un par texto/fondo nuevo, añádelo al test.
-- SOC sobrio: sin animaciones que estorben (respeta `prefers-reduced-motion`), cifras tabulares, monoespaciada para
-  IDs, hashes, rutas y líneas de comandos, tablas cuando son más claras que un gráfico.
+- **La API o la copia, nunca una mezcla.** `apiOCopia` usa la copia solo si la API no está (`ApiNoDisponible`). Un error
+  de la petición se enseña. La copia la genera el mismo código (`python -m api.exportar_portal` y
+  `api.exportar_evaluacion`) y la trae `npm run sincronizar-datos`; hay una huella por fichero y una prueba que la compara.
+- **La procedencia se dice una vez**, en el botón «Datos» de la barra superior (`shell/procedencia.ts`). Lo inventado
+  (Helios y el flujo de `/mapa`) y lo asignado (importancia de los equipos y vulnerabilidades) se avisa donde sale.
+- **No inventes un dato que falta**: di que no está. Evaluación acaba cada pregunta con lo que falta por medir. Sus cifras
+  salen de los ficheros de resultados a través de `api/exportar_evaluacion.py`; ninguna se escribe a mano.
+- **Prioridad**: la da la API. Solo se compara entre incidentes con la misma cobertura.
+- **Un incidente es una campaña.** Hay 69 y 10 tienen grafo. Los 59 restantes tienen historia y pruebas, sin ruta.
+- **Horas**: las del suceso, en UTC. `dominio/texto.ts` da el formato de horas, duraciones, fechas y cifras.
+- **Lo que no se puede afirmar**: comparar técnicas no atribuye un ataque a un grupo; que haya reglas para una técnica no
+  significa que se fuera a detectar; que un indicador no esté en la lista no significa que sea seguro.
+- De los informes de Microsoft solo se enseñan técnicas y el enlace, nunca sus frases (derechos de autor). De cada regla
+  de SigmaHQ se muestra quién la escribió (licencia DRL 1.1).
+- Técnicas como `T1003.001`; tácticas por su nombre en español (`dominio/cobertura.ts`), no `TAxxxx`. Nombres y tácticas,
+  de `attack-catalogo-v19.json`.
 
-## 7. Grafos con React Flow
+## 5. El razonador del navegador
 
-- Solo en el explorador del grafo de ataque (`src/paginas/ataque/`). Cytoscape.js queda reservado para el grafo de F5
-  (cientos de nodos): no lo añadas. Los grafos SVG existentes (pipeline, demo, panel P2) no se migran sin motivo.
-- Es evidencia, no un editor: `nodesDraggable={false}`, `nodesConnectable={false}`, asas invisibles e inertes.
-- Fundamento en cada arista y en la leyenda, con trazo + icono + texto: **observado** (continuo; Sysmon EID 3,
-  alertas Sigma), **inferido** (discontinuo; campañas P1/P2 y su confianza), **hipótesis** (punteado; lecturas del
-  escenario y extrapolaciones). No inventes aristas: cada una con su `fuente`.
-- Nodos y aristas se construyen desde los datos (`api/simulado/grafoAtaque.ts`), cada uno con la hora (`ms`) de su
-  primer evento medido. La disposición es en **carriles por host** calculada por una función pura y testeada
-  (`paginas/ataque/carriles.ts`). Desde el 24-10 el eje **no es lineal en minutos**: cada momento con evidencia es una
-  columna (lo simultáneo del mismo host, < 1 s, se apila; hosts distintos comparten columna), con su hora encima y
-  «+N min» entre columnas lejanas. Bandas y asas se colocan interpolando entre columnas; las conexiones que salen de
-  una tarjeta bajan en vertical desde ella y la evidencia llega a su banda justo encima de su tarjeta (`asasArista`).
-  Nada de posiciones a mano. `nodeTypes`/`edgeTypes` fuera del componente, componentes con `memo`.
-- **Pasos numerados** (`numerarPasos` en `logica.ts`): cada hito de la secuencia lleva su número sobre un elemento (el
-  proceso que conecta, si no la alerta, si no el host). El recorrido de debajo usa los mismos números. En la
-  reproducción la cámara **no se mueve** si el grafo entero se lee (zoom ≥ 0,7); si no, encuadra el paso y el anterior.
-- Texto ≥ 11–12 px a zoom 1 y **zoom semántico** (por debajo de `ZOOM_DETALLE` las tarjetas ocultan su segunda línea);
-  etiquetas de arista solo al pasar el ratón o al seleccionar; minimapa plegable; atribución visible. El detalle es un
-  panel sobre el lienzo que solo aparece con algo elegido, y el lienzo se desplaza para que lo elegido no quede debajo.
-- Controlado: atiende los cambios `select` (ratón y teclado) y `dimensions` (devuelve `measured`, o el minimapa sale
-  vacío). `colorMode` sincronizado con `useTema`; variables `--xy-*` ligadas a los tokens.
-- Accesible: `ariaLabel` en nodos y aristas, `ariaLabelConfig` en español, foco visible y una lista de elementos
-  como alternativa al lienzo.
+`dominio/razonador.ts` aplica las reglas de `graph/datalog/contencion.dl` para decir qué tiene el atacante, a dónde puede ir
+y qué medidas lo cortan. Si cambias unas, cambia las otras y vuelve a generar los casos con `python -m graph.contencion`:
+la prueba compara los dos resultados en 2.118 situaciones.
 
-## 8. Seguridad: la telemetría la escribe el atacante
+`dominio/plan.ts` recomienda lo mínimo que lo deja sin salida **con lo que se sabía en ese momento**. El simulador deja
+probar cualquier medida, pero solo recomienda contener lo que ya está afectado. Se propone, no se ejecuta: un aviso por
+pantalla basta.
 
-- Procesos, líneas de comandos, PowerShell, rutas, usuarios y títulos de regla son **entrada hostil**: siempre como
-  texto de React. Cero `dangerouslySetInnerHTML`; si algún día se pinta Markdown del LLM, sanitizado.
-- Parámetros de URL validados contra listas cerradas o formato (`?sel`, `?campana`, `?id`, `?tecnica`, `?host`,
-  `?org`, `?cuadro`; `?t` acotado). Lo inválido se ignora.
-- `localStorage` siempre en try/catch. Ningún secreto en variables `VITE_*`. Enlaces externos con
-  `target="_blank" rel="noopener noreferrer"`.
-- «Las reglas deciden, el LLM solo redacta» (`asistente/reglas.ts` decide; `asistente/redactor.ts` redacta). En la
-  demo, «Aplicar» solo cambia la simulación, nada se ejecuta sin acción explícita, y los niveles de autonomía 2-4
-  están deshabilitados (en estudio / descartado).
+## 6. Diseño
 
-## 9. Accesibilidad
+- Tokens en `estilos/globales.css`, con los dos temas. **Ningún hexadecimal en un componente**; un color nuevo es un token
+  en los dos temas y un par más en `contraste.test.ts` (4,5:1 en texto y 3:1 en gráficos).
+- Un solo acento, el azul de la Z. Los colores de severidad no se usan para otra cosa. Nada se dice solo con color: va con
+  icono, palabra o trazo. **Fundamento**: observado continuo, deducido discontinuo, hipótesis punteado.
+- Ningún plano grande es blanco puro. Radios: 8 px en controles y 14 px en paneles.
+- Se adapta al ancho del contenido, no al de la ventana: consultas de contenedor y `useAncho`. El menú y el Copiloto
+  cambian lo que queda.
+- Una tarjeta solo si separa algo. Nada de bandas de color a la izquierda, rótulos en mayúsculas sobre los títulos, puntos
+  de adorno, iconos `Sparkles` o `Bot`, ni desenfoques sobre los lienzos.
+- Texto visible: frases cortas y normales, sin rayas largas, con un punto medio por línea como mucho. Botones de una a
+  tres palabras. Una misma acción se llama igual en todas partes.
 
-Teclado completo (también grafos y paneles), foco visible, `aria-label`/`aria-pressed`/`aria-sort`/`aria-current`
-donde toque, regiones con nombre, `role="status"` para lo que cambia, enlace «Saltar al contenido», nada solo por
-color, `prefers-reduced-motion`. Responsive desde 1280 px sin desbordamiento horizontal.
+### Movimiento
 
-## 10. Integración con la API
+- Una animación explica algo o no va. Interfaz por debajo de 300 ms, con `ease-suave` para lo que entra y `ease-mover` para
+  lo que se desplaza. Solo `transform`, `opacity` y `clip-path`. Nunca `transition-all`.
+- Lo que se abre con el teclado no se anima. Las listas flotantes crecen desde su botón.
+- Todo tiene su versión con movimiento reducido (`estilos/movimiento.test.ts`).
+- Lo que ocurre solo no mueve la página: `desplazarDentro` (`lib/desplazar.ts`) en vez de `scrollIntoView`.
 
-Modelo: `src/api/prioridad.ts`, con `contrato.ts` (validación), `copia.ts` (API o copia) y `componentes/datos/Fuente.tsx`
-(el aviso). Si la API no está (`ApiNoDisponible`), se usa una copia exportada con el mismo formato, y la
-página dice cuál se ve y por qué; un error de la petición se enseña, no se tapa. En las demás secciones, cada hook cambia su `queryFn` por `fetch('/api/…')` tipado con `src/api/tipos.ts` (el proxy de
-`/api` ya está en `vite.config.ts`); las páginas no se enteran. La prueba de integración compara la respuesta con
-`corpus.ts`. La procedencia pasará a «medida»; lo ilustrativo desaparece o se marca.
+## 7. Escenas 3D
 
-## 11. Rendimiento y pruebas
+- El 3D y el plano pintan **la misma vista**, que calcula una función pura (`red/vista.ts`, `mundo/vista.ts`,
+  `inteligencia/vista.ts`). En la escena solo hay dibujo. `useModo` elige: `?vista=`, lo último elegido o 3D en pantallas
+  anchas.
+- `frameloop="demand"`: se pide un fotograma con `invalidate()` mientras algo cambia. `Vigia` quita sombras y resolución si
+  va lento. Sin tarjeta gráfica se empieza en modo ligero; sin WebGL, en plano.
+- Colores desde los tokens, leídos al cambiar de tema. Modelos por receta de piezas en `conciencia/modelos3d.tsx`.
+- Los rótulos son botones del DOM que coloca `Proyector`. La cámara tiene que acabar su `useFrame` con
+  `updateMatrixWorld()`; si no, los rótulos van un fotograma por detrás.
+- **Los globos giran solos salvo cuando hay algo que mirar** y esperan 4 s después de moverlos (`tierra/camara.ts`). Es una
+  decisión de Javier, igual que la luz uniforme. El botón de giro sirve para pararlos.
+- **Descartado por Javier**: maquetas isométricas con ciudad, coches o edificios, y planos de arquitectura.
+- Pantalla completa: `usePantallaCompleta` amplía la página entera y quita el marco; el lienzo no se vuelve a montar.
 
-- Mide antes y después (`npm run build`): JS de la primera carga y tamaño de los chunks. Memoización solo donde la
-  medición lo justifique; virtualización solo por encima de unos cientos de filas.
-- Antes de dar algo por terminado: `npm test -- --run`, `npm run lint`, `npm run build`, `npm run e2e`
-  (Playwright 1.63.0 fijado: usa el Chromium 1243 ya en caché, sin descargas) y revisar a ojo las capturas de
-  `capturas/` en los dos temas y los tres anchos (1280, 1440, 1920).
-- Tests nuevos para toda lógica nueva: filtros, orden, construcción de nodos y aristas desde los datos y coherencia
-  con `corpus.ts`.
+## 8. Grafo de ataque (`/ataque`)
 
-## 12. Cuándo usar otras skills (y cómo adaptarlas)
+- Es evidencia, no un editor: ni se arrastran nodos ni se crean relaciones. Cada arista sale de un dato y dice su
+  fundamento.
+- `grafo.ts` lo construye desde el escenario; `disposicion.ts` lo coloca en un carril por equipo. Dos ejes, «En orden» y
+  «Tiempo real», con los mismos nodos. La reproducción muestra lo que se sabía en cada paso y la cámara la sigue si se
+  quiere.
+- React Flow 12 con nodos controlados: atiende `select` y `dimensions` (devuelve `measured`, o el minimapa sale vacío).
+  `nodeTypes` fuera del componente.
 
-- **ui-ux-pro-max** (`~/.claude/skills/ui-ux-pro-max`, ver su `PROCEDENCIA.md`): para el tema oscuro, la densidad de
-  dashboard, la tipografía de datos y auditorías de accesibilidad (`--domain ux`). Ignora sus patrones de landing y
-  marketing (hero, CTA, «Contact Sales»). No sustituyas la paleta gris del tema claro. No cargues Google Fonts: solo
-  paquetes `@fontsource/*` locales o la monoespaciada del sistema. Con `--persist`, siempre
-  `--output-dir ~/proyectos/tfg-ciberconciencia/frontend/docs` y nunca `--force`. Sus resultados son recomendaciones.
-- **react-flow** (`~/.claude/skills/react-flow`): escrita para Next.js + bun + next-themes. Aquí: `npm install`, sin
-  `"use client"` ni `next/dynamic` (carga diferida con `React.lazy`), `colorMode` desde `useTema` y nada de edición.
-- Si una skill choca con una decisión del proyecto, manda la decisión del proyecto: dilo en la entrega.
+## 9. Copiloto, avisos y presentación
 
-## 13. Convenciones de la ronda 2 (21-10-2026)
+- **Copiloto** (`src/copiloto/`, `docs/copiloto-rag.md`): reglas, no un modelo. No ejecuta nada; toda afirmación lleva cita
+  (`verificarFragmento`); una conversación, un ataque; nunca un modelo de lenguaje desde el navegador. El panel solo
+  empuja el contenido si le deja sitio.
+- **Avisos** (`senales.ts`): umbrales declarados en `UMBRALES`. Avisan, no alertan ni cambian prioridades.
+- **Presentación** (`componentes/presentacion/`): cada paso es una página con su ruta y resalta algo por su `aria-label`. Si
+  cambias un nombre accesible, mira `guion.ts`. Las cifras del guion se comprueban contra los datos.
 
-- **Datos nuevos**: `eval/portal/` (alertas de day1, aristas de P2, campañas de los detectores, técnicas observadas,
-  catálogo v19), copiados por `npm run sincronizar-datos` (los `.jsonl` validados línea a línea) y cargados bajo demanda
-  por `src/api/exportaciones.ts`. Lo que se procesa (agregados de 741 alertas), una vez y en el hook.
-- **Carriles**: grafo de ataque y línea temporal comparten la idea (un carril por host, tiempo de izquierda a derecha).
-  La línea temporal tiene brush (`?desde`/`?hasta`) y atajos accesibles; los ids antiguos de `?sel=` se traducen.
-- **Movimiento con significado**: solo anima lo que cuenta algo (reproducir el ataque, el replay del pipeline, series
-  al entrar, entradas < 300 ms); nada en bucle sin actividad; todo desactivado con `prefers-reduced-motion`
-  (`estilos/movimiento.test.ts`).
-- **Procedencia por bloque** o por panel, no línea a línea, salvo excepciones.
-- **Asistente sin ejecución** (`/respuesta`, `paginas/respuesta/plan.ts`): HECHOS / INFERENCIAS / RECOMENDACIONES; sin
-  botón «Aplicar»; copiar el plan como texto plano. «Aplicar» solo existe dentro de la simulación de la demo.
-- **Copiloto** (`/copiloto`, `docs/copiloto-rag.md`): cuatro reglas que el código hace cumplir con cualquier proveedor:
-  no ejecuta acciones (remite a `/respuesta`); toda afirmación con cita (`verificarFragmento`); una conversación, una
-  organización (`preguntar`); nunca un LLM desde el navegador (el proveedor LLM+RAG vivirá en el servidor).
-- **Navegación**: barra superior (ruta, dataset, aviso), paleta Ctrl/Cmd + K propia (sin `cmdk`), filtros en
-  `sessionStorage` con `useEstadoSesion` (validados al leerlos) y selección en la URL.
-- **Menos texto**: una frase bajo el título y el resto en `ComoLeer` (rotulado «Notas» desde el 24-10); jerga explicada en
-  su primera mención («detector P1» en vez de «oráculo» en el texto visible).
-- **Densidad de Observabilidad**: `compactar.ts` baja las filas de un número sin romper la disposición de Grafana; no se
-  dibujan umbrales que el cuadro de Grafana no tenga.
+## 10. Seguridad
 
-## 14. Convenciones de la ronda 3 (21-10-2026)
+La telemetría la escribe el atacante: siempre como texto de React, sin `dangerouslySetInnerHTML`, y escapada en el Markdown
+que se copia. Parámetros de la URL contra listas cerradas o formato. `localStorage` en try/catch. Ningún secreto en
+`VITE_*`. Enlaces externos con `rel="noopener noreferrer"`. Indicadores desactivados al mostrarlos. El script en línea de
+`index.html` entra en la CSP por su huella (`scripts/csp-caddy.mjs`).
 
-- **Copiloto en panel lateral** (`src/copiloto/`): estado compartido en `ProveedorEstadoCopiloto`, panel en diferido.
-  Empuja el contenido **solo si le deja ≥ 1.000 px** (`empujaContenido`); si no, se superpone. No vuelvas a decidirlo por
-  el ancho de la ventana: con la barra lateral abierta el contenido se queda estrecho y las tablas se cortan.
-- **Señales débiles** (`copiloto/senales.ts`): funciones puras con `UMBRALES` declarados; avisan («Conviene vigilar»),
-  nunca alertan ni cambian severidades; cada una con sus citas y descartable. Un patrón que no salga de los datos no se
-  enseña.
-- **«Preguntar al Copiloto sobre esto»** (`BotonPreguntar`): abre el panel con la pregunta precargada y lo elegido como
-  contexto; no envía la pregunta.
-- **Agregados en la sincronización**: lo que la portada resume de un fichero grande se calcula en
-  `scripts/sincronizar-datos.mjs` (con su huella de origen en `procedencia.json → derivados`), no en el navegador.
-- **Modo presentación** (`componentes/presentacion/`): guion puro en `guion.ts`, sin cifras escritas a mano (lo
-  comprueba el test); `?presentacion=n` en la URL; ← → y Esc con captura y sin interferir con campos de texto ni
-  diálogos; resalta con la clase `presentacion-foco` usando selectores accesibles (aria-label) en vez de añadir ids.
-- **Barra superior**: consultas de contenedor (`@container/barra`) para adaptarse al ancho real, no al de la ventana.
-- **Pruebas de diseño**: además de las funcionales, hay e2e que fallan si una tabla desborda, si el eje se pisa, si un
-  nodo queda fuera del lienzo o si el Copiloto estrecha el contenido. Añade una de este tipo con cada fallo visual.
-- **Idea pendiente: mapa mundial de alertas.** Ver `frontend/docs/plan-mejora.md` §8: con el corpus actual sería
-  ilustrativo (solo IP privadas); necesita IP públicas, GeoIP local en el servidor y el WebSocket de F6.3.
+## 11. Accesibilidad
 
-## 15. Convenciones de la ronda 4 (24-10-2026)
+Teclado completo, foco visible y devuelto a su sitio al cerrar, `aria-label` explícito en los botones con varias piezas de
+texto, `role="status"` en lo que cambia, enlace «Saltar al contenido» y movimiento reducido. Se usa desde 390 px.
 
-- **Maqueta 3D** (`paginas/conciencia/Maqueta3D.tsx`, lógica en `maqueta.ts`): vista alternativa a la 2D, que sigue
-  siendo la de por defecto y la accesible. Selector «2D | 3D» sobre el grafo, `?vista=3d` y `localStorage`
-  (`tfg-vista-conciencia`, con try/catch). Carga diferida (`React.lazy`) y chunk `tresd`: ni la portada ni `/ataque` lo
-  bajan (lo comprueba Playwright). La escena sale de `construirEscena(org, ev, ruta, riesgo)`, pura y testeada: nada de
-  lógica nueva en el componente, solo dibujo.
-  - Colores: tokens leídos con `getComputedStyle` al cambiar de tema (`--maqueta-plataforma`, `--maqueta-pieza`,
-    `--sev-*`, `--acento`, `--ok`…). Ningún hex en el componente.
-  - Movimiento: `frameloop="demand"` salvo mientras algo se mueve (la simulación o el giro). Con
-    `prefers-reduced-motion` no hay giro, ni cometa, ni vuelos de cámara: los encuadres cambian de golpe.
-  - Etiquetas: botones del DOM proyectados sobre el lienzo (`Proyector`, sin pasar por React en cada fotograma); el
-    lienzo es `role="img"` con `resumenEscena`.
-  - WebGL: `hayWebGL()` crea un contexto de prueba (lento sin GPU): se comprueba tras pintar, salvo que se haya pedido
-    el 3D. Sin WebGL, el 3D no se ofrece; si el contexto falla al crear el lienzo, aviso y «Volver a la vista 2D».
-  - Playwright: el Chromium de las pruebas ya tiene WebGL; **no** añadas `--use-angle=swiftshader` (crear el contexto
-    pasaba de 18 a 664 ms y las pruebas de navegación vencían).
-  - Sin drei: controles de `three/addons/controls/OrbitControls.js` y etiquetas propias.
-- **Logotipo**: `componentes/shell/Logo.tsx` (tokens `--logo-*`, `useId` para el recorte) y `public/favicon.svg`. Imagen
-  original de referencia en `frontend/docs/marca/logo-original.png`. No lo sustituyas por un PNG.
-- **Sobriedad** (fuera los tics de interfaz hecha en serie): radio `--radius` 0,45 rem; nada de bandas de color a la
-  izquierda de las tarjetas (`border-l-4`); nada de iconos `Sparkles`/`Bot` para lo que decide un motor de reglas; nada
-  de `backdrop-blur` ni fondos translúcidos sobre lienzos; un solo aviso por pantalla de «no ejecuta acciones»; botones
-  que solo aparecen cuando hacen algo («Restablecer»). Si un adorno no comunica nada, no va.
+## 12. Antes de dar algo por terminado
 
-### 15.1 Maqueta 3D realista (24-10-2026, segunda vuelta)
+```bash
+npm test -- --run && npm run lint && npm run build && npm run e2e
+E2E_API=1 npm run e2e      # con la API levantada
+```
 
-- **Modelos** (`modelos3d.tsx`): un modelo por tipo de activo, escrito como **receta de piezas** (`caja`, `cil`, `toro`
-  con posición, giro y material) que `Fusion` junta en **una malla por material** (`mergeGeometries`). Un activo nuevo
-  es una receta nueva en `receta()`, no mallas sueltas. Las medidas de cada tipo están en `FORMA` (`maqueta.ts`), que
-  usan también las etiquetas y los indicadores. Estado en LED, pantallas y balizas (`paleta3d.ts`: `colorEstado`,
-  `colorPantalla`) y en `Indicadores` (halo, anillo de riesgo, jaula, cúpula, objetivo, selección, gema de joya).
-- **Materiales**: tokens `--maqueta-*` (plataforma, suelo, base, pieza, metal, metal-claro, mueble, pantalla, led,
-  industrial, cristal) en los dos temas. Nada de hex en `modelos3d.tsx` ni en `Maqueta3D.tsx`.
-- **Cámara**: dos modos, grupo de radio «Modo de cámara». **Vista general**: encuadre que mete la maqueta entera en el
-  hueco que dejan los controles (`encuadreGeneral`, por bisección) y giro lento (`autoRotate`), que se para al tocar,
-  al elegir un activo o con «Girar la vista» y vuelve a los 3,5 s. **Seguir el ataque**: `encuadreDePaso` (pura, con
-  test) para cada paso nuevo; al acabar vuelve a la general. Los vuelos son un `lerp` en `useFrame` con el
-  `autoRotate` en pausa mientras dura (si no, se pelean y el giro no se para). El efecto de modo no corre al montar.
-- **Por qué** (`explicacion.ts`, pura, con test; `PanelPorQue.tsx`): pasos recibidos, detección (P1/P2 y Sigma),
-  pivotes desde él, vecinos comprometidos, ruta, respuesta, impedidos y contexto, cada motivo con su procedencia. Es
-  lo que se abre al pinchar un activo; la `FichaActivo` queda a un botón.
-- **Rendimiento**: la escena se memoriza por su contenido (`claveEscena`), no por el objeto que da `evaluar` en cada
-  tic; `ModeloActivo` va con `memo`; los puntos de la ruta son `InstancedMesh`. `VigiaRendimiento`: con la mediana de
-  20 fotogramas por encima de 50 ms pasa a «modo ligero» (sin sombras ni `RoomEnvironment`, `dpr` 0,75), con aviso.
-- **Pantalla completa**: `createPortal` al `<body>` (el `transform` de la animación de entrada encierra el
-  `position: fixed`). Esc sale.
-- **Reloj de la simulación** (`ProveedorSimulaciones`): suma el tiempo real transcurrido (tope 2 s por tic), no 250 ms
-  fijos: con el hilo ocupado los tics llegan tarde y la simulación se frenaba.
-- **Playwright**: las pruebas de la maqueta esperan al lienzo hasta 20 s (sin GPU, compilar sombreadores tarda). El
-  giro solo se prueba en un `describe` con `reducedMotion: 'no-preference'`; el resto corre con movimiento reducido.
+- Mira las capturas de `capturas/` en los dos temas y los tres anchos. Si tocas algo que usa `/demo`, compárala antes y
+  después.
+- Vitest corre sin WebGL ni medidas: allí se prueba la versión estrecha y plana. El 3D se prueba con Playwright, que espera
+  al lienzo hasta 20 s y va con movimiento reducido salvo que la prueba lo cambie.
+- Cierra cualquier `vite preview` anterior en el puerto 4173: Playwright lo reutiliza, con la API que tuviera.
+- Un fallo visual se arregla con su prueba (que nada desborde, que las horas no se pisen, que un nodo no quede fuera).
+- No hay Prettier: el formato se cuida a mano. ESLint incluye las reglas del compilador de React.
 
-### 15.2 Trazas vivas en 2D y el mundo en 2D y 3D (24-10-2026, tercera vuelta)
+## 13. Otras skills
 
-- **Selector** sobre el grafo de `/conciencia`: «Sede | Mundo» (`?ambito=`, `tfg-ambito-conciencia`) y «2D | 3D»
-  (`?vista=`). Sede 2D = grafo por zonas (por defecto, la accesible); sede 3D = maqueta; mundo 2D = mapa; mundo 3D =
-  globo.
-- **Lo que Javier descartó (no volver a proponerlo)**: una maqueta isométrica de línea con ciudad alrededor (coches,
-  calles, edificios) y una planta 2D de arquitectura. Se queda el diseño 2D original y la maqueta de §15.1, con cada
-  zona en su plataforma separada: los componentes no tienen por qué estar en el mismo sitio físico y así se entiende
-  mejor. Nada de decorado urbano en ninguna vista.
-- **Trazas vivas** (grafo 2D y mapa): `.trazo-dibuja` (el paso se dibuja al llegar, una vez, con `pathLength={1}`),
-  `.trazo-flujo` / `.trazo-flujo-rapido` (trazo claro que corre por los pasos ocurridos), `animateMotion` (cabeza por el
-  último) y `.objetivo-latido` (la joya a la que va). Solo mientras la simulación corre (`enMarcha`) y nunca con
-  movimiento reducido: todas están en el bloque `prefers-reduced-motion` y en `movimiento.test.ts`. En el globo, lo
-  mismo en three.js (el tubo crece con `setDrawRange`, cometas, anillos que laten).
-- **El mundo** (`globo.ts` puro; `MapaMundi2D.tsx` sobre el mismo fondo que `/mapa`; `Globo3D.tsx` en el estilo de la maqueta):
-  conexiones = pasos con el atacante en un extremo, al sitio de su canal (T1041 → C2). Ubicaciones de
-  `Organizacion.geografia`, **ilustrativas** y dichas así (chip y nota: «ubicación de la IP, no del atacante»).
-  Mapamundi de Natural Earth generado por `npm run generar-mapamundi` (no se edita a mano). Tokens `--globo-*`.
-  **Un solo mapa 2D del mundo** (24-10, pedido por Javier): el fondo de los dos mapas 2D (`/mapa` y «Mundo») es
-  `paginas/mapa/FondoMundo.tsx` con la proyección de `paginas/mapa/geografia.ts`. No vuelvas a dibujar otro fondo:
-  si un mapa 2D del mundo necesita algo, se añade encima o al componente compartido.
-- **Mapa mundial** (`/mapa`, `paginas/mapa/`), **boceto construido el 21-10-2026:** flujo ilustrativo de Helios, cartografía Natural Earth local,
-  rutas con d3-geo, pausa, filtros, zoom y detalle. No convertirlo en geolocalización de las IP privadas ni presentarlo
-  como telemetría real. La geografía se carga en su ruta y no debe arrastrar Recharts. El movimiento reducido deja
-  flechas estáticas; el reloj se detiene al pausar u ocultar la pestaña.
-  **En 2D o 3D** (24-10): `GloboMundial.tsx` recibe exactamente las mismas props que `LienzoMundial` (alertas, selección,
-  `reloj`, `enMarcha`) y mueve partículas y anillos en un solo `useFrame` leyendo `reloj.current`: no tiene reloj
-  propio. La Tierra de los dos globos está en `componentes/tierra/` (`Tierra3D`, `esfera.ts` pura, `paleta.ts`).
-  **Cámara de los dos globos** (24-10, decidido por Javier tras probar variantes; no cambiarlo sin preguntar; reglas
-  en `componentes/tierra/camara.ts`):
-  - **Giran solos en todo momento**, sin botón de giro. Si se mueven a mano (arrastre o flechas), el giro espera
-    4 s tras soltar (`REANUDAR_GIRO_MS`). Con movimiento reducido no giran.
-  - **Traza elegida** (`/mapa`): se para y la encuadra (`encuadrarTraza`): sobre el punto medio, ladeado al norte
-    para ver la curva y a la distancia justa para que quepan origen y destino.
-  - **País filtrado** (`/mapa`): se para centrado en el país y solo se recoloca, encuadrándola, cuando llega una traza
-    NUEVA de nivel medio, alto o crítico (`trazaQueRecoloca`; las que ya estaban al filtrar no cuentan).
-  - **Iluminación uniforme** (`IluminacionGlobo`): luz ambiental blanca y luz principal que acompaña a la cámara.
-    Nada de luces de cielo y suelo: dejaban el hemisferio sur casi negro en el tema oscuro.
-  - Los países de la alerta elegida se iluminan como en el 2D, con los mismos polígonos de `tierra.json`
-    (`paginas/mapa/vistaGlobo.ts`). `data-modo` en el globo de `/mapa` (`girando` | `traza` | `pais` | `quieto`) es
-    para las pruebas. Playwright reduce el movimiento por defecto: para probar el giro, usa
-    `emulateMedia({ reducedMotion: 'no-preference' })`.
-
-## 16. Unificación del 24-10-2026: nada de lo anterior se pierde
-
-La ronda 4 (rama `frontend`) sustituyó cosas que Javier quería conservar; al llevarla a `main` se unificó todo:
-
-- **Regla de trabajo**: un cambio de diseño que reemplace una funcionalidad se ofrece como **opción** (selector, con la
-  versión anterior disponible) o se pregunta antes; no se quita en silencio. «Sobrio» significa sin adornos, no con
-  menos funciones.
-- **Grafo de ataque**: dos selectores recordados en la sesión (`useEstadoSesion`):
-  - «Cámara: Seguir el ataque | Quieta» (`ataque:camara`, por defecto **seguir**): al reproducir, la vista encuadra
-    cada paso y el anterior (`AJUSTE_PASO`); «quieta» solo se mueve si el grafo entero no se lee.
-  - «Eje: Por momentos | Tiempo real» (`ataque:eje`, por defecto por momentos): `disponerEnCarriles(…, eje)`;
-    en tiempo real la posición es proporcional a la hora (`PX_POR_MINUTO` = 40) con una marca cada 2 min y las
-    tarjetas que se solapan bajan de fila. Los dos ejes ponen los mismos nodos en los mismos carriles (test).
-  - La lista de elementos (nodos y relaciones como botones) está **abierta de entrada** (`ataque:lista`).
-- **Mapas**: `/mapa` (flujo continuo de alertas) y la vista «Mundo» de `/conciencia` (pasos de un ataque) conviven y se
-  enlazan en los dos sentidos. Chunks: `geografia` (d3-geo) y `d3-comun` con `d3-array`, para que ninguno arrastre
-  Recharts; `tresd` para three.js.
-
+Si una skill de diseño choca con lo de aquí, manda lo de aquí y se dice en la entrega. **design-taste-frontend** está pensada
+para páginas de presentación: sirven sus reglas de copia, contraste y movimiento, no las de portada. **animate** y
+**review-animations** para el movimiento. **dataviz** antes de un gráfico. **react-flow** está escrita para Next.js y bun: aquí
+es npm, `React.lazy` y sin edición.

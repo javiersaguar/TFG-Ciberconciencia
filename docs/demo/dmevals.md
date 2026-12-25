@@ -99,7 +99,7 @@ Separar el historial inmutable de APT29, el estado hipotético de la organizaci�
 
 ## Referencias internas para implementarlo
 
-- Portal y organización · `frontend/src/paginas/conciencia/organizaciones/dmevals.ts`, `frontend/src/paginas/respuesta/plan.ts`.
+- Portal y organización · `frontend/src/paginas/conciencia/organizaciones/dmevals.ts`, `frontend/src/dominio/plan.ts`.
 - Cronología y reproducción · `docs/scenarios/apt29-day1.md`, `pipeline/replay_dataset.py`.
 - Detección · `detection/patterns/v2/` y `Memoria/sections/pilarA.tex` del repositorio de memoria.
 - Evidencia y rutas · `graph/model.md`, `graph/seed/apt29.json`, `api/modelos.py`.

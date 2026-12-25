@@ -55,7 +55,7 @@ Todo alineado con **MITRE ATT&CK** y con inteligencia de amenazas en formato **S
 
 ## Estado actual
 
-*Actualizado el 07-11-2026.*
+*Actualizado el 25-12-2026.*
 
 | Fase | Descripción | Estado |
 |---|---|---|
@@ -63,18 +63,13 @@ Todo alineado con **MITRE ATT&CK** y con inteligencia de amenazas en formato **S
 | **F1** | Ingesta, normalización OCSF, persistencia y observabilidad | ✅ Completada |
 | **F2** | Detección base con reglas Sigma y anomalías (ML-1) | ✅ Cerrada el 30-07-2026 |
 | **F3** | Pilar A: detección multi-etapa (CEP en Flink) | ✅ Cerrada el 06-11-2026 |
-| **F4** | Plano CTI: ATT&CK en el grafo, OpenCTI frente a carga directa y extracción de TTPs (ML-2) | 🔵 **En curso** |
-| **F5** | Pilar B: grafo de ataque y razonamiento Datalog | ⏳ Pendiente |
+| **F4** | Plano CTI: ATT&CK en el grafo, OpenCTI frente a carga directa y extracción de TTPs (ML-2) | ✅ Cerrada el 08-11-2026 |
+| **F5** | Pilar B: grafo de ataque y razonamiento Datalog | ✅ Cerrada el 15-11-2026 |
 | **F6** | Pilar C: priorización explicable y API | ✅ Núcleo cerrado (ML-4, extra) |
-| **F7** | Evaluación cuantitativa | ⏳ Pendiente |
-| **F8** | Frontend | 🔵 Base adelantada con datos simulados |
+| **F7** | Evaluación cuantitativa | 🔵 **En curso**: medida; faltan la revisión independiente y el informe final |
+| **F8** | Portal web (Zenit) | 🔵 Todas las pantallas leen la API o su copia; falta el ensayo de la defensa |
 | **F9** | Despliegue, memoria y defensa | ⏳ Pendiente |
 | **FA** | Ampliación de cobertura (red, Linux, DoS, datos externos) | ⏳ Condicionada al punto de control del 28-02-2027 |
-
-**Dónde está F4:**
-- **F4.1 ✅** ATT&CK v19.2 y el feed ThreatFox cargados en Neo4j con un cargador STIX idempotente, y un servicio que normaliza identificadores de técnica antiguos.
-- **F4.2 🔵** OpenCTI medido frente a la carga directa (coste, ingesta y fidelidad); falta la decisión documentada.
-- **F4.3 🔵** ML-2 entrenado y decidido. Quedan pendientes la carga del perfil en el grafo y la redacción.
 
 **Hitos alcanzados:**
 
@@ -85,7 +80,7 @@ Todo alineado con **MITRE ATT&CK** y con inteligencia de amenazas en formato **S
   - ATT&CK y 136.000 IOCs de ThreatFox en Neo4j en segundos. OpenCTI, para los mismos datos, tarda horas y ocupa unas cuatro veces más memoria.
   - **ML-2**, extracción de técnicas de informes de amenazas. SecureBERT 2.0 afinado y combinado con un diccionario de ATT&CK, elegido por validación cruzada. Sobre AnnoCTR, **F1 de 0,59 por frase y 0,71 por informe**, frente a 0,33 y 0,49 del diccionario solo.
 
-Plan detallado en [`docs/ROADMAP.md`](docs/ROADMAP.md) · La memoria y el registro de decisiones se mantienen en un repositorio aparte (`tfg-memoria`, privado).
+Plan detallado en [`docs/ROADMAP.md`](docs/ROADMAP.md) · La memoria y el registro de decisiones se mantienen en un repositorio aparte (`tfg-memoria`).
 
 ---
 
@@ -121,7 +116,7 @@ Plan detallado en [`docs/ROADMAP.md`](docs/ROADMAP.md) · La memoria y el regist
 ├── eval/           Protocolo de evaluación, métricas y resultados
 ├── emulation/      Escenarios de emulación de adversario
 ├── ml/             Anomalías (ML-1) y requisitos del entorno de ML-2
-├── frontend/       Portal web (F8): base con datos simulados, ver frontend/README.md
+├── frontend/       Zenit, el portal web (F8), ver frontend/README.md
 ├── docs/           Documentación técnica y roadmap
 └── data/           Datasets, reglas y modelos (no versionado)
 ```
@@ -215,7 +210,7 @@ Los servicios se organizan en perfiles de Docker Compose para no levantar todo s
 | `graph` | Neo4j + GDS + APOC (`localhost:7474`) | Grafo de ATT&CK, CTI y ataque *(F4–F5)* |
 | `cti` | OpenCTI y dependencias (`localhost:8082`) | Comparativa de plataformas CTI *(F4.2)* |
 | `mlops` | MLflow (`localhost:5000`) | Registro de experimentos de ML |
-| `portal` | Portal web (Caddy, imagen `tfg/portal:local`) en `localhost:8090` | Demo del frontend *(F8)* |
+| `portal` | Portal web (Caddy, imagen `tfg/portal:local`) en `localhost:8090` | Portal con la copia de los datos *(F8)* |
 
 ---
 
