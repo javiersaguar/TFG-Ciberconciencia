@@ -147,15 +147,16 @@ def construir(escenario, red_interna, filas):
         if u is None:
             continue
         s = ses.setdefault((u, f"{escenario}/host/{corto(f['host'])}"),
-                           {"tipos": set(), "events": 0, "ips": set(), "first": f["first"], "last": f["last"]})
-        s["tipos"].add(f["logon_type"])
+                           {"tipos": {}, "events": 0, "ips": set(), "first": f["first"], "last": f["last"]})
+        s["tipos"][f["logon_type"]] = min(f["first"], s["tipos"].get(f["logon_type"], f["first"]))
         s["events"] += f["n"]
         if ip_valida(f["src"]):
             s["ips"].add(f["src"])
         s["first"], s["last"] = min(s["first"], f["first"]), max(s["last"], f["last"])
     for (u, h), s in sorted(ses.items()):
-        rel("LOGGED_ON", u, h, "observado", logon_types=sorted(s["tipos"]), events=s["events"],
-            from_ips=sorted(s["ips"]), first_seen=s["first"], last_seen=s["last"])
+        tipos = sorted(s["tipos"])
+        rel("LOGGED_ON", u, h, "observado", logon_types=tipos, logon_first_seen=[s["tipos"][t] for t in tipos],
+            events=s["events"], from_ips=sorted(s["ips"]), first_seen=s["first"], last_seen=s["last"])
     adm = {}
     for f in filas["privilegios"]:
         if PRIVILEGIO_ADMIN not in f["privileges"]:

@@ -94,6 +94,8 @@ class Construir(unittest.TestCase):
     def test_sesiones_agregadas(self):
         s = self.r[f"{ESC}/user/{SID}1107|LOGGED_ON|{ESC}/host/WS1"]["props"]
         self.assertEqual((s["logon_types"], s["events"], s["from_ips"]), ([3, 10], 2, ["172.18.0.2"]))
+        self.assertEqual(len(s["logon_first_seen"]), 2)                       # la primera vez de cada tipo, en el mismo orden
+        self.assertEqual(min(s["logon_first_seen"]), s["first_seen"])
 
     def test_admin_solo_con_sedebug(self):
         admins = [(x["origen"], x["destino"]) for x in self.tipos("ADMIN_OF")]

@@ -5,7 +5,8 @@ se puede lanzar a mano. Lo que aporta es el orden, el registro de cada ejecucion
 automatizacion:
 
   Activos del grupo `grafo`, uno por ESCENARIO (particion):
-      inventario -> capa_sintetica -> hechos -> rutas -> analitica
+      inventario -> capa_sintetica -> hechos -> rutas -> situacion
+                                                     -> analitica
   Activo del grupo `cti`:
       caducidad_indicadores
 
@@ -73,6 +74,13 @@ def rutas(context: dg.AssetExecutionContext):
 
 
 @dg.asset(partitions_def=ESCENARIOS, group_name="grafo", deps=[rutas],
+          description="Qué se sabía en cada momento: el grafo de derivación con la hora de cada paso, para el portal.")
+def situacion(context: dg.AssetExecutionContext):
+    r = pipeline.situacion(context.partition_key)
+    return _resultado(r, instantes=r["instantes"], pasos=r["pasos"], confirmados=r["confirmados"], incidentes=r["incidentes"])
+
+
+@dg.asset(partitions_def=ESCENARIOS, group_name="grafo", deps=[rutas],
           description="Analítica con GDS: centralidad de la red, cuellos de botella y caminos de menor coste.")
 def analitica(context: dg.AssetExecutionContext):
     r = pipeline.analitica(context.partition_key)
@@ -120,5 +128,5 @@ def campanas_nuevas(context: dg.SensorEvaluationContext):
     return [dg.RunRequest(partition_key=e, run_key=f"{e}:{ahora[e]}") for e in sorted(cambios)]
 
 
-defs = dg.Definitions(assets=[inventario, capa_sintetica, hechos, rutas, analitica, caducidad_indicadores],
+defs = dg.Definitions(assets=[inventario, capa_sintetica, hechos, rutas, situacion, analitica, caducidad_indicadores],
                       jobs=[ciclo_grafo, caducidad_job], schedules=[caducidad_diaria], sensors=[campanas_nuevas])

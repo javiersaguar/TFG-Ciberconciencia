@@ -1,10 +1,15 @@
-"""Acceso de solo lectura a ClickHouse (incidentes y alertas) y a Neo4j (rutas de ataque)."""
+"""Acceso de solo lectura a ClickHouse (incidentes, alertas y reglas) y a Neo4j (rutas de ataque, situación y amenazas)."""
+import collections
 import json
+import time
 from datetime import timezone
 
+from api import amenazas, cuadros, evidencias
 from graph.pipeline import CAMPANAS, conexiones
 
 ESPERA_S = 5
+# Las amenazas solo cambian al cargar el grafo, y resumir los indicadores tarda más de un segundo.
+VALIDEZ_AMENAZAS_S = 300
 RESUMEN = ["incident_id", "attack_group", "score", "coverage", "rank", "pattern_id", "dataset_id", "title", "first_seen",
            "last_seen", "severity_id", "confidence_score", "devices", "technique_ids", "tactic_names", "stages", "evidence_count"]
 DETALLE = RESUMEN + ["factors", "missing_reasons", "narrative", "weights_version", "scored_at"]
@@ -18,6 +23,10 @@ MATCH (c:Campaign {id: $id})
 OPTIONAL MATCH (p:AttackPath {escenario: c.escenario})
 RETURN c.id AS campana, properties(p) AS ruta, CASE WHEN p IS NULL THEN false ELSE EXISTS { (p)-[:CONFIRMED_BY]->(c) } END AS confirma
 """
+
+
+EVIDENCIA = ["alert_id", "event_hash", "time", "rule_id", "rule_title", "rule_level", "rule_status", "technique_ids", "device_hostname",
+             "actor_user_name", "actor_process_name", "src_type_name", "src_channel", "src_event_id", "matched_fields"]
 
 
 class SinServicio(RuntimeError):
@@ -51,6 +60,7 @@ class Almacen:
 
     def __init__(self):
         self._ch = self._neo = None
+        self._amenazas = (0, None)
 
     def _consulta(self, sql, **parametros):
         try:
@@ -87,6 +97,60 @@ class Almacen:
         filas = self._consulta(f"SELECT {', '.join(DETALLE)} FROM tfg.incidents FINAL WHERE incident_id = {{id:String}}", id=id_)
         return _incidente(filas[0]) if filas else None
 
+    def evidencia(self, id_):
+        """Lo que pasó en cada equipo según las evidencias de un incidente, o None si no existe."""
+        campana = self._consulta(f"SELECT dataset_id, related_event_uids AS uids FROM tfg.campaigns_{CAMPANAS} FINAL "
+                                 "WHERE campaign_id = {id:String}", id=id_)
+        if not campana:
+            return None
+        captura, uids = campana[0]["dataset_id"], campana[0]["uids"]
+        # Con zona horaria: sin ella el cliente toma las horas por locales al devolverlas como parámetro.
+        alertas = [_utc(a) for a in self._consulta(
+            f"SELECT {', '.join(EVIDENCIA)} FROM tfg.alerts_{CAMPANAS} FINAL "
+            "WHERE dataset_id = {captura:String} AND has({uids:Array(String)}, alert_id)", captura=captura, uids=uids)]
+        # El hash de la alerta es el del evento original: si la captura sigue guardada, dice más que la alerta.
+        crudos = self._consulta(
+            "SELECT lower(hex(SHA1(raw))) AS event_hash, raw FROM tfg.events WHERE dataset_id = {captura:String} "
+            "AND has({equipos:Array(String)}, device_hostname) AND time BETWEEN {desde:DateTime64(3)} AND {hasta:DateTime64(3)} "
+            "AND has({hashes:Array(String)}, event_hash) LIMIT 1 BY event_hash",
+            captura=captura, equipos=sorted({a["device_hostname"] for a in alertas}), hashes=sorted({a["event_hash"] for a in alertas}),
+            desde=min(a["time"] for a in alertas), hasta=max(a["time"] for a in alertas)) if alertas else []
+        # Los patrones citan los eventos sin alerta por equipo, canal y número de registro.
+        sueltos = [u.split("|") for u in uids if u.count("|") == 2]
+        eventos = self._consulta(
+            "SELECT time, device_hostname, source_channel, source_event_id, record_number, raw FROM tfg.events "
+            "WHERE dataset_id = {captura:String} AND device_hostname IN {equipos:Array(String)} "
+            "AND has({uids:Array(String)}, concat(device_hostname, '|', source_channel, '|', toString(record_number))) "
+            "LIMIT 1 BY device_hostname, source_channel, record_number",
+            captura=captura, equipos=sorted({s[0] for s in sueltos}), uids=uids) if sueltos else []
+        ids = sorted({a["rule_id"] for a in alertas})
+        reglas = self._consulta("SELECT rule_id, description, false_positives, author FROM tfg.rules FINAL "
+                                "WHERE has({ids:Array(String)}, rule_id)", ids=ids)
+        saltan = self._consulta(f"SELECT rule_id, uniqExact(alert_id) AS alerts, uniqExact(dataset_id) AS datasets FROM tfg.alerts_{CAMPANAS} "
+                                "WHERE has({ids:Array(String)}, rule_id) GROUP BY rule_id", ids=ids)
+        return evidencias.reunir(id_, uids, alertas, {c["event_hash"]: c["raw"] for c in crudos},
+                                 [_utc(e) for e in eventos], {r["rule_id"]: r for r in reglas},
+                                 {r["rule_id"]: {"alerts": r["alerts"], "datasets": r["datasets"]} for r in saltan})
+
+    def cobertura(self):
+        """Cuántas reglas cargadas buscan cada técnica, cuántas han saltado y en cuántas capturas.
+
+        `families` junta cada técnica con sus subtécnicas: lo que lleva varias de la misma familia cuenta una vez, así
+        que no es la suma de `techniques`."""
+        total = self._consulta("SELECT count() AS rules FROM tfg.rules FINAL")[0]
+        saltan = self._consulta(f"SELECT uniqExact(rule_id) AS rules_fired, uniqExact(dataset_id) AS datasets FROM tfg.alerts_{CAMPANAS}")[0]
+        return total | saltan | {"techniques": self._por_tecnica("technique_ids"),
+                                 "families": self._por_tecnica("arrayDistinct(arrayMap(t -> substring(t, 1, 5), technique_ids))")}
+
+    def _por_tecnica(self, tecnicas):
+        con_regla = self._consulta(f"SELECT technique_id, count() AS rules FROM (SELECT rule_id, arrayJoin({tecnicas}) AS technique_id "
+                                   "FROM tfg.rules FINAL) GROUP BY technique_id")
+        vistas = {f["technique_id"]: f for f in self._consulta(
+            "SELECT technique_id, uniqExact(rule_id) AS rules_fired, uniqExact(alert_id) AS alerts, uniqExact(dataset_id) AS datasets FROM "
+            f"(SELECT rule_id, alert_id, dataset_id, arrayJoin({tecnicas}) AS technique_id FROM tfg.alerts_{CAMPANAS}) GROUP BY technique_id")}
+        nada = {"rules_fired": 0, "alerts": 0, "datasets": 0}
+        return sorted(({**nada, **vistas.get(f["technique_id"], {}), **f} for f in con_regla), key=lambda f: f["technique_id"])
+
     def alertas(self, limit, offset, order="variety", dataset=None, level=None, incident=None):
         filtros = {"dataset_id": dataset, "rule_level": level, "incidente": incident}
         filtros = {k: v for k, v in filtros.items() if v is not None}
@@ -108,13 +172,59 @@ class Almacen:
             "LEFT JOIN (SELECT dataset_id, titulo FROM tfg.verdad_datasets FINAL) AS v ON v.dataset_id = f.dataset_id "
             "ORDER BY rows DESC, dataset_id")]
 
-    def rutas(self, id_):
-        """Las rutas del escenario del incidente, o None si no está en el grafo."""
+    def escenarios(self):
+        """Los ataques que están en el grafo, con su situación calculada. Primero el más reciente."""
+        return self._grafo("MATCH (n:Situation) RETURN n.escenario AS scenario_id, n.title AS title, n.dataset_id AS dataset_id, "
+                           "n.starts_at AS starts_at, n.ends_at AS ends_at, n.devices AS devices, n.incidents AS incidents "
+                           "ORDER BY starts_at DESC")
+
+    def escenario(self, id_):
+        filas = self._grafo("MATCH (n:Situation {escenario: $id}) RETURN n.document AS documento", id=id_)
+        return json.loads(filas[0]["documento"]) if filas else None
+
+    def actividad(self, id_):
+        """Las alertas de un ataque una a una y las conexiones entre sus equipos, o None si no está en el grafo."""
+        filas = self._grafo("MATCH (n:Situation {escenario: $id}) RETURN n.dataset_id AS captura", id=id_)
+        if not filas:
+            return None
+        captura = filas[0]["captura"]
+        alertas = self._consulta(
+            "SELECT alert_id, time, rule_title, rule_level, technique_ids, tactic_ids, device_hostname, actor_user_name, "
+            f"actor_process_name, src_event_id FROM tfg.alerts_{CAMPANAS} FINAL WHERE dataset_id = {{captura:String}} "
+            "ORDER BY time, alert_id", captura=captura)
+        de_incidente = collections.defaultdict(list)
+        for c in self._consulta(f"SELECT campaign_id, related_event_uids AS uids FROM tfg.campaigns_{CAMPANAS} FINAL "
+                                "WHERE dataset_id = {captura:String} ORDER BY campaign_id", captura=captura):
+            for uid in c["uids"]:
+                de_incidente[uid].append(c["campaign_id"])
+        saltos = self._consulta("SELECT momento AS at, origen AS source, destino AS target, puerto AS port, servicio AS service, "
+                                "usuario AS user, proceso AS process FROM tfg.v_aristas_lateral WHERE dataset = {captura:String} "
+                                "ORDER BY momento, origen, destino, puerto", captura=captura)
+        reglas = {}                  # las alertas repiten mucho su regla: se manda una vez y se cita por su posición
+        sueltas = []
+        for a in map(_utc, alertas):
+            regla = (a["rule_title"], a["rule_level"], tuple(a["technique_ids"]), tuple(a["tactic_ids"]))
+            sueltas.append({"id": a["alert_id"], "at": a["time"], "rule": reglas.setdefault(regla, len(reglas)),
+                            "device": a["device_hostname"], "user": a["actor_user_name"] or None, "process": a["actor_process_name"] or None,
+                            "event_id": a["src_event_id"], "incident_ids": de_incidente.get(a["alert_id"], [])})
+        eventos = lambda que, orden: self._consulta(f"SELECT {que}, count() AS events FROM tfg.events FINAL WHERE dataset_id = "
+                                                    f"{{captura:String}} GROUP BY 1 ORDER BY {orden}", captura=captura)
+        return {"scenario_id": id_, "dataset_id": captura, "alerts": sueltas,
+                "minutes": [_utc(m) for m in eventos("toStartOfMinute(time) AS at", "at")],
+                "channels": eventos("source_channel AS name", "events DESC, name"),
+                "rules": [{"title": t, "level": n, "technique_ids": tec, "tactic_names": tac} for t, n, tec, tac in reglas],
+                "connections": [_utc(s) | {"user": s["user"] or None, "process": s["process"] or None} for s in saltos]}
+
+    def _grafo(self, consulta, **parametros):
         try:
             with self._sesion() as s:
-                filas = [r.data() for r in s.run(RUTAS, id=id_)]
+                return [r.data() for r in s.run(consulta, **parametros)]
         except Exception as error:
             raise SinServicio("Neo4j") from error
+
+    def rutas(self, id_):
+        """Las rutas del escenario del incidente, o None si no está en el grafo."""
+        filas = self._grafo(RUTAS, id=id_)
         if not filas:
             return None
         rutas = [ruta(f["ruta"], f["confirma"]) for f in filas if f["ruta"]]
@@ -137,6 +247,29 @@ class Almacen:
                 f"SELECT uniqExact(uid) AS n FROM (SELECT arrayJoin(related_event_uids) AS uid FROM tfg.campaigns_{CAMPANAS} FINAL) "
                 f"WHERE uid IN (SELECT alert_id FROM tfg.alerts_{CAMPANAS})")[0]["n"],
             "by_pattern": cuenta("pattern_id"), "by_severity": cuenta("severity_id"), "by_coverage": cobertura}
+
+    def plataforma(self, momento=None):
+        return cuadros.plataforma(self._consulta, self._grafo, momento)
+
+    def calidad(self):
+        c = cuadros.calidad(self._consulta)
+        return c | {"spans": [_utc(s) for s in c["spans"]]}
+
+    def deteccion(self):
+        return cuadros.deteccion(self._consulta)
+
+    def amenazas(self, cruzar=False):
+        """Los grupos, los informes y los indicadores. `cruzar` vuelve a buscar los indicadores en los eventos (unos segundos)."""
+        if cruzar:
+            return amenazas.construir(self._grafo, self._consulta)
+        caduca, datos = self._amenazas
+        if datos is None or time.monotonic() > caduca:
+            datos = amenazas.construir(self._grafo)
+            self._amenazas = (time.monotonic() + VALIDEZ_AMENAZAS_S, datos)
+        return datos
+
+    def buscar_indicador(self, valor):
+        return amenazas.buscar(self._grafo, valor)
 
     def estado(self):
         def responde(prueba):

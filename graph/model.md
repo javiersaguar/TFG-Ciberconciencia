@@ -1,8 +1,8 @@
 # Modelo del grafo (Pilar B)
 
-Fecha: 15-11-2026. Parte del plan revisado de F5 (ROADMAP).
+Fecha: 15-11-2026, ampliado el 24-12-2026. Parte del plan revisado de F5 (ROADMAP).
 
-El grafo vive en Neo4j y tiene cuatro capas, que se distinguen por la propiedad `origen` de cada nodo
+El grafo vive en Neo4j y tiene cinco capas, que se distinguen por la propiedad `origen` de cada nodo
 y de cada relación:
 
 | Capa | `origen` | De dónde sale | Quién la carga |
@@ -11,6 +11,7 @@ y de cada relación:
 | Inventario observado | `observado` o `inferido` | Los eventos normalizados (`tfg.events`) y las campañas del Pilar A | `graph/inventory` |
 | Escenario sintético | `sintetico` | Lo que los datos no traen: activo crítico y vulnerabilidades | `graph/seed` |
 | Rutas derivadas | `derivado` | Lo que concluye el razonador Datalog a partir de las otras capas | `graph/datalog` |
+| Situación en el tiempo | `derivado` | Desde cuándo se sabe cada paso, con las mismas reglas | `graph/situacion.py` |
 
 - **`observado`**: está tal cual en un evento (una conexión, una sesión).
 - **`inferido`**: sale de lo observado con una regla escrita aquí (la IP de un equipo, su subred, su papel).
@@ -85,6 +86,24 @@ detalle, precondiciones, en qué se apoya y qué evidencia lo confirma), y `rule
 exacta de las reglas que la derivó. Por activo se guardan hasta dos rutas: la más respaldada por
 evidencia y la más corta.
 
+## Situación en el tiempo
+
+*(24-12-2026)* Las rutas razonan con todo el escenario a la vez. Para situarse en un instante hace falta saber **desde
+cuándo** se cumple cada paso. `graph/situacion.py` da a cada hecho la hora de la telemetría que lo demuestra, ejecuta el
+razonador en cada instante en que cambia algo y guarda **un documento por escenario** en el nodo `:Situation`.
+
+| Etiqueta | `id` | Propiedades |
+|---|---|---|
+| `:Situation` | `<esc>/situation` | el documento con los equipos, las cuentas, las conexiones y cada paso con su hora, en qué se apoya y cuándo lo confirma un incidente |
+
+No añade reglas. Antes de guardarlo se comprueba que en cada instante se llega exactamente a lo que deriva `attack_v2.dl`,
+y que con todos los hechos coincide con la capa de rutas. La hora de un incidente es la de su última evidencia: no incluye
+lo que tarda el sistema en procesarlo. Lo sirve la API (`/api/scenarios`) y es el paso `situacion` de `graph/pipeline.py`.
+
+`graph/datalog/contencion.dl` responde a otra pregunta: qué le queda al atacante después de aislar un equipo, restablecer
+una contraseña o corregir una vulnerabilidad. El portal lo calcula en el navegador, para que la respuesta sea inmediata, y
+`graph/contencion.py` resuelve con Soufflé los 2.118 casos con los que una prueba compara ese cálculo.
+
 ## Capa sintética
 
 La declara `graph/seed/apt29.json` y la construye `graph/seed/construir.py`. Todo lleva
@@ -127,7 +146,7 @@ según el plan de emulación.
 | `IN_ZONE` | `Host → Zone` | — | inferido de la IP |
 | `RUNS` | `Host → Service` | — | Sysmon 3 (alguien se conectó a ese puerto) |
 | `CONNECTS_TO` | `Host → Host` | `port`, `proto`, `service`, `events`, `peers`, `recorders[]`, `first_seen`, `last_seen`, `processes[]` | Sysmon 3 |
-| `LOGGED_ON` | `User → Host` | `logon_types[]`, `events`, `from_ips[]`, `first_seen`, `last_seen` | Security 4624 |
+| `LOGGED_ON` | `User → Host` | `logon_types[]`, `logon_first_seen[]` (la primera hora de cada tipo, en el mismo orden), `events`, `from_ips[]`, `first_seen`, `last_seen` | Security 4624 |
 | `ADMIN_OF` | `User → Host` | `events`, `privileges[]`, `first_seen`, `last_seen` | Security 4672 con `SeDebugPrivilege` |
 | `HAS_SESSION` | `User → Host` | `process_events`, `first_activity`, `last_activity`, `first_logon`, `reason` | Sysmon 1, inferido (regla 8) |
 | `OBSERVED_ON` | `Campaign → Host` | `role` (`host`, `origen`, `destino`) | campaña del Pilar A |

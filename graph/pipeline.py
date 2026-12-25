@@ -4,6 +4,7 @@
   sintetica   declaracion + inventario -> capa sintetica -> Neo4j
   hechos      Neo4j -> hechos Datalog
   rutas       Soufflé -> rutas de ataque y grafo de derivacion -> Neo4j
+  situacion   Soufflé en cada instante -> qué se sabía en cada momento -> Neo4j
   analitica   GDS: centralidad, cuellos de botella y caminos de menor coste
 
 Cada paso es idempotente y devuelve un resumen. Dagster (orchestration/definitions.py) envuelve estas
@@ -21,7 +22,7 @@ import json
 import os
 from pathlib import Path
 
-from graph import cargar
+from graph import cargar, situacion as momentos
 from graph.analytics import gds
 from graph.datalog import exportar, razonar
 from graph.inventory import extraer
@@ -96,6 +97,15 @@ def rutas(escenario, reglas=REGLAS):
         "rutas": [{k: r[k] for k in ("activo", "criterios", "pasos", "confirmados")} for r in resumen if r["alcanzable"]]}
 
 
+def situacion(escenario):
+    from neo4j import GraphDatabase
+    n = conexiones()["neo4j"]
+    with GraphDatabase.driver(n["uri"], auth=(n["user"], n["password"])) as driver, driver.session() as s:
+        doc, resumen = momentos.calcular(s, escenario, extraer.ESCENARIOS[escenario]["dataset_id"])
+    _guardar(f"situacion-{escenario}.json", doc)
+    return cargar.cargar_documento(momentos.capa(escenario, doc), **n) | resumen
+
+
 def analitica(escenario):
     r = gds.analizar(escenario, **conexiones()["neo4j"])
     _guardar(f"analitica-{escenario}.json", r)
@@ -107,7 +117,8 @@ def analitica(escenario):
             "caminos": len(d["caminos"]), "caminos_validos": sum(bool(c.get("prueba_valida")) for c in d["caminos"])}
 
 
-PASOS = {"inventario": inventario, "sintetica": sintetica, "hechos": hechos, "rutas": rutas, "analitica": analitica}
+PASOS = {"inventario": inventario, "sintetica": sintetica, "hechos": hechos, "rutas": rutas, "situacion": situacion,
+         "analitica": analitica}
 
 
 def ciclo(escenario, desde="inventario"):

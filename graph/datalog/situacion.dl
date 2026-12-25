@@ -1,0 +1,12 @@
+// Los pasos cuyos HECHOS se cumplen, sin exigir que el adversario haya llegado hasta ellos (portal, 24-12-2026).
+//
+// attack_v2.dl deriva lo que el adversario puede lograr partiendo de fuera. Para responder «¿y si ya estuviera en
+// este equipo?» hace falta tambien lo que podria hacer desde cualquier sitio. Este fichero incluye las reglas SIN
+// TOCARLAS y da por ciertos todos los estados internos: asi `app` contiene cada paso que los hechos permiten, y
+// quien lo lea decide desde donde se parte. graph/situacion.py comprueba, en cada momento, que partiendo de
+// `adversario` se obtiene exactamente lo mismo que con attack_v2.dl.
+#include "attack_v2.dl"
+
+exec(H, "admin") :- host(H, _, "interna", _).
+creds(U) :- user(U).
+domain_admin().

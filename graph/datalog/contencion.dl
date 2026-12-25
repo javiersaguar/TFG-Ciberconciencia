@@ -1,0 +1,93 @@
+// Que le queda al adversario despues de una medida de contencion (portal, 24-12-2026).
+//
+// Es la REFERENCIA del simulador del portal (frontend/src/dominio/razonador.ts): graph/contencion.py resuelve con
+// este fichero cientos de casos y una prueba del portal comprueba que da lo mismo en todos. No cambia las reglas
+// de ataque: parte de los pasos ya derivados, con su hora (graph/situacion.py), y responde a tres preguntas.
+//
+//   establecido   lo que el adversario ya tiene, segun los incidentes conocidos en ese momento;
+//   bloqueado     los pasos que impide cada medida;
+//   alcanza       todo lo que le queda al alcance.
+//
+// Medidas: aislar un equipo de la red, restablecer una cuenta (contrasena nueva y sesiones cerradas) y corregir una
+// vulnerabilidad. Limites: no se contempla una entrada nueva desde fuera por otro equipo, y se supone que la
+// medida se aplica entera y a la vez.
+
+// ---------------------------------------------------------------- el escenario
+.decl paso(id: symbol, regla: symbol, conclusion: symbol, pre1: symbol, pre2: symbol, desde: number)
+.input paso
+.decl paso_en(id: symbol, h: symbol)
+.input paso_en
+.decl paso_entre(id: symbol, a: symbol, b: symbol)
+.input paso_entre
+.decl paso_cuenta(id: symbol, u: symbol)
+.input paso_cuenta
+.decl paso_cve(id: symbol, cve: symbol)
+.input paso_cve
+.decl confirma(id: symbol, tipo: symbol, ref: symbol, desde: number)
+.input confirma
+.decl incidente(i: symbol, desde: number)
+.input incidente
+.decl incidente_equipo(i: symbol, h: symbol)
+.input incidente_equipo
+.decl interno(h: symbol)
+.input interno
+
+// ---------------------------------------------------------------- los casos: un momento y unas decisiones
+.decl caso(c: number, t: number)
+.input caso
+.decl descartado(c: number, i: symbol)      // el analista dice que ese incidente no es un ataque
+.input descartado
+.decl supuesto(c: number, h: symbol)        // «y si este equipo ya estuviera tomado»
+.input supuesto
+.decl aislado(c: number, h: symbol)
+.input aislado
+.decl restablecida(c: number, u: symbol)
+.input restablecida
+.decl corregida(c: number, cve: symbol)
+.input corregida
+
+// ---------------------------------------------------------------- lo que ya tiene
+.decl conocido(c: number, i: symbol)
+conocido(C, I) :- caso(C, T), incidente(I, D), D <= T, !descartado(C, I).
+.decl disponible(c: number, id: symbol)
+disponible(C, P) :- caso(C, T), paso(P, _, _, _, _, D), D <= T.
+.decl probado(c: number, id: symbol)
+probado(C, P) :- disponible(C, P), caso(C, T), confirma(P, "campana", I, D), D <= T, conocido(C, I).
+// Sin ningun incidente nadie sabe que esa direccion es del adversario.
+probado(C, P) :- disponible(C, P), caso(C, T), confirma(P, "primer_contacto", _, D), D <= T, conocido(C, _).
+
+.decl establecido(c: number, e: symbol)
+establecido(C, "adversario") :- caso(C, _).
+establecido(C, E) :- probado(C, P), (paso(P, _, E, _, _, _) ; paso(P, _, _, E, _, _) ; paso(P, _, _, _, E, _)).
+establecido(C, cat("exec:", H, ":user")) :- conocido(C, I), incidente_equipo(I, H).
+establecido(C, cat("exec:", H, ":admin")) :- supuesto(C, H).
+establecido(C, cat("exec:", H, ":user")) :- establecido(C, cat("exec:", H, ":admin")), interno(H).
+
+// ---------------------------------------------------------------- lo que impide cada medida
+.decl bloqueado(c: number, id: symbol)
+bloqueado(C, P) :- aislado(C, H), paso_en(P, H).
+bloqueado(C, P) :- aislado(C, H), (paso_entre(P, H, _) ; paso_entre(P, _, H)).
+// Sin sesion abierta no hay privilegios que aprovechar ni credenciales que volcar. La replica del directorio si
+// daria la contrasena nueva, asi que no se bloquea.
+bloqueado(C, P) :- restablecida(C, U), paso_cuenta(P, U), paso(P, R, _, _, _, _),
+                   (R = "escalada_sesion_admin" ; R = "robo_credenciales").
+bloqueado(C, P) :- corregida(C, V), paso_cve(P, V).
+
+// ---------------------------------------------------------------- lo que le queda al alcance
+.decl alcanza(c: number, e: symbol)
+alcanza(C, E) :- establecido(C, E), !clave_cambiada(C, E).
+.decl clave_cambiada(c: number, e: symbol)
+clave_cambiada(C, cat("creds:", U)) :- restablecida(C, U).
+
+alcanza(C, cat("exec:", H, ":user")) :- alcanza(C, cat("exec:", H, ":admin")), interno(H).
+alcanza(C, X) :- disponible(C, P), !bloqueado(C, P), paso(P, R, X, P1, P2, _), alcanza(C, P1), alcanza(C, P2),
+                 R != "acceso_inicial_usuario", R != "dominio_por_credenciales", R != "dominio_administra_equipos".
+// Unas credenciales o el control del dominio solo sirven desde un equipo que siga conectado.
+.decl apoyo(c: number, h: symbol)
+apoyo(C, H) :- alcanza(C, cat("exec:", H, ":user")), interno(H), !aislado(C, H).
+alcanza(C, X) :- disponible(C, P), !bloqueado(C, P), paso(P, "dominio_por_credenciales", X, P1, _, _), alcanza(C, P1), apoyo(C, _).
+alcanza(C, X) :- disponible(C, P), !bloqueado(C, P), paso(P, "dominio_administra_equipos", X, P1, _, _), alcanza(C, P1),
+                 paso_en(P, H), apoyo(C, A), A != H.
+
+.output establecido
+.output alcanza

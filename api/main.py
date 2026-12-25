@@ -1,6 +1,8 @@
-"""API de solo lectura de la plataforma (F6.3): incidentes priorizados, sus rutas de ataque, las alertas y el resumen.
+"""API de solo lectura de la plataforma (F6.3): los incidentes priorizados y sus evidencias, la situación en cada momento,
+las alertas, la cobertura, lo que se sabe de los atacantes y el resumen.
 
-Uso (desde la raíz del repo, con ClickHouse y Neo4j levantados y después de scoring.cargar y scoring.cargar_alertas):
+Uso (desde la raíz del repo, con ClickHouse y Neo4j levantados y después de scoring.cargar, scoring.cargar_alertas,
+detection.cargar_reglas y graph.pipeline):
   .venv/bin/python -m uvicorn api.main:app --port 8000
   http://127.0.0.1:8000/api/docs     documentación interactiva
 
@@ -72,6 +74,47 @@ def incident_path(datos: Datos, incident_id: IdIncidente):
     return {"incident_id": incident_id, "has_graph": rutas is not None, "paths": rutas or []}
 
 
+@app.get("/api/incidents/{incident_id}/evidence", response_model=modelos.IncidentEvidence, responses=NO_EXISTE, tags=["incidentes"])
+def incident_evidence(datos: Datos, incident_id: IdIncidente):
+    """Lo que pasó en cada equipo según las evidencias del incidente, y las reglas que saltaron con sus falsos positivos conocidos."""
+    evidencia = datos.evidencia(incident_id)
+    if evidencia is None:
+        raise HTTPException(404, "No existe el incidente")
+    return evidencia
+
+
+@app.get("/api/scenarios", response_model=list[modelos.ScenarioSummary], tags=["situación"])
+def scenarios(datos: Datos):
+    """Los ataques que están en el grafo, del más reciente al más antiguo."""
+    return datos.escenarios()
+
+
+@app.get("/api/scenarios/{scenario_id}", response_model=modelos.Scenario, responses={404: {"description": "No existe el escenario"}},
+         tags=["situación"])
+def scenario(datos: Datos, scenario_id: Annotated[str, Path(pattern="^[a-z0-9-]{1,40}$")]):
+    """La red, los incidentes y los pasos posibles de un ataque, cada uno con la hora desde la que se conoce."""
+    documento = datos.escenario(scenario_id)
+    if documento is None:
+        raise HTTPException(404, "No existe el escenario")
+    return documento
+
+
+@app.get("/api/scenarios/{scenario_id}/activity", response_model=modelos.Activity,
+         responses={404: {"description": "No existe el escenario"}}, tags=["situación"])
+def scenario_activity(datos: Datos, scenario_id: Annotated[str, Path(pattern="^[a-z0-9-]{1,40}$")]):
+    """Las alertas del ataque una a una y las conexiones entre sus equipos, para verlo en el tiempo."""
+    actividad = datos.actividad(scenario_id)
+    if actividad is None:
+        raise HTTPException(404, "No existe el escenario")
+    return actividad
+
+
+@app.get("/api/coverage", response_model=modelos.Coverage, tags=["cobertura"])
+def coverage(datos: Datos):
+    """Qué técnicas de ATT&CK buscan las reglas cargadas y cuáles han saltado alguna vez."""
+    return datos.cobertura()
+
+
 @app.get("/api/alerts", response_model=modelos.AlertList, tags=["alertas"])
 def alerts(datos: Datos, order: Literal["variety", "severity"] = "variety", dataset: str | None = None,
            level: Literal["informational", "low", "medium", "high", "critical"] | None = None,
@@ -96,6 +139,36 @@ def alert_datasets(datos: Datos):
 def overview(datos: Datos):
     """Del volumen de eventos a los incidentes priorizados."""
     return datos.resumen()
+
+
+@app.get("/api/dashboards/platform", response_model=modelos.Platform, tags=["observabilidad"])
+def platform(datos: Datos):
+    """Lo que ha pasado por el bus, lo que hace la máquina y lo que ocupa lo guardado. Sin Prometheus, la última medida."""
+    return datos.plataforma()
+
+
+@app.get("/api/dashboards/quality", response_model=modelos.Quality, tags=["observabilidad"])
+def quality(datos: Datos):
+    """De dónde vienen los eventos guardados, qué les falta y qué capturas hay."""
+    return datos.calidad()
+
+
+@app.get("/api/dashboards/detection", response_model=modelos.Detection, tags=["observabilidad"])
+def detection(datos: Datos):
+    """Qué reglas y técnicas saltan más en toda la detección."""
+    return datos.deteccion()
+
+
+@app.get("/api/threats", response_model=modelos.Threats, tags=["amenazas"])
+def threats(datos: Datos):
+    """Los grupos de ATT&CK con sus técnicas, lo que ML-2 leyó en los informes y el resumen de los indicadores."""
+    return datos.amenazas()
+
+
+@app.get("/api/indicators", response_model=list[modelos.Indicator], tags=["amenazas"])
+def indicators(datos: Datos, value: Annotated[str, Query(min_length=4, max_length=2048, description="Hash, dominio, URL o dirección, con puerto o sin él")]):
+    """Los indicadores con ese valor exacto. Como mucho 20, primero los vigentes."""
+    return datos.buscar_indicador(value)
 
 
 @app.get("/api/health", response_model=modelos.Health, responses={503: {"model": modelos.Health}}, tags=["estado"])
