@@ -1,0 +1,15 @@
+dataset,rule,service,channel,alerts
+APT3-caldera,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,microsoft-windows-powershell/operational,9003
+APT3-caldera,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,microsoft-windows-sysmon/operational,4
+APT3-caldera,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,security,2
+APT3-caldera,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,windows powershell,9154
+splunk-T1003.001,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,microsoft-windows-sysmon/operational,5
+splunk-T1018,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,microsoft-windows-sysmon/operational,19
+splunk-T1033,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,microsoft-windows-sysmon/operational,2
+splunk-T1047,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,microsoft-windows-sysmon/operational,1
+splunk-T1053.005,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,microsoft-windows-sysmon/operational,1
+splunk-T1070.001,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,microsoft-windows-sysmon/operational,1
+splunk-T1082,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,microsoft-windows-sysmon/operational,1
+splunk-T1482,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,microsoft-windows-sysmon/operational,16
+splunk-T1543.003,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,microsoft-windows-sysmon/operational,1
+splunk-sim,78bc5783-81d9-4d73-ac97-59f6db4f72a8,application,microsoft-windows-sysmon/operational,6

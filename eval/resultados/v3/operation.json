@@ -1,0 +1,75 @@
+{
+  "archive": "4f3141be3611e79527ef3cd6205d0f33632787be00e5f2750dd4cfe26ece4f9d",
+  "p1_lost": {
+    "M": {
+      "una sola regla": 7
+    },
+    "R": {
+      "una sola regla": 1
+    },
+    "V": {
+      "sin acceso, fichero ni limpieza": 3,
+      "una sola regla": 10
+    }
+  },
+  "p4": {
+    "benign_alerts": 51,
+    "by_origin": {
+      "atomico": 3,
+      "corpus": 10,
+      "fa_art": 11,
+      "fa_vm": 169
+    },
+    "captures": {
+      "atomico": 1,
+      "corpus": 7,
+      "fa_art": 2,
+      "fa_vm": 2
+    },
+    "lab": {
+      "VM-TFGCIBER-20260730-ataque": 64,
+      "VM-TFGCIBER-20260730-base": 105
+    },
+    "lab_rules": {
+      "VM-TFGCIBER-20260730-ataque": {
+        "Local Accounts Discovery": 98,
+        "Potential Suspicious Activity Using SeCEdit": 1,
+        "Suspicious Execution of Hostname": 72,
+        "Suspicious Execution of Systeminfo": 47
+      },
+      "VM-TFGCIBER-20260730-base": {
+        "Local Accounts Discovery": 250,
+        "Suspicious Execution of Systeminfo": 248
+      }
+    },
+    "population": {
+      "atomico": 101,
+      "corpus": 9,
+      "fa": 1,
+      "fa_art": 4,
+      "fa_benigno": 108,
+      "fa_lab": 18,
+      "fa_red": 2,
+      "fa_vm": 2
+    },
+    "total": 193
+  },
+  "service": {
+    "after": {
+      "alerts": 5280,
+      "campaigns": 69,
+      "evidence": 609,
+      "units": 4740
+    },
+    "before": {
+      "alerts": 6927,
+      "campaigns": 69,
+      "evidence": 609,
+      "units": 6387
+    },
+    "removed": {
+      "Relevant Anti-Virus Signature Keywords In Application Log": 1647
+    },
+    "touched": []
+  }
+}
