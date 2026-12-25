@@ -1,0 +1,317 @@
+{
+  "files": {
+    "T1003.001": {
+      "classes": {
+        "1001": 382,
+        "1007": 7436,
+        "4001": 31
+      },
+      "events": 7960,
+      "first": "2020-11-03T15:50:18.511369Z",
+      "hosts": {
+        "win-dc-262.attackrange.local": 789,
+        "win-dc-807.attackrange.local": 7171
+      },
+      "last": "2021-02-03T21:35:22.178783Z",
+      "normalized": 7849,
+      "rejected": {
+        "sin mapeador para (microsoft-windows-sysmon/operational, 16)": 1,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 100,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 2,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 6)": 8
+      }
+    },
+    "T1018": {
+      "classes": {
+        "1001": 545,
+        "1005": 3,
+        "1007": 28310,
+        "4001": 172
+      },
+      "events": 29042,
+      "first": "2020-12-16T19:38:35.098768Z",
+      "hosts": {
+        "win-dc-644.attackrange.local": 29042
+      },
+      "last": "2020-12-16T22:00:32.741758Z",
+      "normalized": 29030,
+      "rejected": {
+        "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 12
+      }
+    },
+    "T1033": {
+      "classes": {
+        "1001": 235,
+        "1007": 6247,
+        "4001": 27
+      },
+      "events": 6606,
+      "first": "2020-12-04T14:32:18.159339Z",
+      "hosts": {
+        "win-dc-875.attackrange.local": 6606
+      },
+      "last": "2020-12-04T14:39:55.555466Z",
+      "normalized": 6509,
+      "rejected": {
+        "sin mapeador para (microsoft-windows-sysmon/operational, 16)": 1,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 86,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 2,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 6)": 8
+      }
+    },
+    "T1047": {
+      "classes": {
+        "1001": 347,
+        "1007": 6094,
+        "4001": 26
+      },
+      "events": 6571,
+      "first": "2020-11-30T13:42:16.560730Z",
+      "hosts": {
+        "win-dc-11.attackrange.local": 6571
+      },
+      "last": "2020-11-30T13:47:46.010311Z",
+      "normalized": 6467,
+      "rejected": {
+        "sin mapeador para (microsoft-windows-sysmon/operational, 16)": 1,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 93,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 2,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 6)": 8
+      }
+    },
+    "T1053.005": {
+      "classes": {
+        "1001": 240,
+        "1007": 5920,
+        "4001": 27
+      },
+      "events": 6277,
+      "first": "2020-12-07T12:33:51.629445Z",
+      "hosts": {
+        "win-dc-893.attackrange.local": 6277
+      },
+      "last": "2020-12-07T12:39:38.361900Z",
+      "normalized": 6187,
+      "rejected": {
+        "sin mapeador para (microsoft-windows-sysmon/operational, 16)": 1,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 79,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 2,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 6)": 8
+      }
+    },
+    "T1069.001": {
+      "classes": {
+        "1001": 13154,
+        "1005": 14057,
+        "1007": 38176,
+        "4001": 1286
+      },
+      "events": 67509,
+      "first": "2021-09-14T16:15:06.081567Z",
+      "hosts": {
+        "win-dc-291.attackrange.local": 59987,
+        "win-host-296.attackrange.local": 7522
+      },
+      "last": "2021-09-14T18:14:58.020593Z",
+      "normalized": 66673,
+      "rejected": {
+        "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 755,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 60,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 24)": 21
+      }
+    },
+    "T1070.001": {
+      "classes": {
+        "1001": 222,
+        "1007": 5887,
+        "4001": 25
+      },
+      "events": 6226,
+      "first": "2020-10-09T09:08:38.685382Z",
+      "hosts": {
+        "win-dc-1796611.attackrange.local": 6226
+      },
+      "last": "2020-10-09T09:17:20.089323Z",
+      "normalized": 6134,
+      "rejected": {
+        "sin mapeador para (microsoft-windows-sysmon/operational, 16)": 1,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 81,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 2,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 6)": 8
+      }
+    },
+    "T1082": {
+      "classes": {
+        "1001": 220,
+        "1007": 6134,
+        "4001": 25
+      },
+      "events": 6475,
+      "first": "2020-10-12T08:40:22.218232Z",
+      "hosts": {
+        "win-dc-3574060.attackrange.local": 6475
+      },
+      "last": "2020-10-12T08:49:30.957749Z",
+      "normalized": 6379,
+      "rejected": {
+        "sin mapeador para (microsoft-windows-sysmon/operational, 16)": 1,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 85,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 2,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 6)": 8
+      }
+    },
+    "T1482": {
+      "classes": {
+        "1001": 13,
+        "1005": 4,
+        "1007": 483,
+        "4001": 7
+      },
+      "events": 515,
+      "first": "2021-01-25T15:56:40.577554Z",
+      "hosts": {
+        "win-dc-770.attackrange.local": 515
+      },
+      "last": "2021-01-25T15:59:18.500056Z",
+      "normalized": 507,
+      "rejected": {
+        "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 8
+      }
+    },
+    "T1543.003": {
+      "classes": {
+        "1001": 237,
+        "1007": 5858,
+        "4001": 25
+      },
+      "events": 6218,
+      "first": "2020-12-07T12:12:35.508585Z",
+      "hosts": {
+        "win-dc-61.attackrange.local": 6218
+      },
+      "last": "2020-12-07T12:17:32.870225Z",
+      "normalized": 6120,
+      "rejected": {
+        "sin mapeador para (microsoft-windows-sysmon/operational, 16)": 1,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 87,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 2,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 6)": 8
+      }
+    },
+    "powershell": {
+      "classes": {
+        "1009": 4532
+      },
+      "events": 43105,
+      "first": "2026-04-24T06:09:08.544367Z",
+      "hosts": {
+        "EC2AMAZ-I41BETP": 19242,
+        "EC2AMAZ-I41BETP.attackrange.local": 3138,
+        "EC2AMAZ-TLJH2O4": 19567,
+        "EC2AMAZ-TLJH2O4.attackrange.local": 1158
+      },
+      "last": "2026-04-24T10:32:13.794538Z",
+      "normalized": 4532,
+      "rejected": {
+        "sin mapeador para (microsoft-windows-powershell/operational, 40961)": 440,
+        "sin mapeador para (microsoft-windows-powershell/operational, 40962)": 439,
+        "sin mapeador para (microsoft-windows-powershell/operational, 4100)": 11,
+        "sin mapeador para (microsoft-windows-powershell/operational, 4101)": 4,
+        "sin mapeador para (microsoft-windows-powershell/operational, 4105)": 18626,
+        "sin mapeador para (microsoft-windows-powershell/operational, 4106)": 18612,
+        "sin mapeador para (microsoft-windows-powershell/operational, 53504)": 441
+      }
+    },
+    "security": {
+      "classes": {
+        "1007": 6257,
+        "1008": 2,
+        "3002": 4334,
+        "3003": 2342
+      },
+      "events": 16946,
+      "first": "2026-04-24T01:03:00.230383Z",
+      "hosts": {
+        "EC2AMAZ-I41BETP": 4451,
+        "EC2AMAZ-I41BETP.attackrange.local": 2273,
+        "EC2AMAZ-TLJH2O4": 4872,
+        "EC2AMAZ-TLJH2O4.attackrange.local": 5180,
+        "WIN-GM4EB5GIVO0": 85,
+        "WIN-QQ6SF2TB3S8": 85
+      },
+      "last": "2026-04-24T10:36:59.173427Z",
+      "normalized": 12935,
+      "rejected": {
+        "sin mapeador para (security, 1100)": 11,
+        "sin mapeador para (security, 4608)": 13,
+        "sin mapeador para (security, 4616)": 17,
+        "sin mapeador para (security, 4648)": 1140,
+        "sin mapeador para (security, 4696)": 13,
+        "sin mapeador para (security, 4713)": 1,
+        "sin mapeador para (security, 4717)": 7,
+        "sin mapeador para (security, 4718)": 4,
+        "sin mapeador para (security, 4719)": 6,
+        "sin mapeador para (security, 4720)": 2,
+        "sin mapeador para (security, 4722)": 2,
+        "sin mapeador para (security, 4724)": 9,
+        "sin mapeador para (security, 4727)": 11,
+        "sin mapeador para (security, 4728)": 3,
+        "sin mapeador para (security, 4731)": 16,
+        "sin mapeador para (security, 4732)": 13,
+        "sin mapeador para (security, 4735)": 136,
+        "sin mapeador para (security, 4737)": 20,
+        "sin mapeador para (security, 4738)": 36,
+        "sin mapeador para (security, 4739)": 2,
+        "sin mapeador para (security, 4741)": 2,
+        "sin mapeador para (security, 4742)": 11,
+        "sin mapeador para (security, 4754)": 4,
+        "sin mapeador para (security, 4755)": 9,
+        "sin mapeador para (security, 4756)": 2,
+        "sin mapeador para (security, 4768)": 53,
+        "sin mapeador para (security, 4769)": 75,
+        "sin mapeador para (security, 4771)": 5,
+        "sin mapeador para (security, 4776)": 1058,
+        "sin mapeador para (security, 4781)": 52,
+        "sin mapeador para (security, 4798)": 53,
+        "sin mapeador para (security, 4799)": 119,
+        "sin mapeador para (security, 4826)": 13,
+        "sin mapeador para (security, 4902)": 13,
+        "sin mapeador para (security, 4907)": 716,
+        "sin mapeador para (security, 5024)": 13,
+        "sin mapeador para (security, 5033)": 13,
+        "sin mapeador para (security, 5058)": 40,
+        "sin mapeador para (security, 5059)": 18,
+        "sin mapeador para (security, 5061)": 43,
+        "sin mapeador para (security, 5379)": 224,
+        "sin mapeador para (security, 6417)": 13
+      }
+    },
+    "sysmon": {
+      "classes": {
+        "1001": 3302,
+        "1007": 7118,
+        "4001": 87
+      },
+      "events": 13462,
+      "first": "2026-04-24T06:29:08.800939Z",
+      "hosts": {
+        "EC2AMAZ-I41BETP": 1028,
+        "EC2AMAZ-I41BETP.attackrange.local": 9023,
+        "EC2AMAZ-TLJH2O4": 1617,
+        "EC2AMAZ-TLJH2O4.attackrange.local": 1794
+      },
+      "last": "2026-04-24T10:34:55.517818Z",
+      "normalized": 10507,
+      "rejected": {
+        "sin mapeador para (microsoft-windows-sysmon/operational, 15)": 2106,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 16)": 2,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 817,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 255)": 6,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 7,
+        "sin mapeador para (microsoft-windows-sysmon/operational, 6)": 17
+      }
+    }
+  },
+  "revision": "5950536c6392deaf5332da997ce41c48f4ac4e05",
+  "unique": 216912
+}

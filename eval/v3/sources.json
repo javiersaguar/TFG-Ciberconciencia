@@ -1,0 +1,67 @@
+{
+  "T1003.001": {
+    "path": "datasets/attack_techniques/T1003.001/atomic_red_team/windows-sysmon.log",
+    "sha256": "a1905850598f1e943708c3329190e29c6cb046389c1575cb2afd6369b5f269f1",
+    "size": 14235927
+  },
+  "T1018": {
+    "path": "datasets/attack_techniques/T1018/atomic_red_team/windows-sysmon.log",
+    "sha256": "0eeaa25cc569a9a7b52e5775175e1d73605fc5848cf89e43c49d2fa93b669ba3",
+    "size": 51733783
+  },
+  "T1033": {
+    "path": "datasets/attack_techniques/T1033/atomic_red_team/windows-sysmon.log",
+    "sha256": "7dc221cd808a62738dbe28d8eb1c3ba7d653d8098b82f745dfc18181148978b2",
+    "size": 11994992
+  },
+  "T1047": {
+    "path": "datasets/attack_techniques/T1047/atomic_red_team/windows-sysmon.log",
+    "sha256": "64651720e10813aa57d0f25ce149005ab06039b1974dbc09818b1fb45fbbc196",
+    "size": 11815541
+  },
+  "T1053.005": {
+    "path": "datasets/attack_techniques/T1053.005/atomic_red_team/windows-sysmon.log",
+    "sha256": "d346ab6c75b3151217dfc2c4c166c951fc16d68c31b7d5a8f3e577d9545ff9f0",
+    "size": 11410982
+  },
+  "T1069.001": {
+    "path": "datasets/attack_techniques/T1069.001/atomic_red_team/windows-sysmon.log",
+    "sha256": "ffee39348e7c01954c0b3689e2eaf309a395cd5aca7f1365a651f6fa4c99216c",
+    "size": 85029761
+  },
+  "T1070.001": {
+    "path": "datasets/attack_techniques/T1070.001/atomic_red_team/windows-sysmon.log",
+    "sha256": "58a5e3465bdced284a1c0b625063c539be77beca8f9921e29238bbdc4d26de11",
+    "size": 11267266
+  },
+  "T1082": {
+    "path": "datasets/attack_techniques/T1082/atomic_red_team/windows-sysmon.log",
+    "sha256": "5de7771a04caafaef69d6b98a4079681c54b34129007445efbf0a8d0efcf0dad",
+    "size": 11738807
+  },
+  "T1482": {
+    "path": "datasets/attack_techniques/T1482/atomic_red_team/windows-sysmon.log",
+    "sha256": "e84ac5f6c9b1798ae2df464b8238179736c70f42306b02863cf4d3d79cfc5e3f",
+    "size": 910222
+  },
+  "T1543.003": {
+    "path": "datasets/attack_techniques/T1543.003/atomic_red_team/windows-sysmon.log",
+    "sha256": "2e6ea9e053a84f4d32b37f462a40a39f1a90c2049adaf684b0660ee6e9f32d7a",
+    "size": 11281916
+  },
+  "powershell": {
+    "path": "datasets/apt_simulations/ActiveMQ_exploit_Lockbit_Ransomware/windows-powershell.log",
+    "sha256": "405c2a15b183abd9f23e22eb18ddb65b562d9b80cca7a4338ffeddc26cbb6c4c",
+    "size": 57064933
+  },
+  "security": {
+    "path": "datasets/apt_simulations/ActiveMQ_exploit_Lockbit_Ransomware/windows-security.log",
+    "sha256": "55555312391cf49c51fddbbd2c19aa09d7c1469205d0f3374bec68ad4df49a78",
+    "size": 21544480
+  },
+  "sysmon": {
+    "path": "datasets/apt_simulations/ActiveMQ_exploit_Lockbit_Ransomware/windows-sysmon.log",
+    "sha256": "6fb7acc46cae31504b1d8fc7b731cfcbbfc61ef9819574a72d684c8ea47e9360",
+    "size": 20699440
+  }
+}
