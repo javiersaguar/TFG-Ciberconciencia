@@ -66,7 +66,7 @@ Todo alineado con **MITRE ATT&CK** y con inteligencia de amenazas en formato **S
 | **F4** | Plano CTI: ATT&CK en el grafo, OpenCTI frente a carga directa y extracción de TTPs (ML-2) | ✅ Cerrada el 08-11-2026 |
 | **F5** | Pilar B: grafo de ataque y razonamiento Datalog | ✅ Cerrada el 15-11-2026 |
 | **F6** | Pilar C: priorización explicable y API | ✅ Núcleo cerrado (ML-4, extra) |
-| **F7** | Evaluación cuantitativa | 🔵 **En curso**: medida; faltan la revisión independiente y el informe final |
+| **F7** | Evaluación cuantitativa | 🔵 Medida y [resumida](docs/results.md); falta la revisión independiente de etiquetas |
 | **F8** | Portal web (Zenit) | 🔵 Todas las pantallas leen la API o su copia; falta el ensayo de la defensa |
 | **F9** | Despliegue, memoria y defensa | ⏳ Pendiente |
 | **FA** | Ampliación de cobertura (red, Linux, DoS, datos externos) | ⏳ Condicionada al punto de control del 28-02-2027 |
