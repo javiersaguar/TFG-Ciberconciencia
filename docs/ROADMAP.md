@@ -3,7 +3,7 @@
 **Proyecto:** Plataforma de conciencia cibersituacional — detección de ataques multi-etapa, grafo de ataque razonado y priorización explicable
 **Autor:** Javier Saguar Antona · Grado en Ingeniería y Sistemas de Datos, ETSIT-UPM
 **Horizonte:** agosto 2026 → defensa junio 2027
-**Última actualización:** 2026-12-25 · *(rev. 20 — modelos por API de momento. rev. 19 — aviso por correo como extra, FC. rev. 18 — prueba independiente de APT3 en F7. rev. 17 — portal rehecho: todas las pantallas leen la API. rev. 16 — P10 de F7 medida y verificada. rev. 15 — P5 y P9 de F7 reproducidas. rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
+**Última actualización:** 2026-12-25 · *(rev. 21 — v3 medida y no adoptada, F7 en la memoria, API para todos los datos y orden de los extras. rev. 20 — modelos por API de momento. rev. 19 — aviso por correo como extra, FC. rev. 18 — prueba independiente de APT3 en F7. rev. 17 — portal rehecho: todas las pantallas leen la API. rev. 16 — P10 de F7 medida y verificada. rev. 15 — P5 y P9 de F7 reproducidas. rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
 
 ---
 
@@ -1593,7 +1593,14 @@ Lo que cambió al mirar los datos (69 campañas v2):
   - [x] **D · API.** Nueve consultas con un cliente local, 20 llamadas de calentamiento y 200 medidas
     por consulta y repetición. [Control con arranque TCP](../eval/resultados/p10-tcp.json).
   - [x] **E · Modelos.** Ajuste de ML-1 y ML-3 e inferencia de ML-2 con los pesos existentes.
+  - [x] **Versión 3 experimental.** [Método](v3-metodo.md) · [Resultados](v3-resultados.md). Medida en dos series con una
+    reserva nueva de Splunk Attack Data. Recoge más acciones, pero P1 pierde 13 campañas correctas y P4 abre 105 en la
+    línea base sin ataque del laboratorio. **No se adopta: la v2 sigue siendo la validada y la del portal.** Del
+    conjunto, el filtro por servicio es el único cambio que conviene incorporar.
 - [ ] **6.** Informe final, figuras y memoria.
+  - [x] **6.1** Resultados, conclusiones, limitaciones, resúmenes y Anexo K de la memoria (25-12-2026).
+  - [x] **6.2** [`docs/results.md`](results.md) y una sola orden, `./scripts/evaluar.sh`, que recalcula y compara todas las cifras.
+  - [ ] **6.3** Actualizar las cifras tras la revisión humana (3.4), si cambia alguna etiqueta.
 
 ### Métricas clásicas
 
@@ -2046,8 +2053,10 @@ la tutora si puede facilitar equipo para probar modelos locales.
 
 - **Un solo punto de acceso en el servidor**, con el proveedor intercambiable, para poder pasar a un modelo local sin
   rehacer nada.
-- **Qué puede salir:** las capturas públicas de laboratorio y la empresa inventada, tras revisar las condiciones de cada
-  proveedor. **Qué no:** COMISET REAL, que viene de equipos reales, y el texto de los informes de Microsoft.
+- **Los cuatro usos pueden enviar todos los datos del proyecto**, incluido COMISET REAL: son públicos y abiertos (Javier,
+  25-12-2026). Los textos de terceros se pueden analizar, pero no se publican copiados.
+- **En una organización serían modelos locales**, para que la telemetría no salga de ella. Aquí falta capacidad de cómputo.
+  La memoria ya lo explica en el trabajo futuro.
 - **Se anota modelo, versión y fecha de cada ensayo.** El proveedor puede cambiar el modelo sin avisar, así que se guardan
   las respuestas para poder revisar las cifras.
 - **El núcleo no depende de ninguna API.** Sin conexión, el copiloto y el correo siguen con sus reglas y plantillas.
@@ -2205,6 +2214,9 @@ después del primer ensayo. Mantener F6 en lectura y separar el estado de cada r
 > recorta del desarrollo.
 
 - [ ] Bibliografía en BibTeX **desde el día uno**.
+- [ ] **Huecos que quedan** (25-12-2026). Presupuesto: horas por fase, coste horario, y precio y vida útil del equipo (datos
+      de Javier). Estado del arte: referencias sobre fatiga de alertas, MulVAL reciente y grafos a partir de informes, IA
+      neurosimbólica en seguridad, y la tabla comparativa con trabajos concretos.
 - [ ] Aspectos éticos y legales (aprovechar *Marco ético y legal*): RGPD, licencias, uso
   responsable, **y sesgo de los modelos de aprendizaje**.
 - [ ] Entregar al tutor **≥3 semanas** antes del depósito.
@@ -2286,8 +2298,32 @@ protocolo de F7, la puntuación desglosada ni la memoria.
 3. La memoria está completa, en 60 páginas o menos, y enviada a la tutora.
 4. La presentación tiene demo, vídeo de respaldo y guion con tiempos.
 
-**Extras tras el MVP**, sin orden obligatorio: FB (Jev, agente y HydraDB) · FC (aviso por correo) · ML-4 · anomalías de ML-1 como factor · FA ·
-WebSocket y resto de la API · Kubernetes (F9.1) · varias organizaciones.
+**Extras tras el MVP.** Cada uno se documenta en **un anexo propio de la memoria**, con la misma plantilla: qué pregunta
+responde, criterio fijado antes de medir, línea base, resultado y límites. El cuerpo solo lo cita. Orden propuesto, por
+lo que aporta frente a lo que cuesta:
+
+1. **Filtro por servicio en Sigma** (de la v3). Un cambio pequeño y ya medido. Exige regenerar las cifras de la v2.
+2. **Punto de acceso común a los modelos**, y con él el clasificador rápido (FB.1), comparado con la severidad, la variedad y un modelo abierto.
+3. **Aviso por correo** (FC.1 y FC.2) y **copiloto**, que reutilizan ese punto de acceso.
+4. **Agente investigador** (FB.1, paso 4), frente a una sola llamada al mismo modelo.
+5. **Linux** (FA.4) con CAM-LDS y AIT, y después **denegación de servicio** (FA.5).
+6. **HydraDB** (FB.2), dos días como máximo.
+7. Resto: ML-4, B5 con Wazuh, WebSocket, Kubernetes, cargas ×10 y ×100, varias organizaciones.
+
+**Ideas nuevas, sin compromiso** (25-12-2026):
+- **Reglas propuestas por un modelo.** Dar a un modelo las 36 acciones de APT29 sin alerta y pedirle reglas Sigma. Se
+  prueban en COMISET y en el laboratorio antes de aceptar ninguna, y se miden en otra captura. Ataca el límite principal.
+- **Ataque al propio agente.** Instrucciones escondidas en una línea de comandos o en un nombre de fichero, y medir
+  cuántas veces consiguen que el agente rebaje un incidente.
+- **P4 por rareza.** El descubrimiento solo cuenta si es raro para ese equipo o ese proceso padre. Se mide contra las 105
+  campañas falsas de la v3.
+- **Repetir la investigación.** Reproducir un incidente cambiando un hecho del grafo, por ejemplo un parche, y ver qué ruta
+  desaparece. El portal ya simula medidas: faltaría guardar y comparar versiones.
+
+**Datos en bruto al disco externo.** `data/` ocupa 78 GB y `data/external`, 54 (COMISET, 36). Se copia, se comprueba el
+SHA-256 de cada fichero contra `data/external/MANIFEST.md` y solo entonces se borra el original, con el visto bueno de Javier.
+Se quedan en el equipo las muestras de APT29 y APT3, `data/Security-Datasets`, `data/sigma`, `data/cti`, `data/ml2` y
+`data/f7`, que hacen falta para repetir las cifras. Borrar dentro de WSL no libera espacio en `C:` hasta compactar su disco virtual.
 
 ### Puntos de control
 
