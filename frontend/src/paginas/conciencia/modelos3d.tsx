@@ -433,7 +433,15 @@ function Indicadores({ pieza, pal, seleccionada }: { pieza: Pieza; pal: Paleta3D
   )
 }
 
-function ModeloActivoBase({ pieza, pal, seleccionada }: { pieza: Pieza; pal: Paleta3D; seleccionada: boolean }) {
+interface PropsModelo {
+  pieza: Pieza
+  pal: Paleta3D
+  seleccionada: boolean
+  /** Con `false`, solo el modelo: quien lo usa pinta el estado a su manera. */
+  indicadores?: boolean
+}
+
+function ModeloActivoBase({ pieza, pal, seleccionada, indicadores = true }: PropsModelo) {
   const tonos = useMemo<Tonos>(() => ({ pal, led: colorEstado(pieza.estado, pal), pantalla: colorPantalla(pieza.estado, pal) }), [pal, pieza.estado])
   const partes = useMemo(() => receta(pieza, tonos), [pieza, tonos])
   return (
@@ -441,7 +449,7 @@ function ModeloActivoBase({ pieza, pal, seleccionada }: { pieza: Pieza; pal: Pal
       <Fusion partes={partes} />
       {pieza.tipo === 'web' && <Globo color={tonos.pantalla} />}
       {pieza.tipo === 'atacante' && <AristasAtacante color={pal['sev-critica']} />}
-      {pieza.tipo !== 'atacante' && <Indicadores pieza={pieza} pal={pal} seleccionada={seleccionada} />}
+      {indicadores && pieza.tipo !== 'atacante' && <Indicadores pieza={pieza} pal={pal} seleccionada={seleccionada} />}
     </group>
   )
 }

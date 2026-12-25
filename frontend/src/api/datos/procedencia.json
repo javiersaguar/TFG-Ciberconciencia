@@ -2,95 +2,20 @@
   "nota": "Copias generadas por `npm run sincronizar-datos`. No editar a mano: editar el original y volver a sincronizar.",
   "ficheros": [
     {
-      "copia": "cobertura-potencial.json",
-      "origen": "eval/attack-coverage/cobertura-potencial.json",
-      "sha256": "a012697bb0904f51d3cfe7623ab6125cec334953f9756bcf5af0c8efce92ba1a",
-      "bytes": 35721,
-      "modificado": "2026-07-28T14:55:18.326Z"
-    },
-    {
-      "copia": "cobertura-observada.json",
-      "origen": "eval/attack-coverage/cobertura-observada.json",
-      "sha256": "c2e4296cb608dc793a8a3414dfee4262e01f980d4855d0ce8e5591c7ac9e0b82",
-      "bytes": 4708,
-      "modificado": "2026-07-28T14:55:18.417Z"
-    },
-    {
-      "copia": "ml1-resultados.json",
-      "origen": "ml/anomaly/resultados.json",
-      "sha256": "f017f9378f9e6228b71ce0afaf390efb14dab3094f258887720d3165165c9e6a",
-      "bytes": 1524,
-      "modificado": "2026-07-27T21:47:25.758Z"
-    },
-    {
-      "copia": "alertas-apt29-day1.jsonl",
-      "origen": "eval/portal/alertas-apt29-day1.jsonl",
-      "sha256": "26a9f70adb2bdeb309dc01ce29365410d66fca1b9084c5d5ee2406e467b6acc1",
-      "bytes": 301854,
-      "filas": 741,
-      "modificado": "2026-10-21T09:08:16.584Z"
-    },
-    {
-      "copia": "aristas-p2.jsonl",
-      "origen": "eval/portal/aristas-p2.jsonl",
-      "sha256": "66390baa39d6bc2b187d5a6bd07aaa760a943b0b3e1a46020614de2393c9b965",
-      "bytes": 3855,
-      "filas": 17,
-      "modificado": "2026-10-21T09:08:25.300Z"
-    },
-    {
-      "copia": "p1-campanas.jsonl",
-      "origen": "eval/portal/p1-campanas.jsonl",
-      "sha256": "9f89cf78bc6eceffad0c914a7cb791d6222bd567b744e337930e6459cd158ec5",
-      "bytes": 3849,
-      "filas": 11,
-      "modificado": "2026-10-21T09:08:17.048Z"
-    },
-    {
-      "copia": "p2-campanas.jsonl",
-      "origen": "eval/portal/p2-campanas.jsonl",
-      "sha256": "87ba3df50faf1c79dc193f9fd14ce1546a7cc1ccc95be273ec7b53f6761e27a2",
-      "bytes": 905,
-      "filas": 1,
-      "modificado": "2026-10-21T09:08:18.080Z"
-    },
-    {
-      "copia": "tecnicas-observadas.jsonl",
-      "origen": "eval/portal/tecnicas-observadas.jsonl",
-      "sha256": "a0ac1423d3f5e32f18368e76a9c88f79dd726852c561e4ce3411fc9c5713d8bc",
-      "bytes": 5907,
-      "filas": 47,
-      "modificado": "2026-10-21T09:08:18.316Z"
-    },
-    {
-      "copia": "attack-catalogo-v19.json",
-      "origen": "eval/portal/attack-catalogo-v19.json",
-      "sha256": "0e30ff2f68a37d21b9e6f08262ad0b0e58e681fb247fe0e618be2518b143e099",
-      "bytes": 105442,
-      "modificado": "2026-10-21T09:09:07.284Z"
-    },
-    {
-      "copia": "filas-alertas.jsonl",
-      "origen": "eval/portal/filas-alertas.jsonl",
-      "sha256": "4977c55e277bd7ca96b7dd32a19a3fbe46ba3b30a404b23a89dc864b7124acd2",
-      "bytes": 748397,
-      "filas": 1040,
-      "modificado": "2026-12-20T12:07:24.104Z"
-    },
-    {
-      "copia": "capturas-alertas.json",
-      "origen": "eval/portal/capturas-alertas.json",
-      "sha256": "b340f282cc034f92fdf32fef931a1b354b9ed0c0f9efce9751922e67b7597332",
-      "bytes": 26724,
-      "modificado": "2026-12-20T12:07:24.106Z"
-    },
-    {
       "copia": "incidentes.jsonl",
       "origen": "eval/portal/incidentes.jsonl",
       "sha256": "e10376ef90ccbb01690bd96da5074b4a4ef8a69576f73d307d0f29082a19b5ad",
       "bytes": 125501,
       "filas": 69,
-      "modificado": "2026-12-20T12:07:24.291Z"
+      "modificado": "2026-12-24T20:48:11.940Z"
+    },
+    {
+      "copia": "evidencias.jsonl",
+      "origen": "eval/portal/evidencias.jsonl",
+      "sha256": "e0bccdab2d8027702e2f0f0ee0aadfcdc16f391e3e78ccafe53ac9a240f9b9be",
+      "bytes": 424074,
+      "filas": 69,
+      "modificado": "2026-12-24T20:48:15.190Z"
     },
     {
       "copia": "rutas-incidentes.jsonl",
@@ -98,37 +23,107 @@
       "sha256": "20a10506641b619af210dc00378a7516fae8a11446bca9d3976a9d1807899fd6",
       "bytes": 46259,
       "filas": 10,
-      "modificado": "2026-12-20T12:07:24.620Z"
+      "modificado": "2026-12-24T20:48:15.223Z"
+    },
+    {
+      "copia": "escenarios.jsonl",
+      "origen": "eval/portal/escenarios.jsonl",
+      "sha256": "cfe74373d35d11afc24cc3fb3b5aeae766f95e47007d83feb6c85acc8260a23e",
+      "bytes": 56145,
+      "filas": 2,
+      "modificado": "2026-12-24T20:48:15.227Z"
+    },
+    {
+      "copia": "actividad-apt29-day1.json",
+      "origen": "eval/portal/actividad-apt29-day1.json",
+      "sha256": "340dca617142e498bc2050f870947e15ed872705a91cfb4ef2788143828742f8",
+      "bytes": 165449,
+      "modificado": "2026-12-24T20:48:15.672Z"
+    },
+    {
+      "copia": "actividad-apt29-day2.json",
+      "origen": "eval/portal/actividad-apt29-day2.json",
+      "sha256": "a48a814735d18be5a176114067e215eaf01007e967970805d492cf897c879ff6",
+      "bytes": 90283,
+      "modificado": "2026-12-24T20:48:15.492Z"
+    },
+    {
+      "copia": "filas-alertas.jsonl",
+      "origen": "eval/portal/filas-alertas.jsonl",
+      "sha256": "4977c55e277bd7ca96b7dd32a19a3fbe46ba3b30a404b23a89dc864b7124acd2",
+      "bytes": 748397,
+      "filas": 1040,
+      "modificado": "2026-12-24T20:48:15.712Z"
+    },
+    {
+      "copia": "capturas-alertas.json",
+      "origen": "eval/portal/capturas-alertas.json",
+      "sha256": "b340f282cc034f92fdf32fef931a1b354b9ed0c0f9efce9751922e67b7597332",
+      "bytes": 26724,
+      "modificado": "2026-12-24T20:48:15.713Z"
+    },
+    {
+      "copia": "cobertura.json",
+      "origen": "eval/portal/cobertura.json",
+      "sha256": "1c478fa19ef485495e463f57b148e60d24e439fd51695afbd1e3c2fc7d89beec",
+      "bytes": 33483,
+      "modificado": "2026-12-24T20:48:15.755Z"
     },
     {
       "copia": "resumen.json",
       "origen": "eval/portal/resumen.json",
       "sha256": "c976a74e09564ff2523d90115cab7ee78c5b18795a9f3c86e9736f3fc800559c",
       "bytes": 481,
-      "modificado": "2026-12-20T12:07:24.718Z"
-    }
-  ],
-  "derivados": [
-    {
-      "fichero": "actividad-por-minuto.json",
-      "derivadoDe": "eval/portal/alertas-apt29-day1.jsonl",
-      "sha256Origen": "26a9f70adb2bdeb309dc01ce29365410d66fca1b9084c5d5ee2406e467b6acc1",
-      "sha256": "a1ca311171f6438ab1769779eb7f02e0646b1a72c4ef94adfab9da0f740f9e7f",
-      "bytes": 4787
+      "modificado": "2026-12-24T20:48:15.846Z"
     },
     {
-      "fichero": "severidad.json",
-      "derivadoDe": "eval/portal/alertas-apt29-day1.jsonl",
-      "sha256Origen": "26a9f70adb2bdeb309dc01ce29365410d66fca1b9084c5d5ee2406e467b6acc1",
-      "sha256": "fa89b48c484fe3f2f7bd3e88a9e9d043fd70bc758495893370ef12b842a8ef56",
-      "bytes": 207
+      "copia": "attack-catalogo-v19.json",
+      "origen": "eval/portal/attack-catalogo-v19.json",
+      "sha256": "0e30ff2f68a37d21b9e6f08262ad0b0e58e681fb247fe0e618be2518b143e099",
+      "bytes": 105442,
+      "modificado": "2026-12-24T00:43:26.683Z"
     },
     {
-      "fichero": "tacticas-por-host.json",
-      "derivadoDe": "eval/portal/alertas-apt29-day1.jsonl",
-      "sha256Origen": "26a9f70adb2bdeb309dc01ce29365410d66fca1b9084c5d5ee2406e467b6acc1",
-      "sha256": "d776cb2de32b7898215d94752e425da556415f888437ff62cedfce1d089ecea8",
-      "bytes": 1097
+      "copia": "evaluacion.json",
+      "origen": "eval/portal/evaluacion.json",
+      "sha256": "ff9da7f4738eba187df36c05e6511853317f09416014bb57062701c5fde59b5c",
+      "bytes": 81332,
+      "modificado": "2026-12-25T09:38:26.854Z"
+    },
+    {
+      "copia": "cuadro-plataforma.json",
+      "origen": "eval/portal/cuadro-plataforma.json",
+      "sha256": "bf73c69583c29528db8aae27c720f6ecc02db2aebfe917843bd625c4144d7578",
+      "bytes": 10008,
+      "modificado": "2026-12-24T20:48:19.464Z"
+    },
+    {
+      "copia": "cuadro-calidad.json",
+      "origen": "eval/portal/cuadro-calidad.json",
+      "sha256": "6b3dc15465747a8a94a2570ee52b6554fe025f1f034a1c5f56ac1b8d7c9e10dc",
+      "bytes": 54568,
+      "modificado": "2026-12-24T20:48:19.468Z"
+    },
+    {
+      "copia": "cuadro-deteccion.json",
+      "origen": "eval/portal/cuadro-deteccion.json",
+      "sha256": "680ec38128e3b911c7369715ae3a5ce1d38c4a7dbed7334104171efab5ce3509",
+      "bytes": 6714,
+      "modificado": "2026-12-24T20:48:19.468Z"
+    },
+    {
+      "copia": "amenazas.json",
+      "origen": "eval/portal/amenazas.json",
+      "sha256": "c15d52a7161d754efcc977fc1d40f80002b19d63473b35c2d57b109d5ab26756",
+      "bytes": 216274,
+      "modificado": "2026-12-25T03:35:58.142Z"
+    },
+    {
+      "copia": "fiabilidad.json",
+      "origen": "scoring/resultados.json",
+      "sha256": "0894566e05c0c424f952cfbad13c72fead17428eee1fd6a457832370ea4ea333",
+      "bytes": 3137,
+      "modificado": "2026-12-24T00:43:26.822Z"
     }
   ]
 }

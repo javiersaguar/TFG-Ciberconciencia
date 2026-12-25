@@ -6,8 +6,8 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
 
-// Con toda la batería en paralelo, una página diferida puede tardar más de 1 s en llegar: se espera hasta 3 s.
-configure({ asyncUtilTimeout: 3000 })
+// Con toda la batería en paralelo, una página diferida puede tardar varios segundos en llegar. Lo que ya está no espera.
+configure({ asyncUtilTimeout: 10_000 })
 
 afterEach(() => {
   cleanup()
@@ -16,7 +16,8 @@ afterEach(() => {
   sessionStorage.clear()
 })
 
-// jsdom no implementa algunas APIs que usan Radix y Recharts.
+// jsdom no implementa algunas APIs que usan Radix, el enrutador y los lienzos.
+window.scrollTo = () => {}
 if (!window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({

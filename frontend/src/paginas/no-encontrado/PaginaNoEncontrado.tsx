@@ -1,26 +1,17 @@
-/**
- * Ruta `*` dentro del shell: página «No encontrado».
- */
 import { Compass } from 'lucide-react'
-import { Link, useLocation } from 'react-router'
+import { useLocation } from 'react-router'
 
-import { EncabezadoPagina } from '@/componentes/shell'
-import { Button } from '@/componentes/ui/button'
+import { Aviso } from '@/componentes/Aviso'
+import { BotonEnlace } from '@/componentes/Boton'
 
 export default function PaginaNoEncontrado() {
   const { pathname } = useLocation()
   return (
-    <>
-      <EncabezadoPagina titulo="Página no encontrada" descripcion="La dirección no corresponde a ninguna sección del portal." />
-      <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed bg-superficie px-6 py-16 text-center">
-        <Compass className="size-7 text-texto-suave" aria-hidden />
-        <p className="font-medium">
-          No existe <code className="rounded bg-superficie-hundida px-1.5 py-0.5 text-[13px]">{pathname}</code>
-        </p>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/">Volver a Situación</Link>
-        </Button>
-      </div>
-    </>
+    <Aviso icono={Compass} titulo="Aquí no hay ninguna página">
+      <p>
+        No existe <code className="rounded bg-superficie-hundida px-1.5 py-0.5 text-sm">{pathname}</code>. Puede que el enlace sea antiguo.
+      </p>
+      <BotonEnlace to="/">Ir al resumen</BotonEnlace>
+    </Aviso>
   )
 }

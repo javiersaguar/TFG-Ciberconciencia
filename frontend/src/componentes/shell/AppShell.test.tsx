@@ -1,61 +1,64 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
 
 import { renderizarRutas } from '@/pruebas/utilidades'
 
-import { SECCIONES, SECCIONES_FUTURAS, seccionDe } from './navegacion'
+import { APARTADOS, lugarDe, SECCIONES, sentido } from './navegacion'
 
-describe('shell y navegación', () => {
-  beforeEach(() => localStorage.clear())
+describe('AppShell y navegación', () => {
+  it('las cinco secciones están en el menú y sus apartados en el submenú', async () => {
+    renderizarRutas('/incidentes')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Incidentes' })).toBeInTheDocument()
 
-  it('la barra lateral enseña las secciones construidas, las futuras con su fase y el aviso de datos simulados', async () => {
-    renderizarRutas('/')
-    const nav = await screen.findByRole('navigation', { name: 'Secciones del portal' })
-    for (const seccion of SECCIONES.filter((s) => !s.oculta)) expect(within(nav).getByRole('link', { name: new RegExp(seccion.titulo) })).toBeInTheDocument()
-    // el Copiloto no ocupa un sitio en la barra lateral: se abre desde su botón (y /copiloto es su vista ampliada)
-    expect(within(nav).queryByRole('link', { name: /Copiloto/ })).not.toBeInTheDocument()
-    for (const seccion of SECCIONES_FUTURAS) {
-      expect(within(nav).getByRole('link', { name: new RegExp(`${seccion.titulo}.*${seccion.fase}`) })).toBeInTheDocument()
-    }
-    expect(screen.queryByText('Datos simulados · sin backend')).not.toBeInTheDocument() // la portada lee la API
+    const [menu] = screen.getAllByRole('navigation', { name: 'Secciones' })
+    for (const { titulo } of SECCIONES) expect(within(menu).getByRole('link', { name: titulo })).toBeInTheDocument()
+    expect(within(menu).getByRole('link', { name: 'Investigación' })).toHaveAttribute('aria-current', 'true')
+
+    const [submenu] = screen.getAllByRole('navigation', { name: 'Apartados de Investigación' })
+    expect(within(submenu).getAllByRole('link').map((e) => e.textContent)).toEqual(['Incidentes', 'Alertas', 'Grafo', 'Cronología'])
+    expect(within(submenu).getByRole('link', { name: 'Incidentes' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('navega a Observabilidad desde el menú', async () => {
+  it('el submenú cambia de apartado sin salir de la sección y conserva el ataque elegido', async () => {
     const usuario = userEvent.setup()
-    renderizarRutas('/')
-    await usuario.click(await screen.findByRole('link', { name: /Observabilidad/ }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Observabilidad' })).toBeInTheDocument()
+    renderizarRutas('/incidentes?caso=dia1')
+    const [submenu] = await screen.findAllByRole('navigation', { name: 'Apartados de Investigación' })
+    expect(within(submenu).getByRole('link', { name: 'Alertas' })).toHaveAttribute('href', '/alertas?caso=dia1')
+    await usuario.click(within(submenu).getByRole('link', { name: 'Alertas' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Alertas' })).toBeInTheDocument()
   })
 
-  it('una sección futura dice en qué fase llega y qué enseñará', async () => {
-    renderizarRutas('/inteligencia')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Inteligencia de amenazas' })).toBeInTheDocument()
-    expect(screen.getByText('Se construye en F4 · F8.3')).toBeInTheDocument()
-    expect(screen.getByText(/OpenCTI \(STIX 2.1\)/)).toBeInTheDocument()
-  })
-
-  it('una ruta desconocida da «Página no encontrada» dentro del shell', async () => {
-    renderizarRutas('/no-existe')
-    expect(await screen.findByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'Secciones del portal' })).toBeInTheDocument()
-  })
-
-  it('el menú se cierra, recuerda que está cerrado y vuelve a abrirse', async () => {
+  it('el menú se pliega, sigue siendo usable y lo recuerda', async () => {
     const usuario = userEvent.setup()
-    const { unmount } = renderizarRutas('/')
-    await usuario.click(await screen.findByRole('button', { name: 'Cerrar el menú' }))
+    renderizarRutas('/proyecto')
+    await usuario.click(await screen.findByRole('button', { name: 'Plegar el menú' }))
+    const boton = screen.getByRole('button', { name: 'Desplegar el menú' })
+    // El mismo botón: el foco no se pierde.
+    expect(boton).toHaveFocus()
+    expect(boton).toHaveAttribute('aria-expanded', 'false')
+    expect(within(screen.getAllByRole('navigation', { name: 'Secciones' })[0]).getByRole('link', { name: 'Respuesta' })).toBeInTheDocument()
     expect(localStorage.getItem('tfg-menu-abierto')).toBe('0')
-    unmount()
-    renderizarRutas('/')
-    await usuario.click(await screen.findByRole('button', { name: 'Abrir el menú' }))
+    await usuario.click(boton)
     expect(localStorage.getItem('tfg-menu-abierto')).toBe('1')
   })
+})
 
-  it('seccionDe reconoce subrutas y rutas sin sección', () => {
-    expect(seccionDe('/')?.titulo).toBe('Situación')
-    expect(seccionDe('/grafo/algo')?.titulo).toBe('Grafo del pipeline')
-    expect(seccionDe('/attack')?.titulo).toBe('Matriz ATT&CK')
-    expect(seccionDe('/nada')).toBeUndefined()
+describe('lugarDe y sentido', () => {
+  it('cada ruta pertenece a un solo apartado', () => {
+    expect(new Set(APARTADOS.map((a) => a.ruta)).size).toBe(APARTADOS.length)
+    for (const a of APARTADOS) expect(lugarDe(a.ruta)?.apartado).toBe(a)
+  })
+
+  it('distingue la portada de las demás y acepta rutas por debajo de un apartado', () => {
+    expect(lugarDe('/')?.apartado.titulo).toBe('Resumen')
+    expect(lugarDe('/attack/T1003')?.seccion.titulo).toBe('Amenazas')
+    expect(lugarDe('/no-existe')).toBeUndefined()
+  })
+
+  it('la página entra desde el lado del apartado al que se va', () => {
+    expect(sentido('/incidentes', '/cronologia')).toBe(1)
+    expect(sentido('/cronologia', '/alertas')).toBe(-1)
+    expect(sentido('/incidentes', '/respuesta')).toBe(0)
+    expect(sentido('/incidentes', '/no-existe')).toBe(0)
   })
 })

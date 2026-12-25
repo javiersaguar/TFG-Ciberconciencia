@@ -1,24 +1,30 @@
 /**
- * «Preguntar al Copiloto sobre esto»: abre el panel con la pregunta precargada (no la envía) y con lo elegido como
- * contexto. Ligero: solo usa el estado del shell; el panel se descarga al abrirse.
+ * Abre el Copiloto con la pregunta escrita, sin enviarla, y con lo elegido como contexto. Ligero: solo usa el estado
+ * del shell; el panel se descarga al abrirse.
  */
 import { MessagesSquare } from 'lucide-react'
 
-import { cn } from '@/lib/utils'
+import { Boton } from '@/componentes/Boton'
+import type { EstiloBoton } from '@/componentes/clases'
+import type { IdCaso } from '@/estado/caso'
 
-import { useCopiloto, type OrgCopiloto } from './estado'
-import type { SeleccionContexto } from './nucleo'
+import { useCopiloto } from './estado'
+import type { SeleccionContexto } from './tipos'
 
-export function BotonPreguntar({ pregunta, seleccion, org = 'dmevals', className }: { pregunta: string; seleccion: SeleccionContexto; org?: OrgCopiloto; className?: string }) {
+interface Props extends EstiloBoton {
+  pregunta: string
+  seleccion: SeleccionContexto
+  /** De qué ataque se habla. Sin él, el que tenga el Copiloto. */
+  caso?: IdCaso
+  className?: string
+}
+
+export function BotonPreguntar({ pregunta, seleccion, caso, tono = 'sutil', tamano = 'menor', className }: Props) {
   const { abrir } = useCopiloto()
   return (
-    <button
-      type="button"
-      onClick={() => abrir({ org, pregunta, seleccion })}
-      className={cn('inline-flex items-center gap-1 font-medium text-acento hover:underline', className)}
-    >
-      <MessagesSquare className="size-3" aria-hidden />
-      Preguntar al Copiloto sobre esto
-    </button>
+    <Boton tono={tono} tamano={tamano} className={className} onClick={() => abrir({ caso, pregunta, seleccion })}>
+      <MessagesSquare aria-hidden />
+      Preguntar
+    </Boton>
   )
 }

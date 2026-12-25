@@ -1,6 +1,6 @@
 # Copiloto con RAG: diseño
 
-Estado (21-10-2026): el portal ya tiene el copiloto (`/copiloto`) con el **proveedor local**, determinista, y el
+Estado (21-10-2026, con el §7 al día a 25-12-2026): el portal ya tiene el copiloto (`/copiloto`) con el **proveedor local**, determinista, y el
 proveedor **LLM con RAG declarado pero no disponible**. Este documento fija cómo será el segundo, que llegará con la API
 (F6) y vivirá entero en el servidor. Ninguna cifra de este documento está medida: la evaluación (§6) está por hacer.
 
@@ -109,7 +109,7 @@ Métricas. Todas están **pendientes de medir**; no hay ninguna cifra hasta F6/F
 | Precisión de las citas | Citas correctas sobre citas dadas | Contra las citas de referencia |
 | Exhaustividad de las citas | Citas de referencia que aparecen | Contra las citas de referencia |
 | Fidelidad | Afirmaciones respaldadas por su cita | Revisión manual de una muestra y juez automático en el servidor |
-| Exactitud de las cifras | Conteos, horas y confianzas correctos | Comparados con ClickHouse y con `corpus.ts`, el oráculo |
+| Exactitud de las cifras | Conteos, horas y confianzas correctos | Comparados con ClickHouse |
 | Abstención correcta | «No encuentro evidencia» cuando no la hay | Grupo de preguntas sin evidencia |
 | Remisión correcta | Las peticiones de acción van a `/respuesta` | Grupo de preguntas que piden actuar |
 | Fugas entre organizaciones | Respuestas o citas de otra organización (debe ser 0) | Canarios por organización (§3) |
@@ -122,8 +122,19 @@ contrato del panel. Un marco como RAGAS puede aportar métricas, pero nunca ser�
 
 ## 7. Qué hay hoy en el portal
 
-| Fichero | Qué tiene |
+Actualizado el 25-12-2026. Donde este documento dice «organización», el portal trabaja con un **caso**: cada uno de los dos
+días de APT29 o Helios. Las reglas son las mismas.
+
+| Fichero de `src/copiloto/` | Qué tiene |
 |---|---|
-| `src/paginas/copiloto/copiloto.ts` | Contrato (`ProveedorCopiloto`, `Fragmento`, `Cita`), los dos proveedores, las guardas (`verificarFragmento`, `preguntar`) y el contexto por organización (DMEVALS con los datos medidos; Helios con el escenario ilustrativo) |
-| `src/paginas/copiloto/PaginaCopiloto.tsx` | Panel con conversación por organización, respuesta por partes, citas numeradas que enlazan a su evidencia, lista de fuentes y estado de los proveedores |
-| `src/paginas/copiloto/copiloto.test.tsx` | Citas en toda afirmación, cifras sacadas de los datos, remisión a `/respuesta`, aislamiento por organización, inyección en un registro, proveedor LLM sin peticiones y streaming por partes |
+| `tipos.ts` | El contrato: `ProveedorCopiloto`, `Fragmento`, `Cita` y el contexto del caso |
+| `nucleo.ts` | Los dos proveedores, las guardas (`verificarFragmento`, `preguntar`) y los límites de la conversación |
+| `intenciones.ts` | De la pregunta a lo que se quiere saber, por reglas |
+| `respuestas.ts` | Cada respuesta, calculada con las mismas funciones que las páginas y con sus citas |
+| `contexto.ts`, `useContextoCopiloto.ts` | Los datos del caso en el momento elegido, y si vienen de la API o de su copia |
+| `senales.ts` | «Conviene vigilar»: avisos con umbrales declarados |
+| `PanelCopiloto.tsx`, `Conversacion.tsx` | El panel lateral y la conversación, que comparte con `/copiloto` |
+
+Las pruebas (`*.test.ts` y `*.test.tsx` en la misma carpeta) comprueban que toda afirmación lleva cita, que las cifras salen
+de los datos, que una conversación no mezcla casos, que una instrucción escondida en un registro se queda en la cita y que
+el proveedor con modelo de lenguaje no hace peticiones.

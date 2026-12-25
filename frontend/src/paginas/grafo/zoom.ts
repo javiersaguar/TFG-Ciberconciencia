@@ -56,7 +56,7 @@ function relativoAlCentro(marco: HTMLElement, x: number, y: number): Punto {
 
 /** Pulsaciones sobre las piezas y los botones no mueven el grafo: son clics. */
 function esControl(objetivo: EventTarget | null): boolean {
-  return objetivo instanceof Element && objetivo.closest('button, a, [role="dialog"]') !== null
+  return objetivo instanceof Element && objetivo.closest('button, a, [role="button"], [role="dialog"]') !== null
 }
 
 export function useZoomLienzo(marco: RefObject<HTMLElement | null>) {

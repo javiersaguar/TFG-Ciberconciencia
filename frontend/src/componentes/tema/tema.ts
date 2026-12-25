@@ -1,5 +1,5 @@
 /**
- * Tema del portal: CLARO (el gris de baja luminancia, por defecto) u OSCURO.
+ * Tema del portal: CLARO (por defecto) u OSCURO.
  *
  * La única fuente de verdad es la clase `dark` de <html>: la pone el script en línea de `index.html` antes del primer
  * pintado (para que no parpadee) y la cambia `fijarTema`. Los componentes no cambian de clases: todos los colores
@@ -14,7 +14,7 @@ export type Tema = 'claro' | 'oscuro'
 export const CLAVE_TEMA = 'tfg-tema'
 
 /** `theme-color` de cada tema: el color de fondo de la aplicación, para que la barra del navegador no desentone. */
-export const COLOR_NAVEGADOR: Record<Tema, string> = { claro: '#dde2e8', oscuro: '#0e131a' }
+export const COLOR_NAVEGADOR: Record<Tema, string> = { claro: '#edf1f6', oscuro: '#0e131a' }
 
 type Lectura = Pick<Storage, 'getItem'>
 type Escritura = Pick<Storage, 'setItem'>

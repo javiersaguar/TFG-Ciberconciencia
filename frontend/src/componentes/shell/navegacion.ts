@@ -1,163 +1,109 @@
 /**
- * Las secciones del portal: ruta, título, descripción, icono y grupo. Es la única lista; la usan la barra lateral, las
- * rutas y las páginas «próximamente».
+ * Las cinco secciones del portal y los apartados de cada una. Es la única lista: la usan el menú, el submenú de la
+ * barra superior, las rutas, la búsqueda y el título de la página.
  *
- * `SECCIONES` son las que ya tienen página, agrupadas por para qué sirven: investigar un ataque, ver cómo está la
- * plataforma y la demo. `SECCIONES_FUTURAS` fijan desde la base la navegación final (ROADMAP F8.3): cada una dice en
- * qué fase se construye y qué enseñará, para que el menú no cambie de forma cuando lleguen.
+ * Un apartado es una página con su propia ruta, así que se puede enlazar y los botones del navegador funcionan. Se
+ * cambia de uno a otro con el submenú, sin salir de la sección.
  */
-import { BellRing, BookOpenText, Clock3, Gauge, Globe2, Grid3x3, LayoutDashboard, LifeBuoy, LineChart, MessagesSquare, Milestone, Network, Radar, Share2, Siren, type LucideIcon } from 'lucide-react'
+import { Crosshair, LayoutDashboard, LifeBuoy, ScanSearch, Workflow, type LucideIcon } from 'lucide-react'
 
-export type GrupoSeccion = 'investigacion' | 'respuesta' | 'plataforma' | 'demo'
-
-export const TITULO_GRUPO: Record<GrupoSeccion, string> = {
-  investigacion: 'Investigación',
-  respuesta: 'Respuesta',
-  plataforma: 'Plataforma',
-  demo: 'Demo',
+export interface Apartado {
+  ruta: string
+  titulo: string
+  /** Qué se hace aquí, en una frase. Sale en la búsqueda. */
+  descripcion: string
+  /** Un lienzo ocupa todo el alto de la ventana en vez de desplazarse. */
+  lienzo?: boolean
+  /** Otras palabras por las que se busca. */
+  claves?: string
 }
 
 export interface Seccion {
-  ruta: string
+  id: string
   titulo: string
-  descripcion: string
   icono: LucideIcon
-  grupo?: GrupoSeccion
-  /** No sale en la barra lateral (se llega por otro sitio: el Copiloto, desde su botón). */
-  oculta?: boolean
-}
-
-export interface SeccionFutura extends Seccion {
-  /** Fase del ROADMAP en la que se construye. */
-  fase: string
-  /** Qué enseñará, en viñetas cortas. */
-  contenido: string[]
-  /** De dónde saldrán sus datos cuando exista la API. */
-  origen: string
+  apartados: readonly Apartado[]
 }
 
 export const SECCIONES: readonly Seccion[] = [
   {
-    ruta: '/',
+    id: 'situacion',
     titulo: 'Situación',
-    descripcion: 'Cifras del corpus, campañas detectadas y avance de las fases.',
     icono: LayoutDashboard,
-    grupo: 'investigacion',
-  },
-  {
-    ruta: '/incidentes',
-    titulo: 'Incidentes',
-    descripcion: 'Las campañas detectadas, por prioridad, con lo que suma cada factor y los datos que faltan.',
-    icono: Siren,
-    grupo: 'investigacion',
-  },
-  {
-    ruta: '/alertas',
-    titulo: 'Alertas',
-    descripcion: 'Las alertas agrupadas por regla y equipo, por variedad o por severidad, con el motivo de su puesto.',
-    icono: BellRing,
-    grupo: 'investigacion',
-  },
-  {
-    ruta: '/ataque',
-    titulo: 'Grafo de ataque',
-    descripcion: 'APT29 day1 como grafo: hosts, cuentas, procesos, alertas y campañas, distinguiendo lo observado, lo inferido y las hipótesis.',
-    icono: Share2,
-    grupo: 'investigacion',
-  },
-  {
-    ruta: '/cronologia',
-    titulo: 'Línea temporal',
-    descripcion: 'APT29 day1 en orden, con la resolución real de cada hora: filtros por táctica, host, nivel y tipo.',
-    icono: Clock3,
-    grupo: 'investigacion',
-  },
-  {
-    ruta: '/attack',
-    titulo: 'Matriz ATT&CK',
-    descripcion: 'Cobertura de técnicas con las capas Navigator reales: potencial (reglas Sigma) frente a observada (alertas).',
-    icono: Grid3x3,
-    grupo: 'investigacion',
-  },
-  {
-    ruta: '/respuesta',
-    titulo: 'Asistente de respuesta',
-    descripcion: 'Qué hacer ante cada incidente, por qué y a qué coste. Propone; no ejecuta nada.',
-    icono: LifeBuoy,
-    grupo: 'respuesta',
-  },
-  {
-    ruta: '/copiloto',
-    titulo: 'Copiloto (vista ampliada)',
-    descripcion: 'Preguntas sobre la evidencia de una organización, con una cita en cada afirmación. No ejecuta nada.',
-    icono: MessagesSquare,
-    grupo: 'respuesta',
-    oculta: true,
-  },
-  {
-    ruta: '/evaluacion',
-    titulo: 'Evaluación',
-    descripcion: 'Solo lo medido: ML-1 con sus controles, P1, la línea base, la cobertura y el rendimiento; lo pendiente de F7, sin números.',
-    icono: Gauge,
-    grupo: 'plataforma',
-  },
-  {
-    ruta: '/grafo',
-    titulo: 'Grafo del pipeline',
-    descripcion: 'Por dónde pasan los datos: qué hace cada pieza, qué está construido y qué falta.',
-    icono: Network,
-    grupo: 'plataforma',
-  },
-  {
-    ruta: '/observabilidad',
-    titulo: 'Observabilidad',
-    descripcion: 'Los cuatro cuadros de Grafana: salud del pipeline, seguridad, calidad de datos y movimiento lateral.',
-    icono: LineChart,
-    grupo: 'plataforma',
-  },
-  {
-    ruta: '/proyecto',
-    titulo: 'Proyecto',
-    descripcion: 'Avance de las fases del TFG y estado documentado del pipeline.',
-    icono: Milestone,
-    grupo: 'plataforma',
-  },
-  {
-    ruta: '/conciencia',
-    titulo: 'Conciencia situacional',
-    descripcion: 'Demo: qué parte de cada organización se ataca, hacia dónde va el atacante y qué hacer ya.',
-    icono: Radar,
-    grupo: 'demo',
-  },
-  {
-    ruta: '/mapa',
-    titulo: 'Mapa mundial',
-    descripcion: 'Demo geográfica: flujo animado de alertas entre ubicaciones ilustrativas, con pausa, filtros y detalle.',
-    icono: Globe2,
-    grupo: 'demo',
-  },
-]
-
-export const SECCIONES_FUTURAS: readonly SeccionFutura[] = [
-  {
-    ruta: '/inteligencia',
-    titulo: 'Inteligencia de amenazas',
-    descripcion: 'Actores, campañas e indicadores en STIX 2.1, y técnicas extraídas de informes.',
-    icono: BookOpenText,
-    fase: 'F4 · F8.3',
-    contenido: [
-      'ATT&CK y feeds de indicadores cargados en OpenCTI (o directamente en Neo4j, plan B).',
-      'Técnicas extraídas de informes en lenguaje natural con un modelo afinado (ML-2).',
-      'Cruce de cada campaña con los actores que usan sus técnicas.',
+    apartados: [
+      { ruta: '/', titulo: 'Resumen', descripcion: 'Qué ha pasado, por dónde empezar y cómo se reparten las alertas.', claves: 'inicio portada situación cifras' },
+      { ruta: '/conciencia', titulo: 'Red', descripcion: 'La red en 3D: cómo avanza el atacante, hasta dónde puede llegar y qué lo pararía.', lienzo: true, claves: 'conciencia situacional maqueta 3d simulador contención organización' },
+      { ruta: '/mapa', titulo: 'Mundo', descripcion: 'De dónde vienen las alertas y por dónde entra y sale un ataque, en un globo o en un mapa.', lienzo: true, claves: 'mapa mundial globo geografía' },
     ],
-    origen: 'OpenCTI (STIX 2.1) a través de la API FastAPI (F6.3).',
+  },
+  {
+    id: 'investigacion',
+    titulo: 'Investigación',
+    icono: ScanSearch,
+    apartados: [
+      { ruta: '/incidentes', titulo: 'Incidentes', descripcion: 'Las campañas detectadas, por prioridad, con lo que suma cada factor.', claves: 'campañas prioridad triaje' },
+      { ruta: '/alertas', titulo: 'Alertas', descripcion: 'Las alertas de cada captura agrupadas por regla y equipo.', claves: 'reglas sigma cola' },
+      { ruta: '/ataque', titulo: 'Grafo', descripcion: 'El ataque como grafo: equipos, cuentas, procesos y campañas, con lo observado, lo inferido y las hipótesis.', lienzo: true, claves: 'grafo de ataque relaciones neo4j' },
+      { ruta: '/cronologia', titulo: 'Cronología', descripcion: 'Las alertas de un ataque en orden, por equipo, con las campañas encima.', claves: 'línea temporal tiempo' },
+    ],
+  },
+  {
+    id: 'respuesta',
+    titulo: 'Respuesta',
+    icono: LifeBuoy,
+    apartados: [
+      { ruta: '/respuesta', titulo: 'Plan', descripcion: 'Qué hacer ante cada incidente, por qué y a qué coste.', claves: 'asistente de respuesta recomendaciones nist d3fend' },
+      { ruta: '/copiloto', titulo: 'Copiloto', descripcion: 'Preguntas sobre los datos, con una cita en cada afirmación.', lienzo: true, claves: 'chat preguntar asistente' },
+    ],
+  },
+  {
+    id: 'amenazas',
+    titulo: 'Amenazas',
+    icono: Crosshair,
+    apartados: [
+      { ruta: '/attack', titulo: 'Matriz ATT&CK', descripcion: 'Qué técnicas sabemos detectar, cuáles se han visto y qué huecos quedan.', lienzo: true, claves: 'cobertura técnicas navigator mitre' },
+      { ruta: '/inteligencia', titulo: 'Actores', descripcion: 'A qué grupos conocidos se parece lo que se está viendo y qué más convendría buscar.', lienzo: true, claves: 'inteligencia de amenazas cti grupos apt atribución rueda caza hunting' },
+      { ruta: '/informes', titulo: 'Informes', descripcion: 'Qué técnicas cuenta cada informe público y si aquí las detectaríamos.', claves: 'inteligencia de amenazas cti microsoft ml-2 extracción' },
+      { ruta: '/indicadores', titulo: 'Indicadores', descripcion: 'Comprobar una dirección, un dominio o un hash, y cuánto valen los que hay guardados.', claves: 'inteligencia de amenazas ioc threatfox hash dominio ip feed' },
+    ],
+  },
+  {
+    id: 'plataforma',
+    titulo: 'Plataforma',
+    icono: Workflow,
+    apartados: [
+      { ruta: '/grafo', titulo: 'Flujo de datos', descripcion: 'Por dónde pasan los datos: qué hace cada pieza y qué ocurre al reproducir un ataque.', lienzo: true, claves: 'grafo del pipeline arquitectura' },
+      { ruta: '/observabilidad', titulo: 'Observabilidad', descripcion: 'Si todo llega, qué se detecta, cómo de buenos son los datos y quién se conecta con quién.', claves: 'grafana prometheus métricas paneles salud calidad conexiones' },
+      { ruta: '/evaluacion', titulo: 'Evaluación', descripcion: 'Lo medido en el proyecto, con sus controles.', claves: 'resultados ml precisión' },
+      { ruta: '/proyecto', titulo: 'Proyecto', descripcion: 'Qué está hecho, qué queda y para cuándo, y de quién son los datos.', claves: 'fases roadmap hoja de ruta calendario licencias tfg' },
+    ],
   },
 ]
 
-export const TODAS_LAS_SECCIONES: readonly Seccion[] = [...SECCIONES, ...SECCIONES_FUTURAS]
+export const APARTADOS: readonly Apartado[] = SECCIONES.flatMap((s) => s.apartados)
 
-/** La sección a la que pertenece una ruta (`/grafo/…` → Grafo del pipeline); `undefined` si no es ninguna. */
-export function seccionDe(pathname: string): Seccion | undefined {
-  if (pathname === '/') return SECCIONES[0]
-  return TODAS_LAS_SECCIONES.find((s) => s.ruta !== '/' && (pathname === s.ruta || pathname.startsWith(`${s.ruta}/`)))
+export interface Lugar {
+  seccion: Seccion
+  apartado: Apartado
+}
+
+/** La sección y el apartado de una ruta (`/attack/…` cuenta como `/attack`); `undefined` si no es ninguno. */
+export function lugarDe(pathname: string): Lugar | undefined {
+  for (const seccion of SECCIONES) {
+    const apartado = seccion.apartados.find((a) => pathname === a.ruta || (a.ruta !== '/' && pathname.startsWith(`${a.ruta}/`)))
+    if (apartado) return { seccion, apartado }
+  }
+  return undefined
+}
+
+/**
+ * Hacia dónde se va al cambiar de página: 1 al apartado de la derecha, -1 al de la izquierda y 0 si se cambia de
+ * sección. La página nueva entra desde ese lado.
+ */
+export function sentido(antes: string, ahora: string): -1 | 0 | 1 {
+  const a = lugarDe(antes)
+  const b = lugarDe(ahora)
+  if (!a || !b || a.seccion !== b.seccion || a.apartado === b.apartado) return 0
+  const { apartados } = a.seccion
+  return apartados.indexOf(b.apartado) > apartados.indexOf(a.apartado) ? 1 : -1
 }

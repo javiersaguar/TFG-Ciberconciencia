@@ -1,126 +1,118 @@
-/**
- * Lógica pura del explorador del grafo de ataque: filtros, secuencia temporal y validación de los parámetros de la URL.
- * Sin React ni React Flow, para poder probarla entera (`logica.test.ts`).
- */
-import type { AristaAtaque, Fundamento, GrafoAtaque, NodoAtaque, TipoRelacion } from '@/api/ataque'
+/** Qué se ve del grafo y en qué paso va. Sin React ni React Flow, para poder probarlo entero. */
+import { EXTERIOR, idIncidente, type Arista, type Fundamento, type GrafoAtaque, type Hito, type Nodo, type TipoRelacion } from './grafo'
 
-export const RELACIONES: readonly TipoRelacion[] = ['conexion', 'cuenta', 'alerta', 'evidencia', 'dominio', 'hipotesis']
+export const RELACIONES: readonly TipoRelacion[] = ['conexion', 'exterior', 'cuenta', 'programa', 'evidencia', 'hipotesis', 'dominio']
 export const FUNDAMENTOS: readonly Fundamento[] = ['observado', 'inferido', 'hipotesis']
 
-export const ETIQUETA_RELACION: Record<TipoRelacion, string> = {
-  conexion: 'Conexión de red',
-  cuenta: 'Cuenta que ejecuta',
-  alerta: 'Proceso → alerta',
-  evidencia: 'Evidencia de campaña',
-  dominio: 'Tráfico de dominio (fondo)',
+export const NOMBRE_RELACION: Record<TipoRelacion, string> = {
+  conexion: 'Saltos entre equipos',
+  exterior: 'Contacto con el atacante',
+  cuenta: 'Cuenta que lo hace',
+  programa: 'Mismo programa',
+  evidencia: 'Prueba de un incidente',
   hipotesis: 'Hipótesis',
+  dominio: 'Tráfico normal del dominio',
 }
-
-export const ETIQUETA_FUNDAMENTO: Record<Fundamento, string> = { observado: 'Observado', inferido: 'Inferido', hipotesis: 'Hipótesis' }
-
-export const DESCRIPCION_FUNDAMENTO: Record<Fundamento, string> = {
-  observado: 'Telemetría directa: aristas de Sysmon EID 3 y alertas Sigma.',
-  inferido: 'Correlación del sistema: campañas P1/P2 y su evidencia, con su confianza descompuesta.',
-  hipotesis: 'Ruta probable, lecturas del escenario y extrapolaciones de la demo: nadie lo ha observado.',
+export const NOMBRE_FUNDAMENTO: Record<Fundamento, string> = { observado: 'Observado', inferido: 'Deducido', hipotesis: 'Hipótesis' }
+export const QUE_ES_FUNDAMENTO: Record<Fundamento, string> = {
+  observado: 'Está en los registros: una conexión, un programa, una cuenta.',
+  inferido: 'Lo ha concluido la correlación al juntar varias pruebas.',
+  hipotesis: 'Es posible con lo que se sabe, pero nadie lo ha visto.',
 }
 
 export interface Filtros {
-  /** Campaña elegida (id de `CAMPANAS`), o `null` para todas. */
-  campana: string | null
-  /** Hosts cortos (SCRANTON…); vacío = todos. */
-  hosts: string[]
+  /** Id del incidente, o `null` para todo el ataque. */
+  incidente: string | null
+  /** Equipos que se ven; vacío, todos. */
+  equipos: string[]
   relaciones: TipoRelacion[]
   fundamentos: Fundamento[]
 }
 
+/** El tráfico normal del dominio se oculta de entrada: es ruido de fondo y no ayuda a leer el ataque. */
+export const FILTROS_INICIALES: Omit<Filtros, 'incidente'> = {
+  equipos: [],
+  relaciones: RELACIONES.filter((r) => r !== 'dominio'),
+  fundamentos: [...FUNDAMENTOS],
+}
+
+export const alternar = <T,>(lista: readonly T[], valor: T): T[] => (lista.includes(valor) ? lista.filter((v) => v !== valor) : [...lista, valor])
+
 /**
- * Por defecto se oculta el tráfico de dominio (LDAP y Kerberos hacia el controlador): es ruido de fondo, el mismo que
- * P2 descarta, y sus tres líneas solo estorbaban al leer el ataque. Se activa desde «Relaciones».
+ * Lo que queda a la vista. Una pieza solo se ve si se ve su equipo; una relación, si se ven sus dos extremos. Un equipo
+ * que no toca el incidente elegido no ocupa sitio.
  */
-export const RELACIONES_POR_DEFECTO: readonly TipoRelacion[] = RELACIONES.filter((r) => r !== 'dominio')
-
-export const FILTROS_INICIALES: Filtros = { campana: null, hosts: [], relaciones: [...RELACIONES_POR_DEFECTO], fundamentos: [...FUNDAMENTOS] }
-
-/**
- * Lo que queda visible con unos filtros. Un nodo contenido (proceso, alerta) solo se ve si se ve su host; una arista,
- * si se ven sus dos extremos y pasa los filtros de relación, fundamento y campaña. Ocultar lo inferido oculta también
- * las campañas, que son inferencias.
- */
-export function filtrarGrafo(grafo: GrafoAtaque, filtros: Filtros): { nodos: NodoAtaque[]; aristas: AristaAtaque[] } {
-  const campana = filtros.campana ? grafo.nodos.find((n) => n.id === `camp-${filtros.campana}`) : undefined
-  const pasaHost = (n: NodoAtaque) => filtros.hosts.length === 0 || n.hosts.some((h) => filtros.hosts.includes(h))
-  const pasaCampana = (n: NodoAtaque) =>
-    !filtros.campana || n.campanas.includes(filtros.campana) || (n.tipo === 'host' && !!campana?.hosts.some((h) => n.hosts.includes(h)))
-  const pasaFundamento = (n: NodoAtaque) => n.tipo !== 'campana' || filtros.fundamentos.includes('inferido')
-
-  const candidatos = grafo.nodos.filter((n) => pasaHost(n) && pasaCampana(n) && pasaFundamento(n))
-  const ids = new Set(candidatos.map((n) => n.id))
-  const nodos = candidatos.filter((n) => !n.padre || ids.has(n.padre))
-  const visibles = new Set(nodos.map((n) => n.id))
-  const aristas = grafo.aristas.filter(
-    (a) =>
-      filtros.relaciones.includes(a.relacion) &&
-      filtros.fundamentos.includes(a.fundamento) &&
-      (!filtros.campana || a.campanas.includes(filtros.campana)) &&
-      visibles.has(a.origen) &&
-      visibles.has(a.destino),
+export function filtrarGrafo(grafo: GrafoAtaque, f: Filtros): { nodos: Nodo[]; aristas: Arista[] } {
+  const incidente = f.incidente ? grafo.nodos.find((n) => n.id === idIncidente(f.incidente!)) : undefined
+  const equipos = new Set(
+    grafo.nodos
+      .filter((n) => n.tipo === 'equipo' && (f.equipos.length === 0 || f.equipos.includes(n.titulo)) && (!incidente || n.incidentes.includes(f.incidente!)))
+      .filter((n) => f.fundamentos.includes('hipotesis') || (n.tipo === 'equipo' && n.equipo.vigilado))
+      .map((n) => n.titulo),
   )
-  return { nodos, aristas }
-}
-
-/** Nodos y aristas alcanzados hasta el hito `indice` (incluido) de la secuencia temporal. */
-export function recorridoHasta(grafo: GrafoAtaque, indice: number): { nodos: Set<string>; aristas: Set<string> } {
-  const nodos = new Set<string>()
-  const aristas = new Set<string>()
-  for (const hito of grafo.hitos.slice(0, indice + 1)) {
-    hito.nodos.forEach((id) => nodos.add(id))
-    hito.aristas.forEach((id) => aristas.add(id))
-  }
-  return { nodos, aristas }
-}
-
-/**
- * Elemento que lleva el número de cada paso en el lienzo: el ORIGEN de su conexión de red si la hay (el salto lo hace
- * ese proceso), si no la primera alerta, proceso o cuenta del paso, y si no su host. Devuelve, por nodo, los números
- * de paso (empezando en 1) que señala.
- */
-export function numerarPasos(grafo: GrafoAtaque): Record<string, number[]> {
-  const porNodo: Record<string, number[]> = {}
-  grafo.hitos.forEach((hito, i) => {
-    const conexion = grafo.aristas.find((a) => hito.aristas.includes(a.id) && a.relacion === 'conexion')
-    const tipoDe = (id: string) => grafo.nodos.find((n) => n.id === id)?.tipo
-    const principal =
-      conexion?.origen ??
-      hito.nodos.find((id) => tipoDe(id) === 'alerta') ??
-      hito.nodos.find((id) => tipoDe(id) === 'proceso' || tipoDe(id) === 'cuenta') ??
-      hito.nodos[0]
-    if (principal) (porNodo[principal] ??= []).push(i + 1)
+  const visibles = grafo.nodos.filter((n) => {
+    if (n.tipo === 'equipo') return equipos.has(n.titulo)
+    if (!f.fundamentos.includes(n.fundamento)) return false
+    if (n.tipo === 'exterior') return !incidente && f.relaciones.includes('exterior') && grafo.aristas.some((a) => a.destino === n.id && equipos.has(grafo.nodos.find((x) => x.id === a.origen)?.titulo ?? ''))
+    if (!equipos.has(n.carril)) return false
+    if (n.tipo === 'posible') return !incidente && f.relaciones.includes('hipotesis')
+    if (n.tipo === 'cuenta' && !f.relaciones.includes('cuenta')) return false
+    if (n.tipo === 'programa' && !f.relaciones.includes('conexion')) return false
+    return !incidente || n.incidentes.includes(f.incidente!)
   })
-  return porNodo
+  const ids = new Set(visibles.map((n) => n.id))
+  const aristas = grafo.aristas.filter(
+    (a) => f.relaciones.includes(a.relacion) && f.fundamentos.includes(a.fundamento) && ids.has(a.origen) && ids.has(a.destino) && (!incidente || a.relacion === 'dominio' || a.incidentes.length === 0 || a.incidentes.includes(f.incidente!)),
+  )
+  // Sin su equipo ya no se ven, y un equipo sin vigilar solo interesa si se puede llegar a él.
+  const conAlgo = visibles.filter((n) => n.tipo !== 'equipo' || n.equipo.vigilado || visibles.some((x) => x.tipo === 'posible' && x.carril === n.titulo))
+  return { nodos: conAlgo, aristas }
 }
 
-/** Alterna un valor en una lista (los conmutadores de filtro). */
-export function alternar<T>(lista: readonly T[], valor: T): T[] {
-  return lista.includes(valor) ? lista.filter((v) => v !== valor) : [...lista, valor]
+const esEquipo = (id: string) => id.startsWith('host-')
+
+/** Los pasos de un incidente, o los de todo el ataque. */
+export function hitosDe(grafo: GrafoAtaque, incidente: string | null): Hito[] {
+  if (!incidente) return grafo.hitos
+  const suyos = new Set(grafo.nodos.filter((n) => n.incidentes.includes(incidente) && n.tipo !== 'equipo' && n.tipo !== 'incidente').map((n) => n.id))
+  return grafo.hitos.filter((h) => h.nodos.some((id) => suyos.has(id)))
 }
 
-/** `?sel=`: solo se acepta el id de un nodo o arista que exista. Cualquier otra cosa se ignora. */
-export function leerSeleccion(valor: string | null, grafo: GrafoAtaque): string | null {
-  if (!valor) return null
-  return grafo.nodos.some((n) => n.id === valor) || grafo.aristas.some((a) => a.id === valor) ? valor : null
+/** Lo que ya ha aparecido al llegar a un paso, y lo que aparece justo en él. */
+export function recorridoHasta(hitos: readonly Hito[], indice: number): { antes: Set<string>; ahora: Set<string> } {
+  const antes = new Set(hitos.slice(0, indice).flatMap((h) => [...h.nodos, ...h.aristas]))
+  const ahora = new Set([...(hitos[indice]?.nodos ?? []), ...(hitos[indice]?.aristas ?? [])])
+  return { antes, ahora }
 }
 
-/** `?campana=`: solo una campaña que esté en el grafo. */
-export function leerCampana(valor: string | null, grafo: GrafoAtaque): string | null {
-  if (!valor) return null
-  return grafo.nodos.some((n) => n.tipo === 'campana' && n.id === `camp-${valor}`) ? valor : null
+/** El número de cada paso, en la pieza que mejor lo representa: la primera que no sea el equipo. */
+export function numerarPasos(hitos: readonly Hito[]): ReadonlyMap<string, number[]> {
+  const numeros = new Map<string, number[]>()
+  for (const h of hitos) {
+    const principal = h.nodos.find((id) => !esEquipo(id)) ?? h.nodos[0]
+    if (principal) numeros.set(principal, [...(numeros.get(principal) ?? []), h.numero])
+  }
+  return numeros
 }
 
-export function buscarElemento(grafo: GrafoAtaque, id: string | null): NodoAtaque | AristaAtaque | undefined {
-  if (!id) return undefined
-  return grafo.nodos.find((n) => n.id === id) ?? grafo.aristas.find((a) => a.id === id)
+/** El paso en el que se está en un momento: el último que ya ha ocurrido. */
+export function pasoEn(hitos: readonly Hito[], momento: number): number | null {
+  const n = hitos.findLastIndex((h) => !h.hipotesis && h.ms <= momento)
+  return n === -1 ? null : n
 }
 
-export function esArista(e: NodoAtaque | AristaAtaque): e is AristaAtaque {
-  return 'origen' in e
+/** Qué mira la cámara en un paso: sus piezas y las del anterior, para ver de dónde viene el atacante. */
+export function encuadreDe(hitos: readonly Hito[], paso: number, visibles: readonly Nodo[]): string[] {
+  const vistos = new Set(visibles.map((n) => n.id))
+  return [...new Set([...hitos[paso].nodos, ...(paso > 0 ? hitos[paso - 1].nodos : [])])].filter((id) => vistos.has(id) && !esEquipo(id))
 }
+
+export const buscarElemento = (grafo: GrafoAtaque, id: string | null): Nodo | Arista | undefined =>
+  id === null ? undefined : (grafo.nodos.find((n) => n.id === id) ?? grafo.aristas.find((a) => a.id === id))
+
+export const esArista = (x: Nodo | Arista): x is Arista => 'relacion' in x
+
+export const nombreDe = (grafo: GrafoAtaque, id: string): string => grafo.nodos.find((n) => n.id === id)?.titulo ?? id
+
+/** El equipo del que habla un elemento, si es de la red. */
+export const equipoDeNodo = (n: Nodo): string | undefined => (n.tipo === 'equipo' ? n.titulo : n.carril === EXTERIOR ? undefined : n.carril)

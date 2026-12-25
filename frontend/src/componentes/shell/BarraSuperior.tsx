@@ -1,74 +1,91 @@
 /**
- * Barra superior fina con el contexto: dónde estás (grupo › sección), qué datos se ven (APT29 day1 sobre el corpus
- * de F3), el aviso de datos simulados, la búsqueda (Ctrl/Cmd + K) y el Copiloto (Ctrl/Cmd + I), con un contador discreto
- * de avisos «Conviene vigilar» pendientes.
+ * La barra superior: dónde se está, los apartados de la sección en el centro y, a la derecha, lo que afecta a toda la
+ * página (qué ataque se mira, de dónde salen los datos y el Copiloto). En pantallas estrechas el submenú pasa a su
+ * propia fila.
  */
-import { ChevronRight, Database, MessagesSquare, Search } from 'lucide-react'
-import { useLocation } from 'react-router'
+import { ChevronRight, MessagesSquare, Search } from 'lucide-react'
+import { Link, useLocation } from 'react-router'
 
 import { useCopiloto } from '@/copiloto/estado'
 import { cn } from '@/lib/utils'
 
-import { AvisoSimulado } from './AvisoSimulado'
-import { seccionDe, TITULO_GRUPO } from './navegacion'
+import { BotonDatos } from './BotonDatos'
+import { Logo } from './Logo'
+import type { Lugar } from './navegacion'
+import { Submenu } from './Submenu'
 
-/** Las páginas que no enseñan el escenario común dicen cuál enseñan. */
-const DATOS_DE: Record<string, string> = { '/': 'Toda la detección y APT29 day1', '/mapa': 'Helios · demo geográfica', '/alertas': 'Alertas medidas, por captura', '/incidentes': 'Campañas medidas, por prioridad' }
-/** Las que leen la API: ellas mismas dicen de dónde salen sus datos. */
-const CON_API = ['/', '/alertas', '/incidentes']
+interface Props {
+  lugar: Lugar | undefined
+  alBuscar: () => void
+  /** Recibe el hueco para los controles de la página (`ranura.ts`). */
+  refRanura: (sitio: HTMLElement | null) => void
+}
 
-export function BarraSuperior({ alBuscar }: { alBuscar: () => void }) {
-  const { pathname } = useLocation()
-  const seccion = seccionDe(pathname)
-  const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+export function BarraSuperior({ lugar, alBuscar, refRanura }: Props) {
+  const Icono = lugar?.seccion.icono
   return (
-    <header className="@container/barra flex h-10 shrink-0 items-center gap-3 border-b border-borde bg-lateral/60 px-4 text-xs">
-      <nav aria-label="Ruta de navegación" className="flex min-w-0 items-center gap-1 text-texto-suave">
-        {seccion?.grupo && <span>{TITULO_GRUPO[seccion.grupo]}</span>}
-        {seccion?.grupo && <ChevronRight className="size-3 shrink-0" aria-hidden />}
-        <span aria-current="page" className="truncate font-medium text-texto">{seccion?.titulo ?? 'Página no encontrada'}</span>
-      </nav>
-      <span className="ml-auto hidden items-center gap-1.5 whitespace-nowrap text-texto-suave @3xl/barra:flex" title="Datos que enseña el portal">
-        <Database className="size-3.5" aria-hidden />
-        {DATOS_DE[pathname] ?? 'APT29 day1 · corpus F3'}
-      </span>
-      {!CON_API.includes(pathname) && <AvisoSimulado className="@max-3xl/barra:ml-auto" />}
-      <BotonCopiloto mac={mac} />
-      <button
-        type="button"
-        onClick={alBuscar}
-        className="flex shrink-0 items-center gap-2 rounded-lg border border-borde bg-superficie px-2.5 py-1 whitespace-nowrap text-texto-suave hover:border-acento hover:text-texto"
-      >
-        <Search className="size-3.5" aria-hidden />
-        Buscar
-        <kbd className="hidden rounded border border-borde px-1 font-mono text-[10.5px] @xl/barra:inline">{mac ? '⌘' : 'Ctrl'} K</kbd>
-      </button>
+    <header data-marco className="@container/barra sticky top-0 z-20 border-b border-borde bg-lateral">
+      <div className="grid h-13 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-3 px-3 sm:px-5 @max-4xl/barra:grid-cols-[minmax(0,1fr)_auto] max-md:grid-cols-[auto_minmax(0,1fr)]!">
+        <Link to="/" aria-label="Zenit, ir al resumen" className="rounded-lg p-1 md:hidden max-[359px]:hidden">
+          <Logo className="size-6" />
+        </Link>
+        {/* En el móvil ya lo dicen el menú de abajo y el submenú: el sitio es para los controles. */}
+        <nav aria-label="Ruta de navegación" className="flex min-w-0 items-center gap-1.5 text-sm text-texto-suave max-md:sr-only">
+          {lugar ? (
+            <>
+              {Icono && <Icono className="size-4 shrink-0" aria-hidden />}
+              <span className="truncate">{lugar.seccion.titulo}</span>
+              <ChevronRight className="size-3.5 shrink-0 @max-6xl/barra:hidden" aria-hidden />
+              <span aria-current="page" className="truncate font-medium text-texto @max-6xl/barra:sr-only">{lugar.apartado.titulo}</span>
+            </>
+          ) : (
+            <span aria-current="page" className="font-medium text-texto">Página no encontrada</span>
+          )}
+        </nav>
+        {lugar ? <Submenu lugar={lugar} className="min-w-0 @max-4xl/barra:hidden" /> : <span className="@max-4xl/barra:hidden" />}
+        <div className="flex min-w-0 items-center justify-end gap-1.5 sm:gap-2">
+          <div ref={refRanura} className="flex min-w-0 items-center gap-1.5 empty:hidden sm:gap-2" />
+          <BotonDatos />
+          <button type="button" onClick={alBuscar} aria-label="Buscar" className="pulsable grid size-9 cursor-pointer place-items-center rounded-lg text-texto-suave md:hidden">
+            <Search className="size-4" aria-hidden />
+          </button>
+          <BotonCopiloto />
+        </div>
+      </div>
+      {lugar && (
+        <div className="hidden px-3 pb-2 sm:px-5 @max-4xl/barra:block">
+          <Submenu lugar={lugar} />
+        </div>
+      )}
     </header>
   )
 }
 
-function BotonCopiloto({ mac }: { mac: boolean }) {
-  const { abierto, alternar, avisos, refBoton } = useCopiloto()
+function BotonCopiloto() {
+  const { abierto, alternar, avisos: n, refBoton } = useCopiloto()
   const { pathname } = useLocation()
-  const n = Object.values(avisos).reduce((s, x) => s + x, 0)
-  const activo = abierto && pathname !== '/copiloto'
+  // En su página ya está a la vista.
+  if (pathname === '/copiloto') return null
   return (
     <button
       ref={refBoton}
       type="button"
       onClick={alternar}
-      aria-expanded={activo}
+      aria-expanded={abierto}
       aria-controls="panel-copiloto"
       aria-keyshortcuts="Control+I Meta+I"
-      title={`Copiloto (${mac ? '⌘' : 'Ctrl'} I)`}
-      className={cn('flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 whitespace-nowrap hover:border-acento hover:text-texto', activo ? 'border-acento bg-acento-suave text-acento' : 'border-borde bg-superficie text-texto-suave')}
+      title="Copiloto (Ctrl I)"
+      className={cn(
+        'pulsable flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium whitespace-nowrap',
+        abierto ? 'border-acento bg-acento-suave text-acento' : 'border-borde bg-superficie text-texto hover:border-borde-fuerte',
+      )}
     >
-      <MessagesSquare className="size-3.5" aria-hidden />
-      Copiloto
+      <MessagesSquare className="size-4 shrink-0 text-acento" aria-hidden />
+      <span className="@max-3xl/barra:sr-only">Copiloto</span>
       {n > 0 && (
-        <span className="rounded-full border border-dashed border-fund-hipotesis px-1.5 text-[10.5px] font-semibold text-texto tabular-nums">
+        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-aviso-suave px-1 text-xs font-semibold text-aviso tabular-nums">
           {n}
-          <span className="sr-only"> {n === 1 ? 'aviso' : 'avisos'} «Conviene vigilar»</span>
+          <span className="sr-only"> {n === 1 ? 'señal' : 'señales'} que conviene vigilar</span>
         </span>
       )}
     </button>

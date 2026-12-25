@@ -13,9 +13,10 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    // La API de lectura (FastAPI): `uvicorn api.main:app --port 8000`. Si no está levantada, Alertas usa su copia local.
+    // La API de lectura (FastAPI): `uvicorn api.main:app --port 8000`. Si no está levantada, el portal usa su copia de
+    // los datos. Para apuntar a otra: `TFG_API=http://127.0.0.1:8001 npm run dev`.
     proxy: {
-      '/api': 'http://127.0.0.1:8000',
+      '/api': process.env.TFG_API ?? 'http://127.0.0.1:8000',
     },
   },
   build: {
@@ -23,28 +24,23 @@ export default defineConfig({
     chunkSizeWarningLimit: 700,
     rolldownOptions: {
       output: {
-        // Proveedores estables (cacheables entre despliegues) separados del código de la aplicación. Recharts y React
-        // Flow van en grupos distintos para que la ruta del grafo de ataque no descargue Recharts ni al revés; los
-        // módulos d3 que usan los dos (color, ease, interpolate, timer) van en un grupo pequeño común.
+        // Proveedores estables (cacheables entre despliegues) separados del código de la aplicación, y cada biblioteca
+        // grande en su grupo: una página solo descarga las que usa.
         codeSplitting: {
           groups: [
             { name: 'react', test: /node_modules\/(react|react-dom|scheduler|react-router|use-sync-external-store)\//, priority: 40 },
             { name: 'consultas', test: /node_modules\/@tanstack\//, priority: 40 },
-            // Utilidades que usan a la vez los componentes del portal y Recharts/React Flow: sin este grupo, `clsx`
-            // acababa dentro de `graficos` (los grupos arrastran las dependencias de sus módulos) y cualquier botón
-            // obligaba a descargar Recharts entero en la portada.
+            // Las utilidades de clases las usan todos los componentes: sin este grupo acaban dentro del de una biblioteca
+            // grande (los grupos arrastran las dependencias de sus módulos) y cualquier botón obligaba a descargarla.
             { name: 'utilidades', test: /node_modules\/(clsx|tailwind-merge|class-variance-authority)\//, priority: 35 },
-            // solo la base de Lucide (sin iconos): si no, el empaquetador junta en un chunk compartido los iconos de
-            // muchas páginas y la portada lo descargaba entero (44,8 kB) por necesitar `createLucideIcon`
+            // Solo la base de Lucide, sin iconos: si no, los de muchas páginas se juntan en un fichero que la portada
+            // descarga entero.
             { name: 'iconos-base', test: /node_modules\/lucide-react\/dist\/esm\/(createLucideIcon|Icon|context|defaultAttributes|shared\/)/, priority: 35 },
-            // La geografía y Recharts comparten d3-array: se separa para que el mapa no descargue Recharts.
-            { name: 'd3-comun', test: /node_modules\/(d3-color|d3-ease|d3-interpolate|d3-timer|d3-array|internmap)\//, priority: 30 },
-            { name: 'geografia', test: /node_modules\/d3-geo\//, priority: 30 },
-            // three.js y React Three Fiber: solo la maqueta 3D de /conciencia, que se carga al elegir esa vista.
-            // Va antes que `flujo` porque R3F trae su propia copia de zustand dentro de @react-three/fiber.
+            { name: 'geografia', test: /node_modules\/(d3-geo|d3-array|internmap|topojson-client)\//, priority: 30 },
+            // three.js y React Three Fiber, para las vistas en 3D. Va antes que `flujo` porque R3F trae su propia copia de
+            // zustand dentro de @react-three/fiber.
             { name: 'tresd', test: /node_modules\/(three|@react-three|its-fine|suspend-react|react-use-measure)\//, priority: 25 },
-            { name: 'flujo', test: /node_modules\/(@xyflow|d3-zoom|d3-drag|d3-selection|d3-transition|d3-dispatch|classcat|zustand)\//, priority: 20 },
-            { name: 'graficos', test: /node_modules\/(recharts|recharts-scale|react-smooth|victory-vendor|d3-[a-z-]+|internmap|@reduxjs|redux|react-redux|immer|reselect)\//, priority: 10 },
+            { name: 'flujo', test: /node_modules\/(@xyflow|d3-[a-z]+|classcat|zustand)\//, priority: 20 },
           ],
         },
       },
@@ -56,6 +52,10 @@ export default defineConfig({
     setupFiles: ['./src/pruebas/configuracion.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // El primer test de una página espera a que se descargue: con toda la batería en paralelo son varios segundos.
+    testTimeout: 30_000,
+    // Con un proceso por núcleo, los tests que montan una página entera se quedan sin CPU y agotan la espera.
+    maxWorkers: 8,
     restoreMocks: true,
     unstubGlobals: true,
   },

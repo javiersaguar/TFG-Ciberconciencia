@@ -23,7 +23,7 @@ const contenido = {
     geometry: { type: f.geometry.type, coordinates: redondear(f.geometry.coordinates) },
   })),
 }
-const carpeta = new URL('../src/paginas/mapa/', import.meta.url)
+const carpeta = new URL('../src/paginas/mundo/', import.meta.url)
 await mkdir(carpeta, { recursive: true })
 await writeFile(new URL('tierra.json', carpeta), JSON.stringify(contenido) + '\n')
 console.log('Cartografía local: ' + contenido.features.length + ' geometrías, SHA-256 ' + contenido.sha256)

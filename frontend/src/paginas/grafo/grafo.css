@@ -1,0 +1,25 @@
+/* Un dato que pasa por una línea. El recorrido (`offset-path`) y el movimiento se los pone `Lienzo.tsx`. */
+.pulso {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--acento);
+  offset-rotate: 0deg;
+  opacity: 0;
+}
+.pulso-incidente {
+  width: 0.875rem;
+  height: 0.875rem;
+  background: var(--peligro);
+}
+
+/* La onda que sale de «Correlación» cuando nace un incidente. */
+.onda {
+  position: absolute;
+  border: 2px solid var(--peligro);
+  border-radius: 0.75rem;
+  opacity: 0;
+}

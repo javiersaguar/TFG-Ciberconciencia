@@ -51,8 +51,12 @@ export function useSimulaciones(inicial?: { org: string; tiempo: number }) {
   const pausar = useCallback((id: string) => cambiar(id, (s) => ({ ...s, enMarcha: false })), [cambiar])
   const reiniciar = useCallback((id: string) => cambiar(id, (s) => ({ ...PARADA, limite: s.limite, velocidad: s.velocidad })), [cambiar])
   const fijarVelocidad = useCallback((id: string, velocidad: Simulacion['velocidad']) => cambiar(id, (s) => ({ ...s, velocidad })), [cambiar])
+  /** Va a un segundo concreto y se queda en él. */
+  const fijarTiempo = useCallback((id: string, tiempo: number) => cambiar(id, (s) => ({ ...s, tiempo: acotar(id, tiempo), enMarcha: false })), [cambiar])
+  /** Una acción cuenta una sola vez: si ya estaba aplicada, vale la hora más temprana. */
   const aplicar = useCallback((id: string, accion: { clave: string; titulo: string; efecto: Efecto }) =>
-    cambiar(id, (s) => (s.acciones.some((a) => a.clave === accion.clave) ? s : { ...s, acciones: [...s.acciones, { ...accion, t: s.tiempo }] })), [cambiar])
+    cambiar(id, (s) =>
+      s.acciones.some((a) => a.clave === accion.clave && a.t <= s.tiempo) ? s : { ...s, acciones: [...s.acciones.filter((a) => a.clave !== accion.clave), { ...accion, t: s.tiempo }] }), [cambiar])
 
-  return { simulaciones, iniciar, pausar, reiniciar, fijarVelocidad, aplicar }
+  return { simulaciones, iniciar, pausar, reiniciar, fijarVelocidad, fijarTiempo, aplicar }
 }

@@ -63,13 +63,15 @@ export function reproducir(estado: EstadoReproduccion, accion: AccionReproduccio
   }
 }
 
-export function useReproduccion(total: number) {
-  const [estado, despachar] = useReducer((e: EstadoReproduccion, a: AccionReproduccion) => reproducir(e, a, total), INICIAL)
+/** `inicial`: el paso en el que se empieza, si se llega desde un momento concreto. */
+export function useReproduccion(total: number, inicial: number | null = null) {
+  const [estado, despachar] = useReducer((e: EstadoReproduccion, a: AccionReproduccion) => reproducir(e, a, total), { ...INICIAL, paso: inicial })
   useEffect(() => {
     if (!estado.enMarcha) return
     const id = window.setTimeout(() => despachar({ tipo: 'tic' }), MS_POR_PASO / estado.velocidad)
     return () => window.clearTimeout(id)
   }, [estado.enMarcha, estado.paso, estado.velocidad])
   const accion = useCallback((a: AccionReproduccion) => despachar(a), [])
-  return { ...estado, accion }
+  // Con menos pasos que antes (otro incidente en la URL), el que hubiera puede no existir ya.
+  return { ...estado, paso: estado.paso !== null && estado.paso < total ? estado.paso : null, accion }
 }

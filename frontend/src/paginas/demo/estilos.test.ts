@@ -1,6 +1,6 @@
 /// <reference types="node" />
 /**
- * `portal.css` fuera del navegador: que los neutros más claros de la pantalla sigan cumpliendo AA en los dos temas, y
+ * `base.css` y `portal.css` fuera del navegador: que los neutros más claros de la pantalla sigan cumpliendo AA en los dos temas, y
  * que el movimiento siga siendo barato, de una sola pasada y desactivable.
  */
 import { readFileSync } from 'node:fs'
@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 
 const leer = (ruta: string) => readFileSync(resolve(process.cwd(), ruta), 'utf8')
 const portal = leer('src/paginas/demo/portal.css').replace(/\/\*[\s\S]*?\*\//g, '')
-const globales = leer('src/estilos/globales.css')
+const base = leer('src/paginas/demo/base.css')
 
 function tokens(css: string, selector: string): Record<string, string> {
   const inicio = css.indexOf(`${selector} {`)
@@ -18,9 +18,9 @@ function tokens(css: string, selector: string): Record<string, string> {
   const bloque = css.slice(inicio, css.indexOf('\n}', inicio))
   return Object.fromEntries([...bloque.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})\b/gi)].map((m) => [m[1], m[2]]))
 }
-const raiz = tokens(globales, ':root')
+const raiz = tokens(base, 'html:has(.demo)')
 const claro: Record<string, string> = { ...raiz, ...tokens(portal, 'html:has(.demo):not(.dark)') }
-const oscuro: Record<string, string> = { ...raiz, ...tokens(globales, '.dark') }
+const oscuro: Record<string, string> = { ...raiz, ...tokens(base, 'html.dark:has(.demo)') }
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 /** Un color translúcido, ya compuesto sobre su fondo. */

@@ -1,0 +1,129 @@
+/* El mapa en plano: los mismos colores que el globo. */
+.mundo-fondo {
+  /* Su propia capa, y nítida a cualquier escala (con `transform` se quedaría la del principio). */
+  will-change: opacity;
+}
+.mundo-oceano {
+  fill: color-mix(in srgb, var(--globo-oceano) 72%, var(--lienzo));
+}
+.mundo-reticula {
+  fill: none;
+  stroke: var(--globo-reticula);
+  opacity: 0.7;
+}
+.mundo-pais {
+  fill: var(--globo-tierra);
+  stroke: var(--globo-frontera);
+  transition: fill 200ms ease;
+}
+.mundo-pais-iluminado {
+  fill: color-mix(in srgb, var(--acento) 34%, var(--globo-tierra));
+  stroke: var(--acento);
+}
+
+/* Todo lo que sigue al mapa va a la vez y con la misma curva: así un rótulo no se despega de su ciudad. */
+.mundo-vuela .mundo-va {
+  transition: transform 620ms var(--ease-mover);
+}
+
+.mundo-ciudad {
+  fill: var(--texto-suave);
+  stroke: var(--superficie);
+  stroke-width: 1.4;
+}
+.mundo-ciudad-senalada {
+  fill: currentColor;
+  stroke-width: 1.8;
+}
+.mundo-traza {
+  transition: opacity 200ms ease;
+}
+.mundo-traza-atenuada {
+  opacity: 0.25;
+}
+.mundo-linea,
+.mundo-zona,
+.mundo-cabeza,
+.mundo-onda {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+/* La línea no: con `non-scaling-stroke` los guiones se miden en la pantalla y la que crece saldría cortada. */
+.mundo-zona,
+.mundo-cabeza,
+.mundo-onda {
+  vector-effect: non-scaling-stroke;
+}
+.mundo-linea {
+  stroke-dasharray: 1;
+}
+.mundo-linea-cortada {
+  stroke-dasharray: 0.018 0.016;
+  stroke-linecap: butt;
+}
+.mundo-cabeza {
+  stroke-width: 8;
+}
+.mundo-onda {
+  stroke-width: 1.6;
+}
+.mundo-zona {
+  stroke: transparent;
+  stroke-width: 16;
+}
+.mundo-punta {
+  animation: mundo-punta 200ms var(--ease-suave) 1000ms both;
+}
+@keyframes mundo-punta {
+  from {
+    opacity: 0;
+  }
+}
+.mundo-traza:focus-visible .mundo-zona {
+  stroke: color-mix(in srgb, var(--acento) 32%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mundo-traza:hover .mundo-zona {
+    stroke: color-mix(in srgb, currentColor 16%, transparent);
+  }
+}
+
+/* La cinta del último minuto: entra por la derecha y se apaga al salir por la izquierda. */
+.mundo-cinta {
+  mask-image: linear-gradient(to right, transparent, black 2.5rem);
+}
+.mundo-marca {
+  position: absolute;
+  inset-block: 0.5rem;
+  width: 0.875rem;
+  margin-left: -1rem;
+  cursor: pointer;
+  & > span {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    margin-left: -0.15625rem;
+    transition:
+      opacity 180ms ease,
+      transform 160ms var(--ease-suave);
+    transform-origin: bottom;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .mundo-marca:hover > span {
+    transform: scaleX(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mundo-vuela .mundo-va {
+    transition: none;
+  }
+  .mundo-punta {
+    animation: none;
+  }
+  .mundo-marca:hover > span {
+    transform: none;
+  }
+}

@@ -8,8 +8,7 @@
  * fase, la criticidad del activo, lo reciente de la evidencia y si el activo está en la ruta probable del atacante;
  * y cuando una acción tiene un coste de negocio (aislar el DC, parar la línea), el asistente lo dice.
  *
- * Por qué reglas y no un modelo: la recomendación tiene que poder auditarse y defenderse paso a paso. El LLM tiene
- * su sitio en `redactor.ts`, redactando la explicación, no decidiendo la acción.
+ * Por qué reglas y no un modelo: la recomendación tiene que poder auditarse y defenderse paso a paso.
  */
 import { porId, type AccionAplicada, type Efecto, type Organizacion, type PasoAtaque } from '../modelo'
 import type { RutaProbable } from '../razonamiento'

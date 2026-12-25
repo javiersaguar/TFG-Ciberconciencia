@@ -5,7 +5,9 @@
  * Todo es declarativo: las organizaciones de `organizaciones/` son datos, y la simulación (`simulacion.ts`), el
  * razonamiento de rutas (`razonamiento.ts`) y el asistente (`asistente/`) son funciones puras sobre estos tipos.
  */
-import type { Procedencia } from '@/api/observabilidad'
+
+/** Una cifra medida, con su fuente, o inventada para dar forma al escenario. */
+export type Procedencia = 'documentada' | 'ilustrativa'
 
 /** Tamaño de la tarjeta de un activo en el lienzo; `x` e `y` de cada activo son su centro. */
 export const TARJETA = { ancho: 176, alto: 66 } as const

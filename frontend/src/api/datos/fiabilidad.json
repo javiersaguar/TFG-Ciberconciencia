@@ -1,0 +1,170 @@
+{
+ "campanas": 69,
+ "reales": 53,
+ "falsas": 16,
+ "dudosas": 3,
+ "azar_precision": 0.768,
+ "validacion": {
+  "remuestreos_validos": 10000,
+  "ordenes": {
+   "b3": {
+    "auc": 0.577,
+    "auc_ic95": [
+     0.483,
+     0.69
+    ],
+    "diferencia_b3": 0.0,
+    "diferencia_b3_ic95": null,
+    "precision_10": 0.902,
+    "precision_20": 0.828,
+    "rr": 1.0,
+    "valores_distintos": 4
+   },
+   "solo_confianza": {
+    "auc": 0.626,
+    "auc_ic95": [
+     0.513,
+     0.753
+    ],
+    "diferencia_b3": 0.05,
+    "diferencia_b3_ic95": [
+     -0.126,
+     0.23
+    ],
+    "precision_10": 0.9,
+    "precision_20": 0.85,
+    "rr": 1.0,
+    "valores_distintos": 11
+   },
+   "solo_avance_tactico": {
+    "auc": 0.59,
+    "auc_ic95": [
+     0.441,
+     0.735
+    ],
+    "diferencia_b3": 0.013,
+    "diferencia_b3_ic95": [
+     -0.191,
+     0.206
+    ],
+    "precision_10": 0.8,
+    "precision_20": 0.829,
+    "rr": 1.0,
+    "valores_distintos": 7
+   },
+   "pesos_iguales": {
+    "auc": 0.649,
+    "auc_ic95": [
+     0.508,
+     0.798
+    ],
+    "diferencia_b3": 0.072,
+    "diferencia_b3_ic95": [
+     -0.125,
+     0.271
+    ],
+    "precision_10": 0.8,
+    "precision_20": 0.8,
+    "rr": 1.0,
+    "valores_distintos": 26
+   }
+  }
+ },
+ "con_dudosas_cambiadas": {
+  "b3": 0.499,
+  "solo_confianza": 0.602,
+  "solo_avance_tactico": 0.549,
+  "pesos_iguales": 0.59
+ },
+ "por_patron": {
+  "P1": {
+   "reales": 32,
+   "falsas": 9,
+   "b3": 0.562,
+   "solo_confianza": 0.677,
+   "solo_avance_tactico": 0.627,
+   "pesos_iguales": 0.764
+  },
+  "P2": {
+   "reales": 9,
+   "falsas": 0
+  },
+  "P3": {
+   "reales": 12,
+   "falsas": 7,
+   "b3": 0.673,
+   "solo_confianza": 0.571,
+   "solo_avance_tactico": 0.387,
+   "pesos_iguales": 0.47
+  }
+ },
+ "sensibilidad_comunes": {
+  "campanas": 69,
+  "combinaciones": 7,
+  "tau_min": 0.839,
+  "tau_mediana": 0.946,
+  "peor_combinacion": {
+   "confidence": 1.3,
+   "tactic_progress": 0.7
+  },
+  "cambia_el_primero": 1,
+  "primero": "a69a98e8bee508c6cdbef2a687b83d6c",
+  "solape_top10_min": 0.8,
+  "solape_top10_mediana": 0.9
+ },
+ "sensibilidad_grafo": {
+  "apt29-day1": {
+   "campanas": 4,
+   "combinaciones": 241,
+   "tau_min": 1.0,
+   "tau_mediana": 1.0,
+   "peor_combinacion": {
+    "confidence": 0.7,
+    "tactic_progress": 0.7,
+    "asset_criticality": 0.7,
+    "path_proximity": 0.7,
+    "exploitability": 1
+   },
+   "cambia_el_primero": 0,
+   "primero": "07c1426c17179d180b24073e097edfdc"
+  },
+  "apt29-day2": {
+   "campanas": 6,
+   "combinaciones": 241,
+   "tau_min": 0.867,
+   "tau_mediana": 1.0,
+   "peor_combinacion": {
+    "confidence": 1,
+    "tactic_progress": 0.7,
+    "asset_criticality": 0.7,
+    "path_proximity": 0.7,
+    "exploitability": 0.7
+   },
+   "cambia_el_primero": 0,
+   "primero": "e29e7a29b586626ae6b4680ad11a5651"
+  }
+ },
+ "variacion_factores_grafo": {
+  "confidence": {
+   "min": 0.4,
+   "max": 1.0
+  },
+  "tactic_progress": {
+   "min": 0.4,
+   "max": 0.7333
+  },
+  "asset_criticality": {
+   "min": 0.5,
+   "max": 1.0
+  },
+  "path_proximity": {
+   "min": 0.3333,
+   "max": 1.0
+  },
+  "exploitability": {
+   "min": 0.9939,
+   "max": 0.9981
+  }
+ },
+ "tau_explotabilidad_proximidad": -1.0
+}

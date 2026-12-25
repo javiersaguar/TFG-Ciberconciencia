@@ -1,0 +1,30 @@
+/* La línea se descubre de izquierda a derecha, que es como corre el tiempo. */
+@keyframes linea-descubre {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.linea-descubre {
+  animation: linea-descubre 600ms var(--ease-suave) both;
+}
+
+/* Una cinta se resalta apagando las demás. */
+.cinta {
+  opacity: 0.55;
+  transition: opacity 180ms ease;
+}
+.caudal[data-mirado='true'] .cinta {
+  opacity: 0.12;
+}
+.caudal[data-mirado='true'] .cinta[data-suya='true'] {
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linea-descubre {
+    animation: none;
+  }
+}

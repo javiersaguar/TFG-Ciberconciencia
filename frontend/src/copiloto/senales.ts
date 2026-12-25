@@ -1,190 +1,185 @@
 /**
- * Detectores de SEÑALES DÉBILES: patrones que la capa determinista (Sigma + CEP) aún no clasifica como amenaza y que
- * conviene vigilar. Funciones puras, con umbrales declarados (`UMBRALES`) y explicables.
+ * Señales débiles: lo que ningún patrón ha convertido en incidente y aun así conviene mirar.
  *
- * Una señal débil nunca es una alerta (coherente con ML-1: la anomalía no genera alerta). Es «conviene vigilar X
- * porque Y», con su evidencia citada, un NIVEL DE ATENCIÓN (no de severidad: no cambia la de nada) y una forma de
- * descartarla. Un patrón que no salga de los datos no se enseña: si ningún detector lo encuentra, no hay aviso.
- *
- * Los ids de las citas son los mismos que los de la evidencia del Copiloto (`nucleo.ts`), así que una señal pasa la
- * misma verificación de citas que cualquier respuesta.
+ * Son reglas sencillas, con el umbral a la vista (`UMBRALES`), que se evalúan solo con lo que se sabe hasta el momento
+ * que se mira. Una señal no es una alerta ni cambia la prioridad de nada: dice qué mirar, por qué, con qué pruebas y
+ * cuándo es razonable descartarla. Si ningún detector la encuentra en los datos, no hay aviso.
  */
-import type { AlertaDay1, AristaP2 } from '@/api/exportaciones'
-import type { Incidente } from '@/api/incidentes'
-import { formatearHora } from '@/componentes/datos/hora'
-import type { Organizacion } from '@/paginas/conciencia/modelo'
+import { saltoDe, type Actividad, type AlertaSuelta } from '@/dominio/actividad'
+import type { Escenario } from '@/dominio/escenario'
+import { NOMBRE_ETAPA, type Incidente } from '@/dominio/incidente'
+import { duracion, enumerar, hora, miles, tramo } from '@/dominio/texto'
+import { NOMBRE_TACTICA, type Organizacion } from '@/paginas/conciencia/modelo'
 import type { Evaluacion } from '@/paginas/conciencia/simulacion'
 
-import { FUENTE_ALERTAS, FUENTE_ARISTAS, FUENTE_CAMPANAS, type Cita, type SenalContexto } from './nucleo'
-
-export type Atencion = 'alta' | 'media'
-
-export interface Senal extends SenalContexto {
-  organizacion: string
-  detector: 'impacto-previo' | 'sin-tecnica' | 'p1-a-medias' | 'pasos-sin-patron'
-  atencion: Atencion
-  /** El umbral que la ha disparado, en palabras. */
-  umbral: string
-  /** Cuándo es razonable descartarla. */
-  descartar: string
-  procedencia: 'documentada' | 'ilustrativa'
-}
-
-/** Umbrales declarados: se documentan en el README y se enseñan en cada aviso. */
-export const UMBRALES = {
-  impactoPrevio: { minimoAlertas: 2, antelacionMinutos: 5 },
-  sinTecnica: { ventanaMinutos: 5, minimo: 20 },
-  p1AMedias: { etapasMaximas: 1 },
-  pasosSinPatron: { minimoPasos: 2 },
-} as const
+import { enlaceDe } from './contexto'
+import type { Cita, ContextoCopiloto, Senal } from './tipos'
 
 const MINUTO = 60_000
-const DATASET_DAY1 = 'SDWIN-200501225525'
-const dos = (n: number) => String(n).padStart(2, '0')
-const hhmm = (ms: number) => `${dos(Math.floor(ms / 3_600_000))}:${dos(Math.floor(ms / MINUTO) % 60)}`
-const duracion = (ms: number) => `${Math.floor(ms / MINUTO)} min ${Math.round((ms % MINUTO) / 1000)} s`
 
-const citaAlerta = (a: AlertaDay1): Cita => ({ id: `alerta:${a.id}`, etiqueta: `${formatearHora(a.hora)} · ${a.host} · ${a.regla}`, fuente: FUENTE_ALERTAS, enlace: `/cronologia?sel=${a.id}` })
-const citaArista = (r: AristaP2, i: number): Cita => ({ id: `arista:${i + 1}`, etiqueta: `${formatearHora(r.hora)} · ${r.host} · ${r.proceso} → ${r.ipDestino}:${r.puerto}`, fuente: FUENTE_ARISTAS, enlace: `/cronologia?sel=arista-${i + 1}` })
+export const UMBRALES = {
+  impactoPrevio: { minimo: 2, antelacion: 5 * MINUTO },
+  sinTecnica: { minimo: 20, ventana: 5 * MINUTO },
+  aMedias: { etapas: 1 },
+  pasosSinPatron: { minimo: 2 },
+}
 
-/**
- * Alertas de la táctica `impact` en un host ANTES de que un salto lateral (P2) llegue a él. Caso real: NASHUA, con dos
- * alertas a las 02:59:37, casi diez minutos antes de la primera conexión desde SCRANTON. Ningún patrón cubre `impact`.
- */
-export function detectarImpactoPrevio(alertas: readonly AlertaDay1[], aristas: readonly AristaP2[], incidentes: readonly Incidente[], organizacion = 'dmevals', u = UMBRALES.impactoPrevio): Senal[] {
-  if (aristas.length === 0) return []
-  const primera = aristas.reduce((min, r, i) => (r.ms < aristas[min].ms ? i : min), 0)
-  const salto = aristas[primera]
-  return incidentes
-    .filter((i) => i.patron === 'P2' && i.hosts.length === 2)
+type Lugar = Pick<ContextoCopiloto, 'caso' | 't'>
+
+const citar = (lugar: Lugar, a: AlertaSuelta): Cita => ({ id: `alerta:${a.id}`, etiqueta: `${hora(a.en)} ${a.equipo}: ${a.regla}`, enlace: enlaceDe(lugar, '/cronologia', { sel: a.id }) })
+
+/** La cronología de un equipo entre dos momentos, con un minuto de margen. */
+const cronologia = (lugar: Lugar, equipo: string, desde: number, hasta: number) =>
+  enlaceDe(lugar, '/cronologia', { equipo, desde: hora(desde - MINUTO), hasta: hora(hasta + MINUTO) })
+
+export interface DatosSenales {
+  escenario: Escenario
+  actividad: Pick<Actividad, 'alertas' | 'conexiones'>
+  incidentes: readonly Incidente[]
+  momento: number
+}
+
+/** Alertas de daño en un equipo antes de que el atacante salte a él: nadie las relaciona con el ataque. */
+export function impactoPrevio({ escenario, actividad, momento }: DatosSenales, lugar: Lugar, u = UMBRALES.impactoPrevio): Senal[] {
+  return escenario.incidentes
+    .filter((i) => i.patron === 'P2' && i.hasta <= momento && i.equipos.length === 2)
     .flatMap((i): Senal[] => {
-      const destino = i.hosts[1]
-      const impactos = alertas.filter((a) => a.host === destino && a.tacticas.includes('impact')).sort((a, b) => a.ms - b.ms)
-      const previos = impactos.filter((a) => a.ms <= salto.ms - u.antelacionMinutos * MINUTO)
-      if (previos.length < u.minimoAlertas) return []
+      const [origen, destino] = i.equipos.map((x) => x.nombre)
+      const suyas = actividad.conexiones.map((c, n) => ({ c, n })).filter(({ c }) => saltoDe(c, escenario.incidentes)?.id === i.id)
+      if (suyas.length === 0) return []
+      const { c: salto, n } = suyas.reduce((min, x) => (x.c.en < min.c.en ? x : min))
+      const previas = actividad.alertas.filter((a) => a.equipo === destino && a.tacticas.includes('impact') && a.en <= salto.en - u.antelacion)
+      if (previas.length < u.minimo) return []
       return [{
         id: `impacto-previo:${destino}`,
-        organizacion,
         detector: 'impacto-previo',
         atencion: 'alta',
-        host: destino,
-        titulo: `Conviene vigilar ${destino}`,
-        porque: `${previos.length} alertas de impact («${previos[0].regla}») desde las ${formatearHora(previos[0].hora)}, ${duracion(salto.ms - previos[0].ms)} antes de la primera conexión lateral hacia ${destino} (${formatearHora(salto.hora)}). Ningún patrón (P1, P2) cubre la táctica impact; en todo el día son ${impactos.length}.`,
-        citas: [...previos.map(citaAlerta), citaArista(salto, primera)],
-        vigilar: { texto: `${destino} en la línea temporal`, a: `/cronologia?host=${destino}&desde=${hhmm(previos[0].ms - MINUTO)}&hasta=${hhmm(salto.ms + MINUTO)}` },
-        umbral: `≥ ${u.minimoAlertas} alertas de impact en un host, al menos ${u.antelacionMinutos} min antes del primer salto lateral hacia él`,
-        descartar: 'Descártala si ese cambio en el almacén de certificados lo hizo el equipo de sistemas.',
-        procedencia: 'documentada',
+        equipo: destino,
+        titulo: `Cambios en ${destino} antes del salto`,
+        porque: `${previas.length} alertas ${previas.every((a) => a.regla === previas[0].regla) ? 'de' : 'con'} «${previas[0].regla}» desde las ${hora(previas[0].en)}, ${duracion(salto.en - previas[0].en)} antes de la primera conexión desde ${origen}. Son de la táctica Impacto, y ningún patrón la mira.`,
+        citas: [...previas.map((a) => citar(lugar, a)), { id: `conexion:${n}`, etiqueta: `${hora(salto.en)} ${origen} → ${destino}: ${salto.servicio}`, enlace: enlaceDe(lugar, '/cronologia', { sel: `con-${n}` }) }],
+        vigilar: { texto: 'Ver en la cronología', a: cronologia(lugar, destino, previas[0].en, salto.en) },
+        umbral: `al menos ${u.minimo} alertas de Impacto, ${duracion(u.antelacion)} o más antes de la primera conexión`,
+        descartar: 'Descártala si ese cambio lo hizo el equipo de sistemas.',
       }]
     })
 }
 
-/**
- * Concentración de alertas SIN técnica ATT&CK en un host y una ventana: P1 y P2 solo correlacionan alertas con técnica,
- * así que estas les son invisibles. Caso real: SCRANTON, con cientos entre las 03:00 y las 03:10.
- */
-export function detectarSinTecnica(alertas: readonly AlertaDay1[], organizacion = 'dmevals', u = UMBRALES.sinTecnica): Senal[] {
-  const ventana = u.ventanaMinutos * MINUTO
-  const porHost = new Map<string, AlertaDay1[]>()
-  for (const a of alertas) if (a.tecnicas.length === 0) porHost.set(a.host, [...(porHost.get(a.host) ?? []), a])
-  return [...porHost.entries()].flatMap(([host, lista]): Senal[] => {
-    const orden = [...lista].sort((a, b) => a.ms - b.ms)
-    // ventana deslizante: la de más alertas sin técnica
+/** Muchas alertas sin técnica de ATT&CK seguidas en un equipo: los patrones solo relacionan las que la tienen. */
+export function sinTecnica({ actividad }: DatosSenales, lugar: Lugar, u = UMBRALES.sinTecnica): Senal[] {
+  const porEquipo = new Map<string, AlertaSuelta[]>()
+  for (const a of actividad.alertas) if (a.tecnicas.length === 0) porEquipo.set(a.equipo, [...(porEquipo.get(a.equipo) ?? []), a])
+  return [...porEquipo].flatMap(([equipo, lista]): Senal[] => {
+    const orden = [...lista].sort((a, b) => a.en - b.en)
+    // La ventana que más alertas junta.
     let mejor = { ini: 0, fin: -1 }
     for (let ini = 0, fin = 0; ini < orden.length; ini++) {
-      while (fin + 1 < orden.length && orden[fin + 1].ms - orden[ini].ms < ventana) fin++
+      while (fin + 1 < orden.length && orden[fin + 1].en - orden[ini].en < u.ventana) fin++
       if (fin - ini > mejor.fin - mejor.ini) mejor = { ini, fin }
     }
-    const tramo = orden.slice(mejor.ini, mejor.fin + 1)
-    if (tramo.length < u.minimo) return []
-    const reglas = new Map<string, number>()
-    for (const a of tramo) reglas.set(a.regla, (reglas.get(a.regla) ?? 0) + 1)
-    const [regla, veces] = [...reglas.entries()].sort((a, b) => b[1] - a[1])[0]
-    const desde = formatearHora(tramo[0].hora)
-    const hasta = formatearHora(tramo.at(-1)!.hora)
+    const juntas = orden.slice(mejor.ini, mejor.fin + 1)
+    if (juntas.length < u.minimo) return []
+    const veces = new Map<string, number>()
+    for (const a of juntas) veces.set(a.regla, (veces.get(a.regla) ?? 0) + 1)
+    const [regla, n] = [...veces].sort((a, b) => b[1] - a[1])[0]
+    const [primera, ultima] = [juntas[0], juntas[juntas.length - 1]]
+    const cuando = tramo(primera.en, ultima.en)
     return [{
-      id: `sin-tecnica:${host}`,
-      organizacion,
+      id: `sin-tecnica:${equipo}`,
       detector: 'sin-tecnica',
       atencion: 'media',
-      host,
-      titulo: `Conviene vigilar ${host}`,
-      porque: `${tramo.length} alertas sin técnica ATT&CK entre las ${desde} y las ${hasta} (la más repetida, «${regla}», ${veces} veces). P1 y P2 solo correlacionan alertas con técnica: estas les son invisibles.`,
-      citas: [{ id: `filtro:host = ${host}, sin técnica, ${desde}–${hasta}`, etiqueta: `${FUENTE_ALERTAS} filtrado por host = ${host} y sin técnica`, fuente: FUENTE_ALERTAS }, citaAlerta(tramo[0]), citaAlerta(tramo.at(-1)!)],
-      vigilar: { texto: `${host} en la línea temporal`, a: `/cronologia?host=${host}&desde=${hhmm(tramo[0].ms)}&hasta=${hhmm(tramo.at(-1)!.ms + MINUTO)}` },
-      umbral: `≥ ${u.minimo} alertas sin técnica en un host en ${u.ventanaMinutos} min`,
-      descartar: 'Descártala si esas reglas son ruido conocido de ese equipo (scripts de administración, por ejemplo).',
-      procedencia: 'documentada',
+      equipo,
+      titulo: `Muchas alertas sueltas en ${equipo}`,
+      porque: `${miles(juntas.length)} alertas sin técnica de ATT&CK de ${cuando}${veces.size > 1 ? `, ${miles(n)} de ellas` : ', todas'} de «${regla}». Los patrones solo relacionan alertas con técnica, así que estas no las ven.`,
+      citas: [
+        { id: `filtro:${lugar.caso}:${equipo} sin técnica, ${cuando}`, etiqueta: `Las ${miles(juntas.length)} alertas de ${equipo}`, enlace: cronologia(lugar, equipo, primera.en, ultima.en) },
+        citar(lugar, primera),
+      ],
+      vigilar: { texto: 'Ver en la cronología', a: cronologia(lugar, equipo, primera.en, ultima.en) },
+      umbral: `al menos ${u.minimo} alertas sin técnica en ${duracion(u.ventana)}`,
+      descartar: 'Descártala si esas reglas saltan siempre en ese equipo, por ejemplo por scripts de administración.',
     }]
   })
 }
 
-const ETAPAS = [['lsass', 'accesos a LSASS'], ['fichero', 'volcados a disco'], ['herramienta', 'ejecuciones de herramienta'], ['limpieza', 'limpiezas de rastro']] as const
-
-/**
- * Campaña P1 a medio formar: con una sola etapa de refuerzo además del ancla. Caso real: SCRANTON desde las 03:10:22,
- * con solo accesos a LSASS (confianza 0,65). Si llega la siguiente etapa, la campaña se completará.
- */
-export function detectarP1AMedias(incidentes: readonly Incidente[], organizacion = 'dmevals', u = UMBRALES.p1AMedias): Senal[] {
+/** Un robo de credenciales del que solo se ha reconocido una etapa. */
+export function aMedias({ incidentes, momento }: DatosSenales, lugar: Lugar, u = UMBRALES.aMedias): Senal[] {
   return incidentes
-    .filter((i) => i.patron === 'P1' && i.dataset === DATASET_DAY1 && i.etapas)
-    .flatMap((i): Senal[] => {
-      const presentes = ETAPAS.filter(([k]) => (i.etapas![k] ?? 0) > 0)
-      if (presentes.length > u.etapasMaximas) return []
-      const host = i.hosts[0]
-      const ventana = `${i.inicio ? formatearHora(i.inicio) : '—'} → ${i.fin ? formatearHora(i.fin) : '—'}`
-      const confianza = i.confianza?.toLocaleString('es-ES', { minimumFractionDigits: 2 }) ?? 'no documentada'
-      const hay = presentes.map(([k, texto]) => `${i.etapas![k]} ${texto}`).join(', ') || 'ninguna'
-      return [{
-        id: `p1-a-medias:${i.id}`,
-        organizacion,
-        detector: 'p1-a-medias',
+    .filter((i) => i.patron === 'P1' && i.hasta <= momento && i.etapas.length <= u.etapas)
+    .map((i): Senal => {
+      const equipo = i.equipos[0] ?? ''
+      const etapas = i.etapas.map((e) => NOMBRE_ETAPA[e] ?? e)
+      const enlace = enlaceDe(lugar, '/incidentes', { id: i.id })
+      return {
+        id: `a-medias:${i.id}`,
+        detector: 'a-medias',
         atencion: 'media',
-        host,
-        titulo: `Conviene vigilar ${host}`,
-        porque: `La campaña P1 de ${host} (${ventana}) solo tiene ${presentes.length === 1 ? 'una etapa' : 'ninguna etapa'} de refuerzo (${hay}) y confianza ${confianza}: si aparece la siguiente (volcado, herramienta o limpieza), se completará.`,
-        citas: [{ id: `campana:${i.id}`, etiqueta: `${i.patron} · ${i.hosts.join(' → ')} · confianza ${confianza}`, fuente: FUENTE_CAMPANAS, enlace: `/incidentes?id=${encodeURIComponent(i.id)}` }],
-        vigilar: { texto: 'La campaña en incidentes', a: `/incidentes?id=${encodeURIComponent(i.id)}` },
-        umbral: `campaña P1 con ≤ ${u.etapasMaximas} etapa de refuerzo además del ancla`,
-        descartar: 'Descártala si ese acceso a LSASS es de una herramienta legítima (antivirus, copia de seguridad).',
-        procedencia: 'documentada',
+        equipo,
+        titulo: `Un robo de credenciales a medias en ${equipo}`,
+        porque: `De ${tramo(i.desde, i.hasta)} solo se ha reconocido ${etapas.length ? `una etapa: ${enumerar(etapas)}` : 'el arranque'}. Si aparece otra, como la lectura de la memoria o el borrado de rastros, deja de ser una sospecha aislada.`,
+        citas: [{ id: `incidente:${i.id}`, etiqueta: `Robo de credenciales en ${equipo}`, enlace }],
+        vigilar: { texto: 'Abrir el incidente', a: enlace },
+        umbral: `un robo de credenciales con ${u.etapas} etapa como mucho`,
+        descartar: 'Descártala si lo hizo una herramienta legítima, como un antivirus o una copia de seguridad.',
+      }
+    })
+}
+
+/** Un equipo de la red que no envía registros y habla con el controlador de dominio: si cayera, no se vería. */
+export function sinRegistros({ escenario, momento }: DatosSenales, lugar: Lugar): Senal[] {
+  const controlador = escenario.equipos.find((x) => x.papel === 'controlador')?.nombre
+  if (!controlador) return []
+  return escenario.equipos
+    .filter((x) => x.interno && !x.vigilado)
+    .flatMap(({ nombre }): Senal[] => {
+      const suyas = escenario.conexiones.filter((c) => c.origen === nombre && c.destino === controlador && c.desde <= momento)
+      if (suyas.length === 0) return []
+      const enlace = enlaceDe(lugar, '/ataque', { sel: `host-${nombre.toLowerCase()}` })
+      return [{
+        id: `sin-registros:${nombre}`,
+        detector: 'sin-registros',
+        atencion: 'media',
+        equipo: nombre,
+        titulo: `${nombre} no envía registros`,
+        porque: `Se conecta con ${controlador}, el controlador de dominio, desde las ${hora(Math.min(...suyas.map((c) => c.desde)))} (${enumerar([...new Set(suyas.map((c) => c.servicio.toUpperCase()))])}). Si el atacante lo usara, no se vería.`,
+        citas: [{ id: `filtro:${lugar.caso}:conexiones de ${nombre}`, etiqueta: `Conexiones de ${nombre} con ${controlador}`, enlace }],
+        vigilar: { texto: 'Ver en el grafo', a: enlace },
+        umbral: 'un equipo interno sin registros que habla con el controlador de dominio',
+        descartar: 'Descártala si sus registros se guardan en otro sitio y se han revisado.',
       }]
     })
 }
 
-/**
- * Demo: un activo con varios pasos del ataque que NINGÚN patrón de correlación ha confirmado todavía. Es la «señal
- * antes de la detección» de la simulación, en tiempo real; desaparece cuando un patrón confirma ese activo.
- */
-export function detectarPasosSinPatron(org: Organizacion, ev: Evaluacion, u = UMBRALES.pasosSinPatron): Senal[] {
+/** En la simulación: varios pasos del ataque en un equipo que ningún patrón ha confirmado todavía. */
+export function pasosSinPatron(org: Organizacion, ev: Evaluacion, u = UMBRALES.pasosSinPatron): Senal[] {
   const nombre = (id: string) => org.activos.find((a) => a.id === id)?.nombre ?? id
   const porActivo = new Map<string, typeof ev.ocurridos>()
   for (const p of ev.ocurridos) {
     const activo = p.hasta === 'atacante' ? p.desde : p.hasta
-    if (activo === 'atacante') continue
-    porActivo.set(activo, [...(porActivo.get(activo) ?? []), p])
+    if (activo !== 'atacante') porActivo.set(activo, [...(porActivo.get(activo) ?? []), p])
   }
-  return [...porActivo.entries()].flatMap(([activo, pasos]): Senal[] => {
-    if (pasos.some((p) => p.patron) || pasos.length < u.minimoPasos) return []
-    const tacticas = [...new Set(pasos.map((p) => p.tactica))].join(', ')
+  return [...porActivo].flatMap(([activo, pasos]): Senal[] => {
+    if (pasos.some((p) => p.patron) || pasos.length < u.minimo) return []
+    const equipo = nombre(activo)
+    const tacticas = [...new Set(pasos.map((p) => (NOMBRE_TACTICA[p.tactica] ?? p.tactica).toLowerCase()))]
     return [{
-      id: `pasos-sin-patron:${org.id}:${activo}`,
-      organizacion: org.id,
+      id: `pasos-sin-patron:${activo}`,
       detector: 'pasos-sin-patron',
-      atencion: pasos.length >= 3 ? 'alta' : 'media',
-      host: nombre(activo),
-      titulo: `Conviene vigilar ${nombre(activo)}`,
-      porque: `${pasos.length} pasos del escenario (${tacticas}) en ${nombre(activo)} desde las ${pasos[0].hora}, y ningún patrón de correlación los ha confirmado todavía.`,
-      citas: pasos.map((p) => ({ id: `paso:${p.id}`, etiqueta: `${p.hora} · ${nombre(activo)} · ${p.titulo}`, fuente: org.procedenciaEscenario, enlace: `/conciencia?org=${org.id}&t=${p.t}` })),
-      vigilar: { texto: `${nombre(activo)} en la demo`, a: `/conciencia?org=${org.id}` },
-      umbral: `≥ ${u.minimoPasos} pasos en un activo sin ningún patrón que los confirme`,
+      atencion: pasos.length > u.minimo ? 'alta' : 'media',
+      equipo,
+      titulo: `Actividad sin confirmar en ${equipo}`,
+      porque: `${pasos.length} pasos desde las ${pasos[0].hora} (${enumerar(tacticas)}), y ningún patrón los ha confirmado todavía.`,
+      citas: pasos.map((p) => ({ id: `paso:${p.id}`, etiqueta: `${p.hora} ${equipo}: ${p.titulo}`, enlace: `/conciencia?caso=helios&t=${p.t}` })),
+      vigilar: { texto: 'Ver en la red', a: `/conciencia?caso=helios&t=${pasos[pasos.length - 1].t}` },
+      umbral: `al menos ${u.minimo} pasos en un equipo sin ningún patrón que los confirme`,
       descartar: 'Descártala si esa actividad es la esperada en ese equipo.',
-      procedencia: 'ilustrativa',
     }]
   })
 }
 
-/** Todas las señales de DMEVALS (APT29 day1), sobre los datos medidos. */
-export function senalesDmevals(datos: { alertas: readonly AlertaDay1[]; aristas: readonly AristaP2[]; incidentes: readonly Incidente[] }): Senal[] {
-  return [...detectarImpactoPrevio(datos.alertas, datos.aristas, datos.incidentes), ...detectarSinTecnica(datos.alertas), ...detectarP1AMedias(datos.incidentes)]
+/** Todas las de una captura real, primero las que piden más atención. */
+export function senalesReales(datos: DatosSenales, lugar: Lugar): Senal[] {
+  // Las conexiones no se recortan: se citan por su posición, y las de un salto ya conocido son anteriores a él.
+  const hasta = { ...datos, actividad: { ...datos.actividad, alertas: datos.actividad.alertas.filter((a) => a.en <= datos.momento) } }
+  return [...impactoPrevio(hasta, lugar), ...aMedias(hasta, lugar), ...sinTecnica(hasta, lugar), ...sinRegistros(hasta, lugar)]
 }

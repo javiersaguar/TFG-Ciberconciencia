@@ -1,30 +1,30 @@
 /**
- * Rutas del portal. Todas cuelgan del shell; las secciones de fases futuras existen ya como páginas «próximamente»
- * para que la navegación final esté fijada desde la base.
+ * Rutas del portal. Todas cuelgan del marco (`AppShell`), que las agrupa en cinco secciones (`shell/navegacion.ts`).
  *
  * CARGA DIFERIDA: cada página es un chunk aparte (`paginasDiferidas.tsx`) y el shell la espera con un `Suspense`.
  */
 import { createBrowserRouter, createMemoryRouter, type RouteObject } from 'react-router'
 
 import { AppShell } from '@/componentes/shell/AppShell'
-import { SECCIONES_FUTURAS } from '@/componentes/shell/navegacion'
 import {
+  PaginaActores,
   PaginaAlertas,
   PaginaAtaque,
   PaginaAttack,
-  PaginaConciencia,
-  PaginaMapaMundial,
   PaginaCopiloto,
   PaginaCronologia,
   PaginaEvaluacion,
   PaginaGrafo,
   PaginaIncidentes,
+  PaginaIndicadores,
+  PaginaInformes,
+  PaginaMundo,
   PaginaNoEncontrado,
   PaginaObservabilidad,
-  PaginaProximamente,
   PaginaProyecto,
+  PaginaRed,
   PaginaRespuesta,
-  PaginaSituacion,
+  PaginaResumen,
 } from '@/paginasDiferidas'
 
 export const rutas: RouteObject[] = [
@@ -32,9 +32,9 @@ export const rutas: RouteObject[] = [
   {
     element: <AppShell />,
     children: [
-      { index: true, element: <PaginaSituacion /> },
-      { path: 'conciencia', element: <PaginaConciencia /> },
-      { path: 'mapa', element: <PaginaMapaMundial /> },
+      { index: true, element: <PaginaResumen /> },
+      { path: 'conciencia', element: <PaginaRed /> },
+      { path: 'mapa', element: <PaginaMundo /> },
       { path: 'incidentes', element: <PaginaIncidentes /> },
       { path: 'alertas', element: <PaginaAlertas /> },
       { path: 'ataque', element: <PaginaAtaque /> },
@@ -46,10 +46,9 @@ export const rutas: RouteObject[] = [
       { path: 'evaluacion', element: <PaginaEvaluacion /> },
       { path: 'grafo', element: <PaginaGrafo /> },
       { path: 'observabilidad', element: <PaginaObservabilidad /> },
-      ...SECCIONES_FUTURAS.map((seccion) => ({
-        path: seccion.ruta.slice(1),
-        element: <PaginaProximamente seccion={seccion} />,
-      })),
+      { path: 'inteligencia', element: <PaginaActores /> },
+      { path: 'informes', element: <PaginaInformes /> },
+      { path: 'indicadores', element: <PaginaIndicadores /> },
       { path: '*', element: <PaginaNoEncontrado /> },
     ],
   },

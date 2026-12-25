@@ -1,5 +1,9 @@
 # Plan de mejora del portal (F8) — auditoría y matriz
 
+> **Historia.** Este plan es de octubre de 2026 y describe el portal de entonces. El 25-12-2026 se rehízo con las mismas
+> funciones agrupadas en cinco secciones, todas las pantallas leyendo la API y sin Recharts. Lo que hay hoy está en el
+> [README](../README.md).
+
 Fecha: 21-10-2026. Alcance: solo `frontend/` (más la skill del proyecto y la entrada de bitácora, que se piden
 expresamente). Este plan se escribió **antes** de modificar nada y se sigue por incrementos: después de cada bloque,
 tests, lint y build en verde.

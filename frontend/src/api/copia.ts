@@ -1,6 +1,6 @@
 /**
  * La API o su copia local. Las copias se exportan con el código de la API (`python -m api.exportar_portal`) y se traen
- * con `npm run sincronizar-datos`: sirven para enseñar el portal sin servicios. La página dice siempre cuál se ve.
+ * con `npm run sincronizar-datos`: sirven para enseñar el portal sin servicios. El portal dice siempre cuál se ve.
  */
 import { ApiNoDisponible } from './fuente'
 
@@ -36,4 +36,19 @@ export function unaVez<T>(cargar: () => Promise<T>): () => Promise<T> {
     })
     return promesa
   }
+}
+
+/** Parte un `.jsonl` en objetos; una línea inválida es un error con su número (nunca se descarta en silencio). */
+export function parsearJsonl(texto: string, nombre: string): Record<string, unknown>[] {
+  return texto.split('\n').flatMap((linea, i) => {
+    if (linea.trim() === '') return []
+    let fila: unknown
+    try {
+      fila = JSON.parse(linea)
+    } catch {
+      throw new Error(`${nombre}: la línea ${i + 1} no es JSON válido`)
+    }
+    if (fila === null || typeof fila !== 'object' || Array.isArray(fila)) throw new Error(`${nombre}: la línea ${i + 1} no es un objeto`)
+    return [fila as Record<string, unknown>]
+  })
 }

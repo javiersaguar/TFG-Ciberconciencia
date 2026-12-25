@@ -1,25 +1,31 @@
 /**
- * Las rutas de ataque en el detalle de un incidente: qué pasos llevan a cada activo, cuáles ha confirmado una detección
- * (y de qué incidente) y cuáles solo son posibles. Las rutas son del ataque entero y la pantalla lo dice.
+ * Los caminos hasta cada activo: qué pasos ha confirmado una detección (y de qué incidente) y cuáles solo son posibles.
+ * Son del ataque entero, y la pantalla lo dice.
  */
-import { Check } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { Link } from 'react-router'
 
-import type { OrigenDatos } from '@/api/copia'
-import type { IncidentePriorizado } from '@/api/prioridad'
 import { useRutas, type PasoRuta, type RutaAtaque as Ruta } from '@/api/rutas'
-import { EstadoError } from '@/componentes/shell'
-import { Skeleton } from '@/componentes/ui/skeleton'
+import { Fallo } from '@/componentes/Aviso'
+import { Huecos } from '@/componentes/Cargando'
+import { ENLACE } from '@/componentes/clases'
+import type { Incidente } from '@/dominio/incidente'
+import { fraseDetalle, POSIBLE, tituloPaso } from '@/dominio/pasos'
+import { incidenteEnFrase } from '@/dominio/patrones'
+import { useEnlace } from '@/estado/useCaso'
 import { cn } from '@/lib/utils'
 
-import { detallePaso, POSIBLE, tituloPaso } from './textosRuta'
-import { equiposDe } from './vista'
+interface Props {
+  incidente: Incidente
+  vecinos: readonly Incidente[]
+}
 
-/** Quién confirma el paso: este incidente, otros del mismo ataque o el primer contacto con el adversario. */
-function Confirma({ paso, actual, todos }: { paso: PasoRuta; actual: string; todos: readonly IncidentePriorizado[] }) {
+/** Quién confirma el paso: este incidente, otros del mismo ataque o el primer contacto con el atacante. */
+function Confirma({ paso, actual, vecinos }: { paso: PasoRuta; actual: string; vecinos: readonly Incidente[] }) {
+  const enlace = useEnlace()
   if (paso.confirmadoPor.includes(actual)) return <span className="font-medium text-texto">Lo confirma este incidente.</span>
   if (paso.regla === 'acceso_inicial_usuario') return <>Confirmado por el primer contacto con el atacante, {paso.confirmadoPor.join(', ')}.</>
-  const otros = todos.filter((i) => paso.confirmadoPor.includes(i.id))
+  const otros = vecinos.filter((i) => paso.confirmadoPor.includes(i.id))
   if (otros.length === 0) return <>Confirmado por otra detección.</>
   return (
     <>
@@ -27,7 +33,9 @@ function Confirma({ paso, actual, todos }: { paso: PasoRuta; actual: string; tod
       {otros.map((i, n) => (
         <span key={i.id}>
           {n > 0 && ' y '}
-          <Link to={`/incidentes?id=${encodeURIComponent(i.id)}`} className="font-medium text-acento hover:underline">{i.patron} de {equiposDe(i)}, puesto {i.puesto}</Link>
+          <Link to={enlace('/incidentes', { id: i.id, vista: 'rutas' })} className={ENLACE}>
+            {incidenteEnFrase(i)}
+          </Link>
         </span>
       ))}
       .
@@ -35,66 +43,69 @@ function Confirma({ paso, actual, todos }: { paso: PasoRuta; actual: string; tod
   )
 }
 
-function Pasos({ ruta, actual, todos }: { ruta: Ruta; actual: string; todos: readonly IncidentePriorizado[] }) {
+function Pasos({ ruta, actual, vecinos }: { ruta: Ruta; actual: string; vecinos: readonly Incidente[] }) {
   return (
-    <ol className="mt-2 space-y-2.5">
-      {ruta.pasos.map((p, n) => (
-        <li key={n} className="flex gap-2">
-          <span aria-hidden className={cn('mt-px flex size-5 shrink-0 items-center justify-center rounded-full text-[10.5px] font-semibold tabular-nums', p.confirmado ? 'bg-ok text-sobre-intenso' : 'border border-dashed border-borde-discontinuo text-texto-suave')}>
-            {p.confirmado ? <Check className="size-3" /> : n + 1}
-          </span>
-          <span className="min-w-0 flex-1 text-texto-suave">
-            <span className="block font-medium break-words text-texto">{tituloPaso(p)}</span>
-            {detallePaso(p) && <span className="block break-words">{detallePaso(p)}</span>}
-            <span className="block">{p.confirmado ? <Confirma paso={p} actual={actual} todos={todos} /> : POSIBLE[p.base]}</span>
-          </span>
-        </li>
-      ))}
+    <ol className="mt-3 grid gap-3">
+      {ruta.pasos.map((p, n) => {
+        const detalle = fraseDetalle(p.regla, p.detalle)
+        return (
+          <li key={n} className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3">
+            <span
+              aria-hidden
+              className={cn(
+                'cifra flex size-6 items-center justify-center rounded-full text-xs font-semibold',
+                p.confirmado ? 'bg-peligro text-superficie' : 'border border-dashed border-borde-discontinuo text-texto-suave',
+              )}
+            >
+              {p.confirmado ? <Check className="size-3.5" /> : n + 1}
+            </span>
+            <div className="min-w-0 text-sm text-texto-suave">
+              <p className="text-base font-medium break-words text-texto">{tituloPaso(p)}</p>
+              {detalle && <p className="break-words">{detalle}</p>}
+              <p>{p.confirmado ? <Confirma paso={p} actual={actual} vecinos={vecinos} /> : POSIBLE[p.base]}</p>
+            </div>
+          </li>
+        )
+      })}
     </ol>
   )
 }
 
-/** Si un activo tiene dos rutas, en qué se distinguen. */
+/** Si un activo tiene dos caminos, en qué se distinguen. */
 const distincion = (r: Ruta, todas: readonly Ruta[]) =>
-  todas.some((x) => x !== r && x.activo === r.activo) ? (r.criterios[0] === 'corta' ? 'La más corta' : 'La que tiene más evidencia') : undefined
+  todas.some((x) => x !== r && x.activo === r.activo) ? (r.criterios[0] === 'corta' ? 'El más corto.' : 'El que tiene más pruebas.') : undefined
 
-export function RutaAtaque({ incidente, origen, todos }: { incidente: IncidentePriorizado; origen: OrigenDatos; todos: readonly IncidentePriorizado[] }) {
-  const consulta = useRutas(origen, incidente)
-  const rutas = consulta.data?.rutas ?? []
+export function RutaAtaque({ incidente, vecinos }: Props) {
+  const { data, error, refetch } = useRutas(incidente)
+  const rutas = data?.rutas ?? []
   const abierta = rutas.find((r) => r.confirmaEste) ?? rutas[0]
   return (
-    <section aria-label="Rutas de ataque" className="space-y-2 text-xs">
-      <h3 className="text-[11.5px] font-semibold text-texto">Hasta dónde puede llegar el ataque</h3>
-      {incidente.ataque === null ? (
-        <p className="text-texto-suave">Esta captura no tiene grafo de ataque, así que no hay rutas que enseñar.</p>
-      ) : consulta.isError ? (
-        <EstadoError error={consulta.error} alReintentar={() => void consulta.refetch()} reintentando={consulta.isFetching} />
-      ) : !consulta.data ? (
-        <div role="status" aria-label="Cargando las rutas"><Skeleton className="h-24 rounded-lg" /></div>
+    <section aria-label="Caminos del ataque">
+      <h3>Los caminos de todo el ataque</h3>
+      {error ? (
+        <Fallo error={error} reintentar={() => void refetch()} />
+      ) : !data ? (
+        <Huecos alturas={[56, 56, 56]} className="mt-3" />
       ) : rutas.length === 0 ? (
-        <p className="text-texto-suave">El grafo no encuentra ninguna ruta hasta un activo.</p>
+        <p className="mt-1.5 text-texto-suave">El grafo no encuentra ningún camino hasta un activo.</p>
       ) : (
         <>
-          <p className="text-texto-suave">
-            Rutas de todo el ataque, no solo de este incidente. Primero, las del activo más crítico.
-            {!rutas.some((r) => r.confirmaEste) && ' Este incidente no confirma ningún paso.'}
+          <p className="mt-1.5 max-w-[65ch] text-texto-suave">
+            Primero, los que llegan a lo más crítico.{!rutas.some((r) => r.confirmaEste) && ' Este incidente no confirma ningún paso.'}
           </p>
-          {consulta.data.origen !== origen && (
-            <p role="note" className="text-aviso">El grafo no responde. Estas rutas son de la copia {consulta.data.fechaCopia ? `del ${consulta.data.fechaCopia}` : 'local'}.</p>
-          )}
-          <ul className="space-y-1.5">
+          <ul className="mt-3 grid gap-2">
             {rutas.map((r) => (
               <li key={r.id}>
-                <details name="ruta" open={r === abierta} className="rounded-lg border border-borde p-2">
-                  <summary className="cursor-pointer">
-                    <span className="font-medium break-words text-texto">{r.activo}</span>
-                    <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-texto-suave">
-                      <span className="tabular-nums">{r.confirmados} de {r.pasos.length} {r.pasos.length === 1 ? 'paso confirmado' : 'pasos confirmados'}</span>
-                      {r.usaSintetico && <span className="rounded-full bg-aviso/10 px-1.5 py-px text-[10.5px] font-semibold text-aviso">usa datos sintéticos</span>}
-                      {distincion(r, rutas) && <span>{distincion(r, rutas)}</span>}
+                <details name="camino" open={r === abierta} className="group rounded-xl border border-borde px-4 py-3 open:bg-superficie-alterna/60">
+                  <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] gap-x-3 [&::-webkit-details-marker]:hidden">
+                    <span className="font-medium break-words">{r.activo}</span>
+                    <ChevronDown className="row-span-2 size-4 self-center text-texto-suave transition-transform duration-150 ease-suave group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+                    <span className="cifra text-sm text-texto-suave">
+                      {r.confirmados} de {r.pasos.length} {r.pasos.length === 1 ? 'paso confirmado' : 'pasos confirmados'}. {distincion(r, rutas)}
+                      {r.usaSintetico && ' Usa alguna vulnerabilidad asignada para el proyecto.'}
                     </span>
                   </summary>
-                  <Pasos ruta={r} actual={incidente.id} todos={todos} />
+                  <Pasos ruta={r} actual={incidente.id} vecinos={vecinos} />
                 </details>
               </li>
             ))}

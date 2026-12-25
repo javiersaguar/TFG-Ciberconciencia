@@ -1,15 +1,9 @@
 /**
- * La única puerta de datos de la SPA. Hay dos fuentes:
+ * La única puerta de datos del portal: la API de lectura (FastAPI, `/api`, por el mismo origen).
  *
- *   - `desdeApi`: la API de lectura (FastAPI, `/api`, por el mismo origen). De momento la usan Alertas e Incidentes.
- *   - `desdeSimulado`: resuelve contra `src/api/simulado` con una latencia ficticia, para que las páginas que aún no
- *     leen la API pasen por sus estados de carga igual que lo harán con red.
- *
- * Ninguna página llama a esto directamente: todas consumen los hooks de `src/api/*.ts`.
+ * Ninguna página llama a esto directamente: todas consumen los hooks de `src/api/*.ts`, que además saben leer una copia
+ * si la API no está (`copia.ts`).
  */
-
-/** Latencia ficticia de cada «petición» simulada. En los tests es 0 para no esperar. */
-export const LATENCIA_SIMULADA_MS = import.meta.env.MODE === 'test' ? 0 : 250
 
 /** Más que lo que espera la API a ClickHouse (5 s): así da tiempo a que conteste que no está disponible. */
 const ESPERA_API_MS = 8000
@@ -17,18 +11,6 @@ const ESPERA_API_MS = 8000
 /** La API no está (apagada, sin base de datos o detrás de un servidor que no la sirve). No es un error de la petición. */
 export class ApiNoDisponible extends Error {
   override name = 'ApiNoDisponible'
-}
-
-export function desdeSimulado<T>(producir: () => T, latenciaMs = LATENCIA_SIMULADA_MS): Promise<T> {
-  return new Promise((resolver, rechazar) => {
-    setTimeout(() => {
-      try {
-        resolver(producir())
-      } catch (error) {
-        rechazar(error)
-      }
-    }, latenciaMs)
-  })
 }
 
 /** El `detail` con el que FastAPI explica un error, si viene como texto. */

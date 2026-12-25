@@ -1,37 +1,22 @@
 /**
- * `/copiloto`: la vista AMPLIADA del panel lateral del Copiloto. Es el mismo componente (`@/copiloto/PanelCopiloto`)
- * a pantalla completa, no una copia: lo que se pregunta aquí sigue en el panel y al revés. Los enlaces antiguos
- * (`/copiloto?org=helios`) siguen funcionando: el parámetro se valida contra las organizaciones conocidas.
+ * El Copiloto a página completa: el mismo componente que el panel lateral, con la misma conversación.
+ *
+ *   /copiloto?caso=dia1     una captura real
+ *   /copiloto?caso=helios   la simulación, en su instante
  */
-import { lazy, Suspense } from 'react'
-import { useSearchParams } from 'react-router'
-
-import { esOrgCopiloto, ORGS_COPILOTO } from '@/copiloto/estado'
-import { EncabezadoPagina } from '@/componentes/shell'
-import { Skeleton } from '@/componentes/ui/skeleton'
-
-const PanelCopiloto = lazy(() => import('@/copiloto/PanelCopiloto'))
+import { SelectorCaso } from '@/componentes/shell/SelectorCaso'
+import { CASOS_COPILOTO } from '@/copiloto/estado'
+import PanelCopiloto from '@/copiloto/PanelCopiloto'
+import { CASOS } from '@/estado/caso'
+import { useCaso, useParametros } from '@/estado/useCaso'
 
 export default function PaginaCopiloto() {
-  const [parametros, setParametros] = useSearchParams()
-  const pedida = parametros.get('org')
-  const org = esOrgCopiloto(pedida) ? pedida : ORGS_COPILOTO[0]
+  const [, cambiar] = useParametros()
+  const caso = useCaso(CASOS_COPILOTO)
   return (
     <>
-      <EncabezadoPagina
-        titulo="Copiloto"
-        descripcion="Preguntas sobre la evidencia de una organización, con una cita en cada afirmación."
-        comoLeer={
-          <>
-            <p>Es el panel lateral del Copiloto a pantalla completa: ábrelo desde cualquier página con el botón de la barra superior o con Ctrl + I.</p>
-            <p>Cada respuesta separa hechos observados, inferencias, señales débiles y recomendaciones; pulsa una cita para ir a su evidencia. «Conviene vigilar» son señales débiles: avisan, no alertan. Cada conversación es de una sola organización y el Copiloto no ejecuta nada.</p>
-            <p>Hoy responde un proveedor local, sin modelo. El de modelo de lenguaje con recuperación (RAG) vivirá en el servidor; su diseño está en docs/copiloto-rag.md.</p>
-          </>
-        }
-      />
-      <Suspense fallback={<div role="status" aria-label="Cargando el Copiloto"><Skeleton className="h-96 rounded-2xl" /></div>}>
-        <PanelCopiloto modo="completo" org={org} alCambiarOrg={(o) => setParametros({ org: o }, { replace: true })} />
-      </Suspense>
+      <SelectorCaso opciones={CASOS_COPILOTO.map((id) => CASOS[id])} valor={caso} alElegir={(id) => cambiar({ caso: id, t: undefined })} />
+      <PanelCopiloto modo="completo" caso={caso} />
     </>
   )
 }

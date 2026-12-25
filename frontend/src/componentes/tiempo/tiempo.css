@@ -1,0 +1,157 @@
+/*
+ * El control es un `<input type="range">` de verdad, transparente. Encima se dibujan el perfil de alertas, lo recorrido,
+ * las marcas y el tirador, que se mueven con `transform` para que al reproducir se deslicen.
+ */
+.linea-tiempo {
+  --tirador: 1.125rem;
+  position: relative;
+  height: 3.25rem;
+}
+/* Todo lo dibujado va de centro a centro del tirador, que es donde el control pone el primer y el último valor. */
+.linea-campo {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--tirador) / 2);
+  pointer-events: none;
+}
+.linea-perfil {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.6875rem;
+  width: 100%;
+  height: 1.625rem;
+}
+.linea-pista {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.5rem;
+  height: 0.1875rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--borde-fuerte);
+}
+.linea-hecho {
+  height: 100%;
+  background: var(--acento);
+  transform-origin: left;
+}
+.linea-mando {
+  position: absolute;
+  inset: 0;
+}
+.linea-mando::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--tirador) / -2);
+  width: var(--tirador);
+  height: var(--tirador);
+  border: 3px solid var(--superficie);
+  border-radius: 50%;
+  background: var(--acento);
+  box-shadow: 0 0 0 1.5px var(--acento);
+}
+.linea-mando::after {
+  content: '';
+  position: absolute;
+  top: 0.75rem;
+  bottom: var(--tirador);
+  width: 1.5px;
+  margin-left: -0.75px;
+  background: var(--acento);
+}
+/* Al reproducir, el reloj da un paso cada poco (`--tic`): esto rellena lo que hay entre uno y otro. */
+.linea-en-marcha .linea-mando,
+.linea-en-marcha .linea-hecho,
+.linea-en-marcha .linea-perfil-hecho {
+  transition:
+    transform var(--tic, 90ms) linear,
+    clip-path var(--tic, 90ms) linear;
+}
+
+.tiempo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.tiempo:focus-visible {
+  outline: none;
+}
+.tiempo:focus-visible + .linea-campo .linea-mando::before {
+  outline: 2px solid var(--acento);
+  outline-offset: 4px;
+}
+.tiempo::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+.tiempo::-moz-range-track {
+  height: 100%;
+  background: transparent;
+}
+.tiempo::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--tirador);
+  height: 100%;
+  background: transparent;
+}
+.tiempo::-moz-range-thumb {
+  width: var(--tirador);
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+/* Cuándo se conoce un incidente. Hueca si, en el momento que se mira, aún no ha pasado. */
+.marca {
+  position: absolute;
+  top: -0.375rem;
+  left: calc(var(--tirador) / 2 + (100% - var(--tirador)) * var(--donde));
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: -0.75rem;
+  cursor: pointer;
+}
+.marca::before {
+  content: '';
+  display: block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: auto;
+  border: 2px solid var(--peligro);
+  border-radius: 50%;
+  background: var(--superficie);
+  transition:
+    background-color 180ms ease,
+    transform 160ms var(--ease-suave);
+}
+.marca-pasada::before {
+  background: var(--peligro);
+}
+/* En la simulación, un paso que la respuesta impidió. */
+.marca-impedida::before {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+@media (hover: hover) and (pointer: fine) {
+  .marca:hover::before {
+    transform: scale(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linea-en-marcha .linea-mando,
+  .linea-en-marcha .linea-hecho,
+  .linea-en-marcha .linea-perfil-hecho {
+    transition: none;
+  }
+  .marca:hover::before {
+    transform: none;
+  }
+}

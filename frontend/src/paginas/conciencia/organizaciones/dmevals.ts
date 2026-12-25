@@ -7,11 +7,9 @@
  * - **Ilustrativo:** las áreas de negocio (Ventas, RR. HH., Finanzas), FS01, ERP-DB y BACKUP01, y los pasos a partir
  *   de las 03:24, que extrapolan qué habría pasado si nadie hubiera respondido. day1 termina a las 03:22.
  */
-import { REF } from '@/api/simulado/corpus'
-
 import type { Organizacion } from '../modelo'
 
-const DOC = { procedencia: 'documentada' as const, fuente: REF.ventanas }
+const DOC = { procedencia: 'documentada' as const, fuente: 'docs/scenarios/apt29-day1.md §4 (15-09-2026)' }
 const EXT = { procedencia: 'ilustrativa' as const }
 
 export const DMEVALS: Organizacion = {
@@ -62,7 +60,7 @@ export const DMEVALS: Organizacion = {
     { id: 'd3', t: 14, hora: '02:58:30', desde: 'scranton', hasta: 'scranton', tactica: 'privilege-escalation', tecnica: 'T1548', titulo: 'Escalada de privilegios en SCRANTON', detalle: 'El atacante pasa a operar como «admin».', requiere: ['d1'], canal: 'c2', alertas: 28, ...DOC },
     { id: 'd4', t: 22, hora: '03:00:29', desde: 'scranton', hasta: 'scranton', tactica: 'credential-access', tecnica: 'T1003.001', titulo: 'Volcado de LSASS en SCRANTON', detalle: 'Herramientas de volcado de credenciales escritas a disco y acceso a LSASS a las 03:05:16.', requiere: ['d3'], canal: 'c2', expone: 'pbeesly', patron: 'P1', alertas: 7, ...DOC },
     { id: 'd5', t: 44, hora: '03:08:50', desde: 'scranton', hasta: 'atacante', tactica: 'exfiltration', tecnica: 'T1041', titulo: 'Exfiltración desde SCRANTON', detalle: 'Datos del puesto de Ventas salen por el canal del implante.', requiere: ['d1'], canal: 'salida', compromete: false, impacto: 'Datos de Ventas exfiltrados', alertas: 10, ...DOC },
-    { id: 'd6', t: 48, hora: '03:09:23', desde: 'scranton', hasta: 'nashua', tactica: 'lateral-movement', tecnica: 'T1021.006', titulo: 'Salto por WinRM de SCRANTON a NASHUA', detalle: 'powershell.exe → NASHUA:5985 con DMEVALS\\pbeesly; 17 aristas en total (5985, 445, 135).', requiere: ['d4'], cuenta: 'pbeesly', canal: 'c2', patron: 'P2', alertas: 4, procedencia: 'documentada', fuente: REF.p2Revalidado },
+    { id: 'd6', t: 48, hora: '03:09:23', desde: 'scranton', hasta: 'nashua', tactica: 'lateral-movement', tecnica: 'T1021.006', titulo: 'Salto por WinRM de SCRANTON a NASHUA', detalle: 'powershell.exe → NASHUA:5985 con DMEVALS\\pbeesly; 17 aristas en total (5985, 445, 135).', requiere: ['d4'], cuenta: 'pbeesly', canal: 'c2', patron: 'P2', alertas: 4, procedencia: 'documentada', fuente: 'BITÁCORA 14-09-2026 (2)' },
     { id: 'd7', t: 51, hora: '03:09:29', desde: 'nashua', hasta: 'nashua', tactica: 'credential-access', tecnica: 'T1003.001', titulo: 'Acceso remoto a LSASS en NASHUA', detalle: '«Remote LSASS Process Access Through WinRM». La revisión lo da por enumeración de procesos; la simulación supone que sí hubo robo.', requiere: ['d6'], expone: 'admin', patron: 'P1', alertas: 1, ...DOC },
     { id: 'd8', t: 60, hora: '03:14:17', desde: 'nashua', hasta: 'nashua', tactica: 'privilege-escalation', tecnica: 'T1569.002', titulo: 'Servicio de PsExec en NASHUA', detalle: 'Ejecución remota como servicio.', requiere: ['d6'], alertas: 5, ...DOC },
     { id: 'd9', t: 66, hora: '03:16:19', desde: 'nashua', hasta: 'nashua', tactica: 'collection', tecnica: 'T1560', titulo: 'Recolección en NASHUA', detalle: 'Se preparan ficheros de Finanzas para sacarlos.', requiere: ['d6'], alertas: 4, ...DOC },

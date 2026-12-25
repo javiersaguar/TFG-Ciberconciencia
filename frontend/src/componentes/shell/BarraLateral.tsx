@@ -1,145 +1,137 @@
 /**
- * Barra lateral fija: logotipo y las secciones, agrupadas (Investigación, Respuesta, Plataforma, Demo y Próximamente).
- * El aviso de datos simulados vive en la barra superior. El botón de la cabecera la oculta; al cerrarla quedan el de volver a abrirla y el del tema.
- * El botón de modo claro / oscuro está siempre visible: al pie, con su texto, con la barra abierta (en la cabecera
- * recortaba el nombre del portal) y, con ella cerrada, debajo del de abrir, en el margen que ya reserva el contenido.
+ * El menú: el logotipo, la búsqueda y las cinco secciones. Se pliega hasta dejar solo los iconos.
+ *
+ * Al plegarse no se anima ningún ancho: el fondo se encoge con `transform`, los rótulos se apagan y el contenido se
+ * desliza a su sitio (`AppShell`). Así los lienzos 3D cambian de tamaño una sola vez.
  */
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
-import { useEffect, useRef } from 'react'
-import { NavLink } from 'react-router'
+import { PanelLeft, Search } from 'lucide-react'
+import type { ReactElement } from 'react'
+import { Link, useLocation } from 'react-router'
 
 import { BotonTema } from '@/componentes/tema/BotonTema'
+import { useEnlace } from '@/estado/useCaso'
 import { cn } from '@/lib/utils'
 
+import { Pista } from '../Pista'
 import { Logo } from './Logo'
-import { SECCIONES, SECCIONES_FUTURAS, TITULO_GRUPO, type GrupoSeccion, type Seccion } from './navegacion'
+import { lugarDe, SECCIONES, type Seccion } from './navegacion'
 
-const GRUPOS: GrupoSeccion[] = ['investigacion', 'respuesta', 'plataforma', 'demo']
-// texto-suave al 80 % daba 3,7:1 sobre la barra lateral en el tema claro: los rótulos van con el token entero.
-const ROTULO = 'px-3 pb-1.5 text-[11px] font-semibold tracking-wide text-texto-suave uppercase'
+const FILA = 'relative flex h-10 cursor-pointer items-center gap-3 overflow-hidden rounded-lg px-[11px] text-base font-medium whitespace-nowrap'
+/** Alto de una entrada más su separación, en píxeles: lo que recorre la marca de la elegida. */
+const PASO = 44
 
-const ENLACE =
-  'flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] font-medium transition-colors ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento'
+/** El rótulo de una entrada: se apaga al plegar el menú y sigue ahí para un lector de pantalla. */
+const rotulo = (abierto: boolean) => cn('transition-opacity duration-150', !abierto && 'opacity-0')
 
-function Enlace({ seccion, fase }: { seccion: Seccion; fase?: string }) {
+function ConPista({ abierto, texto, children }: { abierto: boolean; texto: string; children: ReactElement }) {
+  return abierto ? children : <Pista texto={texto} lado="right">{children}</Pista>
+}
+
+function Entrada({ seccion, elegida, abierto }: { seccion: Seccion; elegida: boolean; abierto: boolean }) {
+  const enlace = useEnlace()
   const Icono = seccion.icono
   return (
-    <NavLink
-      to={seccion.ruta}
-      end={seccion.ruta === '/'}
-      title={seccion.descripcion}
-      className={({ isActive }) =>
-        cn(
-          ENLACE,
-          isActive
-            ? 'bg-acento-suave text-acento'
-            : fase
-              ? 'text-texto-suave hover:bg-superficie-alterna hover:text-texto'
-              : 'text-texto-suave hover:bg-superficie-alterna hover:text-texto',
-        )
-      }
-    >
-      <Icono className="size-4 shrink-0" aria-hidden />
-      {/* sin recortes: si no cabe en una línea, pasa a la siguiente */}
-      <span className="min-w-0 flex-1 leading-snug">{seccion.titulo}</span>
-      {fase && <span className="shrink-0 rounded-full bg-superficie-hundida px-1.5 py-px text-[10px] font-semibold whitespace-nowrap text-texto-suave">{fase}</span>}
-    </NavLink>
+    <ConPista abierto={abierto} texto={seccion.titulo}>
+      <Link
+        to={enlace(seccion.apartados[0].ruta)}
+        aria-current={elegida ? 'true' : undefined}
+        className={cn(FILA, 'transition-colors duration-150', elegida ? 'text-texto' : 'text-texto-suave hover:text-texto')}
+      >
+        <Icono className={cn('size-[18px] shrink-0', elegida && 'text-acento')} strokeWidth={elegida ? 2.2 : 1.9} aria-hidden />
+        <span className={rotulo(abierto)}>{seccion.titulo}</span>
+      </Link>
+    </ConPista>
   )
 }
 
-export function BarraLateral({ abierta, alAlternar }: { abierta: boolean; alAlternar: () => void }) {
-  const botonAbrir = useRef<HTMLButtonElement>(null)
-  const pendienteFoco = useRef(false)
-
-  useEffect(() => {
-    if (!abierta && pendienteFoco.current) {
-      pendienteFoco.current = false
-      botonAbrir.current?.focus()
-    }
-  }, [abierta])
-
-  const alternar = () => {
-    if (abierta) pendienteFoco.current = true
-    alAlternar()
-  }
-
+export function BarraLateral({ abierto, alAlternar, alBuscar }: { abierto: boolean; alAlternar: () => void; alBuscar: () => void }) {
+  const { pathname } = useLocation()
+  const elegida = SECCIONES.findIndex((s) => s === lugarDe(pathname)?.seccion)
+  const enlace = useEnlace()
+  const accion = abierto ? 'Plegar el menú' : 'Desplegar el menú'
   return (
-    <>
-      <aside
-        id="menu-lateral"
-        aria-hidden={!abierta}
-        inert={!abierta}
-        className={cn(
-          'fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-borde bg-lateral text-texto-suave transition-transform duration-200 motion-reduce:transition-none',
-          abierta ? 'translate-x-0' : '-translate-x-full',
-        )}
-      >
-        <div className="flex items-center gap-2 px-4 pt-5 pb-4">
-          <Logo className="shrink-0" />
-          <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-xl leading-none font-bold tracking-[-0.045em] text-primario">Zenit</p>
-            <p className="text-[11.5px] leading-tight text-texto-suave">TFG · ETSIT-UPM</p>
-          </div>
+    <aside id="menu-lateral" data-marco className="pointer-events-none fixed inset-y-0 left-0 z-30 hidden w-58 md:block">
+      <span aria-hidden className={cn('absolute inset-0 origin-left bg-lateral transition-transform duration-220 ease-suave motion-reduce:transition-none', !abierto && 'scale-x-[0.2759]')} />
+      <span aria-hidden className={cn('absolute inset-y-0 left-0 w-px bg-borde transition-transform duration-220 ease-suave motion-reduce:transition-none', abierto ? 'translate-x-[231px]' : 'translate-x-[63px]')} />
+      <div className={cn('pointer-events-auto relative flex h-full flex-col gap-3 px-3 pt-3 pb-4', abierto ? 'w-58' : 'w-16')}>
+        <div className={cn('flex items-center', abierto ? 'h-9 gap-1' : 'flex-col gap-2')}>
+          <Link to={enlace('/')} aria-label="Zenit, ir al resumen" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1">
+            <Logo className="size-8 shrink-0" />
+            {abierto && <span className="truncate text-xl leading-none font-bold tracking-[-0.045em] text-primario">Zenit</span>}
+          </Link>
           <button
             type="button"
-            onClick={alternar}
-            aria-expanded={abierta}
+            onClick={alAlternar}
+            aria-expanded={abierto}
             aria-controls="menu-lateral"
-            title="Cerrar el menú"
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg text-texto-suave hover:bg-superficie-alterna hover:text-texto"
+            aria-label={accion}
+            title={accion}
+            className="pulsable grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-texto-suave hover:bg-superficie-hundida hover:text-texto"
           >
-            <PanelLeftClose className="size-4" aria-hidden />
-            <span className="sr-only">Cerrar el menú</span>
+            <PanelLeft className="size-4" aria-hidden />
           </button>
         </div>
 
-        <nav aria-label="Secciones del portal" className="mt-2 flex-1 space-y-5 overflow-y-auto px-3">
-          {GRUPOS.map((grupo) => (
-            <div key={grupo}>
-              <p className={ROTULO}>{TITULO_GRUPO[grupo]}</p>
-              <ul className="space-y-0.5">
-                {SECCIONES.filter((s) => s.grupo === grupo && !s.oculta).map((seccion) => (
-                  <li key={seccion.ruta}>
-                    <Enlace seccion={seccion} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <div>
-            <p className={ROTULO}>Próximamente</p>
-            <ul className="space-y-0.5">
-              {SECCIONES_FUTURAS.map((seccion) => (
-                <li key={seccion.ruta}>
-                  <Enlace seccion={seccion} fase={seccion.fase} />
-                </li>
-              ))}
-            </ul>
-          </div>
+        <ConPista abierto={abierto} texto="Buscar (Ctrl K)">
+          <button
+            type="button"
+            onClick={alBuscar}
+            aria-keyshortcuts="Control+K Meta+K"
+            className="pulsable flex h-9 cursor-pointer items-center gap-2.5 overflow-hidden rounded-lg border border-borde bg-superficie px-[11px] text-sm whitespace-nowrap text-texto-suave hover:border-borde-fuerte hover:text-texto"
+          >
+            <Search className="size-4 shrink-0" aria-hidden />
+            <span className={cn('flex-1 text-left', rotulo(abierto))}>Buscar</span>
+            <kbd className={cn('font-sans text-xs', rotulo(abierto))} aria-hidden>Ctrl K</kbd>
+          </button>
+        </ConPista>
+
+        <nav aria-label="Secciones" className="relative mt-2">
+          {elegida >= 0 && (
+            <span
+              aria-hidden
+              style={{ transform: `translateY(${elegida * PASO}px)` }}
+              className="absolute inset-x-0 top-0 h-10 rounded-lg border border-borde bg-superficie shadow-tarjeta transition-transform duration-220 ease-suave motion-reduce:transition-none"
+            />
+          )}
+          <ul className="grid gap-1">
+            {SECCIONES.map((s, i) => (
+              <li key={s.id}>
+                <Entrada seccion={s} elegida={i === elegida} abierto={abierto} />
+              </li>
+            ))}
+          </ul>
         </nav>
 
-        <div className="border-t border-borde p-3">
-          {abierta && <BotonTema conTexto className="h-9 w-full justify-start gap-2 border border-borde bg-superficie px-3" />}
-        </div>
-      </aside>
-      {!abierta && (
-        <>
-          <button
-            ref={botonAbrir}
-            type="button"
-            onClick={alternar}
-            aria-expanded={false}
-            aria-controls="menu-lateral"
-            title="Abrir el menú"
-            className="fixed top-3 left-3 z-40 flex size-9 items-center justify-center rounded-xl border border-borde bg-superficie text-texto-suave shadow-sm hover:bg-superficie-alterna hover:text-texto"
+        <BotonTema conTexto={abierto} className={cn('mt-auto h-10 cursor-pointer justify-start gap-3 px-[11px] hover:bg-superficie-hundida [&_span]:text-base [&_svg]:size-[18px]', abierto ? 'w-full' : 'w-10')} />
+      </div>
+    </aside>
+  )
+}
+
+/** En el móvil el menú va abajo, donde llega el pulgar. */
+export function MenuInferior() {
+  const { pathname } = useLocation()
+  const elegida = lugarDe(pathname)?.seccion
+  const enlace = useEnlace()
+  return (
+    <nav aria-label="Secciones" data-marco className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-borde bg-lateral px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:hidden">
+      {SECCIONES.map((s) => {
+        const actual = s === elegida
+        const Icono = s.icono
+        return (
+          <Link
+            key={s.id}
+            to={enlace(s.apartados[0].ruta)}
+            aria-current={actual ? 'true' : undefined}
+            className={cn('flex min-w-0 flex-col items-center gap-0.5 rounded-lg py-1 text-xs font-medium', actual ? 'text-acento' : 'text-texto-suave')}
           >
-            <PanelLeftOpen className="size-4" aria-hidden />
-            <span className="sr-only">Abrir el menú</span>
-          </button>
-          <BotonTema className="fixed top-14 left-3 z-40 size-9 rounded-xl border border-borde bg-superficie shadow-sm" />
-        </>
-      )}
-    </>
+            <span className={cn('grid h-7 w-12 place-items-center rounded-full transition-colors duration-150', actual && 'bg-acento-suave')}>
+              <Icono className="size-[18px]" strokeWidth={actual ? 2.2 : 1.9} aria-hidden />
+            </span>
+            <span className="max-w-full truncate">{s.titulo}</span>
+          </Link>
+        )
+      })}
+    </nav>
   )
 }

@@ -1,27 +1,18 @@
 /**
- * Vigía de señales débiles: evalúa los detectores en segundo plano y deja en el estado del Copiloto cuántos avisos
- * activos tiene cada organización, para el contador discreto del botón. No pinta nada. Se carga en diferido y solo
- * donde la evidencia ya está (o con una simulación de la demo en marcha): la portada no lo descarga.
+ * Cuenta en segundo plano las señales por mirar del caso, para el número del botón. No pinta nada. Se carga en diferido
+ * y solo donde los datos ya están: la portada no lo descarga.
  */
 import { useEffect } from 'react'
 
-import { useCopiloto, type OrgCopiloto } from './estado'
-import { useSenalesDebiles } from './useSenalesDebiles'
+import { useCopiloto } from './estado'
+import { useContextoCopiloto } from './useContextoCopiloto'
 
-function VigiaOrg({ org }: { org: OrgCopiloto }) {
-  const { senales } = useSenalesDebiles(org)
-  const { fijarAvisos } = useCopiloto()
+export default function VigiaCopiloto() {
+  const { caso, fijarAvisos } = useCopiloto()
+  const { contexto } = useContextoCopiloto(caso)
+  const cuantas = contexto?.senales.length
   useEffect(() => {
-    fijarAvisos(org, senales.length)
-  }, [org, senales.length, fijarAvisos])
+    if (cuantas !== undefined) fijarAvisos(caso, cuantas)
+  }, [caso, cuantas, fijarAvisos])
   return null
-}
-
-export default function VigiaCopiloto({ dmevals, demo }: { dmevals: boolean; demo: boolean }) {
-  return (
-    <>
-      {dmevals && <VigiaOrg org="dmevals" />}
-      {demo && <VigiaOrg org="helios" />}
-    </>
-  )
 }

@@ -1,0 +1,91 @@
+/*
+ * El plano. Los equipos cambian de color con una transición (se puede mover el tiempo deprisa sin que nada salte) y un
+ * salto del atacante se dibuja en el sentido en que ocurrió, una sola vez, cuando aparece. No hay nada en bucle.
+ */
+.plano-carta {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 160ms ease,
+    transform 140ms var(--ease-suave);
+}
+.plano-carta:active {
+  transform: scale(0.98);
+}
+
+.cable {
+  fill: none;
+  stroke: var(--linea-red);
+  stroke-width: 1;
+  stroke-opacity: 0.5;
+}
+.cable-elegido {
+  stroke: var(--acento);
+  stroke-width: 1.6;
+  stroke-opacity: 1;
+}
+
+.salto {
+  fill: none;
+  stroke-linecap: round;
+}
+.salto-confirmado {
+  stroke: var(--peligro);
+  stroke-width: 2.25;
+  stroke-dasharray: 1;
+  animation: salto-dibuja 520ms var(--ease-mover) both;
+}
+.salto-posible {
+  stroke: var(--aviso);
+  stroke-width: 2.4;
+  stroke-dasharray: 0.1 6;
+  animation: salto-aparece 240ms ease both;
+}
+.salto-cortado {
+  stroke: var(--borde-fuerte);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 5;
+  animation: salto-aparece 240ms ease both;
+}
+.punta-confirmado {
+  fill: var(--peligro);
+  animation: salto-aparece 160ms ease 380ms both;
+}
+.punta-posible {
+  fill: var(--aviso);
+  animation: salto-aparece 240ms ease both;
+}
+.punta-cortado {
+  fill: var(--borde-fuerte);
+  animation: salto-aparece 240ms ease both;
+}
+@keyframes salto-dibuja {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes salto-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salto-confirmado,
+  .salto-posible,
+  .salto-cortado,
+  .punta-confirmado,
+  .punta-posible,
+  .punta-cortado {
+    animation: none;
+  }
+  .plano-carta {
+    transition: none;
+    &:active {
+      transform: none;
+    }
+  }
+}

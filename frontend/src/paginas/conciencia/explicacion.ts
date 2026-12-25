@@ -13,10 +13,8 @@
  * Cada motivo lleva la procedencia de su paso (documentado en DMEVALS hasta las 03:19; ilustrativo en el resto), así que
  * el panel puede enseñar el mismo chip que el resto del portal.
  */
-import type { Procedencia } from '@/api/observabilidad'
-
 import type { EstadoPieza } from './maqueta'
-import { NOMBRE_TACTICA, porId, type AccionAplicada, type Activo, type Organizacion } from './modelo'
+import { NOMBRE_TACTICA, porId, type AccionAplicada, type Activo, type Organizacion, type Procedencia } from './modelo'
 import type { RutaProbable } from './razonamiento'
 import type { Evaluacion } from './simulacion'
 

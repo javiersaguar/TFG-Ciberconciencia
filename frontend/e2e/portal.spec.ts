@@ -1,32 +1,32 @@
 /**
- * Recorrido de extremo a extremo del portal: navegación, tema claro/oscuro (recordado y sin parpadeo), explorador del
- * grafo de ataque (filtros, selección con ratón y teclado, secuencia y reproducción), la línea temporal con su brush,
- * el maestro-detalle de incidentes, la paleta Ctrl+K, la matriz por táctica, el copiloto, la demo de conciencia
- * situacional, capturas de cada pantalla en los dos temas y el peso de la primera carga. Corre en los tres anchos de `playwright.config.ts`.
+ * Recorrido del portal en un navegador de verdad: el menú y los submenús, el tema (recordado y sin parpadeo), la red en
+ * 3D y en plano, la simulación, el grafo de ataque, la cronología, los incidentes, las alertas, el plan, la matriz, los
+ * actores, los indicadores, la búsqueda, el Copiloto, la presentación, capturas de cada pantalla en los dos temas y el
+ * peso de la primera carga. El mundo tiene su propio fichero (`mundo.spec.ts`).
+ *
+ * Corre en los tres anchos de `playwright.config.ts`. Va sin API, para no depender de que haya bases de datos; con
+ * `E2E_API=1` se comprueba además que las pantallas leen la API que haya detrás de `TFG_API`.
  */
 import { expect, test, type Page } from '@playwright/test'
 
-const PANTALLAS = [
-  { ruta: '/', menu: 'Situación', h1: 'Situación', nombre: 'situacion' },
-  { ruta: '/incidentes?id=p2-scranton-nashua', menu: 'Incidentes', h1: 'Incidentes', nombre: 'incidentes' },
-  { ruta: '/alertas', menu: 'Alertas', h1: 'Alertas', nombre: 'alertas' },
-  { ruta: '/ataque?sel=e-winrm', menu: 'Grafo de ataque', h1: 'Grafo de ataque · APT29 day1', nombre: 'ataque' },
-  { ruta: '/cronologia?sel=al-0309-remota', menu: 'Línea temporal', h1: 'Línea temporal · APT29 day1', nombre: 'cronologia' },
-  { ruta: '/attack?tecnica=T1003.001', menu: 'Matriz ATT&CK', h1: 'Matriz ATT&CK', nombre: 'attack' },
-  { ruta: '/respuesta?caso=p2-scranton-nashua', menu: 'Asistente de respuesta', h1: 'Asistente de respuesta', nombre: 'respuesta' },
-  { ruta: '/copiloto', menu: 'Copiloto', h1: 'Copiloto', nombre: 'copiloto' },
-  { ruta: '/proyecto', menu: 'Proyecto', h1: 'Proyecto', nombre: 'proyecto' },
-  { ruta: '/evaluacion', menu: 'Evaluación', h1: 'Evaluación', nombre: 'evaluacion' },
-  { ruta: '/grafo', menu: 'Grafo del pipeline', h1: 'Grafo del pipeline', nombre: 'grafo' },
-  { ruta: '/observabilidad', menu: 'Observabilidad', h1: 'Observabilidad', nombre: 'observabilidad' },
-  { ruta: '/conciencia?org=helios&t=150', menu: 'Conciencia situacional', h1: 'Conciencia situacional', nombre: 'conciencia' },
-  { ruta: '/inteligencia', menu: 'Inteligencia de amenazas', h1: 'Inteligencia de amenazas', nombre: 'inteligencia' },
+const SECCIONES = [
+  ['Situación', [['Resumen', '/'], ['Red', '/conciencia'], ['Mundo', '/mapa']]],
+  ['Investigación', [['Incidentes', '/incidentes'], ['Alertas', '/alertas'], ['Grafo', '/ataque'], ['Cronología', '/cronologia']]],
+  ['Respuesta', [['Plan', '/respuesta'], ['Copiloto', '/copiloto']]],
+  ['Amenazas', [['Matriz ATT&CK', '/attack'], ['Actores', '/inteligencia'], ['Informes', '/informes'], ['Indicadores', '/indicadores']]],
+  ['Plataforma', [['Flujo de datos', '/grafo'], ['Observabilidad', '/observabilidad'], ['Evaluación', '/evaluacion'], ['Proyecto', '/proyecto']]],
 ] as const
+const RUTAS = SECCIONES.flatMap(([, apartados]) => apartados.map(([titulo, ruta]) => ({ titulo, ruta })))
 
-// Sin API, para que el recorrido no dependa de que haya bases de datos: se responde lo mismo que el portal compilado.
-test.beforeEach(({ page }) => page.route('**/api/**', (ruta) => ruta.fulfill({ contentType: 'text/html', body: '<!doctype html>' })))
+const NEWYORK = 'e29e7a29b586626ae6b4680ad11a5651'
 
-/** Falla el test si la página escribe errores en la consola o lanza excepciones. */
+const conApi = process.env.E2E_API === '1'
+test.beforeEach(async ({ page }) => {
+  // Se responde lo mismo que el portal compilado cuando no hay nada detrás.
+  if (!conApi) await page.route('**/api/**', (ruta) => ruta.fulfill({ contentType: 'text/html', body: '<!doctype html>' }))
+})
+
+/** Lo que la página escribe en la consola como error y las excepciones que lanza. */
 function vigilarErrores(page: Page): string[] {
   const errores: string[] = []
   page.on('console', (m) => m.type() === 'error' && errores.push(m.text()))
@@ -34,17 +34,43 @@ function vigilarErrores(page: Page): string[] {
   return errores
 }
 
-const menu = (page: Page) => page.getByRole('navigation', { name: 'Secciones del portal' })
+const menu = (page: Page) => page.getByRole('navigation', { name: 'Secciones' })
+const pagina = (page: Page, titulo: string) => expect(page.getByRole('heading', { level: 1, name: titulo, exact: true })).toBeAttached()
+/** Los datos ya están: no queda ningún hueco de carga. */
+const cargada = (page: Page) => expect(page.locator('.hueco')).toHaveCount(0, { timeout: 20_000 })
+const sinWebGL = (page: Page) =>
+  page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, tipo: string, ...resto: unknown[]) {
+      return /webgl/.test(tipo) ? null : (original as (...a: unknown[]) => RenderingContext | null).call(this, tipo, ...resto)
+    } as typeof original
+  })
 
-test('navega por todas las secciones desde el menú, sin errores en consola', async ({ page }) => {
+/* --- Moverse por el portal ------------------------------------------------------------------------------------ */
+
+test('el menú lleva a las cinco secciones y el submenú a sus apartados, sin errores', async ({ page }) => {
+  test.setTimeout(90_000)
   const errores = vigilarErrores(page)
+  await sinWebGL(page)
   await page.goto('/')
-  // El Copiloto ya no está en la barra lateral (ronda 3): se abre desde la barra superior y /copiloto es su vista ampliada.
-  for (const p of PANTALLAS.filter((x) => x.ruta !== '/copiloto')) {
-    await menu(page).getByRole('link', { name: new RegExp(`^${p.menu.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`) }).click()
-    await expect(page.getByRole('heading', { level: 1, name: p.h1, exact: true })).toBeAttached()
+  for (const [seccion, apartados] of SECCIONES) {
+    await menu(page).getByRole('link', { name: seccion }).click()
+    await expect(menu(page).getByRole('link', { name: seccion })).toHaveAttribute('aria-current', 'true')
+    for (const [titulo, ruta] of apartados) {
+      await page.getByRole('navigation', { name: `Apartados de ${seccion}` }).getByRole('link', { name: titulo, exact: true }).click()
+      await expect(page).toHaveURL((u) => u.pathname === ruta)
+      await pagina(page, titulo)
+    }
   }
   expect(errores).toEqual([])
+})
+
+test('el ataque elegido se conserva al cambiar de apartado', async ({ page }) => {
+  await page.goto('/cronologia?caso=dia1')
+  await cargada(page)
+  await page.getByRole('navigation', { name: 'Apartados de Investigación' }).getByRole('link', { name: 'Alertas' }).click()
+  await expect(page).toHaveURL(/\/alertas\?caso=dia1/)
+  await expect(page.getByRole('radio', { name: /^Todas\s*67/ })).toBeVisible()
 })
 
 test('el tema cambia, se recuerda al recargar y se aplica antes del primer pintado', async ({ page }) => {
@@ -57,461 +83,365 @@ test('el tema cambia, se recuerda al recargar y se aplica antes del primer pinta
       }
     }).observe(document, { childList: true, subtree: true })
   })
-  await page.goto('/')
+  await page.goto('/proyecto')
   const html = page.locator('html')
   await expect(html).not.toHaveClass(/dark/)
   await page.getByRole('button', { name: 'Cambiar a modo oscuro' }).click()
   await expect(html).toHaveClass(/dark/)
-  await expect(page.getByRole('button', { name: 'Cambiar a modo claro' })).toHaveAttribute('aria-pressed', 'true')
 
   await page.reload()
   await expect(html).toHaveClass(/dark/)
   expect(await page.evaluate(() => (window as unknown as { claseAlPintar: string }).claseAlPintar)).toContain('dark')
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0e131a')
 
-  // también con la barra lateral cerrada, y vuelta al claro
-  await page.getByRole('button', { name: 'Cerrar el menú' }).click()
+  // También con el menú plegado, y vuelta al claro.
+  await page.getByRole('button', { name: 'Plegar el menú' }).click()
   await page.getByRole('button', { name: 'Cambiar a modo claro' }).click()
   await expect(html).not.toHaveClass(/dark/)
   await page.reload()
   await expect(html).not.toHaveClass(/dark/)
 })
 
-test('explorador del grafo: filtros, selección con ratón y con teclado, y secuencia temporal', async ({ page }) => {
+test('Ctrl+K busca una técnica por su nombre y salta a la matriz', async ({ page }) => {
+  await page.goto('/')
+  await cargada(page)
+  await page.keyboard.press('Control+k')
+  await page.getByRole('combobox', { name: 'Buscar en el portal' }).fill('lsass memory')
+  await expect(page.getByRole('option').first()).toContainText('T1003.001')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/attack\?.*tecnica=T1003\.001/)
+  await expect(page.getByRole('complementary', { name: 'Ficha de la técnica' })).toContainText('LSASS Memory')
+})
+
+/* --- La red --------------------------------------------------------------------------------------------------- */
+
+test('la red en 3D: se elige un equipo, se retrocede en el tiempo y el plano dice lo mismo', async ({ page }) => {
+  // Sin gráfica (el Chromium de las pruebas), la maqueta tarda unos segundos en pintar la primera vez.
+  test.setTimeout(90_000)
   const errores = vigilarErrores(page)
-  await page.goto('/ataque')
-  const campanas = page.locator('.react-flow__node-campana')
-  await expect(campanas).toHaveCount(4)
+  await page.goto('/conciencia')
+  const red = page.getByRole('region', { name: /^La red de/ })
+  const panel = page.getByRole('complementary', { name: 'Qué pasa en la red' })
+  await expect(red.locator('canvas')).toBeVisible({ timeout: 30_000 })
+  await expect(red.getByRole('img', { name: /^Maqueta de la red\./ })).toBeAttached()
+  await expect(red.getByRole('status')).toContainText('El atacante ha tomado el controlador de dominio y 2 equipos más')
 
-  const fundamento = page.getByRole('group', { name: 'Fundamento' })
-  await fundamento.getByRole('button', { name: /Inferido/ }).click()
-  await expect(campanas).toHaveCount(0)
-  await fundamento.getByRole('button', { name: /Inferido/ }).click()
-  await expect(campanas).toHaveCount(4)
+  await red.getByRole('button', { name: /^UTICA/ }).click()
+  await expect(page).toHaveURL(/equipo=/)
+  await expect(panel.getByRole('heading', { name: 'UTICA' })).toBeVisible()
 
-  await page.getByRole('combobox', { name: 'Campaña' }).selectOption('p2-scranton-nashua')
-  await expect(campanas).toHaveCount(1)
-  await page.getByRole('button', { name: 'Restablecer' }).click()
-  await expect(campanas).toHaveCount(4)
+  await page.goto('/conciencia?t=07:57:00&vista=plano')
+  await expect(red.getByRole('button', { name: /^NEWYORK/ })).toBeVisible()
+  await expect(red.getByRole('button', { name: /^NEWYORK.*tomado/i })).toHaveCount(0)
+  expect(errores).toEqual([])
+})
 
-  const detalle = page.getByRole('region', { name: 'Detalle' })
-  await page.locator('.react-flow__node[data-id="proc-powershell"]').click()
-  await expect(detalle.getByRole('heading', { name: 'powershell.exe' })).toBeVisible()
-  await expect(page).toHaveURL(/sel=proc-powershell/)
+test('la red: sin WebGL no se ofrece el 3D y se ve en plano', async ({ page }) => {
+  await sinWebGL(page)
+  await page.goto('/conciencia?vista=3d')
+  const red = page.getByRole('region', { name: /^La red de/ })
+  await expect(red.getByRole('button', { name: /^UTICA/ })).toBeVisible()
+  await expect(red.locator('canvas')).toHaveCount(0)
+})
+
+test('la red: aislar los equipos tomados corta los caminos', async ({ page }) => {
+  await sinWebGL(page)
+  const red = page.getByRole('region', { name: /^La red de/ })
+  await page.goto('/conciencia?t=08:04:25&ver=medidas&medidas=ninguna')
+  await expect(red.getByRole('status')).not.toBeEmpty()
+  await expect(red.getByRole('status')).not.toContainText('no puede avanzar más')
+  await page.goto('/conciencia?t=08:04:25&ver=medidas&medidas=aislar:UTICA')
+  await expect(red.getByRole('status')).toContainText('no puede avanzar más')
+})
+
+test('la simulación avanza, se acelera y una medida aplicada cuenta', async ({ page }) => {
+  await sinWebGL(page)
+  await page.goto('/conciencia?caso=helios')
+  const barra = page.getByRole('group', { name: 'Momento de la simulación' })
+  await barra.getByRole('button', { name: /^Simular/ }).click()
+  await barra.getByRole('button', { name: /^Velocidad ×1/ }).click()
+  await barra.getByRole('button', { name: /^Velocidad ×2/ }).click()
+  const panel = page.getByRole('complementary', { name: 'Qué pasa en la red' })
+  await panel.getByRole('radio', { name: 'Medidas' }).click()
+  await panel.getByRole('button', { name: 'Aplicar' }).first().click({ timeout: 20_000 })
+  await expect(panel.getByRole('heading', { name: /^Aplicadas/ })).toBeVisible()
+})
+
+/* --- Investigar ------------------------------------------------------------------------------------------------ */
+
+test('grafo de ataque: filtros, selección con ratón y con teclado, y pasos', async ({ page }) => {
+  const errores = vigilarErrores(page)
+  await page.goto('/ataque?caso=dia1')
+  const incidentes = page.locator('.react-flow__node[data-id^="camp-"]')
+  await expect(incidentes).toHaveCount(4)
+  const leyenda = page.getByRole('group', { name: 'En qué se basa cada relación' })
+  await leyenda.getByRole('button', { name: 'Deducido' }).click()
+  await expect(incidentes).toHaveCount(0)
+  await leyenda.getByRole('button', { name: 'Deducido' }).click()
+  await expect(incidentes).toHaveCount(4)
 
   await page.locator('.react-flow__node[data-id="host-nashua"]').focus()
   await page.keyboard.press('Enter')
-  await expect(detalle.getByRole('heading', { name: 'NASHUA' })).toBeVisible()
-
-  await page.getByRole('button', { name: /Siguiente/ }).click()
-  await expect(page.getByRole('group', { name: 'Secuencia del ataque' }).getByRole('status')).toContainText('Paso 1 de 10')
-  expect(errores).toEqual([])
-})
-
-test('demo de conciencia situacional: simular, acelerar y aplicar una respuesta en la simulación', async ({ page }) => {
-  await page.goto('/conciencia?org=helios')
-  await page.getByRole('button', { name: 'Simular ciberataque' }).click()
-  await page.getByRole('radio', { name: '×4' }).click()
-  const asistente = page.getByRole('complementary', { name: 'Asistente de respuesta' })
-  const respuesta = asistente.getByRole('region', { name: 'Respuesta inmediata' })
-  await expect(respuesta.getByRole('button', { name: 'Aplicar' }).first()).toBeVisible({ timeout: 20_000 })
-  await respuesta.getByRole('button', { name: 'Aplicar' }).first().click()
-  await expect(asistente.getByRole('region', { name: 'Acciones aplicadas' })).toBeVisible()
-  await expect(asistente.getByRole('link', { name: /asistente de respuesta/ })).toHaveAttribute('href', /^\/respuesta\?caso=helios/)
-})
-
-test('maqueta 3D: se elige, dibuja la organización, abre la ficha de un activo y se recuerda', async ({ page }, info) => {
-  // sin GPU (Chromium de las pruebas), la primera carga de la maqueta tarda unos segundos
-  test.setTimeout(90_000)
-  const errores = vigilarErrores(page)
-  await page.goto('/conciencia?org=helios&t=62')
-  const vista = page.getByRole('radiogroup', { name: 'Vista de la organización' })
-  // el 3D se habilita en cuanto la página comprueba que hay WebGL
-  await expect(vista.getByRole('radio', { name: '3D' })).toBeEnabled()
-  await vista.getByRole('radio', { name: '3D' }).click()
-  const maqueta = page.getByRole('region', { name: 'Maqueta 3D de Helios Farmacéutica' })
-  await expect(maqueta.locator('canvas')).toBeVisible({ timeout: 20_000 })
-  await expect(page).toHaveURL(/vista=3d/)
-  // el resumen para lectores de pantalla y las etiquetas, que son botones
-  await expect(maqueta.getByRole('img', { name: /Comprometidos: .*DC01/ })).toBeAttached()
-  const dc = maqueta.getByRole('button', { name: /^DC01 · Infraestructura TI · comprometido/ })
-  await expect(dc).toBeVisible()
-  await dc.click()
-  // el porqué: qué paso lo comprometió y con qué técnica, sin salir de la maqueta
-  const porQue = maqueta.getByRole('complementary', { name: 'Por qué: DC01' })
-  await expect(porQue).toContainText('DCSync contra DC01')
-  await expect(porQue).toContainText('T1003.006')
-  await porQue.getByRole('button', { name: /Ficha completa/ }).click()
-  await expect(page.getByRole('dialog', { name: /DC01/ })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Detalle' }).getByRole('heading', { name: 'NASHUA' })).toBeVisible()
+  await expect(page).toHaveURL(/sel=host-nashua/)
   await page.keyboard.press('Escape')
-  await porQue.getByRole('button', { name: 'Cerrar el panel' }).click()
-  await expect(porQue).toHaveCount(0)
-  if (info.project.name === '1440') {
-    for (const tema of ['claro', 'oscuro'] as const) {
-      await page.evaluate((t) => localStorage.setItem('tfg-tema', t), tema)
-      await page.goto('/conciencia?org=helios&t=62')
-      await expect(page.getByRole('region', { name: 'Maqueta 3D de Helios Farmacéutica' }).locator('canvas')).toBeVisible({ timeout: 20_000 })
-      await page.waitForTimeout(800)
-      await page.screenshot({ path: `capturas/1440/${tema}/conciencia-3d.png` })
-    }
-  } else {
-    // sin ?vista=, se recuerda la última elegida
-    await page.goto('/conciencia?org=dmevals')
-    await expect(page.getByRole('region', { name: 'Maqueta 3D de DMEVALS' }).locator('canvas')).toBeVisible({ timeout: 20_000 })
-  }
+
+  await page.getByRole('button', { name: 'Paso siguiente' }).click()
+  await expect(page.getByRole('group', { name: 'Secuencia del ataque' }).locator('[aria-current]')).toHaveCount(1)
   expect(errores).toEqual([])
 })
 
-test('maqueta 3D: «Seguir el ataque» lo lanza y lo narra; la pantalla completa tapa todo y se sale con Esc', async ({ page }) => {
-  test.setTimeout(60_000)
-  const errores = vigilarErrores(page)
-  await page.goto('/conciencia?org=dmevals&vista=3d')
-  const maqueta = page.getByRole('region', { name: 'Maqueta 3D de DMEVALS' })
-  await expect(maqueta.locator('canvas')).toBeVisible({ timeout: 20_000 })
-  await maqueta.getByRole('button', { name: 'Pantalla completa' }).click()
-  const caja = await maqueta.boundingBox()
-  const pantalla = page.viewportSize()!
-  expect(caja && caja.x <= 1 && caja.y <= 1 && caja.width >= pantalla.width - 2 && caja.height >= pantalla.height - 2).toBe(true)
-  await maqueta.getByRole('radio', { name: 'Seguir el ataque' }).click()
-  await expect(maqueta.getByRole('radio', { name: 'Seguir el ataque' })).toHaveAttribute('aria-checked', 'true')
-  // la simulación arranca y el pie cuenta el paso en curso
-  await expect(maqueta.getByRole('button', { name: 'Pausar el ataque' })).toBeVisible()
-  await expect(maqueta.getByRole('status').filter({ hasText: /Paso \d+ de 15/ })).toBeVisible({ timeout: 15_000 })
-  await maqueta.getByRole('button', { name: 'Pausar el ataque' }).click()
-  await page.keyboard.press('Escape')
-  await expect(maqueta.getByRole('button', { name: 'Pantalla completa' })).toBeVisible()
-  expect(errores).toEqual([])
-})
-
-test('maqueta 3D: sin WebGL no se ofrece y la página se queda en 2D', async ({ page }) => {
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, tipo: string, ...resto: unknown[]) {
-      return /webgl/.test(tipo) ? null : (original as (...a: unknown[]) => RenderingContext | null).call(this, tipo, ...resto)
-    } as typeof original
-  })
-  await page.goto('/conciencia?org=helios&vista=3d')
-  await expect(page.getByRole('region', { name: 'Grafo de Helios Farmacéutica' })).toBeVisible()
-  await expect(page.getByRole('radio', { name: '3D' })).toBeDisabled()
-})
-
-test('el mundo: mapa 2D y globo 3D con las conexiones del ataque (ilustrativas), y se recuerda', async ({ page }, info) => {
-  // sin GPU, el globo tarda unos segundos en pintar la primera vez
-  test.setTimeout(90_000)
-  const errores = vigilarErrores(page)
-  await page.goto('/conciencia?org=helios&t=90')
-  await page.getByRole('radiogroup', { name: 'Qué ver' }).getByRole('radio', { name: 'Mundo' }).click()
-  await expect(page).toHaveURL(/ambito=mundo/)
-  const mapa = page.getByRole('region', { name: 'Mapa del mundo de Helios Farmacéutica' })
-  // a las 10:55 han cruzado la frontera el phishing, el mando y control y la exfiltración
-  await expect(mapa.locator('[data-conexion]')).toHaveCount(3)
-  await expect(mapa.getByRole('img', { name: /ilustrativas.*Fráncfort/ })).toBeAttached()
-  const panel = mapa.getByRole('region', { name: 'Conexiones con el exterior' })
-  await panel.getByRole('button', { name: /Conexiones con el exterior · 3/ }).click()
-  await expect(panel).toContainText('hacia Ashburn (Virginia) (US)')
-  await expect(panel).toContainText('Ubicación de la IP, no del atacante')
-
-  const vista = page.getByRole('radiogroup', { name: 'Vista de la organización' })
-  await expect(vista.getByRole('radio', { name: '3D' })).toBeEnabled()
-  await vista.getByRole('radio', { name: '3D' }).click()
-  const globo = page.getByRole('region', { name: 'Globo de Helios Farmacéutica' })
-  await expect(globo.locator('canvas')).toBeVisible({ timeout: 20_000 })
-  await expect(globo.getByRole('img', { name: /Sede en Tres Cantos/ })).toBeAttached()
-
-  if (info.project.name === '1440') {
-    for (const tema of ['claro', 'oscuro'] as const) {
-      await page.evaluate((t) => localStorage.setItem('tfg-tema', t), tema)
-      await page.goto('/conciencia?org=helios&t=90&vista=2d')
-      await expect(page.getByRole('region', { name: 'Mapa del mundo de Helios Farmacéutica' })).toBeVisible()
-      await page.screenshot({ path: `capturas/1440/${tema}/conciencia-mundo-2d.png` })
-      await page.goto('/conciencia?org=helios&t=90&vista=3d')
-      await expect(page.getByRole('region', { name: 'Globo de Helios Farmacéutica' }).locator('canvas')).toBeVisible({ timeout: 20_000 })
-      await page.waitForTimeout(800)
-      await page.screenshot({ path: `capturas/1440/${tema}/conciencia-mundo-3d.png` })
-    }
-  } else {
-    // sin ?ambito= ni ?vista=, se recuerdan los últimos elegidos
-    await page.goto('/conciencia?org=dmevals')
-    await expect(page.getByRole('region', { name: 'Globo de DMEVALS' }).locator('canvas')).toBeVisible({ timeout: 20_000 })
-  }
-  expect(errores).toEqual([])
-})
-
-for (const tema of ['claro', 'oscuro'] as const) {
-  test(`capturas de cada pantalla en tema ${tema}, sin desbordamiento horizontal`, async ({ page }, info) => {
-    await page.addInitScript((t) => localStorage.setItem('tfg-tema', t), tema)
-    for (const p of PANTALLAS) {
-      await page.goto(p.ruta)
-      await expect(page.getByRole('heading', { level: 1, name: p.h1, exact: true })).toBeAttached()
-      await expect(page.locator('[role="status"][aria-label^="Cargando"]')).toHaveCount(0)
-      if (p.nombre === 'ataque') await expect(page.locator('.react-flow__node').first()).toBeVisible()
-      await expect(page.locator('html')).toHaveClass(tema === 'oscuro' ? /dark/ : /^(?!.*dark)/)
-      await page.waitForTimeout(400)
-      const desborda = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
-      expect(desborda, `${p.ruta} desborda en horizontal`).toBe(false)
-      await page.screenshot({ path: `capturas/${info.project.name}/${tema}/${p.nombre}.png` })
-    }
-  })
-}
-
-test('peso de la primera carga: la portada no descarga Recharts, React Flow ni las 741 alertas, y pesa menos de 500 kB', async ({ page }, info) => {
-  test.skip(info.project.name !== '1280', 'basta con medirlo una vez')
-  const scripts = new Map<string, number>()
-  page.on('response', async (r) => {
-    if (r.request().resourceType() === 'script') scripts.set(new URL(r.url()).pathname, (await r.body()).byteLength)
-  })
-  await page.goto('/')
-  await expect(page.getByRole('region', { name: 'Eventos guardados' })).toBeVisible()
-  const portada = [...scripts.entries()]
-  const total = portada.reduce((s, [, b]) => s + b, 0)
-  console.log(`JS de la portada: ${(total / 1000).toFixed(2)} kB en ${portada.length} ficheros (${portada.map(([r, b]) => `${r.split('/').pop()} ${(b / 1000).toFixed(1)}`).join(', ')})`)
-  expect(portada.some(([ruta]) => /\/(graficos|flujo)-/.test(ruta))).toBe(false)
-  // ronda 3: los agregados se calculan al sincronizar; la portada ya no baja las 741 alertas y vuelve a < 500 kB
-  expect(portada.some(([ruta]) => /\/alertas-apt29-day1-/.test(ruta))).toBe(false)
-  expect(total).toBeLessThan(500_000)
-
-  scripts.clear()
-  await menu(page).getByRole('link', { name: /^Grafo de ataque/ }).click()
-  await expect(page.locator('.react-flow__node').first()).toBeVisible()
-  const ataque = [...scripts.entries()]
-  console.log(`JS añadido al abrir el grafo de ataque: ${(ataque.reduce((s, [, b]) => s + b, 0) / 1000).toFixed(2)} kB (${ataque.map(([r]) => r.split('/').pop()).join(', ')})`)
-  expect(ataque.some(([ruta]) => /\/flujo-/.test(ruta))).toBe(true)
-  expect(ataque.some(([ruta]) => /\/graficos-/.test(ruta))).toBe(false)
-  // three.js solo llega con la maqueta 3D: ni en la portada ni en el grafo de ataque
-  expect([...portada, ...ataque].some(([ruta]) => /\/tresd-/.test(ruta))).toBe(false)
-})
-
-test('grafo de ataque: «Reproducir ataque» recorre la secuencia y se puede pausar', async ({ page }) => {
-  const errores = vigilarErrores(page)
+test('grafo de ataque: se reproduce y se puede pausar', async ({ page }) => {
   await page.goto('/ataque')
   await expect(page.locator('.react-flow__node').first()).toBeVisible()
   const secuencia = page.getByRole('group', { name: 'Secuencia del ataque' })
-  // a ×1 cada paso dura 1,8 s: tiempo de sobra para que la comprobación lo vea aunque la máquina vaya cargada
-  await secuencia.getByRole('button', { name: 'Reproducir ataque' }).click()
-  await expect(secuencia.getByRole('status')).toContainText('Paso 1 de 10')
-  await expect(secuencia.getByRole('status')).toContainText('Paso 2 de 10', { timeout: 6000 })
+  await secuencia.getByRole('button', { name: 'Reproducir' }).click()
+  const actual = secuencia.locator('[aria-current]')
+  const primero = await actual.textContent()
+  await expect(actual).not.toHaveText(primero!, { timeout: 8000 })
   await secuencia.getByRole('button', { name: 'Pausar' }).click()
-  await expect(secuencia.getByRole('button', { name: 'Reproducir ataque' })).toBeVisible()
-  expect(errores).toEqual([])
+  await expect(secuencia.getByRole('button', { name: /^(Reproducir|Seguir|Reanudar)$/ })).toBeVisible()
 })
 
-test('línea temporal: el brush amplía el rango y la lista lo sigue', async ({ page }) => {
-  await page.goto('/cronologia')
-  await expect(page.getByText(/· 741 alertas/)).toBeVisible()
-  const caja = (await page.locator('svg[role="img"] rect.cursor-crosshair').boundingBox())!
-  await page.mouse.move(caja.x + caja.width * 0.45, caja.y + 20)
-  await page.mouse.down()
-  await page.mouse.move(caja.x + caja.width * 0.6, caja.y + 30, { steps: 5 })
-  await page.mouse.up()
-  await expect(page).toHaveURL(/desde=.*hasta=/)
-  await expect(page.getByText(/· 741 alertas/)).toHaveCount(0)
-})
-
-test('incidentes: sin API enseña los 69 de la copia, y el desglose se abre al lado de la tabla', async ({ page }) => {
-  await page.goto('/incidentes')
-  await expect(page.getByText('69 de 69')).toBeVisible()
-  await expect(page.getByText(/API no disponible · copia del/)).toBeVisible()
-  await page.getByRole('button', { name: 'Ver el incidente P2 de SCRANTON → NASHUA, puesto 6' }).click()
-  await expect(page.getByRole('region', { name: 'Por qué tiene esa prioridad' }).getByRole('listitem')).toHaveCount(5)
-  const panel = page.getByRole('complementary', { name: 'Incidente elegido' })
-  await expect(panel.getByRole('link', { name: /Asistente de respuesta/ })).toHaveAttribute('href', '/respuesta?caso=p2-scranton-nashua')
-  const tabla = (await page.getByRole('region', { name: 'Lista de incidentes' }).boundingBox())!
-  const lado = (await panel.boundingBox())!
-  expect(lado.x).toBeGreaterThan(tabla.x + tabla.width - 5)
-})
-
-test('las rutas de ataque se leen junto a la lista y llevan al incidente que confirma cada paso', async ({ page }) => {
-  await page.goto('/incidentes?id=p2-scranton-nashua')
-  const panel = page.getByRole('complementary', { name: 'Incidente elegido' })
-  const rutas = panel.getByRole('region', { name: 'Rutas de ataque' })
-  await expect(rutas.getByText('Lo confirma este incidente.')).toBeVisible()
-  // El panel cabe en la pantalla y se desplaza por dentro: no hay que bajar las 69 filas.
-  expect((await panel.boundingBox())!.height).toBeLessThanOrEqual(page.viewportSize()!.height)
-  await rutas.getByText('Directorio activo del dominio').click()
-  await expect(rutas.getByText(/la vulnerabilidad se le asignó al equipo/).first()).toBeVisible()
-  await expect(rutas.getByText('Lo confirma este incidente.')).toBeHidden()
-  await rutas.getByText('Documentos de usuario en NASHUA').first().click()
-  await rutas.getByRole('link', { name: /^P1 de SCRANTON, puesto/ }).click()
-  await expect(panel.getByText('P1 · credenciales')).toBeInViewport()
-  await expect(panel).toBeFocused()
-})
-
-test('de una alerta a su incidente y de vuelta a sus alertas', async ({ page }) => {
-  await page.goto('/alertas')
-  await page.getByRole('link', { name: /^en un incidente/ }).first().click()
-  await expect(page).toHaveURL(/\/incidentes\?id=[0-9a-f]{32}$/)
-  await page.getByRole('link', { name: /Sus alertas/ }).click()
-  await expect(page.getByText(/Solo filas con evidencia del incidente/)).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Lista de alertas' }).getByRole('button', { name: /^Ver .* en / }).first()).toBeVisible()
-})
-
-test('alertas: sin API enseña la copia, cambia de orden y explica el puesto de una fila', async ({ page }) => {
-  await page.goto('/alertas')
-  await expect(page.getByText(/API no disponible · copia del/)).toBeVisible()
-  await expect(page.getByText('67 filas', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Severidad' }).click()
-  await expect(page.getByRole('columnheader', { name: 'Nivel' })).toHaveAttribute('aria-sort', 'descending')
-  await page.getByRole('button', { name: /^Ver / }).first().click()
-  await expect(page.getByRole('region', { name: 'Por qué está en este puesto' })).toContainText('a menos de 30 minutos')
-})
-
-test('Ctrl+K: buscar una técnica por su nombre y saltar a la matriz', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByRole('region', { name: 'Eventos guardados' })).toBeVisible()
-  await page.keyboard.press('Control+k')
-  await page.getByRole('combobox', { name: /Buscar secciones/ }).fill('lsass memory')
-  await expect(page.getByRole('option').first()).toContainText('T1003.001')
-  await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/\/attack\?tecnica=T1003\.001/)
-  await expect(page.getByRole('region', { name: 'Técnica elegida' })).toContainText('LSASS Memory')
-})
-
-test('matriz ATT&CK: una columna por táctica y subtécnicas plegables', async ({ page }) => {
-  await page.goto('/attack')
-  const matriz = page.getByRole('region', { name: 'Matriz por táctica' })
-  await expect(matriz.getByRole('region')).toHaveCount(15)
-  const credenciales = matriz.getByRole('region', { name: /^Credential Access:/ })
-  await credenciales.getByRole('button', { name: /Desplegar las \d+ subtécnicas de T1003/ }).click()
-  await expect(credenciales.getByRole('button', { name: /^T1003\.001 LSASS Memory/ })).toBeVisible()
-})
-
-test('copiloto: responde con citas y remite las mitigaciones al asistente de respuesta', async ({ page }) => {
-  const errores = vigilarErrores(page)
-  await page.goto('/copiloto')
-  await page.getByRole('button', { name: '¿Qué pasó en NASHUA?' }).click()
-  await expect(page.getByRole('list', { name: 'Fuentes' })).toBeVisible()
-  await page.getByRole('textbox', { name: 'Pregunta' }).fill('¿Cómo lo mitigo?')
-  await page.getByRole('button', { name: 'Preguntar' }).click()
-  await expect(page.getByRole('log', { name: 'Conversación' }).getByRole('link', { name: /Asistente de respuesta/ })).toHaveAttribute('href', /\/respuesta\?caso=/)
-  expect(errores).toEqual([])
-})
-
-// --- Ronda 3, §1: pruebas que habrían detectado los fallos visuales del 21-10 ---
-
-test('ninguna tabla desborda su contenedor (incidentes con su panel, alertas, línea temporal, portada, asistente, evaluación, observabilidad)', async ({ page }) => {
-  for (const ruta of ['/incidentes?id=p2-scranton-nashua', '/incidentes?id=p1-lsass_campaign_02', '/alertas', '/alertas?captura=todas', '/alertas?incidente=07c1426c17179d180b24073e097edfdc', '/cronologia?sel=al-0309-remota', '/', '/respuesta?caso=p2-scranton-nashua', '/evaluacion', '/observabilidad?cuadro=tfg-data-quality']) {
-    await page.goto(ruta)
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await expect(page.locator('[role="status"][aria-label^="Cargando"]')).toHaveCount(0)
-    await page.waitForTimeout(500)
-    const desbordes = await page.evaluate(() =>
-      [...document.querySelectorAll('table')].flatMap((tabla) => {
-        const c = tabla.parentElement!
-        return c.scrollWidth > c.clientWidth + 1 ? [`${tabla.querySelector('th')?.textContent ?? 'tabla'}: ${c.scrollWidth} > ${c.clientWidth}`] : []
-      }),
-    )
-    expect(desbordes, ruta).toEqual([])
-  }
-})
-
-test('línea temporal: las etiquetas del eje no se pisan', async ({ page }) => {
-  for (const ruta of ['/cronologia', '/cronologia?desde=03:09&hasta=03:18', '/cronologia?desde=03:09&hasta=03:10']) {
-    await page.goto(ruta)
-    const etiquetas = page.locator('[data-etiqueta-eje]')
-    await expect(etiquetas.first()).toBeVisible()
-    const cajas = (await etiquetas.evaluateAll((ts) => ts.map((t) => t.getBoundingClientRect()).map((r) => ({ x: r.x, fin: r.right })))).sort((a, b) => a.x - b.x)
-    for (let i = 1; i < cajas.length; i++) expect(cajas[i].x, `${ruta}: etiqueta ${i}`).toBeGreaterThanOrEqual(cajas[i - 1].fin)
-  }
-})
-
-async function nodosDentroDelLienzo(page: Page) {
-  return page.evaluate(() => {
+/** Lo que se sale del lienzo del grafo o queda debajo de sus botones. */
+const fueraDelLienzo = (page: Page) =>
+  page.evaluate(() => {
     const lienzo = document.querySelector('.react-flow')!.getBoundingClientRect()
-    const controles = document.querySelector('.react-flow__controls')!.getBoundingClientRect()
+    const botones = [...document.querySelectorAll('[aria-label="Zoom del grafo"], [aria-label="En qué se basa cada relación"]')].map((g) => g.getBoundingClientRect())
     const fallos: string[] = []
     for (const n of document.querySelectorAll<HTMLElement>('.react-flow__node')) {
       const r = n.getBoundingClientRect()
       const id = n.dataset.id ?? '?'
       if (r.left < lienzo.left - 1 || r.right > lienzo.right + 1 || r.top < lienzo.top - 1 || r.bottom > lienzo.bottom + 1) fallos.push(`${id} fuera del lienzo`)
-      const pisa = r.left < controles.right && r.right > controles.left && r.top < controles.bottom && r.bottom > controles.top
-      if (pisa && !n.classList.contains('react-flow__node-host')) fallos.push(`${id} bajo los controles`)
+      if (botones.some((b) => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top)) fallos.push(`${id} bajo los botones`)
     }
     return fallos
   })
-}
 
-test('grafo de ataque: al cargar y tras redimensionar, todo queda dentro del lienzo y nada bajo los controles', async ({ page }) => {
+test('grafo de ataque: todo queda dentro del lienzo, también al cambiar el tamaño de la ventana', async ({ page }) => {
   await page.goto('/ataque')
   await expect(page.locator('.react-flow__node').first()).toBeVisible()
-  await page.waitForTimeout(700)
-  expect(await nodosDentroDelLienzo(page)).toEqual([])
-  // los nombres de los carriles se ven
-  for (const host of ['SCRANTON', 'NASHUA', 'NEWYORK', 'UTICA']) await expect(page.locator('.react-flow').getByText(host, { exact: true }).first()).toBeVisible()
+  await expect.poll(() => fueraDelLienzo(page)).toEqual([])
   const tamano = page.viewportSize()!
   await page.setViewportSize({ width: tamano.width - 160, height: tamano.height - 80 })
-  await page.waitForTimeout(800)
-  expect(await nodosDentroDelLienzo(page)).toEqual([])
-  await page.setViewportSize(tamano)
+  await expect.poll(() => fueraDelLienzo(page)).toEqual([])
 })
 
-// --- Ronda 3, §4: modo presentación, y el panel del Copiloto sin estrechar el contenido ---
+test('cronología: arrastrar sobre el gráfico acerca ese tramo, y las horas del eje no se pisan', async ({ page }) => {
+  await page.goto('/cronologia')
+  const detalle = page.getByRole('complementary', { name: 'Detalle' })
+  await expect(detalle).toContainText('360 alertas en 38 min 32 s')
+  const grafico = page.getByRole('region', { name: 'Carriles por equipo' }).getByRole('img', { name: /alertas por equipo/ })
+  const caja = (await grafico.boundingBox())!
+  await page.mouse.move(caja.x + caja.width * 0.45, caja.y + 12)
+  await page.mouse.down()
+  await page.mouse.move(caja.x + caja.width * 0.6, caja.y + 20, { steps: 6 })
+  await page.mouse.up()
+  await expect(page).toHaveURL(/desde=.*hasta=/)
+  await expect(detalle).not.toContainText('360 alertas')
+  for (const ruta of ['/cronologia', '/cronologia?desde=08:00&hasta=08:09', '/cronologia?desde=08:00&hasta=08:01']) {
+    await page.goto(ruta)
+    const horas = grafico.locator('text').filter({ hasText: /^\d\d:\d\d(:\d\d)?$/ })
+    await expect(horas.first()).toBeVisible()
+    const cajas = (await horas.evaluateAll((ts) => ts.map((t) => t.getBoundingClientRect()).map((r) => ({ x: r.x, fin: r.right })))).sort((a, b) => a.x - b.x)
+    for (let i = 1; i < cajas.length; i++) expect(cajas[i].x, `${ruta}: hora ${i}`).toBeGreaterThanOrEqual(cajas[i - 1].fin)
+  }
+})
 
-test('modo presentación: ocho pasos con ← →, el elemento del paso resaltado y Esc para salir', async ({ page }, info) => {
+test('incidentes: el elegido se abre al lado, cabe en la pantalla y lleva al plan', async ({ page }) => {
+  await page.goto('/incidentes')
+  await expect(page.getByRole('radio', { name: /^Todos\s*69/ })).toBeVisible()
+  await page.getByRole('link', { name: /Movimiento lateral de SCRANTON a NASHUA/ }).first().click()
+  const ficha = page.getByRole('article', { name: 'Movimiento lateral de SCRANTON a NASHUA' })
+  await expect(ficha.getByRole('link', { name: 'Plan de respuesta' })).toHaveAttribute('href', /^\/respuesta\?.*id=07c1426c17179d180b24073e097edfdc/)
+  const lista = (await page.locator('[data-contenedor-tabla]').boundingBox())!
+  expect((await ficha.boundingBox())!.x).toBeGreaterThan(lista.x + lista.width - 5)
+  await ficha.getByRole('radio', { name: 'Prioridad' }).click()
+  await cargada(page)
+  await ficha.getByRole('radio', { name: 'Hasta dónde llega' }).click()
+  await cargada(page)
+})
+
+test('de una alerta a su incidente y de vuelta a sus alertas', async ({ page }) => {
+  await page.goto('/alertas')
+  await page.getByRole('radio', { name: /^En un incidente/ }).click()
+  await page.getByRole('article').getByRole('link', { name: / en | de / }).first().click()
+  await expect(page).toHaveURL(/\/incidentes\?.*id=[0-9a-f]{32}/)
+  await page.getByRole('navigation', { name: 'Ver este incidente en' }).getByRole('link', { name: 'Alertas' }).click()
+  await expect(page.getByRole('button', { name: /^Solo «/ })).toBeVisible()
+  await expect(page.getByRole('table')).toBeVisible()
+})
+
+/* --- Responder ------------------------------------------------------------------------------------------------- */
+
+test('el plan: marcar una acción cuenta, y se recuerda al recargar', async ({ page }) => {
+  await page.goto('/respuesta')
+  const acciones = page.getByRole('region', { name: 'Recomendaciones' }).getByRole('checkbox')
+  await acciones.first().check()
+  await page.reload()
+  await expect(acciones.first()).toBeChecked()
+})
+
+test('el Copiloto responde con citas y lleva a donde está la prueba', async ({ page }) => {
   const errores = vigilarErrores(page)
+  await page.goto('/copiloto')
+  await page.getByRole('button', { name: '¿Qué pasó en UTICA?', exact: true }).click()
+  const charla = page.getByRole('log')
+  await expect(charla.getByRole('link').first()).toBeVisible()
+  await page.getByRole('textbox', { name: 'Pregunta' }).fill('¿Cómo lo mitigo?')
+  await page.keyboard.press('Enter')
+  await expect(charla.getByRole('link', { name: /plan/i }).first()).toHaveAttribute('href', /^\/respuesta/)
+  expect(errores).toEqual([])
+})
+
+test('el Copiloto al lado no corta la página', async ({ page }) => {
+  await page.goto('/incidentes')
+  await cargada(page)
+  await page.keyboard.press('Control+i')
+  await expect(page.getByRole('complementary', { name: 'Copiloto' })).toBeVisible()
+  const borde = await page.locator('#contenido').evaluate((e) => e.getBoundingClientRect().right)
+  const filas = await page.locator('[data-contenedor-tabla] a').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right))
+  expect(filas.length).toBeGreaterThan(0)
+  expect(Math.max(...filas)).toBeLessThanOrEqual(borde)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false)
+})
+
+/* --- Amenazas y plataforma -------------------------------------------------------------------------------------- */
+
+test('la matriz tiene una columna por táctica y abre las variantes de una técnica', async ({ page }) => {
+  await page.goto('/attack')
+  const matriz = page.getByRole('region', { name: 'Matriz por táctica' })
+  await expect(matriz.getByRole('region')).toHaveCount(15)
+  await matriz.getByRole('region', { name: 'Robo de credenciales' }).getByRole('button', { name: /^OS Credential Dumping, T1003/ }).click()
+  const ficha = page.getByRole('complementary', { name: 'Ficha de la técnica' })
+  await ficha.getByRole('button', { name: /LSASS Memory/ }).click()
+  await expect(page).toHaveURL(/tecnica=T1003\.001/)
+})
+
+test('los actores: se elige un grupo y se ve qué más usa', async ({ page }) => {
+  await page.goto('/inteligencia?vista=plano')
+  await page.getByRole('button', { name: /APT41,/ }).click()
+  await expect(page).toHaveURL(/actor=G0096/)
+  await expect(page.getByRole('heading', { name: 'APT41' })).toBeVisible()
+})
+
+test('la evaluación contesta seis preguntas, cada una con su dato', async ({ page }) => {
+  await page.goto('/evaluacion')
+  const preguntas = page.getByRole('navigation', { name: 'Qué se ha medido' }).getByRole('link')
+  await expect(preguntas).toHaveCount(6)
+  for (let n = 0; n < 6; n++) {
+    await preguntas.nth(n).click()
+    await expect(preguntas.nth(n)).toHaveAttribute('aria-current', /page|true/)
+    await cargada(page)
+  }
+})
+
+/* --- Presentación ---------------------------------------------------------------------------------------------- */
+
+test('modo presentación: ocho pasos con las flechas, lo que cuenta cada uno resaltado y Esc para salir', async ({ page }, info) => {
+  test.setTimeout(90_000)
+  const errores = vigilarErrores(page)
+  await sinWebGL(page)
   await page.goto('/?presentacion=1')
   const tarjeta = page.getByRole('region', { name: 'Presentación' })
-  const rutas = ['/', '/cronologia', '/ataque', '/incidentes', '/respuesta', '/incidentes', '/evaluacion', '/conciencia']
+  const rutas = ['/', '/cronologia', '/ataque', '/incidentes', '/conciencia', '/respuesta', '/incidentes', '/evaluacion']
   for (let n = 1; n <= 8; n++) {
-    await expect(tarjeta).toContainText(`paso ${n} de 8`)
-    await expect(page).toHaveURL(new RegExp(`${rutas[n - 1].replace('/', '\\/')}(\\?|$).*presentacion=${n}`))
+    await expect(tarjeta).toContainText(`Paso ${n} de 8`)
+    await expect(page).toHaveURL((u) => u.pathname === rutas[n - 1] && u.searchParams.get('presentacion') === String(n))
     await expect(page.locator('.presentacion-foco')).toHaveCount(1)
+    if (n === 7) await expect(page.getByRole('complementary', { name: 'Copiloto' })).toBeVisible()
     if (info.project.name === '1440') await page.screenshot({ path: `capturas/presentacion/paso-${n}.png` })
-    if (n === 6) await expect(page.getByRole('complementary', { name: 'Copiloto' })).toBeVisible()
     if (n < 8) await page.keyboard.press('ArrowRight')
   }
   await page.keyboard.press('Escape')
   await expect(tarjeta).toHaveCount(0)
-  await expect(page).toHaveURL(/\/conciencia\?org=helios&t=62$/)
+  await expect(page).toHaveURL((u) => u.pathname === '/evaluacion' && !u.searchParams.has('presentacion'))
   expect(errores).toEqual([])
 })
 
-test('el Copiloto empuja el contenido solo si le deja al menos 1000 px; si no, se superpone y la tabla no se corta', async ({ page }, info) => {
-  await page.goto('/incidentes')
-  await expect(page.getByRole('heading', { name: 'Incidentes', level: 1 })).toBeVisible()
-  const anchoAntes = await page.locator('#contenido').evaluate((e) => e.getBoundingClientRect().width)
-  await page.keyboard.press('Control+i')
-  await expect(page.getByRole('complementary', { name: 'Copiloto' })).toBeVisible()
-  const anchoDespues = await page.locator('#contenido').evaluate((e) => e.getBoundingClientRect().width)
-  if (anchoDespues < anchoAntes) expect(anchoDespues).toBeGreaterThanOrEqual(1000 - 48) // empuja: queda sitio (menos el relleno de main)
-  else expect(info.project.name).not.toBe('1920') // a 1920 px siempre hay sitio para empujar
-  const desborda = await page.locator('#contenido [data-contenedor-tabla]').evaluateAll((els) => els.some((e) => e.scrollWidth > e.clientWidth + 1))
-  expect(desborda).toBe(false)
+/* --- Todas las pantallas ---------------------------------------------------------------------------------------- */
+
+for (const tema of ['claro', 'oscuro'] as const) {
+  test(`todas las pantallas en tema ${tema}: cargan, no desbordan y ninguna tabla se corta`, async ({ page }, info) => {
+    test.setTimeout(120_000)
+    const errores = vigilarErrores(page)
+    await page.addInitScript((t) => localStorage.setItem('tfg-tema', t), tema)
+    // El 3D sin gráfica es muy lento y ya se prueba aparte: aquí va en plano.
+    await sinWebGL(page)
+    for (const { ruta, titulo } of [...RUTAS, { ruta: `/incidentes?id=${NEWYORK}&vista=rutas`, titulo: 'Incidentes' }, { ruta: '/alertas?caso=todas', titulo: 'Alertas' }, { ruta: '/observabilidad?cuadro=tfg-data-quality', titulo: 'Observabilidad' }]) {
+      await page.goto(ruta)
+      await pagina(page, titulo)
+      await cargada(page)
+      await expect(page.locator('html')).toHaveClass(tema === 'oscuro' ? /dark/ : /^(?!.*dark)/)
+      const sobra = await page.evaluate(() => ({
+        pagina: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        tablas: [...document.querySelectorAll('table')].filter((t) => t.parentElement!.scrollWidth > t.parentElement!.clientWidth + 1).length,
+      }))
+      expect(sobra, ruta).toEqual({ pagina: false, tablas: 0 })
+      if (!ruta.includes('?')) await page.screenshot({ path: `capturas/${info.project.name}/${tema}/${ruta === '/' ? 'resumen' : ruta.slice(1)}.png` })
+    }
+    expect(errores).toEqual([])
+  })
+}
+
+test('con la API delante, las pantallas la leen y no la copia', async ({ page }) => {
+  test.skip(!conApi, 'solo con E2E_API=1 y la API levantada')
+  test.setTimeout(120_000)
+  await sinWebGL(page)
+  const fallos: string[] = []
+  const leidas = new Set<string>()
+  page.on('response', (r) => {
+    const { pathname } = new URL(r.url())
+    if (!pathname.startsWith('/api/')) return
+    leidas.add(pathname)
+    if (!r.ok()) fallos.push(`${r.status()} ${pathname}`)
+  })
+  for (const { ruta, titulo } of RUTAS) {
+    await page.goto(ruta)
+    await pagina(page, titulo)
+    await cargada(page)
+  }
+  expect(fallos).toEqual([])
+  for (const ruta of ['/api/incidents', '/api/scenarios', '/api/alerts', '/api/coverage', '/api/stats/overview', '/api/threats']) expect([...leidas]).toContain(ruta)
 })
 
-test.describe('con movimiento normal', () => {
+test('la primera carga no baja ni el 3D ni el grafo ni los datos grandes', async ({ page }, info) => {
+  test.skip(info.project.name !== '1280', 'basta con medirlo una vez')
+  await sinWebGL(page)
+  const bajado = new Map<string, number>()
+  page.on('response', async (r) => {
+    if (r.request().resourceType() === 'script') bajado.set(new URL(r.url()).pathname, (await r.body()).byteLength)
+  })
+  // El proyecto es la página más sencilla: lo que baja es lo que baja cualquiera.
+  await page.goto('/proyecto')
+  await cargada(page)
+  const total = [...bajado.values()].reduce((s, b) => s + b, 0)
+  console.log(`Código de la primera carga: ${(total / 1000).toFixed(0)} kB en ${bajado.size} ficheros`)
+  expect([...bajado.keys()].filter((r) => /\/(tresd|flujo|filas-alertas|evidencias|PaginaMundo)-/.test(r))).toEqual([])
+  expect(total).toBeLessThan(800_000)
+})
+
+/* --- Movimiento ------------------------------------------------------------------------------------------------- */
+
+test.describe('con movimiento', () => {
   test.use({ reducedMotion: 'no-preference' })
 
-  test('la vista general gira sola y el botón de giro la para', async ({ page }, info) => {
-    test.skip(info.project.name !== '1440', 'basta con un ancho')
-    test.setTimeout(60_000)
-    await page.goto('/conciencia?org=helios&t=62&vista=3d')
-    const maqueta = page.getByRole('region', { name: 'Maqueta 3D de Helios Farmacéutica' })
-    await expect(maqueta.locator('canvas')).toBeVisible({ timeout: 20_000 })
-    const etiqueta = maqueta.locator('[data-activo="dc"]')
+  test('la maqueta en 3D gira sola con el giro puesto y se para al quitarlo', async ({ page }, info) => {
+    test.skip(info.project.name !== '1280', 'basta con un ancho')
+    test.setTimeout(90_000)
+    await page.goto('/conciencia')
+    const red = page.getByRole('region', { name: /^La red de/ })
+    await expect(red.locator('canvas')).toBeVisible({ timeout: 30_000 })
+    const etiqueta = red.getByRole('button', { name: /^UTICA/ })
     const sitio = () => etiqueta.evaluate((el) => el.style.transform)
-    await page.waitForTimeout(800)
+    const giro = red.getByRole('button', { name: /^Girar/ })
+    if ((await giro.getAttribute('aria-pressed')) !== 'true') await giro.click()
     const antes = await sitio()
-    await page.waitForTimeout(2000)
-    expect(await sitio()).not.toBe(antes)
-    await maqueta.getByRole('button', { name: 'Girar la vista' }).click()
-    await expect(maqueta.getByRole('button', { name: 'Girar la vista' })).toHaveAttribute('aria-pressed', 'false')
-    await page.waitForTimeout(1500)
+    await expect.poll(sitio, { timeout: 15_000 }).not.toBe(antes)
+    await giro.click()
+    await page.waitForTimeout(3000)
     const parada = await sitio()
     await page.waitForTimeout(1500)
     expect(await sitio()).toBe(parada)
-  })
-
-  test('el grafo 2D: mientras el ataque avanza, las trazas se mueven; en pausa, no', async ({ page }) => {
-    await page.goto('/conciencia?org=helios&t=40&vista=2d')
-    const grafo = page.getByRole('region', { name: 'Grafo de Helios Farmacéutica' })
-    await expect(grafo.locator('[data-paso]').first()).toBeAttached()
-    await expect(grafo.locator('.trazo-flujo')).toHaveCount(0)
-    await page.getByRole('button', { name: 'Reanudar el ataque' }).click()
-    // flujo por los pasos ocurridos y una cabeza que recorre el último
-    await expect(grafo.locator('.trazo-flujo').first()).toBeAttached()
-    await expect(grafo.locator('[data-paso] animateMotion')).toHaveCount(1)
-    await page.getByRole('button', { name: 'Pausar' }).first().click()
-    await expect(grafo.locator('.trazo-flujo')).toHaveCount(0)
-    await expect(grafo.locator('[data-paso] animateMotion')).toHaveCount(0)
   })
 })

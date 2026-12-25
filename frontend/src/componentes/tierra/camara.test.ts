@@ -49,11 +49,12 @@ describe('encuadre de una traza', () => {
     expect(larga).toBeLessThanOrEqual(4.4)
   })
 
-  it('ladea la vista hacia el norte para ver la curva del arco, no su canto', () => {
-    const { direccion } = encuadrarTraza(madrid, tokio)
-    const medio = aEsfera(48, 70)
-    expect(direccion[1]).toBeGreaterThan(0)
-    expect(punto(direccion, medio)).toBeLessThan(1)
+  it('se ladea hacia el ecuador para ver la curva del arco sin acabar mirando desde el polo', () => {
+    const latitud = (v: Vec3) => (Math.asin(v[1]) * 180) / Math.PI
+    // El camino más corto de Madrid a Tokio pasa cerca del polo norte, y el de Santiago a Sídney, del sur.
+    expect(latitud(encuadrarTraza(madrid, tokio).direccion)).toBeLessThan(60)
+    expect(latitud(encuadrarTraza(madrid, tokio).direccion)).toBeGreaterThan(0)
+    expect(latitud(encuadrarTraza({ lat: -33.45, lon: -70.67 }, sidney).direccion)).toBeGreaterThan(-60)
   })
 
   it('no se rompe con extremos iguales o en las antípodas', () => {

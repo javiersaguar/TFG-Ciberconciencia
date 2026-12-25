@@ -27,6 +27,7 @@ import { Relato } from './Relato'
 import { Relevo } from './Relevo'
 import { Reloj } from './Reloj'
 import { useSesion, type Conexion, type Enlace } from './useSesion'
+import './base.css'
 import './portal.css'
 
 const ESTADO: Record<Conexion, string> = {

@@ -1,119 +1,95 @@
 /**
- * Guion del modo presentación (ROADMAP F8.4, «modo demo»): ocho pasos que cuentan el TFG con el propio portal, del
- * problema a la evaluación. Lógica pura.
+ * El guion del modo presentación (ROADMAP F8.4): cuenta el TFG con el propio portal, del problema a la evaluación.
  *
- * Ninguna cifra está escrita a mano: todas salen de `corpus.ts` y de los resultados sincronizados de ML-1, igual que en
- * el resto del portal. `guion.test.ts` lo comprueba: cualquier número que aparezca en un texto tiene que poder
- * reconstruirse desde esas fuentes.
+ * Las cifras van escritas aquí para que la tarjeta no descargue los datos. `presentacion.test.tsx` las vuelve a sacar de
+ * las copias de `api/datos/` y comprueba que los textos no digan ningún otro número.
  */
-import ml1 from '@/api/datos/ml1-resultados.json'
-import { CORPUS, CRONOLOGIA_DAY1, DATASETS, DAY1, INCIDENTES_PRIORIZADOS, P2 } from '@/api/simulado/corpus'
-import { formatearDecimal, formatearEntero, formatearPorcentaje } from '@/componentes/datos/formato'
+import { miles } from '@/dominio/texto'
 
 export interface PasoPresentacion {
   id: string
-  /** Ruta a la que lleva el paso (con su consulta, si la necesita). */
+  /** Ruta a la que lleva el paso, con su consulta. */
   ruta: string
   titulo: string
   texto: string
-  /** Selector CSS del elemento a resaltar; si no está en la página, el paso se enseña sin resalte. */
+  /** Selector CSS de lo que se resalta; si no está en la página, el paso se enseña sin resalte. */
   foco?: string
-  /** Acción del shell al entrar en el paso. */
+  /** Lo que hace el portal al entrar en el paso. */
   accion?: 'abrir-copiloto'
 }
 
 /** Parámetro de la URL que activa la presentación y dice en qué paso está (1 … n). */
 export const PARAMETRO = 'presentacion'
 
-const duracion = (s: number) => `${Math.floor(s / 60)} min ${s % 60} s`
-const aucDe = (prefijo: string) => ml1.resultados.find((r) => r.estrategia.startsWith(prefijo))?.auc_roc
+export const CIFRAS = {
+  /** Día 1 de APT29. */
+  dia1: { alertas: 742, minutos: 30, regla: 'Potential Binary Or Script Dropper Via PowerShell', deEsaRegla: 292, parte: 39, salto: '03:09:23' },
+  /** Todas las capturas. */
+  todo: { alertas: 6927, incidentes: 69, correctos: 53 },
+  /** Un momento del día 2 y el equipo que hay que aislar entonces. */
+  dia2: { momento: '08:04:25', equipo: 'UTICA' },
+} as const
+const { dia1, dia2, todo } = CIFRAS
 
-export function pasosPresentacion(): PasoPresentacion[] {
-  const dominante = DAY1.reglaDominante
-  const variantesLsass = DATASETS.filter((d) => d.id.startsWith('LSASS_campaign')).length
-  const impactoNashua = CRONOLOGIA_DAY1.find((c) => c.tactica === 'impact' && c.host === 'NASHUA')?.alertas
-  const servicios = P2.porPuerto.map((p) => p.servicio).join(', ')
-  return [
-    {
-      id: 'problema',
-      ruta: '/',
-      titulo: 'El problema: demasiadas alertas y ningún contexto',
-      texto:
-        `El ataque de APT29 del primer día genera ${formatearEntero(DAY1.alertas)} alertas en ${duracion(DAY1.duracionS)}. ` +
-        `Una sola regla, «${dominante.titulo}», produce ${formatearEntero(dominante.alertas)} ` +
-        `(${formatearPorcentaje((dominante.alertas / DAY1.alertas) * 100, 0)}) por una única acción del atacante. ` +
-        'Nadie puede revisar esto alerta a alerta.',
-      foco: 'section[aria-label="Actividad de APT29 day1 por minuto"]',
-    },
-    {
-      id: 'tiempo',
-      ruta: '/cronologia',
-      titulo: 'El ataque en el tiempo',
-      texto:
-        'Un carril por host y una marca por alerta. Las bandas son las campañas que reconocen los patrones de ' +
-        `correlación (CEP), y el salto lateral de SCRANTON a NASHUA empieza a las ${P2.primera.slice(0, 8)}.`,
-      foco: 'section[aria-label="Carriles por host"]',
-    },
-    {
-      id: 'grafo',
-      ruta: '/ataque',
-      titulo: 'Quién atacó a quién',
-      texto:
-        `Pulsa «Reproducir ataque»: ${formatearEntero(P2.aristas)} conexiones de SCRANTON a NASHUA (${servicios}). ` +
-        'Cada relación dice su fundamento: observada en la telemetría, inferida por los patrones o hipótesis.',
-      foco: '[role="group"][aria-label="Secuencia del ataque"]',
-    },
-    {
-      id: 'incidentes',
-      ruta: '/incidentes',
-      titulo: 'De alertas a incidentes',
-      texto:
-        `Cada campaña detectada es un incidente: ${formatearEntero(INCIDENTES_PRIORIZADOS)} en todas las capturas. ` +
-        'Se ordenan por una puntuación de cinco factores, y al elegir uno se ve cuánto suma cada uno y con qué evidencia. ' +
-        'Los datos que faltan se dicen y no cuentan. ' +
-        `P1 detecta ${formatearEntero(CORPUS.variantesLsassDetectadas)} de las ${formatearEntero(variantesLsass)} variantes de volcado de LSASS, cada una hecha con una herramienta distinta; se le escapa Mimikatz ejecutado en memoria.`,
-      foco: '#contenido [data-contenedor-tabla]',
-    },
-    {
-      id: 'respuesta',
-      ruta: '/respuesta',
-      titulo: 'Qué hacer, por qué y a qué coste',
-      texto:
-        'Un motor de reglas propone acciones por fase de respuesta (NIST SP 800-61) y por táctica defensiva (D3FEND), ' +
-        'cada una con la evidencia que la justifica y su coste para el negocio. Propone; no ejecuta nada.',
-      foco: 'section[aria-label="Recomendaciones"]',
-    },
-    {
-      id: 'copiloto',
-      ruta: '/incidentes',
-      titulo: 'Preguntar a la evidencia',
-      texto:
-        'El Copiloto responde con una cita en cada afirmación y avisa de lo que conviene vigilar antes de que un patrón ' +
-        `lo confirme, como las ${formatearEntero(impactoNashua)} alertas de impact en NASHUA previas al salto lateral.`,
-      foco: '#panel-copiloto',
-      accion: 'abrir-copiloto',
-    },
-    {
-      id: 'evaluacion',
-      ruta: '/evaluacion',
-      titulo: 'Lo medido y lo que falta',
-      texto:
-        `El detector de anomalías llega a un AUC de ${formatearDecimal(aucDe('A:'), 3)}, pero un control con solo el volumen ` +
-        `de eventos ya da ${formatearDecimal(aucDe('E:'), 3)}: buena parte de la señal es volumen. Los falsos positivos y ` +
-        'la latencia de los patrones aún no están medidos; son la evaluación final.',
-      foco: 'section[aria-labelledby="titulo-ml1"]',
-    },
-    {
-      id: 'conciencia',
-      ruta: '/conciencia?org=helios&t=62',
-      titulo: 'Hacia dónde va',
-      texto:
-        'Así se verá la conciencia situacional con el grafo razonado y la priorización: el ataque avanza paso a paso, se ' +
-        've la ruta probable hacia los activos críticos y la respuesta cambia su curso. Organización ficticia: es ilustrativo.',
-      foco: '[role="region"][aria-label^="Grafo de "]',
-    },
-  ]
-}
+export const PASOS: readonly PasoPresentacion[] = [
+  {
+    id: 'problema',
+    ruta: '/?caso=dia1',
+    titulo: 'Demasiadas alertas y ningún contexto',
+    texto: `El primer día del ataque de APT29 deja ${dia1.alertas} alertas en ${dia1.minutos} minutos. Una sola regla, «${dia1.regla}», da ${dia1.deEsaRegla}, el ${dia1.parte} %. Nadie puede revisarlas una a una.`,
+    foco: 'section[aria-labelledby="titulo-alertas-minuto"]',
+  },
+  {
+    id: 'tiempo',
+    ruta: '/cronologia?caso=dia1',
+    titulo: 'El ataque en el tiempo',
+    texto: `Un carril por equipo y una marca por alerta. Las bandas son los incidentes que reconocen los patrones, y el salto de SCRANTON a NASHUA empieza a las ${dia1.salto}.`,
+    foco: 'section[aria-label="Carriles por equipo"]',
+  },
+  {
+    id: 'grafo',
+    ruta: '/ataque?caso=dia1',
+    titulo: 'Quién atacó a quién',
+    texto: 'Al reproducirlo, el atacante salta de SCRANTON a NASHUA por WinRM, SMB y RPC. Cada relación dice en qué se apoya: observada en los registros, deducida por los patrones o hipótesis.',
+    foco: 'aside[aria-label="Panel del ataque"]',
+  },
+  {
+    id: 'incidentes',
+    ruta: '/incidentes',
+    titulo: 'De miles de alertas a unas decenas de incidentes',
+    texto: `Todas las capturas juntas dan ${miles(todo.alertas)} alertas y ${todo.incidentes} incidentes. Cada uno lleva una puntuación de cinco factores, y se ve cuánto suma cada factor y con qué prueba. Lo que no se sabe se dice y no cuenta.`,
+    foco: '#contenido [data-contenedor-tabla]',
+  },
+  {
+    id: 'red',
+    ruta: `/conciencia?caso=dia2&t=${dia2.momento}&ver=medidas`,
+    titulo: 'Hasta dónde puede llegar, y qué lo para',
+    texto: `El segundo día, a las ${dia2.momento}, el atacante ya tiene ${dia2.equipo}. Con lo que se sabe a esa hora, el razonador calcula a dónde puede saltar y la medida mínima que lo impide: aislar ese equipo.`,
+    foco: 'aside[aria-label="Qué pasa en la red"]',
+  },
+  {
+    id: 'respuesta',
+    ruta: '/respuesta?caso=dia2',
+    titulo: 'Qué hacer, por qué y a qué coste',
+    texto: 'El plan ordena las medidas por fase de respuesta (NIST SP 800-61) y las une a la defensa que aplican (D3FEND). Cada una lleva la prueba que la justifica y lo que cuesta al negocio. Propone, no ejecuta nada.',
+    foco: 'section[aria-label="Recomendaciones"]',
+  },
+  {
+    id: 'copiloto',
+    ruta: '/incidentes',
+    titulo: 'Preguntar a las pruebas',
+    texto: 'El Copiloto responde con una cita en cada afirmación, y avisa de lo que conviene vigilar antes de que un patrón lo confirme.',
+    foco: '#panel-copiloto',
+    accion: 'abrir-copiloto',
+  },
+  {
+    id: 'evaluacion',
+    ruta: '/evaluacion?ver=incidentes',
+    titulo: 'Lo medido y lo que falta',
+    texto: `${todo.correctos} de los ${todo.incidentes} incidentes dicen bien lo que pasó. Cada pregunta enseña su dato, con qué se compara y qué queda por medir.`,
+    foco: 'nav[aria-label="Qué se ha medido"]',
+  },
+]
 
 /** Paso pedido en la URL (1 … n), o `null` si no hay presentación o el valor no es válido. */
 export function pasoDeUrl(valor: string | null, total: number): number | null {

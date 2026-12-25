@@ -1,8 +1,8 @@
 /// <reference types="node" />
 /**
  * Contraste WCAG 2.x de los dos temas, COMPROBADO y no a ojo: lee los tokens de `globales.css` (`:root` para el claro,
- * `:root` + `.dark` para el oscuro) y mide cada par texto/fondo (≥ 4,5:1) y elemento gráfico/fondo (≥ 3:1) que el
- * portal usa de verdad. Si alguien cambia un color y rompe AA en cualquiera de los dos temas, este test lo dice.
+ * `:root` + `.dark` para el oscuro) y mide cada par que el portal usa de verdad: 4,5:1 en los textos y 3:1 en los
+ * trazos y en los bordes que hay que ver para saber dónde pulsar.
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -11,101 +11,74 @@ import { describe, expect, it } from 'vitest'
 
 const css = readFileSync(resolve(process.cwd(), 'src/estilos/globales.css'), 'utf8')
 
-function bloque(selector: string): string {
-  const inicio = css.indexOf(`${selector} {`)
+function tokens(selector: string): Record<string, string> {
+  const inicio = css.indexOf(`\n${selector} {`)
   if (inicio < 0) throw new Error(`No está el bloque ${selector}`)
-  return css.slice(inicio, css.indexOf('\n}', inicio))
+  const bloque = css.slice(inicio, css.indexOf('\n}', inicio))
+  return Object.fromEntries([...bloque.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})\b/gi)].map((m) => [m[1], m[2].toLowerCase()]))
 }
+const claro = tokens(':root')
+const oscuro = { ...claro, ...tokens('.dark') }
 
-function tokens(texto: string): Record<string, string> {
-  const salida: Record<string, string> = {}
-  for (const m of texto.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)) salida[m[1]] = m[2].toLowerCase()
-  return salida
-}
-
-const claro = tokens(bloque(':root'))
-const oscuro = { ...claro, ...tokens(bloque('.dark')) }
-
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-const lineal = (c: number) => {
-  const v = c / 255
-  return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
-}
 const luminancia = (hex: string) => {
-  const [r, g, b] = rgb(hex).map(lineal)
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 function contraste(a: string, b: string): number {
   const [x, y] = [luminancia(a), luminancia(b)].sort((p, q) => q - p)
   return (x + 0.05) / (y + 0.05)
 }
-/** Un tinte translúcido (`bg-aviso/10`) compuesto sobre su fondo real. */
-const tinte = (color: string, fondo: string, opacidad: number) =>
-  '#' + rgb(color).map((v, i) => Math.round(v * opacidad + rgb(fondo)[i] * (1 - opacidad)).toString(16).padStart(2, '0')).join('')
 
-type Par = [delante: string, detras: string, minimo: number]
-const FAMILIAS = ['verde', 'azul', 'ambar', 'violeta', 'cian', 'coral', 'pizarra']
+type Par = [delante: string, detras: string]
+const cruza = (delante: string[], detras: string[]): Par[] => delante.flatMap((a) => detras.map((b): Par => [a, b]))
 const SEVERIDAD = ['sev-info', 'sev-baja', 'sev-media', 'sev-alta', 'sev-critica']
+const ESTADOS = ['ok', 'aviso', 'peligro']
 
-function pares(t: Record<string, string>): [string, string, string, number][] {
-  const lista: Par[] = []
-  const texto = (a: string, b: string) => lista.push([a, b, 4.5])
-  const grafico = (a: string, b: string) => lista.push([a, b, 3])
-  for (const fondo of ['fondo', 'superficie', 'superficie-alterna', 'lateral']) {
-    texto('texto', fondo)
-    texto('texto-suave', fondo)
-  }
-  texto('primario', 'superficie')
-  texto('acento', 'superficie')
-  texto('acento', 'acento-suave')
-  texto('primary-foreground', 'acento')
-  for (const estado of ['ok', 'aviso', 'peligro', ...SEVERIDAD]) texto(estado, 'superficie')
-  for (const intenso of ['sev-critica', 'sev-alta', 'sev-media', 'acento', 'ok']) texto('sobre-intenso', intenso)
-  for (const f of FAMILIAS) texto(`fam-${f}-texto`, `fam-${f}-fondo`)
-  for (const e of ['estado-riesgo', 'estado-comprometido', 'estado-aislado', 'estado-protegido']) texto('texto', e)
-  texto('atacante-texto', 'atacante-fondo')
-  texto('atacante-suave', 'atacante-fondo')
-  grafico('linea-red', 'lienzo')
-  // Rutas geográficas activas, etiquetas y controles sobre el océano del mapa.
-  for (const severidad of SEVERIDAD) grafico(severidad, 'lienzo')
-  texto('texto', 'lienzo')
-  texto('texto-suave', 'lienzo')
-  grafico('linea-red', 'zona')
-  for (const f of FAMILIAS) grafico(`fam-${f}-linea`, 'lienzo')
-  for (const fund of ['fund-observado', 'fund-inferido', 'fund-hipotesis']) {
-    grafico(fund, 'lienzo')
-    grafico(fund, 'superficie')
-  }
-  for (let i = 1; i <= 8; i++) grafico(`chart-${i}`, 'superficie')
-  grafico('acento', 'superficie') // anillo de foco
-  return lista.map(([a, b, min]) => {
-    if (!t[a] || !t[b]) throw new Error(`Falta un token: ${t[a] ? b : a}`)
-    return [a, b, `${t[a]} / ${t[b]}`, min]
-  })
-}
+const TEXTOS: Par[] = [
+  ...cruza(['texto', 'texto-suave', 'acento'], ['fondo', 'superficie', 'superficie-alterna', 'lateral']),
+  ...cruza(['texto', 'texto-suave'], ['lienzo', 'superficie-hundida']),
+  ['primario', 'superficie'],
+  ...cruza(['texto', 'acento', 'acento-fuerte'], ['acento-suave']),
+  ...cruza(['sobre-acento'], ['acento', 'acento-fuerte']),
+  ...cruza([...ESTADOS, ...SEVERIDAD], ['fondo', 'superficie']),
+  ...ESTADOS.flatMap((e): Par[] => [[e, `${e}-suave`], ['texto', `${e}-suave`]]),
+  ...cruza(['sobre-intenso'], ['sev-critica', 'sev-alta', 'sev-media', 'ok']),
+  // La cuadrícula de cantidades: el texto normal hasta el cuarto escalón y el inverso en el último.
+  ...cruza(['texto'], ['calor-1', 'calor-2', 'calor-3', 'calor-4']),
+  ['sobre-acento', 'calor-5'],
+  ...cruza(['texto'], ['estado-riesgo', 'estado-comprometido', 'estado-aislado', 'estado-protegido']),
+  ...cruza(['atacante-texto', 'atacante-suave'], ['atacante-fondo']),
+  ['fam-ambar-texto', 'fam-ambar-fondo'],
+]
+const TRAZOS: Par[] = [
+  ...cruza(['linea-red', 'linea-bloqueada', 'acento', ...SEVERIDAD], ['lienzo']),
+  ...cruza(['fund-observado', 'fund-inferido', 'fund-hipotesis'], ['lienzo', 'superficie']),
+  ...cruza([1, 2, 3, 4, 5, 6].map((n) => `chart-${n}`), ['superficie']),
+  ...cruza(['acento', 'borde-fuerte'], ['fondo', 'superficie']),
+]
 
 describe.each([
   ['claro', claro],
   ['oscuro', oscuro],
-])('contraste AA del tema %s', (_nombre, t) => {
-  it.each(pares(t))('%s sobre %s (%s) ≥ %d:1', (a, b, _colores, minimo) => {
-    expect(contraste(t[a], t[b])).toBeGreaterThanOrEqual(minimo)
+])('contraste del tema %s', (_tema, t) => {
+  it.each(TEXTOS)('el texto «%s» se lee sobre «%s»', (texto, fondo) => {
+    expect(contraste(t[texto], t[fondo])).toBeGreaterThanOrEqual(4.5)
   })
-
-  it('los chips con tinte (aviso 10 %, severidad 12 %) siguen legibles', () => {
-    expect(contraste(t.aviso, tinte(t.aviso, t.superficie, 0.1))).toBeGreaterThanOrEqual(4.5)
-    expect(contraste(t['sev-critica'], tinte(t['sev-critica'], t.superficie, 0.12))).toBeGreaterThanOrEqual(4.5)
-    expect(contraste(t['sev-media'], tinte(t['sev-media'], t.superficie, 0.12))).toBeGreaterThanOrEqual(4.5)
+  it.each(TRAZOS)('«%s» se distingue sobre «%s»', (trazo, fondo) => {
+    expect(contraste(t[trazo], t[fondo])).toBeGreaterThanOrEqual(3)
   })
-
-  it('el texto sigue legible sobre la celda más intensa de la matriz ATT&CK (chart-1 al 42 %)', () => {
-    expect(contraste(t.texto, tinte(t['chart-1'], t.superficie, 0.42))).toBeGreaterThanOrEqual(4.5)
+  it('los escalones de la cuadrícula van de menos a más', () => {
+    const contra = [1, 2, 3, 4, 5].map((n) => contraste(t[`calor-${n}`], t.superficie))
+    expect(contra).toEqual(contra.toSorted((a, b) => a - b))
   })
 })
 
-it('el tema oscuro redefine todos los planos y textos (ninguno se hereda del claro por descuido)', () => {
-  const propios = tokens(bloque('.dark'))
-  for (const clave of ['fondo', 'superficie', 'superficie-alterna', 'lateral', 'borde', 'texto', 'texto-suave', 'primario', 'acento', 'lienzo']) {
-    expect(propios[clave], clave).toBeDefined()
-  }
+it('el tema oscuro redefine todos los colores, y ninguno es blanco o negro puro', () => {
+  // La tarjeta del atacante es oscura en los dos temas: lo que va escrito en ella no cambia.
+  const propios = Object.keys(claro).filter((k) => !k.startsWith('atacante-'))
+  expect(Object.keys(tokens('.dark'))).toEqual(expect.arrayContaining(propios))
+  for (const color of [...Object.values(claro), ...Object.values(oscuro)]) expect(['#ffffff', '#000000']).not.toContain(color)
 })

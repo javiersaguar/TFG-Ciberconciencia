@@ -1,25 +1,28 @@
 /**
- * Esqueleto de la aplicación: barra lateral fija, barra superior, contenido (`<Outlet />`) y el panel del Copiloto a
- * la derecha. El grafo del pipeline, el de ataque y la conciencia situacional ocupan todo el hueco (son lienzos); el
- * resto de páginas van sobre el fondo gris con relleno.
+ * El marco del portal: el menú, la barra superior con el submenú de la sección, la página (`<Outlet />`) y el panel del
+ * Copiloto a la derecha. Los apartados que son lienzos ocupan todo el alto; los demás se desplazan.
  *
  * El Copiloto: si le deja al contenido al menos 1000 px, lo EMPUJA (le deja su ancho a la derecha); por debajo se
  * superpone. Se abre y se cierra con su botón, con Ctrl/Cmd + I y con Esc; su panel y su lógica se descargan solo al
- * abrirlo. El estado de las simulaciones de la demo vive aquí para que el Copiloto lo lea en tiempo real.
+ * abrirlo. El estado de las simulaciones vive aquí para que el Copiloto lo lea en tiempo real.
  */
-import { lazy, Suspense, useCallback, useEffect, useState, type KeyboardEvent as EventoTeclado, type PointerEvent as EventoPuntero } from 'react'
-import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as EventoTeclado, type PointerEvent as EventoPuntero, type RefObject } from 'react'
+import { Outlet, ScrollRestoration, useLocation, useNavigate, useSearchParams } from 'react-router'
 
+import { Huecos } from '@/componentes/Cargando'
+import { useMovimientoReducido } from '@/componentes/datos/useMovimientoReducido'
+import { ProveedorPistas } from '@/componentes/Pista'
 import { acotarAncho, ANCHO_PANEL, empujaContenido, useCopiloto } from '@/copiloto/estado'
 import { ProveedorEstadoCopiloto } from '@/copiloto/ProveedorEstadoCopiloto'
-import { Skeleton } from '@/componentes/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useEstadoSimulaciones } from '@/paginas/conciencia/estadoSimulaciones'
 import { ProveedorSimulaciones } from '@/paginas/conciencia/ProveedorSimulaciones'
 
-import { BarraLateral } from './BarraLateral'
+import { BarraLateral, MenuInferior } from './BarraLateral'
 import { BarraSuperior } from './BarraSuperior'
-import { guardarMenuAbierto, menuAbiertoGuardado } from './menuLateral'
+import { ANCHO_MENU, guardarMenuAbierto, menuAbiertoGuardado } from './menuLateral'
+import { lugarDe, sentido } from './navegacion'
+import { ContextoRanura } from './ranura'
 
 // La paleta (y su índice: campañas, técnicas, diálogo) solo se descarga la primera vez que se abre.
 const PaletaComandos = lazy(() => import('./PaletaComandos').then((m) => ({ default: m.PaletaComandos })))
@@ -29,14 +32,14 @@ const VigiaCopiloto = lazy(() => import('@/copiloto/Vigia'))
 // El modo presentación (F8.4): solo se descarga si la URL lo pide (`?presentacion=n`).
 const Presentacion = lazy(() => import('@/componentes/presentacion/Presentacion'))
 
-/** Páginas que ya cargan la evidencia de DMEVALS: en ellas el vigía puede evaluar sus señales sin descargar nada más. */
-const CON_EVIDENCIA = ['/cronologia', '/ataque', '/incidentes', '/respuesta', '/copiloto']
+/** Páginas que ya cargan los datos del ataque: en ellas el vigía puede buscar señales sin descargar casi nada más. */
+const CON_DATOS = ['/cronologia', '/ataque', '/incidentes', '/respuesta', '/copiloto', '/conciencia']
 
 function CargandoPagina({ lienzo }: { lienzo: boolean }) {
   return (
-    <div role="status" aria-label="Cargando la sección" className={cn('grid gap-3', lienzo ? 'h-full' : 'mx-auto w-full max-w-[1600px]')}>
-      <Skeleton className="h-12 rounded-2xl" />
-      <Skeleton className={cn('rounded-2xl', lienzo ? 'h-full' : 'h-96')} />
+    <div role="status" className={cn(lienzo ? 'h-full [&>div]:h-full' : 'mx-auto w-full max-w-[96rem]')}>
+      <span className="sr-only">Cargando la página</span>
+      {lienzo ? <div className="hueco" /> : <Huecos alturas={[40, 420]} />}
     </div>
   )
 }
@@ -78,9 +81,30 @@ function Redimensionador() {
       onPointerMove={alMover}
       onPointerUp={() => setArrastrando(false)}
       onKeyDown={alTeclear}
-      className="absolute inset-y-0 -left-1 z-10 w-2 cursor-col-resize focus-visible:bg-acento/40 hover:bg-acento/25"
+      className="absolute inset-y-0 -left-1 z-10 w-2 cursor-col-resize transition-colors hover:bg-acento/25 focus-visible:bg-acento/40"
     />
   )
+}
+
+/** El menú, abierto o plegado. Al cambiar, el contenido ocupa su sitio de una vez y se desliza hasta él. */
+function useMenu(contenido: RefObject<HTMLDivElement | null>) {
+  const [abierto, setAbierto] = useState(menuAbiertoGuardado)
+  const reducido = useMovimientoReducido()
+  const alternar = useCallback(() => {
+    guardarMenuAbierto(!abierto)
+    setAbierto(!abierto)
+    if (reducido) return
+    const recorrido = (ANCHO_MENU.abierto - ANCHO_MENU.plegado) * (abierto ? 1 : -1)
+    contenido.current?.animate?.([{ transform: `translateX(${recorrido}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' })
+  }, [abierto, contenido, reducido])
+  return { abierto, alternar }
+}
+
+/** Desde qué lado entra la página nueva: el del apartado al que se va. */
+function useSentido(pathname: string) {
+  const [paso, setPaso] = useState({ ruta: pathname, desde: 0 })
+  if (paso.ruta !== pathname) setPaso({ ruta: pathname, desde: sentido(paso.ruta, pathname) })
+  return paso.desde
 }
 
 function Shell() {
@@ -91,6 +115,10 @@ function Shell() {
   const copiloto = useCopiloto()
   const { simulaciones } = useEstadoSimulaciones()
   const anchoVentana = useAnchoVentana()
+  const contenido = useRef<HTMLDivElement>(null)
+  const menu = useMenu(contenido)
+  const desde = useSentido(pathname)
+  const [ranura, setRanura] = useState<HTMLElement | null>(null)
   // El vigía de señales arranca cuando el navegador está ocioso: no compite con la carga de la página. Donde no hay
   // `requestIdleCallback` (jsdom, en los tests unitarios) no arranca; el contador se prueba aparte y en Playwright.
   const [vigiaListo, setVigiaListo] = useState(false)
@@ -99,25 +127,21 @@ function Shell() {
     const id = window.requestIdleCallback(() => setVigiaListo(true), { timeout: 3000 })
     return () => window.cancelIdleCallback(id)
   }, [])
-  const [menuAbierto, setMenuAbierto] = useState(menuAbiertoGuardado)
-  const alternarMenu = useCallback(() => {
-    setMenuAbierto((abierto) => {
-      guardarMenuAbierto(!abierto)
-      return !abierto
-    })
-  }, [])
 
-  // Paleta de comandos: Ctrl/Cmd + K. Copiloto: Ctrl/Cmd + I, y Esc lo cierra (si no hay un diálogo encima).
+  // Búsqueda: Ctrl/Cmd + K. Copiloto: Ctrl/Cmd + I, y Esc lo cierra (si no hay un diálogo encima).
   const [paleta, setPaleta] = useState(false)
   const [paletaUsada, setPaletaUsada] = useState(false)
+  const buscar = useCallback(() => {
+    setPaletaUsada(true)
+    setPaleta(true)
+  }, [])
   const { alternar: alternarCopiloto, cerrar: cerrarCopiloto, abierto: copilotoAbierto } = copiloto
   useEffect(() => {
     const alPulsar = (e: KeyboardEvent) => {
       const atajo = e.ctrlKey || e.metaKey
       if (atajo && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        setPaletaUsada(true)
-        setPaleta(true)
+        buscar()
       } else if (atajo && e.key.toLowerCase() === 'i') {
         e.preventDefault()
         alternarCopiloto()
@@ -127,84 +151,92 @@ function Shell() {
     }
     window.addEventListener('keydown', alPulsar)
     return () => window.removeEventListener('keydown', alPulsar)
-  }, [alternarCopiloto, cerrarCopiloto, copilotoAbierto])
+  }, [alternarCopiloto, buscar, cerrarCopiloto, copilotoAbierto])
 
-  // secciones de lienzo: ocupan todo el alto de la ventana, sin relleno ni ancho máximo
-  const lienzo = ['/grafo', '/conciencia', '/ataque'].some((ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`))
+  const lugar = lugarDe(pathname)
+  const lienzo = lugar?.apartado.lienzo ?? false
+  const titulo = lugar?.apartado.titulo ?? 'Página no encontrada'
   // en /copiloto el Copiloto ya ocupa la página: el panel lateral no se abre encima
   const lateral = copiloto.abierto && pathname !== '/copiloto'
-  // la barra lateral mide 15 rem abierta (pl-60) y 3,5 rem cerrada (pl-14)
-  const empuja = lateral && empujaContenido(anchoVentana, menuAbierto ? 240 : 56, copiloto.ancho)
-  // El vigía de señales: donde ya está la evidencia de DMEVALS, con el panel abierto o con una simulación tocada.
-  const vigiaDmevals = lateral || CON_EVIDENCIA.some((r) => pathname.startsWith(r))
-  const vigiaDemo = Object.keys(simulaciones).length > 0
+  const empuja = lateral && empujaContenido(anchoVentana, menu.abierto ? ANCHO_MENU.abierto : ANCHO_MENU.plegado, copiloto.ancho)
+  // El vigía de señales: donde ya están los datos, con el panel abierto o con la simulación tocada.
+  const vigilar = lateral || CON_DATOS.includes(pathname) || Object.keys(simulaciones).length > 0
 
   return (
-    <div className="min-h-svh bg-fondo">
-      <a
-        href="#contenido"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-superficie focus:px-3 focus:py-2 focus:shadow-md"
-      >
-        Saltar al contenido
-      </a>
-      <BarraLateral abierta={menuAbierto} alAlternar={alternarMenu} />
-      <div
-        className={cn('flex min-h-svh flex-col transition-[padding] duration-200 motion-reduce:transition-none', menuAbierto ? 'pl-60' : 'pl-14')}
-        style={empuja ? { paddingRight: copiloto.ancho } : undefined}
-      >
-        <BarraSuperior alBuscar={() => { setPaletaUsada(true); setPaleta(true) }} />
-        <main
-          id="contenido"
-          tabIndex={-1}
-          className={cn('outline-none', lienzo ? 'h-[calc(100svh-2.5rem)] overflow-hidden p-3' : 'flex-1 px-4 py-4 sm:px-6 sm:py-5')}
+    <ProveedorPistas>
+      <title>{`${titulo} | Zenit`}</title>
+      <div className="min-h-dvh overflow-x-clip bg-fondo">
+        <a
+          href="#contenido"
+          className="fixed top-2 left-2 z-50 -translate-y-20 rounded-lg bg-acento px-4 py-2 text-sm font-medium text-sobre-acento focus:translate-y-0"
         >
-          {/* Las páginas se cargan bajo demanda (rutas.tsx): mientras llega el chunk, un esqueleto en su sitio. */}
-          <Suspense fallback={<CargandoPagina lienzo={lienzo} />}>
-            {/* Fundido breve al cambiar de página (solo de ruta: cambiar `?sel=` no vuelve a montar la página). */}
-            {lienzo ? (
-              <div key={pathname} className="entrada-pagina h-full">
-                <Outlet />
-              </div>
-            ) : (
-              <div key={pathname} className="entrada-pagina mx-auto w-full max-w-[1600px]">
-                <Outlet />
-              </div>
-            )}
+          Saltar al contenido
+        </a>
+        <BarraLateral abierto={menu.abierto} alAlternar={menu.alternar} alBuscar={buscar} />
+        <div
+          ref={contenido}
+          data-contenido
+          className={cn('flex min-h-dvh flex-col', menu.abierto ? 'md:pl-58' : 'md:pl-16', lienzo && 'md:h-dvh')}
+          style={empuja ? { paddingRight: copiloto.ancho } : undefined}
+        >
+          <BarraSuperior lugar={lugar} alBuscar={buscar} refRanura={setRanura} />
+          <ContextoRanura value={ranura}>
+            <main
+              id="contenido"
+              tabIndex={-1}
+              className={cn(
+                'relative min-w-0 flex-1 outline-none',
+                // Un lienzo se queda con el alto que sobra; el resto de páginas se desplaza.
+                lienzo ? 'p-3 max-md:pb-20 md:min-h-0 md:overflow-hidden' : 'px-3 pt-4 pb-24 sm:px-5 md:pb-10',
+              )}
+            >
+              <h1 className="sr-only">{titulo}</h1>
+              {/* Las páginas se cargan bajo demanda (rutas.tsx): mientras llegan, un hueco en su sitio. */}
+              <Suspense fallback={<CargandoPagina lienzo={lienzo} />}>
+                {/* Solo entra al cambiar de ruta: cambiar un filtro de la URL no vuelve a montar la página. */}
+                <div key={pathname} style={{ '--desde': desde } as CSSProperties} className={cn('entrada-pagina', lienzo ? 'h-full' : 'mx-auto w-full max-w-[96rem]')}>
+                  <Outlet />
+                </div>
+              </Suspense>
+            </main>
+          </ContextoRanura>
+        </div>
+        <MenuInferior />
+        {lateral && (
+          <aside
+            id="panel-copiloto"
+            aria-label="Copiloto"
+            style={{ width: copiloto.ancho }}
+            className={cn('entrada-panel fixed top-0 right-0 z-40 h-dvh max-w-full border-l border-borde bg-superficie', !empuja && 'shadow-flotante')}
+          >
+            <Redimensionador />
+            <Suspense fallback={<div role="status" className="p-3"><span className="sr-only">Cargando el Copiloto</span><Huecos alturas={[160]} /></div>}>
+              <PanelCopiloto modo="lateral" caso={copiloto.caso} />
+            </Suspense>
+          </aside>
+        )}
+        {vigiaListo && vigilar && (
+          <Suspense fallback={null}>
+            <VigiaCopiloto />
           </Suspense>
-        </main>
+        )}
+        {presentacion && (
+          <Suspense fallback={null}>
+            <Presentacion />
+          </Suspense>
+        )}
+        {paletaUsada && (
+          <Suspense fallback={null}>
+            <PaletaComandos
+              abierta={paleta}
+              alCambiar={setPaleta}
+              alAccion={({ accion, pregunta }) => (accion === 'copiloto' ? copiloto.abrir({ pregunta }) : navegar('/?presentacion=1'))}
+            />
+          </Suspense>
+        )}
+        <ScrollRestoration getKey={(l) => l.pathname} />
       </div>
-      {lateral && (
-        <aside
-          id="panel-copiloto"
-          aria-label="Copiloto"
-          style={{ width: copiloto.ancho }}
-          className={cn('entrada-panel fixed top-0 right-0 z-40 h-svh border-l border-borde bg-superficie', !empuja && 'shadow-2xl')}
-        >
-          <Redimensionador />
-          <Suspense fallback={<div role="status" aria-label="Cargando el Copiloto" className="p-3"><Skeleton className="h-40 rounded-2xl" /></div>}>
-            <PanelCopiloto modo="lateral" />
-          </Suspense>
-        </aside>
-      )}
-      {vigiaListo && (vigiaDmevals || vigiaDemo) && (
-        <Suspense fallback={null}>
-          <VigiaCopiloto dmevals={vigiaDmevals} demo={vigiaDemo} />
-        </Suspense>
-      )}
-      {presentacion && (
-        <Suspense fallback={null}>
-          <Presentacion />
-        </Suspense>
-      )}
-      {paletaUsada && (
-        <Suspense fallback={null}>
-          <PaletaComandos abierta={paleta} alCambiar={setPaleta} alAccion={(accion) => {
-            if (accion === '#copiloto') copiloto.abrir()
-            else if (accion === '#presentacion') navegar('/?presentacion=1')
-          }} />
-        </Suspense>
-      )}
-    </div>
+    </ProveedorPistas>
   )
 }
 

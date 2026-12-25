@@ -1,4 +1,7 @@
-/** Si la barra lateral está abierta o cerrada: la elección se recuerda en este navegador. */
+/** Lo que mide el menú, en píxeles (los mismos valores que sus clases: `w-58` y `w-16`). */
+export const ANCHO_MENU = { abierto: 232, plegado: 64 }
+
+/** Si el menú está abierto o plegado: la elección se recuerda en este navegador. */
 const CLAVE_MENU = 'tfg-menu-abierto'
 
 export function menuAbiertoGuardado(): boolean {

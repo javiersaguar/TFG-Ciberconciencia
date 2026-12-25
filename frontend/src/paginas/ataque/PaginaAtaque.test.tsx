@@ -4,81 +4,50 @@ import { describe, expect, it } from 'vitest'
 
 import { renderizarRutas } from '@/pruebas/utilidades'
 
-describe('explorador del grafo de ataque', () => {
-  it('se abre desde la navegación y enseña la leyenda de fundamentos', async () => {
-    const usuario = userEvent.setup()
-    renderizarRutas('/')
-    const menu = await screen.findByRole('navigation', { name: 'Secciones del portal' })
-    await usuario.click(within(menu).getByRole('link', { name: /Grafo de ataque/ }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Grafo de ataque · APT29 day1' })).toBeInTheDocument()
-    // la leyenda va en una línea; lo que significa cada trazo, plegado hasta que se pide
-    const leyenda = screen.getByRole('region', { name: 'Leyenda: fundamento de cada relación' })
-    const desplegar = within(leyenda).getByRole('button', { name: 'Qué significa cada trazo' })
-    expect(desplegar).toHaveAttribute('aria-expanded', 'false')
-    await usuario.click(desplegar)
-    expect(within(leyenda).getByText('Telemetría directa: aristas de Sysmon EID 3 y alertas Sigma.')).toBeInTheDocument()
-  })
+const secuencia = () => screen.findByRole('group', { name: 'Secuencia del ataque' })
 
-  it('al elegir una relación en la lista enseña su detalle, su fundamento y su procedencia', async () => {
+describe('la página del grafo', () => {
+  it('recorre el ataque paso a paso', async () => {
     const usuario = userEvent.setup()
     renderizarRutas('/ataque')
-    const relaciones = await screen.findByRole('list', { name: 'Relaciones' })
-    await usuario.click(within(relaciones).getByRole('button', { name: /WinRM 5985 · ×4/ }))
+    const panel = await secuencia()
+    expect(within(panel).getAllByRole('listitem')).toHaveLength(11)
+    await usuario.click(within(panel).getByRole('button', { name: 'Paso siguiente' }))
+    await usuario.click(within(panel).getByRole('button', { name: 'Paso siguiente' }))
+    const actual = within(panel).getByRole('button', { current: 'step' })
+    expect(actual).toHaveTextContent('Se usa sdclt para saltarse el control de cuentas')
+    expect(actual).toHaveTextContent('Con la cuenta dschrute.')
+    await usuario.click(within(panel).getByRole('button', { name: 'Ver todo' }))
+    expect(within(panel).queryByRole('button', { current: 'step' })).not.toBeInTheDocument()
+  })
+
+  it('empieza en el paso del momento que trae la URL', async () => {
+    renderizarRutas('/ataque?t=08:03:00')
+    expect(within(await secuencia()).getByRole('button', { current: 'step' })).toHaveTextContent('Salta de UTICA a NEWYORK')
+  })
+
+  it('la lista de elementos lleva al detalle, y Esc vuelve a los pasos', async () => {
+    const usuario = userEvent.setup()
+    renderizarRutas('/ataque?caso=dia1')
+    await usuario.click(within(await secuencia()).getByRole('radio', { name: /^Elementos/ }))
+    await usuario.click(screen.getByRole('button', { name: 'PsExec64.exe en SCRANTON' }))
     const detalle = screen.getByRole('region', { name: 'Detalle' })
-    expect(within(detalle).getByRole('heading', { name: 'powershell.exe → NASHUA' })).toBeInTheDocument()
-    expect(within(detalle).getByText('03:09:23,801')).toBeInTheDocument()
-    expect(within(detalle).getByText('documentado')).toBeInTheDocument()
+    expect(within(detalle).getByRole('heading', { level: 2, name: 'PsExec64.exe' })).toBeInTheDocument()
+    expect(detalle).toHaveTextContent('RPC/DCOM, puerto 135: 5 conexiones')
+    expect(within(detalle).getByRole('button', { name: 'Movimiento lateral de SCRANTON a NASHUA' })).toBeInTheDocument()
+    expect(within(detalle).getByRole('button', { name: 'Volver' })).toHaveFocus()
+    await usuario.keyboard('{Escape}')
+    expect(within(await secuencia()).getByRole('button', { name: 'PsExec64.exe en SCRANTON' })).toHaveFocus()
   })
 
-  it('una selección de la URL que no existe se ignora; una que existe se respeta', async () => {
-    renderizarRutas('/ataque?sel=camp-p2-scranton-nashua')
-    const detalle = await screen.findByRole('region', { name: 'Detalle' })
-    expect(within(detalle).getByText('1,00')).toBeInTheDocument()
+  it('un incidente de la URL deja solo sus pasos, con su número en todo el ataque', async () => {
+    renderizarRutas('/ataque?incidente=ce92a0d6cd9658e6eca16b01c92b2cdb')
+    const pasos = within(await secuencia()).getAllByRole('listitem')
+    expect(pasos.map((p) => p.textContent)).toEqual([expect.stringMatching(/^5Salta de UTICA a NEWYORK/), expect.stringMatching(/^7Mimikatz copia la clave krbtgt/)])
   })
 
-  it('los filtros reducen lo visible y la secuencia avanza paso a paso', async () => {
-    const usuario = userEvent.setup()
+  it('una selección que no existe se ignora', async () => {
     renderizarRutas('/ataque?sel=<script>')
-    // una selección inválida se ignora: el panel de detalle solo aparece con algo elegido
-    await screen.findByRole('group', { name: 'Secuencia del ataque' })
-    expect(screen.queryByRole('complementary', { name: 'Detalle del elemento elegido' })).not.toBeInTheDocument()
-    const filtros = screen.getByRole('group', { name: 'Fundamento' })
-    await usuario.click(within(filtros).getByRole('button', { name: /Inferido/ }))
-    expect(within(screen.getByRole('list', { name: 'Nodos' })).queryByRole('button', { name: /campaña/ })).not.toBeInTheDocument()
-    await usuario.click(screen.getByRole('button', { name: /Siguiente/ }))
-    expect(screen.getByText(/Paso 1 de 10/)).toBeInTheDocument()
-  })
-
-  it('la lista de pasos lleva a cualquier paso con su número y su hora, y el panel de detalle se cierra', async () => {
-    const usuario = userEvent.setup()
-    renderizarRutas('/ataque?sel=proc-powershell')
-    const pasos = await screen.findByRole('list', { name: 'Pasos del ataque' })
-    expect(within(pasos).getAllByRole('button')).toHaveLength(10)
-    await usuario.click(within(pasos).getByRole('button', { name: /^Paso 6, 03:09:29,430/ }))
-    const secuencia = screen.getByRole('group', { name: 'Secuencia del ataque' })
-    expect(within(secuencia).getByRole('status')).toHaveTextContent('Paso 6 de 10')
-    expect(within(pasos).getByRole('button', { name: /^Paso 6/ })).toHaveAttribute('aria-current', 'step')
-    const detalle = screen.getByRole('complementary', { name: 'Detalle del elemento elegido' })
-    await usuario.click(within(detalle).getByRole('button', { name: 'Cerrar el detalle' }))
-    expect(screen.queryByRole('complementary', { name: 'Detalle del elemento elegido' })).not.toBeInTheDocument()
-  })
-
-  it('selectores de la versión anterior: la cámara sigue el ataque por defecto y el eje puede ser de tiempo real', async () => {
-    const usuario = userEvent.setup()
-    renderizarRutas('/ataque')
-    const camara = await screen.findByRole('radiogroup', { name: 'Cámara' })
-    expect(within(camara).getByRole('radio', { name: 'Seguir el ataque' })).toHaveAttribute('aria-checked', 'true')
-    await usuario.click(within(camara).getByRole('radio', { name: 'Quieta' }))
-    expect(within(camara).getByRole('radio', { name: 'Quieta' })).toHaveAttribute('aria-checked', 'true')
-    const eje = screen.getByRole('radiogroup', { name: 'Eje' })
-    expect(within(eje).getByRole('radio', { name: 'Por momentos' })).toHaveAttribute('aria-checked', 'true')
-    await usuario.click(within(eje).getByRole('radio', { name: 'Tiempo real' }))
-    expect(within(eje).getByRole('radio', { name: 'Tiempo real' })).toHaveAttribute('aria-checked', 'true')
-  })
-
-  it('la lista de elementos está abierta de entrada (siempre a mano, como el panel lateral de antes)', async () => {
-    renderizarRutas('/ataque')
-    const lista = await screen.findByRole('list', { name: 'Nodos' })
-    expect(lista.closest('details')).toHaveAttribute('open')
+    expect(await secuencia()).toBeInTheDocument()
   })
 })

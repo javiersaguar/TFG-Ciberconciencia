@@ -42,8 +42,8 @@ describe('BotonTema en el shell', () => {
   it('sigue visible con la barra lateral cerrada', async () => {
     const usuario = userEvent.setup()
     renderizarRutas('/')
-    await usuario.click(await screen.findByRole('button', { name: 'Cerrar el menú' }))
-    expect(screen.getByRole('button', { name: 'Abrir el menú' })).toBeVisible()
+    await usuario.click(await screen.findByRole('button', { name: 'Plegar el menú' }))
+    expect(screen.getByRole('button', { name: 'Desplegar el menú' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Cambiar a modo oscuro' })).toBeVisible()
   })
 })

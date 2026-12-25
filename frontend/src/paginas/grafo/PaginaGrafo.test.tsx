@@ -1,53 +1,63 @@
-import { act, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, screen, within } from '@testing-library/react'
 
 import { renderizarRutas } from '@/pruebas/utilidades'
 
-import { NODOS } from './nodos'
-import { DURACION_MS } from './useReplaySimulado'
+/** En jsdom no hay consultas de medios: sin esto se pinta la lista del móvil. */
+const enEscritorio = () =>
+  vi.stubGlobal('matchMedia', (consulta: string) => ({ matches: consulta.includes('min-width'), addEventListener: () => {}, removeEventListener: () => {} }))
 
-const literal = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+afterEach(() => vi.unstubAllGlobals())
 
-describe('Grafo del pipeline', () => {
-  afterEach(() => vi.useRealTimers())
+const mando = () => screen.getByRole('slider', { name: 'Momento que se mira' })
 
-  it('dibuja todas las piezas, con las planificadas marcadas como tales', async () => {
-    const { container } = renderizarRutas('/grafo')
-    await screen.findByRole('region', { name: 'Grafo del pipeline' })
-    for (const nodo of NODOS) {
-      expect(screen.getByRole('button', { name: new RegExp(`^${literal(nodo.nombre ?? nodo.titulo)} · `) })).toBeInTheDocument()
-    }
-    expect(container.querySelectorAll('[data-estado="planificada"]')).toHaveLength(NODOS.filter((n) => n.estado === 'planificada').length)
-    expect(container.querySelector('[data-arista="cep-grafo"]')).toHaveAttribute('data-planificada', 'true')
-  })
-
-  it('al pulsar una pieza abre su ficha con los ficheros del repositorio', async () => {
-    const usuario = userEvent.setup()
+describe('/grafo', () => {
+  it('enseña cada pieza con lo que ha pasado por ella en el ataque', async () => {
+    enEscritorio()
     renderizarRutas('/grafo')
-    await usuario.click(await screen.findByRole('button', { name: /^Correlación multi-etapa/ }))
-    const ficha = await screen.findByRole('dialog', { name: 'Correlación multi-etapa (Pilar A)' })
-    expect(ficha).toHaveTextContent('MATCH_RECOGNIZE')
-    expect(ficha).toHaveTextContent('infra/flink/jobs/p1_0*.sql')
-    await usuario.click(screen.getByRole('button', { name: 'Cerrar' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    const dibujo = await screen.findByRole('region', { name: 'Flujo de datos' })
+    expect(within(dibujo).getAllByRole('button', { name: /^(?!Alejar|Acercar|Ver todo)/ })).toHaveLength(15)
+    expect(within(dibujo).getByRole('button', { name: /^Normalización/ })).toHaveTextContent('585.479')
+    expect(within(dibujo).getByRole('button', { name: /^Correlación/ })).toHaveTextContent('6incidentes')
   })
 
-  it('el replay simulado ilumina el camino del dato y termina en los totales medidos', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
-    const usuario = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-    const { container } = renderizarRutas('/grafo')
-    await usuario.click(await screen.findByRole('button', { name: /Simular replay de apt29 day1/ }))
+  it('las cifras siguen al momento que se mira', async () => {
+    enEscritorio()
+    const { enrutador } = renderizarRutas('/grafo?t=07:58:10')
+    const correlacion = await screen.findByRole('button', { name: /^Correlación/ })
+    expect(correlacion).toHaveTextContent('1incidente')
+    fireEvent.click(screen.getByRole('button', { name: 'Ir al final' }))
+    expect(correlacion).toHaveTextContent('6incidentes')
+    expect(new URLSearchParams(enrutador.state.location.search).get('t')).toBeNull()
+    expect(mando()).toHaveAttribute('aria-valuetext', '08:29:22')
+  })
 
-    act(() => vi.advanceTimersByTime(DURACION_MS / 2))
-    expect(screen.getByRole('status', { name: 'Actividad del pipeline' })).toHaveTextContent(/Replay de apt29 day1 al \d+ %/)
-    expect(container.querySelector('[data-arista="normalizador-deteccion"]')).toHaveAttribute('data-activa', 'true')
-    expect(container.querySelector('[data-arista="cep-grafo"]')).not.toHaveAttribute('data-activa')
+  it('la ficha cuenta qué hace la pieza, lleva a los incidentes y a las piezas vecinas', async () => {
+    enEscritorio()
+    const { enrutador } = renderizarRutas('/grafo?caso=dia1')
+    fireEvent.click(await screen.findByRole('button', { name: /^Correlación/ }))
+    const ficha = await screen.findByRole('region', { name: 'Correlación' })
+    expect(within(ficha).getAllByRole('link', { name: /^(Robo|Movimiento|Escalada)/ })).toHaveLength(4)
+    expect(within(ficha).getAllByRole('link', { name: /^Movimiento lateral/ })[0]).toHaveAttribute('href', expect.stringMatching(/^\/incidentes\?.*id=07c1426c/))
+    fireEvent.click(within(ficha).getByRole('button', { name: /^Grafo de ataque/ }))
+    expect(new URLSearchParams(enrutador.state.location.search).get('pieza')).toBe('grafo')
+    fireEvent.keyDown(await screen.findByRole('region', { name: 'Grafo de ataque' }), { key: 'Escape' })
+    expect(screen.queryByRole('region', { name: 'Grafo de ataque' })).toBeNull()
+    expect(new URLSearchParams(enrutador.state.location.search).get('caso')).toBe('dia1')
+  })
 
-    act(() => vi.advanceTimersByTime(DURACION_MS))
-    expect(screen.getByRole('status', { name: 'Actividad del pipeline' })).toHaveTextContent(
-      'Replay terminado: 194.829 eventos, 741 alertas, 3 campañas de P1 y 1 de P2',
-    )
-    expect(container.querySelector('[data-activa="true"]')).toBeNull()
+  it('en el móvil las mismas piezas van en una lista', async () => {
+    renderizarRutas('/grafo')
+    fireEvent.click(await screen.findByRole('button', { name: /^Normalización/ }))
+    const ficha = await screen.findByRole('region', { name: 'Normalización' })
+    expect(ficha).toHaveTextContent('Rechazados1807 (0,3 %)')
+    fireEvent.click(within(ficha).getByRole('button', { name: 'Volver a las piezas' }))
+    expect(await screen.findByRole('button', { name: /^Portal/ })).toBeInTheDocument()
+  })
+
+  it('una pieza inventada en la URL no rompe la página', async () => {
+    enEscritorio()
+    renderizarRutas('/grafo?pieza=<script>')
+    expect(await screen.findByRole('region', { name: 'Flujo de datos' })).toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: 'Pieza elegida' })).toBeNull()
   })
 })

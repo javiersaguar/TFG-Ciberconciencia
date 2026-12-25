@@ -1,0 +1,261 @@
+/*
+ * La base de `/demo`: los colores, las medidas y las animaciones que usan sus piezas (`paginas/conciencia`,
+ * `componentes/ui`), con los valores con los que se diseñó y se ensayó.
+ *
+ * La demo tiene su propia paleta: se proyecta y se graba, así que no debe cambiar cuando cambie la del portal
+ * (`estilos/globales.css`). Todo cuelga de `html:has(.demo)`, que solo se cumple con la demo en pantalla. `portal.css`,
+ * que se carga después, retoca encima los neutros del modo claro.
+ */
+html:has(.demo) {
+  --fondo: #dde2e8;
+  --superficie: #eceff3;
+  --superficie-alterna: #e2e6ec;
+  --superficie-hundida: #d3d9e1;
+  --lateral: #e4e8ed;
+  --borde: #c9d1db;
+  --texto: #1d2632;
+  --texto-suave: #4f5b6a;
+  --primario: #22324a;
+  --acento: #345f9e;
+  --acento-suave: #d3deec;
+  --ok: #2b6f52;
+  --aviso: #8a590e;
+  --peligro: #a3302a;
+  --sev-info: #5f6b7a;
+  --sev-baja: #3a6aa8;
+  --sev-media: #85580d;
+  --sev-alta: #9e4919;
+  --sev-critica: #a3302a;
+  --sobre-intenso: #f3f5f8;
+  --lienzo: #d9dee5;
+  --zona: #e3e7ec;
+  --borde-tarjeta: #cfd6df;
+  --borde-discontinuo: #aeb8c5;
+  --separador: #c3cbd5;
+  --linea-red: #757e89;
+  --linea-bloqueada: #7d8997;
+  --fund-observado: #3b4a5e;
+  --fund-inferido: #5b4a99;
+  --fund-hipotesis: #8a590e;
+  --fam-verde-fondo: #d5e6dc;
+  --fam-verde-texto: #22674a;
+  --fam-verde-linea: #438b6c;
+  --fam-azul-fondo: #d5dfec;
+  --fam-azul-texto: #2c5592;
+  --fam-azul-linea: #567eb6;
+  --fam-ambar-fondo: #ebdfc8;
+  --fam-ambar-texto: #80561a;
+  --fam-ambar-linea: #9d7634;
+  --fam-violeta-fondo: #dfd9ea;
+  --fam-violeta-texto: #57458c;
+  --fam-violeta-linea: #8473b7;
+  --fam-cian-fondo: #d2e5e5;
+  --fam-cian-texto: #1d6466;
+  --fam-cian-linea: #39898a;
+  --fam-coral-fondo: #ecd9d0;
+  --fam-coral-texto: #8d4526;
+  --fam-coral-linea: #ae6d4e;
+  --fam-pizarra-fondo: #d9dee5;
+  --fam-pizarra-texto: #44505f;
+  --fam-pizarra-linea: #747f8c;
+  --estado-riesgo: #efe8da;
+  --estado-comprometido: #ecdcd9;
+  --estado-aislado: #dbe3ee;
+  --estado-protegido: #d9e7df;
+  --atacante-fondo: #3b2b2c;
+  --atacante-borde: #5a3a38;
+  --atacante-texto: #f3e9e7;
+  --atacante-icono: #e8a39a;
+  --atacante-suave: #d9c3bf;
+  --maqueta-plataforma: #b9c2cd;
+  --maqueta-suelo: #d7dde5;
+  --maqueta-base: #cfd5dd;
+  --maqueta-pieza: #eef1f4;
+  --maqueta-metal: #3a434f;
+  --maqueta-metal-claro: #9aa6b4;
+  --maqueta-mueble: #b9ab95;
+  --maqueta-pantalla: #2f6fb0;
+  --maqueta-led: #24946b;
+  --maqueta-industrial: #c49b34;
+  --maqueta-cristal: #9fb6cf;
+  --globo-oceano: #b7c9db;
+  --globo-tierra: #eef0ea;
+  --globo-costa: #56616e;
+  --globo-frontera: #a9b3bd;
+  --globo-reticula: #b3c2d0;
+  --graf-verde: #2b6f52;
+  --graf-naranja: #a8690f;
+  --graf-rojo: #a3302a;
+  --graf-amarillo: #8f7412;
+  --graf-azul: #345f9e;
+  --graf-morado: #5f4a96;
+  --background: var(--fondo);
+  --foreground: var(--texto);
+  --card: var(--superficie);
+  --card-foreground: var(--texto);
+  --popover: var(--superficie);
+  --popover-foreground: var(--texto);
+  --primary: var(--acento);
+  --primary-foreground: #eef2f7;
+  --secondary: var(--superficie-alterna);
+  --secondary-foreground: var(--primario);
+  --muted: var(--superficie-alterna);
+  --muted-foreground: var(--texto-suave);
+  --accent: var(--acento-suave);
+  --accent-foreground: var(--primario);
+  --destructive: var(--peligro);
+  --border: var(--borde);
+  --input: var(--borde);
+  --ring: var(--acento);
+  --chart-1: #3f6fae;
+  --chart-2: #3f8f6e;
+  --chart-3: #7560a8;
+  --chart-4: #3d8f97;
+  --chart-5: #b07d2a;
+  --chart-6: #5c6f86;
+  --chart-7: #8a5a44;
+  --chart-8: #4f7d3a;
+  --radius: 0.45rem;
+  --sombra-tarjeta: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 22px rgb(15 23 42 / 0.05);
+
+  /* Los tamaños de letra de Tailwind; el portal usa los suyos. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+}
+
+html.dark:has(.demo) {
+  --fondo: #0e131a;
+  --superficie: #161d26;
+  --superficie-alterna: #1c2430;
+  --superficie-hundida: #10161d;
+  --lateral: #121820;
+  --borde: #2a3441;
+  --texto: #e3e9f1;
+  --texto-suave: #9eabbb;
+  --primario: #f0f4f9;
+  --acento: #86aee8;
+  --acento-suave: #1f3150;
+  --ok: #5dbb8f;
+  --aviso: #d9a64e;
+  --peligro: #ec8478;
+  --sev-info: #93a0b0;
+  --sev-baja: #74a5e6;
+  --sev-media: #dda34a;
+  --sev-alta: #ec8e5a;
+  --sev-critica: #f07468;
+  --sobre-intenso: #0e131a;
+  --lienzo: #121921;
+  --zona: #1a222c;
+  --borde-tarjeta: #2f3a48;
+  --borde-discontinuo: #4a5869;
+  --separador: #364352;
+  --linea-red: #616c7a;
+  --linea-bloqueada: #6d7a8a;
+  --fund-observado: #b4c0cf;
+  --fund-inferido: #a996e6;
+  --fund-hipotesis: #d9a64e;
+  --fam-verde-fondo: #163026;
+  --fam-verde-texto: #8fd3b2;
+  --fam-verde-linea: #4fa883;
+  --fam-azul-fondo: #172a44;
+  --fam-azul-texto: #9cbcec;
+  --fam-azul-linea: #6b93d0;
+  --fam-ambar-fondo: #33270f;
+  --fam-ambar-texto: #e2b66a;
+  --fam-ambar-linea: #c49444;
+  --fam-violeta-fondo: #261f3d;
+  --fam-violeta-texto: #b9a9e8;
+  --fam-violeta-linea: #9584cc;
+  --fam-cian-fondo: #10302f;
+  --fam-cian-texto: #84cfd0;
+  --fam-cian-linea: #4aa9aa;
+  --fam-coral-fondo: #36211a;
+  --fam-coral-texto: #eba98c;
+  --fam-coral-linea: #cf8566;
+  --fam-pizarra-fondo: #1f2630;
+  --fam-pizarra-texto: #b4bfcc;
+  --fam-pizarra-linea: #7f8b99;
+  --estado-riesgo: #33291a;
+  --estado-comprometido: #3a2120;
+  --estado-aislado: #1d2c44;
+  --estado-protegido: #183126;
+  --atacante-fondo: #3b2224;
+  --atacante-borde: #6b3f3b;
+  --maqueta-plataforma: #323c49;
+  --maqueta-suelo: #444f5e;
+  --maqueta-base: #141a22;
+  --maqueta-pieza: #8d9aab;
+  --maqueta-metal: #262d36;
+  --maqueta-metal-claro: #6c7988;
+  --maqueta-mueble: #7f735f;
+  --maqueta-pantalla: #5b9fe6;
+  --maqueta-led: #4cc497;
+  --maqueta-industrial: #b38f2e;
+  --maqueta-cristal: #6f8aa8;
+  --globo-oceano: #1b2b3c;
+  --globo-tierra: #3a4655;
+  --globo-costa: #8c9aab;
+  --globo-frontera: #4d5a6a;
+  --globo-reticula: #2a3a4c;
+  --graf-verde: #5dbb8f;
+  --graf-naranja: #e0a04a;
+  --graf-rojo: #ef7e72;
+  --graf-amarillo: #d6c050;
+  --graf-azul: #86aee8;
+  --graf-morado: #ab98e0;
+  --primary-foreground: #0e1622;
+  --chart-1: #79a3e2;
+  --chart-2: #5fb894;
+  --chart-3: #a593db;
+  --chart-4: #5fbcc4;
+  --chart-5: #d4a650;
+  --chart-6: #93a5bd;
+  --chart-7: #cc9478;
+  --chart-8: #8fbc72;
+  --sombra-tarjeta: 0 1px 2px rgb(0 0 0 / 0.45), 0 8px 22px rgb(0 0 0 / 0.25);
+}
+
+/* En la misma capa que la base del portal, para que las clases de los componentes sigan mandando. */
+@layer base {
+  html:has(.demo) body {
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+  html:has(.demo) :is(h1, h2, h3, h4) {
+    color: var(--primario);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: inherit;
+    font-size: inherit;
+  }
+  html:has(.demo) h1 {
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+  }
+  html:has(.demo) h2 {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+  }
+  html:has(.demo) h3 {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+  }
+}
+
+/* --- Animaciones del grafo, con los tonos de siempre ------------------------------------------------------------------ */
+html:has(.demo) .fondo-puntos {
+  background-image: radial-gradient(circle, rgb(71 85 105 / 0.28) 1.1px, transparent 1.2px);
+}
+html.dark:has(.demo) .fondo-puntos {
+  background-image: radial-gradient(circle, rgb(148 163 184 / 0.16) 1.1px, transparent 1.2px);
+}

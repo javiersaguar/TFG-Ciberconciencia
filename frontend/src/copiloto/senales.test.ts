@@ -1,90 +1,58 @@
 import { describe, expect, it } from 'vitest'
 
-import { cargarAlertasDay1, cargarAristasP2, cargarCampanaP2, cargarCampanasP1, type AlertaDay1 } from '@/api/exportaciones'
-import { construirIncidentes } from '@/api/simulado/incidentes'
-import { HELIOS } from '@/paginas/conciencia/organizaciones/helios'
-import { evaluar } from '@/paginas/conciencia/simulacion'
+import { contextoDe, contextoHelios } from '@/pruebas/copiloto'
+import { ACTIVIDAD_DIA1, ACTIVIDAD_DIA2, DIA1, DIA2, INCIDENTES } from '@/pruebas/escenarios'
 
-import { contextoDemo, contextoDmevals, verificarFragmento } from './nucleo'
-import { detectarImpactoPrevio, detectarP1AMedias, detectarPasosSinPatron, detectarSinTecnica, senalesDmevals, UMBRALES } from './senales'
+import { aMedias, impactoPrevio, senalesReales, sinRegistros, sinTecnica, UMBRALES } from './senales'
 
-const [alertas, aristas, p1, p2] = await Promise.all([cargarAlertasDay1(), cargarAristasP2(), cargarCampanasP1(), cargarCampanaP2()])
-const incidentes = construirIncidentes(p1, p2)
-const contexto = contextoDmevals(alertas, aristas, incidentes)
-const sinTecnica = alertas.filter((a) => a.tecnicas.length === 0)
+const datos2 = { escenario: DIA2, actividad: ACTIVIDAD_DIA2, incidentes: INCIDENTES.filter((i) => i.captura === DIA2.captura), momento: DIA2.fin }
+const datos1 = { escenario: DIA1, actividad: ACTIVIDAD_DIA1, incidentes: INCIDENTES.filter((i) => i.captura === DIA1.captura), momento: DIA1.fin }
 
-describe('señales débiles con los tres casos reales de APT29 day1', () => {
-  it('NASHUA: alertas de impact antes del salto lateral', () => {
-    const [senal, ...resto] = detectarImpactoPrevio(alertas, aristas, incidentes)
-    expect(resto).toEqual([])
-    expect(senal).toMatchObject({ host: 'NASHUA', atencion: 'alta', procedencia: 'documentada' })
-    // las dos de las 02:59:37,453 y la primera conexión desde SCRANTON (03:09:23,801)
-    expect(senal.porque).toContain('2 alertas de impact')
-    expect(senal.porque).toContain('02:59:37,453')
-    expect(senal.porque).toContain('9 min 46 s antes')
-    expect(senal.porque).toContain('03:09:23,801')
-    expect(senal.porque).toContain('en todo el día son 3')
-    expect(senal.citas).toHaveLength(3)
+describe('señales de las capturas reales', () => {
+  it('día 2: cambios previos en SCRANTON, un robo a medias en UTICA y un equipo sin registros', () => {
+    const [previo, medias, ciego] = contextoDe('dia2').senales
+    expect(previo).toMatchObject({ detector: 'impacto-previo', equipo: 'SCRANTON' })
+    expect(previo.porque).toMatch(/^3 alertas de «New Root.* desde las 07:50:54, 27 min 21 s antes de la primera conexión desde UTICA/)
+    expect(medias).toMatchObject({ detector: 'a-medias', equipo: 'UTICA' })
+    expect(ciego).toMatchObject({ detector: 'sin-registros', equipo: '10.0.1.10' })
   })
 
-  it('SCRANTON: concentración de alertas sin técnica en una ventana de 5 min', () => {
-    const senales = detectarSinTecnica(alertas)
-    expect(senales.map((s) => s.host)).toEqual(['SCRANTON'])
-    const n = Number(/^(\d+) alertas sin técnica/.exec(senales[0].porque)![1])
-    expect(n).toBeGreaterThanOrEqual(UMBRALES.sinTecnica.minimo)
-    // la ventana es de verdad de 5 min y todas están en SCRANTON y sin técnica
-    expect(n).toBeLessThanOrEqual(sinTecnica.filter((a) => a.host === 'SCRANTON').length)
-    // NASHUA (8) y NEWYORK (4) no llegan al umbral
-    expect(sinTecnica.filter((a) => a.host === 'NASHUA').length).toBeLessThan(UMBRALES.sinTecnica.minimo)
+  it('día 1: cambios previos en NASHUA, alertas sueltas en SCRANTON y un equipo sin registros', () => {
+    const lista = contextoDe('dia1').senales
+    expect(lista.map((s) => [s.detector, s.equipo])).toEqual([['impacto-previo', 'NASHUA'], ['sin-tecnica', 'SCRANTON'], ['sin-registros', '10.0.1.10']])
+    expect(lista[1].porque).toMatch(/alertas sin técnica de ATT&CK de 03:00/)
   })
 
-  it('SCRANTON 03:10: la campaña P1 con una sola etapa de refuerzo', () => {
-    const senales = detectarP1AMedias(incidentes)
-    expect(senales).toHaveLength(1)
-    expect(senales[0].porque).toContain('03:10:22')
-    expect(senales[0].porque).toContain('2 accesos a LSASS')
-    expect(senales[0].porque).toContain('confianza 0,65')
-  })
-
-  it('toda señal cita evidencia que existe en el Copiloto de esa organización', () => {
-    for (const s of senalesDmevals({ alertas, aristas, incidentes })) {
-      expect(verificarFragmento({ tipo: 'texto', bloque: 'senales', texto: s.porque, citas: s.citas }, contexto).tipo, s.id).toBe('texto')
+  it('cada señal dice por qué salta, cuándo descartarla y a qué registros se refiere', () => {
+    for (const c of [contextoDe('dia1'), contextoDe('dia2'), contextoHelios(120)]) {
+      expect(c.senales.length).toBeGreaterThan(0)
+      expect(new Set(c.senales.map((s) => s.id)).size).toBe(c.senales.length)
+      for (const s of c.senales) {
+        expect(s.umbral).not.toBe('')
+        expect(s.descartar).toMatch(/^Desc/)
+        expect(s.citas.length).toBeGreaterThan(0)
+        for (const x of s.citas) expect(c.ids.has(x.id) || x.id.startsWith(`filtro:${c.caso}:`), x.id).toBe(true)
+      }
     }
+  })
+
+  it('antes de que ocurra no se avisa', () => {
+    expect(contextoDe('dia2', '07:54:00').senales).toEqual([])
+    expect(contextoDe('dia2', '08:10:00').senales.map((s) => s.detector)).toEqual(['sin-registros'])
   })
 })
 
-describe('umbrales', () => {
-  const base = alertas[0]
-  const alerta = (ms: number, extra: Partial<AlertaDay1>): AlertaDay1 => ({ ...base, id: `x${ms}`, ms, ...extra })
-
-  it('por debajo del umbral no hay aviso: un patrón que no sale de los datos no se enseña', () => {
-    const pocas = Array.from({ length: UMBRALES.sinTecnica.minimo - 1 }, (_, i) => alerta(i * 1000, { host: 'UTICA', tecnicas: [] }))
-    expect(detectarSinTecnica(pocas)).toEqual([])
-    const una = [alerta(0, { host: 'NASHUA', tacticas: ['impact'] })]
-    expect(detectarImpactoPrevio(una, aristas, incidentes)).toEqual([])
-    expect(detectarImpactoPrevio(alertas, [], incidentes)).toEqual([])
+describe('por debajo del umbral no hay señal', () => {
+  it('cada detector con su límite', () => {
+    expect(impactoPrevio(datos2, { caso: 'dia2' }, { ...UMBRALES.impactoPrevio, minimo: 4 })).toEqual([])
+    expect(impactoPrevio(datos2, { caso: 'dia2' }, { ...UMBRALES.impactoPrevio, antelacion: 60 * 60_000 })).toEqual([])
+    expect(sinTecnica(datos1, { caso: 'dia1' }, { ...UMBRALES.sinTecnica, minimo: 400 })).toEqual([])
+    expect(sinTecnica(datos2, { caso: 'dia2' })).toEqual([])
+    expect(aMedias(datos2, { caso: 'dia2' }, { etapas: 0 })).toEqual([])
+    expect(sinRegistros({ ...datos2, escenario: { ...DIA2, equipos: DIA2.equipos.map((e) => ({ ...e, vigilado: true })) } }, { caso: 'dia2' })).toEqual([])
   })
 
-  it('alertas sin técnica repartidas en más de 5 min no cuentan como concentración', () => {
-    const repartidas = Array.from({ length: 40 }, (_, i) => alerta(i * 60_000, { host: 'UTICA', tecnicas: [] }))
-    // 40 alertas, una por minuto: en 5 min caben 5
-    expect(detectarSinTecnica(repartidas)).toEqual([])
-  })
-})
-
-describe('señal débil en la demo (tiempo real)', () => {
-  it('aparece cuando un activo acumula pasos sin patrón, y nunca cita datos de DMEVALS', () => {
-    expect(detectarPasosSinPatron(HELIOS, evaluar(HELIOS, 0))).toEqual([])
-    const ev = evaluar(HELIOS, 10)
-    const senales = detectarPasosSinPatron(HELIOS, ev)
-    expect(senales.length).toBeGreaterThan(0)
-    const demo = contextoDemo(HELIOS, 10)
-    for (const s of senales) {
-      expect(s.procedencia).toBe('ilustrativa')
-      expect(s.citas.every((c) => c.id.startsWith('paso:'))).toBe(true)
-      expect(verificarFragmento({ tipo: 'texto', bloque: 'senales', texto: s.porque, citas: s.citas }, demo).tipo).toBe('texto')
-      // aislamiento: la misma señal no pasa la verificación con el contexto de DMEVALS
-      expect(verificarFragmento({ tipo: 'texto', bloque: 'senales', texto: s.porque, citas: s.citas }, contexto).tipo).toBe('aviso')
-    }
+  it('sin datos no hay nada que vigilar', () => {
+    expect(senalesReales({ ...datos2, escenario: { ...DIA2, conexiones: [], incidentes: [] }, actividad: { alertas: [], conexiones: [] }, incidentes: [] }, { caso: 'dia2' })).toEqual([])
   })
 })

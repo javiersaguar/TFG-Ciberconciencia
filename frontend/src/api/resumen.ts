@@ -7,10 +7,11 @@
  */
 import { useQuery } from '@tanstack/react-query'
 
+import { PATRONES, type Patron } from '@/dominio/patrones'
+
 import { campo, esNumero, objeto } from './contrato'
 import { apiOCopia } from './copia'
 import { desdeApi } from './fuente'
-import { PATRONES, type Patron } from './prioridad'
 
 export interface Resumen {
   /** Los guardados. Los de las capturas atómicas no se guardaron: no se pueden dividir entre las alertas. */
