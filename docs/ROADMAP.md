@@ -3,7 +3,7 @@
 **Proyecto:** Plataforma de conciencia cibersituacional — detección de ataques multi-etapa, grafo de ataque razonado y priorización explicable
 **Autor:** Javier Saguar Antona · Grado en Ingeniería y Sistemas de Datos, ETSIT-UPM
 **Horizonte:** agosto 2026 → defensa junio 2027
-**Última actualización:** 2026-12-25 · *(rev. 18 — prueba independiente de APT3 en F7. rev. 17 — portal rehecho: todas las pantallas leen la API. rev. 16 — P10 de F7 medida y verificada. rev. 15 — P5 y P9 de F7 reproducidas. rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
+**Última actualización:** 2026-12-25 · *(rev. 19 — aviso por correo como extra, FC. rev. 18 — prueba independiente de APT3 en F7. rev. 17 — portal rehecho: todas las pantallas leen la API. rev. 16 — P10 de F7 medida y verificada. rev. 15 — P5 y P9 de F7 reproducidas. rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
 
 ---
 
@@ -2083,6 +2083,56 @@ libre. Con unos 141.000 nodos, la escalabilidad tampoco es un problema. **Expect
 
 ---
 
+## FC — Aviso por correo de la situación 🟢 (extra, sin compromiso)
+
+*(25-12-2026, propuesto por Javier)* **No forma parte del MVP.** Se empieza después del 05-02-2027.
+
+**Idea.** Desde el portal, un correo que se redacta solo y cuenta tres cosas: cómo está la amenaza, qué hay que hacer con
+urgencia y qué se ha hecho ya. Quien lo envía lo lee, añade los destinatarios y pulsa un botón.
+
+**Decisión de partida: tres niveles, cada uno útil sin el siguiente.** Se empieza por copiar el correo, que no necesita
+cuentas ni servidor y funciona sin conexión en la defensa. El envío y el modelo de lenguaje se añaden encima.
+
+Condiciones fijadas antes de empezar:
+
+- **Las reglas deciden, el LLM solo redacta** (BITÁCORA §2). Los hechos, las medidas y su orden salen del plan que ya
+  calcula el portal. El modelo no añade equipos, cuentas, cifras ni acciones.
+- **Redactar es automático; enviar lo decide una persona.** Siempre se ve el texto final y a quién va antes de enviarlo.
+- **«Hecho» es lo que alguien ha marcado.** El sistema no ejecuta medidas ni comprueba que se hayan aplicado, y el correo
+  lo dice así. Hoy esas marcas solo se guardan en el navegador.
+- **La telemetría es entrada hostil.** El atacante escribe las líneas de comandos: van escapadas, sin enlaces activos, y
+  al modelo le llegan como datos, nunca como instrucciones.
+- **Las claves, solo en el servidor** y fuera del repositorio. Nunca en el navegador ni en una variable `VITE_*`.
+
+- [ ] **FC.1 · Redactar y copiar.** Correo con plantilla, sin modelo, a partir de `dominio/plan.ts` e `informe.ts`.
+  - Dos versiones: breve para dirección, sin tecnicismos, y técnica para quien tiene que actuar.
+  - Orden fijo: asunto con la gravedad, situación en dos frases, lo urgente, lo ya hecho, lo que no se sabe y la hora de
+    los datos.
+  - Botones para copiar el texto y para abrirlo en el programa de correo. Un enlace `mailto:` puede quedarse corto con un
+    texto largo: en ese caso, descargar un `.eml`.
+- [ ] **FC.2 · Redacción con un modelo.** El servidor recibe los hechos ya estructurados y devuelve el texto.
+  - Comprobación automática: todo equipo, cuenta, hora, cifra y medida del texto tiene que estar en los hechos, y no puede
+    faltar ninguna medida urgente. Si no la pasa, o el proveedor no responde, se usa la plantilla de FC.1.
+  - Proveedor intercambiable. Javier autoriza a usar las claves de API que ya tiene de otro proyecto. Antes: revisar el
+    coste y las condiciones de cada proveedor.
+  - Con las capturas públicas se puede usar un proveedor externo. Con datos de una organización real saldrían de ella: ahí,
+    un modelo local o la plantilla.
+- [ ] **FC.3 · Envío con un botón.** Un servicio aparte de la API, que sigue siendo de solo lectura.
+  - Destinatarios validados y, en la demo, limitados a una lista permitida. Requiere que quien envía esté identificado.
+  - Registro de quién envió qué, a quién y cuándo. Sin envíos duplicados por pulsar dos veces.
+  - Elegir entre SMTP y un proveedor de correo cuando toque. Pruebas con un buzón falso local, sin correos reales.
+- [ ] **FC.4 · Medir.** Con los momentos de los dos días de APT29: errores de hechos y medidas omitidas, plantilla frente a
+  modelo, y tiempo y coste por correo. Incluir líneas de comandos que intenten cambiar el texto.
+
+**Si solo hay tiempo para una parte:** FC.1.
+
+### ✅ DoD
+1. FC.1: el correo sale en un clic desde Plan, en sus dos versiones, y ninguna cifra ni medida difiere de la pantalla.
+2. FC.2: ningún correo con un hecho que no esté en los datos llega a mostrarse, y sin proveedor funciona la plantilla.
+3. FC.3: nada se envía sin una persona, y cada envío queda registrado.
+
+---
+
 ## Demo Lab — Organizaciones, escenarios y respuesta (20-12-2026)
 
 [Plan y estimación](demo/README.md) · [Empresa y arquitectura](demo/dmevals.md) · [Mando](demo/catalogo.md) · [Pruebas](demo/evaluacion.md)
@@ -2222,7 +2272,7 @@ protocolo de F7, la puntuación desglosada ni la memoria.
 3. La memoria está completa, en 60 páginas o menos, y enviada a la tutora.
 4. La presentación tiene demo, vídeo de respaldo y guion con tiempos.
 
-**Extras tras el MVP**, sin orden obligatorio: FB (Jev, agente y HydraDB) · ML-4 · anomalías de ML-1 como factor · FA ·
+**Extras tras el MVP**, sin orden obligatorio: FB (Jev, agente y HydraDB) · FC (aviso por correo) · ML-4 · anomalías de ML-1 como factor · FA ·
 WebSocket y resto de la API · Kubernetes (F9.1) · varias organizaciones.
 
 ### Puntos de control
