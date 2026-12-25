@@ -3,7 +3,7 @@
 **Proyecto:** Plataforma de conciencia cibersituacional — detección de ataques multi-etapa, grafo de ataque razonado y priorización explicable
 **Autor:** Javier Saguar Antona · Grado en Ingeniería y Sistemas de Datos, ETSIT-UPM
 **Horizonte:** agosto 2026 → defensa junio 2027
-**Última actualización:** 2026-12-25 · *(rev. 19 — aviso por correo como extra, FC. rev. 18 — prueba independiente de APT3 en F7. rev. 17 — portal rehecho: todas las pantallas leen la API. rev. 16 — P10 de F7 medida y verificada. rev. 15 — P5 y P9 de F7 reproducidas. rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
+**Última actualización:** 2026-12-25 · *(rev. 20 — modelos por API de momento. rev. 19 — aviso por correo como extra, FC. rev. 18 — prueba independiente de APT3 en F7. rev. 17 — portal rehecho: todas las pantallas leen la API. rev. 16 — P10 de F7 medida y verificada. rev. 15 — P5 y P9 de F7 reproducidas. rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
 
 ---
 
@@ -2040,14 +2040,28 @@ ninguna antes del 05-02-2027, y no hacerlas no deja nada a medias. Si no se hace
 **Qué puntos débiles ataca:** 19 de las 55 campañas del cierre de F3 son falsas, y hay alertas sin técnica ATT&CK que
 ningún patrón recoge.
 
+**Modelos por API de momento (decisión de Javier, 25-12-2026).** Los usarán el modelo rápido de decisión, el agente
+revisor, el copiloto (`frontend/docs/copiloto-rag.md`) y el redactor de correos (FC). En la próxima reunión se pregunta a
+la tutora si puede facilitar equipo para probar modelos locales.
+
+- **Un solo punto de acceso en el servidor**, con el proveedor intercambiable, para poder pasar a un modelo local sin
+  rehacer nada.
+- **Qué puede salir:** las capturas públicas de laboratorio y la empresa inventada, tras revisar las condiciones de cada
+  proveedor. **Qué no:** COMISET REAL, que viene de equipos reales, y el texto de los informes de Microsoft.
+- **Se anota modelo, versión y fecha de cada ensayo.** El proveedor puede cambiar el modelo sin avisar, así que se guardan
+  las respuestas para poder revisar las cifras.
+- **El núcleo no depende de ninguna API.** Sin conexión, el copiloto y el correo siguen con sus reglas y plantillas.
+- **La memoria dice que solo se usa código abierto.** Al incorporar el primero, hay que limitar esa frase al núcleo.
+- **Un modelo no cuenta como segundo revisor humano** de las etiquetas de F7. Puede ser un contraste, declarado aparte.
+
 Condiciones fijadas antes de empezar:
 
 - **El modelo propone; las reglas y el grafo verifican.** Nunca borra una campaña ni una alerta: solo cambia su
   confianza, y ese valor entra en el Pilar C como un factor más, con su origen.
 - **Solo sobre alertas o campañas, nunca sobre eventos.** A unos 0,8 s por petición (arXiv:2611.38951), los 195.197
   eventos del día 1 serían unas 43 horas en serie; las 741 alertas, unos 10 minutos.
-- **Jev es un candidato, no la elección.** Es una API cerrada y de pago: choca con la restricción de la memoria de usar
-  solo código abierto. O entra solo como comparación, o se cambia esa restricción con la tutora.
+- **Jev es un candidato, no la elección.** Es una API cerrada y de pago: se compara con un modelo abierto, y falta que la
+  tutora vea bien ese cambio en la restricción de la memoria.
 
 - [ ] **1. Protocolo** antes de medir: métrica principal, conjunto, margen mínimo de mejora y criterio de adopción.
 - [ ] **2. Datos:** AIT Alert Data Set, ya descargado (FA). Con las 55 campañas propias no se distinguiría una mejora
