@@ -57,7 +57,7 @@ campaña asociada. Una V a nivel de campaña no demuestra que esa campaña expli
    fija criterios tras examinar los originales y antes de cruzarlos por subpaso con las salidas.
    Las reglas no definen la referencia. Los criterios son adaptaciones locales y falta validarlos
    con otro revisor. El primer día intervino en el diseño y el segundo en el ajuste de v2.
-   APT3 sigue aparte, sin medir detecciones.
+   La [prueba de APT3](f7-apt3.md) tiene referencia y resultados separados.
 4. **Alcance de la confirmación.** En `execution`, «confirmada» significa que se observó la acción
    concreta del criterio. Por ejemplo, crear un archivo en destino demuestra la escritura. Su
    procedencia remota y el éxito del objetivo requieren otras pruebas. Para los siete T1105 se usa

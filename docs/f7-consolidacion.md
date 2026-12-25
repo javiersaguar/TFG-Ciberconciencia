@@ -74,7 +74,7 @@ La consolidación inicial usó resultados guardados, sin volver a entrenar model
 El [siguiente corte de F7](f7-subpasos.md) mide P4 y documenta el contraste técnico de las etiquetas.
 El [paso 4](f7-presupuestos.md) mide P5 con etiquetas independientes de Sigma y P9 por presupuesto de filas.
 El [paso 5](f7-rendimiento.md) mide capacidad, latencia, recursos, API y coste de los modelos.
-Quedan la revisión humana, la decisión sobre la reserva APT3 y el informe final.
+La [prueba independiente de APT3](f7-apt3.md) se publica por separado. Quedan la revisión humana y el informe final.
 
 ## APT3 como posible reserva
 
@@ -87,10 +87,10 @@ y la lectura de cada línea JSON. Solo inspecciona el formato.
 | CALDERA | 101.904 | 101.904 con `winlog` | Ninguna excepción en este control |
 | Empire | 121.659 | 121.580 con `event_data` | 54 con `user_data` en su lugar y 25 sin ambos campos |
 
-No se han descartado esas 79 líneas. La siguiente revisión debe decidir el mapeo o registrar la causa de
-incompatibilidad, contrastar los planes por escenario y documentar el uso previo de las capturas.
-El ROADMAP histórico ya menciona el directorio de APT3 en `f656cbd`. La hoja de OTRF solo cubre Empire.
-No se ha medido el rendimiento del detector en la reserva.
+El inventario inicial conservó las 79 líneas. El [adaptador](../eval/reserve/adapter.py) lee las dos
+variantes y registra los rechazos del normalizador. El ROADMAP ya mencionaba el directorio en
+`f656cbd`. La hoja de OTRF solo cubre Empire. Los [criterios previos](f7-apt3-metodo.md) detallan
+el contraste con CALDERA y la separación respecto a los datos de ajuste.
 
 ## Cómo reproducir el corte
 

@@ -3,7 +3,7 @@
 **Proyecto:** Plataforma de conciencia cibersituacional — detección de ataques multi-etapa, grafo de ataque razonado y priorización explicable
 **Autor:** Javier Saguar Antona · Grado en Ingeniería y Sistemas de Datos, ETSIT-UPM
 **Horizonte:** agosto 2026 → defensa junio 2027
-**Última actualización:** 2026-12-25 · *(rev. 17 — portal rehecho: todas las pantallas leen la API. rev. 16 — P10 de F7 medida y verificada. rev. 15 — P5 y P9 de F7 reproducidas. rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
+**Última actualización:** 2026-12-25 · *(rev. 18 — prueba independiente de APT3 en F7. rev. 17 — portal rehecho: todas las pantallas leen la API. rev. 16 — P10 de F7 medida y verificada. rev. 15 — P5 y P9 de F7 reproducidas. rev. 14 — cobertura de F7 y revisión de etiquetas. rev. 13 — Zenit y consolidación de F7. rev. 11 — Demo Lab, catálogo, pruebas de carga y guion de defensa con dos dispositivos. rev. 10 — plan hasta el **MVP del 05-02-2027**: F6, F7 y F8 recortadas a su núcleo, memoria al día y presentación; nueva fase FB con HydraDB, Jev y el agente detector, **sin compromiso**. rev. 9 — DoD de F5 cumplido: ML-3 evaluado (resultado negativo para los modelos aprendidos) y bucle neurosimbólico funcionando. rev. 8 — F5: parte simbólica cumplida (grafo, Datalog con rutas explicables, GDS y Dagster). rev. 7 — F5 replanificada; rev. 6 — ajuste v2 adoptado tras COMISET LAB y el laboratorio propio; OpenCTI decidido (plan B como capa CTI); ML-2 aumentado adoptado; DoD de F4 cumplido en el código)*
 
 ---
 
@@ -1570,8 +1570,11 @@ Lo que cambió al mirar los datos (69 campañas v2):
   - [x] **3.3** Contraste técnico de 69 campañas y 48 alertas. Lote local seudonimizado para revisión.
   - [ ] **3.4** Recoger las valoraciones humanas independientes, medir acuerdo si hay dos y adjudicar.
     Mantener abiertas las siete confirmaciones históricas y estudiar el caso de doble patrón.
-  - [ ] **Reserva APT3.** Integridad y formato comprobados con `.venv/bin/python eval/check_apt3.py`.
-    Pendientes adaptador y trazabilidad de los planes.
+  - [x] **Reserva APT3.** [Criterios previos](f7-apt3-metodo.md) · [Informe y reproducción](f7-apt3.md) ·
+    [Resultados](../eval/resultados/apt3/resumen.json). Alerta exacta en 10/23 acciones documentadas
+    en CALDERA y 15/45 en Empire. Ninguna llegó a una campaña por sus evidencias. P1 superó el límite
+    del productor en CALDERA. Control de transporte aparte. Verificar con `.venv/bin/python -m eval.reserve.report --check`.
+    APT3 queda fuera de APT29 y se reserva en adelante para regresión.
 - [x] **4.** [P5 y P9 por presupuesto](f7-presupuestos.md) · [Método](f7-presupuestos-metodo.md) ·
   [Resultados](../eval/resultados/presupuestos.json). Reproducir con `.venv/bin/python -m eval.budgets --check`.
   - [x] **4.1 · P5.** Calibración en 440 ventanas de 15 equipos. En la VM, con Sigma desde nivel medio,

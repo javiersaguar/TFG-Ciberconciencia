@@ -1,0 +1,176 @@
+{
+  "analysis": "b0fc66c4da60492097ac9c91f5476edb2b74bd595325e82ae4232af18d07a70c",
+  "caldera": {
+    "active_rules": 32,
+    "alerts": 36695,
+    "attributed_alerts": 26,
+    "campaigns": 0,
+    "cases": {},
+    "distinct_events": 18415,
+    "evidence": 45,
+    "explicit_plan": {
+      "alerted": 9,
+      "aligned": 3,
+      "campaign": 0,
+      "campaign_alert": 0,
+      "campaign_event": 0,
+      "comparable": 19,
+      "complete": 19,
+      "confirmed": 19,
+      "normalized": 19,
+      "steps": 25
+    },
+    "fully_mapped": {
+      "alerted": 9,
+      "aligned": 3,
+      "campaign": 0,
+      "campaign_alert": 0,
+      "campaign_event": 0,
+      "comparable": 22,
+      "complete": 22,
+      "confirmed": 22,
+      "normalized": 22,
+      "steps": 22
+    },
+    "lines": 101904,
+    "main": {
+      "alerted": 10,
+      "aligned": 4,
+      "campaign": 0,
+      "campaign_alert": 0,
+      "campaign_event": 0,
+      "comparable": 23,
+      "complete": 22,
+      "confirmed": 23,
+      "normalized": 23,
+      "steps": 44
+    },
+    "mapped_evidence": 44,
+    "normalized": 78632,
+    "offsets": {
+      "det.alerts": 36695,
+      "det.campaigns": 0,
+      "det.p1_flujo": 18154,
+      "det.p2_flujo": 18167,
+      "det.p3_flujo": 438,
+      "norm.events": 78632
+    },
+    "rejected": 23272,
+    "rows": 32,
+    "stages": {
+      "alerta_sin_campaña": 10,
+      "sin_alerta": 13,
+      "sin_evidencia_anotada": 15,
+      "sin_plan": 6
+    },
+    "steps_by_budget": {
+      "10": 0,
+      "20": 5,
+      "5": 0,
+      "50": 10
+    },
+    "transport_failure": {
+      "limit": 1048576,
+      "size": 3306151
+    },
+    "transport_only": {
+      "de32d1adca027cbcab3dc5d5a8bbb311": {
+        "evidence": 18154,
+        "pattern": "P1",
+        "rules": {
+          "06d71506-7beb-4f22-8888-e2e5e2ca7fd8": 18150,
+          "a642964e-bead-4bed-8910-1bb4d63e3b4d": 4
+        },
+        "steps": []
+      }
+    }
+  },
+  "empire": {
+    "active_rules": 27,
+    "alerts": 662,
+    "attributed_alerts": 51,
+    "campaigns": 1,
+    "cases": {
+      "f3675beb467baf44e53371b0044e029d": {
+        "evidence": 2,
+        "pattern": "P1",
+        "rules": {
+          "2617e7ed-adb7-40ba-b0f3-8f9945fe6c09": 2
+        },
+        "steps": []
+      }
+    },
+    "distinct_events": 200,
+    "evidence": 85,
+    "explicit_plan": {
+      "alerted": 15,
+      "aligned": 7,
+      "campaign": 0,
+      "campaign_alert": 0,
+      "campaign_event": 0,
+      "comparable": 44,
+      "complete": 44,
+      "confirmed": 45,
+      "normalized": 45,
+      "steps": 60
+    },
+    "fully_mapped": {
+      "alerted": 14,
+      "aligned": 6,
+      "campaign": 0,
+      "campaign_alert": 0,
+      "campaign_event": 0,
+      "comparable": 43,
+      "complete": 44,
+      "confirmed": 44,
+      "normalized": 44,
+      "steps": 44
+    },
+    "lines": 121659,
+    "main": {
+      "alerted": 15,
+      "aligned": 7,
+      "campaign": 0,
+      "campaign_alert": 0,
+      "campaign_event": 0,
+      "comparable": 44,
+      "complete": 44,
+      "confirmed": 45,
+      "normalized": 45,
+      "steps": 60
+    },
+    "mapped_evidence": 83,
+    "normalized": 120196,
+    "offsets": {
+      "det.alerts": 662,
+      "det.campaigns": 1,
+      "det.p1_flujo": 6,
+      "det.p2_flujo": 387,
+      "det.p3_flujo": 363,
+      "norm.events": 120196
+    },
+    "rejected": 1463,
+    "rows": 36,
+    "stages": {
+      "alerta_sin_campaña": 15,
+      "sin_alerta": 30,
+      "sin_evidencia_anotada": 15,
+      "solo_hoja": 1
+    },
+    "steps_by_budget": {
+      "10": 5,
+      "20": 11,
+      "5": 0,
+      "50": 15
+    },
+    "transport_failure": null,
+    "transport_only": {}
+  },
+  "freeze": "0648f4dc27f4b761fd439501d87cc021e8c6322c",
+  "rules": 2093,
+  "run_hashes": [
+    "d18e4fa0ec39213a6975cbc7ee5b3f1f9cf7c7191e0b1db649f09fa7e09ef13c",
+    "d18e4fa0ec39213a6975cbc7ee5b3f1f9cf7c7191e0b1db649f09fa7e09ef13c"
+  ],
+  "specific": []
+}
