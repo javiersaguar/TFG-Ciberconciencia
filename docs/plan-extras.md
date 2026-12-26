@@ -350,9 +350,10 @@ Se mide calidad con intervalo, latencia p50 y p95, coste y si repite la respuest
 
 **Pregunta:** ¿cuántos equipos aguanta, qué lo frena y qué cuesta doblar?
 
-**Cuánto es «grande».** En COMISET cada equipo activo emite de media 31 registros por segundo, y en la muestra usada el 97 % son accesos
-entre procesos (Sysmon 10). A ese ritmo, los 836 registros/s de hoy cubren **unos 27 equipos**. En la hora más cargada, 13 equipos sumaron
-1.548 registros/s: el sistema actual no llegaría.
+**Cuánto es «grande».** En COMISET cada equipo activo emite de media 31 registros por segundo. En REAL completo,
+el 99,3 % son accesos entre procesos (Sysmon 10). A ese ritmo, los 836 registros/s de la prueba anterior equivalen
+a **unos 27 equipos**. La hora más cargada de ajuste reúne 13 equipos y 1.460 registros/s de media. La de 1.548
+registros/s pertenece a comprobación y queda fuera de E5.2.
 
 *Corregido el 26-12-2026:* antes decía 9 registros/s y 90 equipos. Salía de la muestra, que recorta las horas con más actividad.
 
@@ -362,11 +363,12 @@ entre procesos (Sysmon 10). A ese ritmo, los 836 registros/s de hoy cubren **uno
 | Mediana | 500 | 16.000 |
 | Grande | 5.000 | 157.000 |
 
-- [ ] **E5.1 Despliegue** con `kind` y un chart de Helm: Redpanda, normalizador, detector, Flink, ClickHouse, Neo4j, API y portal.
-  Fuera quedan OpenCTI y MLflow. Dagster pasa a tarea programada.
-- [ ] **E5.2 Generador de carga.** Primero, los 13 equipos de COMISET a la vez y a su ritmo real, con sus picos, y después más deprisa. Para
+- [x] **[E5.1 Despliegue](kubernetes.md)** con `kind` y un chart de Helm: Redpanda, normalizador, detector, Flink, ClickHouse, Neo4j, API y portal.
+  Dagster queda como tarea programada. OpenCTI y MLflow quedan fuera. El ensayo desde cero reprodujo las 742 alertas
+  y las cuatro campañas de APT29 día 1 con las mismas huellas de referencia.
+- [ ] **[E5.2 Generador de carga](e5-2-generador-carga.md).** Primero, los 13 equipos de COMISET a la vez y a su ritmo real, con sus picos, y después más deprisa. Para
   llegar a más equipos, copias con otros nombres y desfases con semilla.
-  Mide capacidad, no calidad de detección, y así se rotula.
+  Se mide capacidad. Recuperar las ventanas completas del ZIP original, ya que E0.4 solo guardó una parte de Sysmon 10.
 - [ ] **E5.3 Escalar por cola** con KEDA. El número de detectores útiles no pasa del de particiones: hoy 6. Probar 6, 12 y 24.
 - [ ] **E5.4 Pruebas:** rampa hasta que la cola crezca, pico, una hora sostenida, y matar un detector, un nodo y el bus.
 - [ ] **E5.5 Reducir en origen.** Quedarse solo con los accesos a LSASS y comprobar que no se pierde ninguna campaña.
