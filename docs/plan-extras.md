@@ -211,16 +211,18 @@ Cada paso es una rama con su medida. Si no cumple su condición, se para y se cu
 
 - [x] **E1.0 Traducción fiel.** Hecho el 26-12-2026. Detalle en [v4-traduccion.md](v4-traduccion.md).
   - **16 de 51** acciones, sin perder ninguna de las 13. Entran 8.A.2, 16.C.1 y 20.B.2, con una regla de nivel alto.
-  - Se conservan las **53 campañas correctas** de la v2 y desaparecen 3 con el patrón equivocado. Hay 25 nuevas: 13 son falsas y las quita
+  - Se conservan las **53 campañas correctas** de la v2 y desaparecen 3 con el patrón equivocado. Hay 25 nuevas: 13 eran falsas y las quita
     E1.1; 12 están por revisar.
   - Las dos pruebas automáticas pasan: las **2.086** reglas cargadas pueden saltar, y la traducida coincide con la original en los
     4,9 millones de registros medidos. Se retiran 7 que no pueden saltar en ningún sistema.
   - Ruido en COMISET: **0,57** alertas por equipo y hora en 1.269 horas, frente a 2,59 de la v2. El 59 % es Deep Freeze, un programa
     legítimo. En la muestra pequeña del plan sale 0,14, donde se esperaba 0,15.
   - *Cambio respecto al plan:* en vez de completar `ocsf-tfg.yml`, una tabla única que leen el normalizador y las reglas.
-- [ ] **E1.1 Filtro por registro** de la v3. Ya medido: quita 1.647 alertas y no toca ninguna campaña.
-  - Añadir: **una apertura de LSASS cuenta una vez.** Windows la anota dos (4656 y 4663) y a P1 le bastan dos alertas. Medido: quita 13
-    campañas falsas y no pierde ninguna correcta.
+- [x] **E1.1 Una apertura cuenta una vez.** Hecho el 27-12-2026. Detalle en [v4-aperturas.md](v4-aperturas.md).
+  - Windows anota cada acceso a un objeto dos veces (4656 y 4663) y a P1 le bastan dos alertas. Unidas por su identificador, **desaparecen las
+    13 campañas falsas** del agente de Azure, siguen las 53 correctas y no se pierde ninguna de un ataque.
+  - El filtro por servicio de la v3, previsto aquí, ya lo hace E1.0: cada regla mira solo su registro.
+  - Queda una campaña falsa, de Sysmon, con cuatro aperturas distintas.
 - [ ] **E1.2 Reglas que ya existen y no se cargan.**
   - Traducir los campos de PowerShell (4103, 4104 y clásico), borrado y cambio de fecha de ficheros, tuberías, DNS, WMI, hilos remotos y
     controladores. Después, las carpetas de caza y de amenazas emergentes.
@@ -514,7 +516,7 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 
 1. ~~La vía B del modelo.~~ Aprobada el 26-12-2026.
 2. ~~La reserva de Windows.~~ Descargada y sellada el 26-12-2026. Queda decidir si se hace otra sesión de laboratorio para campañas.
-3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ Hechos. Lo siguiente es **E1.1**.
+3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ ~~E1.1.~~ Hechos. Lo siguiente es **E1.2**.
 4. **Dos descargas para medir E1:** evtx-baseline (Apache-2.0, tamaño sin publicar) y la parte de equipos de DEDALE (63 GB). Al disco externo.
 5. **Corregir en la memoria** las reglas que pueden saltar y el origen del ruido de COMISET.
 6. **Instalaciones y descargas**, cada una en su paso: RSigma, `kind`, `kubectl`, Helm, KEDA, Laya, Rizzo Flow y el

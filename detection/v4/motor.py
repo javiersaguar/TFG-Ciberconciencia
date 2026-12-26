@@ -22,6 +22,8 @@ from detection.v4.tabla import SinFuente, fuentes, ruta, rutas
 MULTI, UNO = SpecialChars.WILDCARD_MULTI, SpecialChars.WILDCARD_SINGLE
 RETIRADAS = yaml.safe_load((Path(__file__).parent/"retiradas.yml").read_text(encoding="utf-8"))
 HORA = 3_600_000
+PEDIR, USAR = 4656, 4663   # Windows anota el acceso a un objeto dos veces: al pedirlo y al usarlo
+APERTURA = ("ProcessId", "HandleId", "ObjectName")
 COMPARA = {"<": float.__lt__, "<=": float.__le__, ">": float.__gt__, ">=": float.__ge__}
 
 
@@ -186,14 +188,25 @@ class Regla:
         return None
 
     def grupo(self, ocsf):
-        """Lo que dos alertas tienen que compartir para ser la misma repetida, o None si la regla no agrupa."""
-        if not self.agrupar:
+        """(lo que comparten dos alertas que cuentan lo mismo, número de evento), o None si la alerta cuenta siempre."""
+        canal, numero, partes = ocsf["tfg"]["source_channel"], int(ocsf["tfg"]["source_event_id"]), self.agrupar
+        if canal == "security" and numero in (PEDIR, USAR):
+            partes = [ruta(canal, numero, campo) for campo in APERTURA]
+            # Windows escribe 0x0 cuando no ha guardado el identificador.
+            if leer(ocsf, partes[1]) in (None, "0x0") or None in (leer(ocsf, partes[0]), leer(ocsf, partes[2])):
+                return None
+        if not partes:
             return None
-        return self.id, ocsf["device"]["hostname"], *(texto(leer(ocsf, partes)) for partes in self.agrupar)
+        valores = (texto(leer(ocsf, p)) for p in partes)
+        return (ocsf["tfg"]["dataset_id"], ocsf["device"]["hostname"], self.id, *valores), numero
 
 
 class Repetidas:
-    """De cada grupo deja pasar una alerta por hora."""
+    """Dice si una alerta cuenta otra vez lo que ya contó otra de la misma regla en la última hora.
+
+    En un acceso a un objeto, lo que se cuenta es la apertura. El identificador se reutiliza, así que cada
+    petición es una apertura nueva y solo el uso puede repetirla. A veces el uso llega antes que su petición.
+    """
 
     def __init__(self):
         self.ultima = {}
@@ -201,10 +214,17 @@ class Repetidas:
     def __call__(self, grupo, ms):
         if grupo is None:
             return False
-        if abs(ms-self.ultima.get(grupo, ms-HORA)) < HORA:
-            return True
-        self.ultima[grupo] = ms
-        return False
+        comun, numero = grupo
+        antes, anterior = self.ultima.get(comun, (ms-HORA, None))
+        if numero == PEDIR:
+            repite = anterior == USAR and 0 <= antes-ms < HORA
+        elif numero == USAR:
+            repite = anterior == PEDIR and 0 <= ms-antes < HORA
+        else:
+            repite = abs(ms-antes) < HORA
+        if numero == PEDIR or not repite:
+            self.ultima[comun] = ms, numero
+        return repite
 
 
 class Motor:

@@ -84,8 +84,7 @@ def tramo(registros):
         for regla, casados in saltan:
             alerta = build_alert(regla, casados, ocsf, dataset, huella)
             alerta["detected_at"], alerta["tfg"]["detector"] = ocsf["time"], "sigma-v4"
-            alertas.append(((dataset, g) if (g := regla.grupo(ocsf)) else None, ocsf["time"],
-                            json.dumps(alerta, ensure_ascii=False).encode()))
+            alertas.append((regla.grupo(ocsf), ocsf["time"], json.dumps(alerta, ensure_ascii=False).encode()))
             origen.append(dict(alert_id=alerta["alert_id"], rule_id=regla.id, dataset=dataset, fichero=fichero, linea=n))
     return cuenta, eventos, alertas, origen, distintas
 
@@ -103,7 +102,8 @@ def lote(fuentes, salida, carpetas=CARPETAS, procesos=12, guardar=para_correlaci
             distintas += dif
             # Los tramos llegan en orden: aquí, y no en cada proceso, se sabe si una alerta repite otra.
             salen = [not repetida(grupo, ms) for grupo, ms, _ in alertas]
-            repetidas.update(o["rule_id"] for o, sale in zip(origen, salen) if not sale)
+            repetidas.update(motor.reglas[o["rule_id"]][0].summary["rule_title"]
+                             for o, sale in zip(origen, salen) if not sale)
             alertas, origen = [a for _, _, a in compress(alertas, salen)], list(compress(origen, salen))
             n += len(alertas)
             f_ev.writelines(chain.from_iterable((e, b"\n") for e in eventos))

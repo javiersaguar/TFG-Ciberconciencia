@@ -313,7 +313,7 @@ def resumen(carpeta, paso):
                         ilegibles=sum(banco["ilegibles"].values()), capturas=len(banco["leídos"])),
         acciones=acciones(carpeta),
         campanas={f"{e} · {l}": n for (e, l), n in sorted(Counter((f["estado"], f["etiqueta"]) for f in filas).items())},
-        repetidas=sum(banco.get("repetidas", {}).values()), **otros)
+        repetidas=banco.get("repetidas", {}), **otros)
     SALIDA.mkdir(parents=True, exist_ok=True)
     (SALIDA/f"{paso}.json").write_text(json.dumps(datos, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     escribir(SALIDA/f"{paso}-campanas.csv", filas)

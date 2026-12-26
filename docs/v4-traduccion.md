@@ -59,8 +59,7 @@ P1, P2 y P3 son los de la v2, sin cambiar una línea. Solo cambian las alertas q
   registros de otro tipo.
 - **Aparecen 25 nuevas, y 13 son falsas.** Las abre `CollectGuestLogs.exe`, el agente de Azure de las máquinas grabadas. Windows anota cada
   apertura de LSASS dos veces, al pedirla (4656) y al usarla (4663). Son dos alertas de un solo hecho, y a P1 le bastan dos.
-- **Arreglo medido, sin aplicar:** contar una sola vez esa pareja. Quita las 13 y no pierde ninguna correcta. Cambia lo que recibe P1, así que
-  se propone como parte de E1.1.
+- **Arreglado en E1.1:** la pareja cuenta una sola vez. Quita las 13 y no pierde ninguna correcta. Ver [v4-aperturas.md](v4-aperturas.md).
 - **Las otras 12 hay que revisarlas.** Seis coinciden con lo que se atacó en esa captura; son, por ejemplo, dos réplicas de directorio
   (DCSync). Las otras seis no coinciden.
 
@@ -85,7 +84,7 @@ COMISET REAL, parte de ajuste: 1.269 horas de equipo y 1.224.250 registros, los 
 
 - **Conectarla al sistema en marcha.** Hoy la v4 lee ficheros. El consumidor de Redpanda, el portal y la demo siguen con la v2.
 - **Medir el ruido de Security y PowerShell** con otro conjunto de actividad normal (evtx-baseline o DEDALE, sin descargar).
-- **Revisar a mano las 12 campañas nuevas.** Están en `eval/resultados/v4/e1.0-campanas.csv`.
+- **Revisar a mano las 12 campañas nuevas.** Están en `eval/resultados/v4/e1.1-campanas.csv`.
 - **Más fuentes.** Sysmon 15, 17, 19 a 22 y 26, y las reglas de PowerShell, llegan con E1.2 y E1.3.
 
 ## Repetirlo
