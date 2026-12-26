@@ -1,0 +1,17 @@
+**
+!api/**
+!cti/**
+!graph/**
+!orchestration/**
+!scoring/**
+!demo/*.py
+!pipeline/**
+!detection/**
+!eval/portal/**
+!infra/clickhouse/init/**
+!data/e5/sigma/**
+!data/e5/apt29.zip
+**/__pycache__
+**/*.pyc
+**/.env
+!infra/clickhouse/views/v_red_lateral.sql

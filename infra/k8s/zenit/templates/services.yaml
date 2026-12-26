@@ -1,0 +1,137 @@
+{{- $old := lookup "v1" "Secret" .Release.Namespace "graph-access" }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: graph-access
+data:
+  password: {{ if $old }}{{ $old.data.password | quote }}{{ else }}{{ randAlphaNum 28 | b64enc | quote }}{{ end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: portal-server
+data:
+  Caddyfile: |
+{{ .Files.Get "Caddyfile" | indent 4 }}
+{{- range $name, $s := .Values.services }}
+{{- $image := default $name $s.image }}
+{{- if $s.volume }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ $s.size }}
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector: {app: {{ $name }}}
+  ports:
+    {{- range $s.ports }}
+    - name: tcp-{{ . }}
+      port: {{ . }}
+    {{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: {{ $name }}}
+  template:
+    metadata:
+      labels: {app: {{ $name }}}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- if eq $name "redpanda" }}
+      securityContext: {fsGroup: 101}
+      {{- end }}
+      {{- if eq $name "api" }}
+      initContainers:
+        - name: schema
+          image: {{ $.Values.images.app | quote }}
+          imagePullPolicy: Never
+          args: [tasks.schema]
+          volumeMounts:
+            - {name: tasks, mountPath: /app/tasks, readOnly: true}
+      {{- end }}
+      containers:
+        - name: {{ $name }}
+          image: {{ index $.Values.images $image | quote }}
+          imagePullPolicy: Never
+          {{- with $s.args }}
+          args: {{ . | toJson }}
+          {{- end }}
+          {{- if not (has $name (list "portal" "redpanda")) }}
+          env:
+            {{- range $key, $value := $s.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- if eq $name "neo4j" }}
+            - name: PASS
+              valueFrom:
+                secretKeyRef: {name: graph-access, key: password}
+            - name: NEO4J_AUTH
+              value: neo4j/$(PASS)
+            {{- else if eq $name "api" }}
+            {{- include "zenit.connections" $ | nindent 12 }}
+            {{- else if eq $image "flink" }}
+            - name: POD_IP
+              valueFrom:
+                fieldRef: {fieldPath: status.podIP}
+            - name: FLINK_PROPERTIES
+              value: |
+                jobmanager.rpc.address: flink-jobmanager
+                jobmanager.rpc.port: 6123
+                blob.server.port: 6124
+                taskmanager.host: $(POD_IP)
+                taskmanager.rpc.port: 6122
+                taskmanager.numberOfTaskSlots: 4
+                taskmanager.memory.process.size: 3g
+                table.exec.source.idle-timeout: 5s
+            {{- end }}
+          {{- end }}
+          resources:
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {memory: {{ $s.memory }}}
+          readinessProbe:
+            {{- if $s.path }}
+            httpGet: {port: {{ first $s.ports }}, path: {{ $s.path }}}
+            {{- else }}
+            tcpSocket: {port: {{ first $s.ports }}}
+            {{- end }}
+            periodSeconds: 4
+            timeoutSeconds: 3
+          {{- if $s.volume }}
+          volumeMounts:
+            - {name: data, mountPath: {{ $s.volume }}}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: {{ $name }}}
+          {{- else if eq $name "api" }}
+          volumeMounts:
+            - {name: tasks, mountPath: /app/tasks, readOnly: true}
+      volumes:
+        - name: tasks
+          configMap: {name: tasks}
+          {{- else if eq $name "portal" }}
+          volumeMounts:
+            - {name: server, mountPath: /etc/caddy/Caddyfile, subPath: Caddyfile}
+      volumes:
+        - name: server
+          configMap: {name: portal-server}
+          {{- end }}
+{{- end }}

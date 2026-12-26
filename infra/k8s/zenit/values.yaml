@@ -1,0 +1,65 @@
+# Una instalación por espacio de nombres. Los SQL v2 resuelven redpanda:29092.
+images:
+  app: zenit-e5/app:v1
+  portal: zenit-e5/portal:v1
+  flink: zenit-e5/flink:v1
+  warehouse: zenit-e5/warehouse:v1
+  neo4j: zenit-e5/neo4j:v1
+  redpanda: zenit-e5/redpanda:v1
+
+schedule: "0 6 * * *"
+services:
+  redpanda:
+    ports: [29092]
+    volume: /var/lib/redpanda/data
+    size: 6Gi
+    args:
+      - redpanda
+      - start
+      - --smp=2
+      - --memory=2G
+      - --reserve-memory=0M
+      - --overprovisioned
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=PLAINTEXT://0.0.0.0:29092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:29092
+    memory: 3Gi
+  warehouse:
+    ports: [8123]
+    path: /ping
+    volume: /var/lib/clickhouse
+    size: 5Gi
+    env:
+      CLICKHOUSE_DB: tfg
+      CLICKHOUSE_USER: tfg
+      CLICKHOUSE_PASSWORD: tfg
+    memory: 5Gi
+  neo4j:
+    ports: [7687]
+    volume: /data
+    size: 2Gi
+    env:
+      NEO4J_server_memory_heap_max__size: 768m
+      NEO4J_server_memory_pagecache_size: 256m
+    memory: 2Gi
+  flink-jobmanager:
+    image: flink
+    args: [jobmanager]
+    ports: [8081, 6123, 6124]
+    path: /overview
+    memory: 5Gi
+  flink-taskmanager:
+    image: flink
+    args: [taskmanager]
+    ports: [6122]
+    memory: 4Gi
+  api:
+    image: app
+    ports: [8000]
+    path: /api/health
+    memory: 1Gi
+  portal:
+    ports: [8080]
+    path: /
+    memory: 256Mi

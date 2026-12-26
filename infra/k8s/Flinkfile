@@ -1,0 +1,3 @@
+FROM zenit-e5/flink-base:v1
+COPY data/e5/kafka.jar /opt/flink/lib/flink-sql-connector-kafka-5.0.0-2.2.jar
+COPY infra/flink/jobs/v2/ /opt/zenit/

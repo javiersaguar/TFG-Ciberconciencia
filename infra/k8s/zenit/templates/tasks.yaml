@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tasks
+data:
+{{ (.Files.Glob "tasks/*.py").AsConfig | indent 2 }}
+{{- $source := list "--brokers" "redpanda:29092" "--from-beginning" "--idle-exit" "10" }}
+{{- $sink := concat $source (list "--ch-host" "warehouse") }}
+{{- $jobs := dict
+  "seed" (list "tasks.seed")
+  "normalize" (concat (list "pipeline.jobs.normalize_job") $source)
+  "detector" (concat (list "demo.detect_partition" "$(JOB_COMPLETION_INDEX)" "--group-id" "e5-part-$(JOB_COMPLETION_INDEX)") $source)
+  "sink-events" (concat (list "pipeline.jobs.sink_clickhouse" "--batch-size" "5000") $sink)
+  "sink-alerts" (concat (list "pipeline.jobs.sink_alerts") $sink)
+  "sink-campaigns" (concat (list "pipeline.jobs.sink_campaigns" "--tabla" "campaigns_v2") $sink) }}
+{{- range $name, $args := $jobs }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}
+spec:
+  suspend: true
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  {{- if eq $name "detector" }}
+  completionMode: Indexed
+  completions: 6
+  parallelism: 6
+  {{- end }}
+  template:
+    {{- include "zenit.task" (dict "name" $name "args" $args "image" $.Values.images.app) | nindent 4 }}
+{{- end }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: dagster
+spec:
+  suspend: true
+  startingDeadlineSeconds: 30
+  schedule: {{ .Values.schedule | quote }}
+  timeZone: Europe/Madrid
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 900
+      template:
+        {{- include "zenit.task" (dict "name" "dagster" "args" (list "tasks.finish") "image" .Values.images.app) | nindent 8 }}
