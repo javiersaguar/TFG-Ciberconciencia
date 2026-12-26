@@ -40,6 +40,9 @@ En `data/Security-Datasets`, git marca como borradas las carpetas enlazadas. Es 
 | Splunk: T1486, T1490, cron y Gatekeeper | Windows, Linux y macOS | Inspeccionados | E4.2 y E4.3 |
 | AnnoCTR e informes públicos | Texto | Usado en F4 | — |
 
+**COMISET REAL se está partiendo por fecha** en `external/comiset/real-completo`: `ajuste`, `comprobacion` y `apartado` (el equipo con Atomic Red
+Team). No tiene los canales de Security ni de PowerShell.
+
 **La única reserva de Windows es la de Splunk.** Todo lo demás con verdad independiente ya se ha usado para ajustar.
 
 ## Anotados y sin descargar
@@ -47,6 +50,8 @@ En `data/Security-Datasets`, git marca como borradas las carpetas enlazadas. Es 
 | Conjunto | Sistema | Tamaño | Para qué |
 |---|---|---:|---|
 | [Splunk Attack Data](https://github.com/splunk/attack_data) | Windows | Por fichero | **Reserva de Windows.** 605 carpetas con registros de Windows o Sysmon y 190 técnicas; se han abierto unas pocas |
+| [evtx-baseline](https://github.com/NextronSystems/evtx-baseline) | Windows | Sin publicar | Ruido de las reglas de PowerShell y Security (E1), que COMISET no permite medir. Apache-2.0 |
+| [DEDALE](https://dedale.inria.fr), parte de equipos | Windows y Linux | 63 GB | Segunda campaña completa con etiquetas, y unos 20 días sin ataque (E1). En F6 se usaron sus alertas |
 | [macOS-ATTACK-DATASET](https://github.com/sbousseaden/macOS-ATTACK-DATASET) | macOS | Sin comprobar | E4.3. Falta revisar contenido y licencia |
 | Resto de escenarios de AIT v2 | Linux | Por escenario | Más ruido de Linux |
 | CSE-CIC-IDS2018, registros de equipo del día 20 | Sin comprobar | 0,19 GB | Cruce de equipo y red |
