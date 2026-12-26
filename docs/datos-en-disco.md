@@ -40,8 +40,9 @@ En `data/Security-Datasets`, git marca como borradas las carpetas enlazadas. Es 
 | Splunk: T1486, T1490, cron y Gatekeeper | Windows, Linux y macOS | Inspeccionados | E4.2 y E4.3 |
 | AnnoCTR e informes públicos | Texto | Usado en F4 | — |
 
-**COMISET REAL se está partiendo por fecha** en `external/comiset/real-completo`: `ajuste`, `comprobacion` y `apartado` (el equipo con Atomic Red
-Team). No tiene los canales de Security ni de PowerShell.
+**COMISET REAL está partido por fecha** en `external/comiset/real-completo`: `ajuste`, `comprobacion` y `apartado` (el equipo con Atomic Red
+Team). Son 1.782 ficheros y 0,95 GB, con su `MANIFEST.json` y sus huellas en `SHA256SUMS`. De los accesos entre procesos solo se guardan los que
+van a LSASS; el resto está contado por hora. No tiene los canales de Security ni de PowerShell.
 
 **La única reserva de Windows es la de Splunk.** Todo lo demás con verdad independiente ya se ha usado para ajustar.
 

@@ -63,22 +63,32 @@ Por eso el plan empieza por las reglas y no por los modelos: es lo más barato y
 - [x] **E0.3** Espacio (26-12-2026). Los datos en bruto están en el disco externo, con las 2.387 huellas SHA-256 comprobadas y enlaces en
   `data/`: [dónde está cada cosa](datos-en-disco.md). Falta compactar el disco virtual de WSL para que `C:` recupere el sitio.
 
-- [ ] **E0.4 COMISET REAL entero** *(aprobado el 26-12-2026)*. Son 202,3 millones de registros y 1.792 horas de equipo, de las que solo se
-  han usado 110, y recortadas a 20.000 registros. Una pasada (`detection/evaluation/fa_comiset_completo.py`) lo parte por fecha, aparta el
+- [x] **E0.4 COMISET REAL entero** (26-12-2026). Son 202,3 millones de registros y 1.792 horas de equipo, de las que solo se
+  habían usado 110, y recortadas a 20.000 registros. Una pasada (`detection/evaluation/fa_comiset_completo.py`) lo parte por fecha, aparta el
   equipo con Atomic Red Team, cuenta los tipos de evento de cada hora y busca duplicados. **Escribe solo en el disco externo y no arranca
   si no está conectado.** Se queda con todo menos los accesos entre procesos (Sysmon 10) que no van a LSASS, que solo se cuentan:
 
-  | Parte | Fechas de 2022 | Horas de equipo | Registros | Uso |
-  |---|---|---:|---:|---|
-  | Ajuste | 27-06 a 07-07 | 1.269 | 102,1 M | Quitar falsas alarmas y aprender qué es normal en cada equipo |
-  | Comprobación | 08-07 a 20-07 | 487 sin ver, de 519 | 100,0 M | Medir el ruido de lo que salga. No se ajusta con ella |
+  | Parte | Fechas de 2022 | Horas de equipo | Registros | Guardados | Procesos nuevos | Uso |
+  |---|---|---:|---:|---:|---:|---|
+  | Ajuste | 27-06 a 07-07 (10 días) | 1.269 | 102,1 M | 1.224.250 | 18.638 | Quitar falsas alarmas y aprender qué es normal en cada equipo |
+  | Comprobación | 08-07 a 10-07 y 20-07 | 487 sin ver, de 519 | 100,0 M | 1.119.896 | 15.669 | Medir el ruido de lo que salga. No se ajusta con ella |
+  | Apartado | 05-07, un equipo | 4 | 0,1 M | 60.065 | 2.279 | Ninguno en el ruido: tiene Atomic Red Team |
+
+  - **Resultado.** Leídos los 202.304.794 registros, sin fallos, en 2 h 3 min. Quedan 1.782 ficheros y 0,95 GB comprimidos en
+    `external/comiset/real-completo`. El recuento de cada fichero coincide con el manifiesto. Hay 226 registros repetidos, copias exactas,
+    que se quitan al cargar.
+  - **El 99,3 % de COMISET son accesos entre procesos.** Fuera de ellos solo quedan 1,3 millones de registros en las dos partes.
+  - **Límite para medir el ruido.** Solo hay procesos nuevos en 816 de las 1.788 horas de ajuste y comprobación. Dividir entre todas las
+    horas haría parecer menor el ruido de las reglas de procesos: se darán las dos tasas, por hora y por hora con procesos nuevos.
+  - **Tampoco sirve para** PowerShell, Security ni servicios instalados: no hay ningún registro de los dos primeros canales, y solo 23 de System,
+    ninguno de instalación (7045).
 
   - **Mejora la detección de forma indirecta.** Es actividad normal: no contiene los ataques que se pierden y no puede subir por sí sola las
     13 de 51 acciones de APT29. Permite cargar más reglas sin llenar de ruido (E1.2–E1.4), saber qué comando es raro en cada equipo (E1.5) y
     dar ejemplos normales a los modelos (E3).
   - **Afina la medida del ruido.** Con cero campañas en esas 487 horas, la cota superior bajaría de 0,06 a menos de 0,01 por equipo y hora.
-  - **Coste.** A 836 registros/s, pasarlo entero son unas 67 horas. Sin los accesos entre procesos quedan unos 6 millones de registros y dos
-    horas. Se empieza por ahí, y el resto espera al motor rápido (E1.6).
+  - **Coste.** A 836 registros/s, pasarlo entero son unas 67 horas. Lo guardado son 2,3 millones y unos 47 minutos. Se
+    empieza por ahí, y el resto espera al motor rápido (E1.6).
 
 ### E1 · Detección en Windows: subir de 13 de 51
 
@@ -184,7 +194,7 @@ La tercera equivale a lo que MITRE llamó «Correlated» en su evaluación, y ta
 
 Junto a ellas, siempre: alertas por equipo y hora, campañas falsas en la línea base, campañas correctas conservadas y latencia p95.
 
-**Dónde se mide el ruido.** COMISET REAL no tiene los canales de Security ni de PowerShell. Para esas reglas solo hay 5,8 horas de línea
+**Dónde se mide el ruido.** COMISET REAL no tiene los canales de Security ni de PowerShell, ni servicios instalados. Para esas reglas solo hay 5,8 horas de línea
 base propia, que es poco. Dos conjuntos públicos lo arreglarían, pendientes del visto bueno de Javier para descargarlos:
 
 - [evtx-baseline](https://github.com/NextronSystems/evtx-baseline) (Apache-2.0): registros de Windows 7, 10, 11 y Server 2022 con software
