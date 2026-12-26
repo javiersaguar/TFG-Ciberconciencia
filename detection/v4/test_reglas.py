@@ -1,4 +1,4 @@
-"""Las dos condiciones de la traducción, sobre las reglas de SigmaHQ que se cargan: toda regla puede saltar,
+"""Las dos condiciones de la traducción, sobre todas las reglas que se cargan: toda regla puede saltar,
 y la traducida da lo mismo que la original. Necesitan data/sigma, que no se versiona.
 """
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from detection.v4.lote import CARPETAS, SIGMA
+from detection.v4.lote import CARPETAS, PROPIAS, SIGMA
 from detection.v4.motor import Motor, RETIRADAS
 from detection.v4.normalizar import normalizar
 from detection.v4.testigos import fabricar, vocabulario
@@ -34,7 +34,7 @@ def testigos(motores):
 def test_se_cargan_todas_menos_las_listadas(motores):
     for motor in motores:
         assert {uid for uid, _, _ in motor.retiradas} == set(RETIRADAS)
-        assert len(motor.reglas) == 2086
+        assert len(motor.reglas) == 2086+len(list(PROPIAS.glob("*.yml")))
 
 
 def test_toda_regla_cargada_puede_saltar(motores, testigos):

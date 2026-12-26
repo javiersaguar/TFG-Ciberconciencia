@@ -1,0 +1,82 @@
+# Pruebas de las reglas propias, una entrada por fichero de windows/. Registros escritos a mano.
+#
+#   ataque      tiene que saltar
+#   evasiones   cambios sobre el ataque; tiene que seguir saltando
+#   la_ve_otra  evasión que la regla no ve; el registro que deja y la regla de SigmaHQ que salta con él
+#   normal      no puede saltar
+# Las mayúsculas se prueban aparte, en todos los campos a la vez.
+
+net_connection_carpeta_escribible_puerto_no_web:
+  ataque: {EventID: 3, Image: 'C:\Users\ana\Downloads\factura.exe', Initiated: 'true', DestinationIp: 203.0.113.7,
+           DestinationPort: '4444', ProcessGuid: '{1}'}
+  evasiones:
+    otro nombre: {Image: 'C:\Users\ana\Downloads\svchost.exe'}
+    otra extensión: {Image: 'C:\Users\ana\Downloads\factura.dat'}
+    otra carpeta escribible: {Image: 'C:\Windows\Tasks\factura.exe'}
+    destino IPv6: {DestinationIp: '2001:db8:0:0:0:0:0:7'}
+  normal:
+    - {Image: 'C:\Program Files\Cliente\cliente.exe'}                  # Programa instalado
+    - {DestinationPort: '443'}                                         # Navegación
+    - {DestinationIp: 127.0.0.1}                                       # Habla con su propio equipo
+    - {DestinationIp: '0:0:0:0:0:0:0:1'}
+    - {Initiated: 'false'}                                             # La conexión es entrante
+
+proc_creation_carpeta_escribible_abre_consola:
+  ataque: {EventID: 1, Image: 'C:\Windows\System32\cmd.exe', OriginalFileName: Cmd.Exe, CommandLine: cmd.exe,
+           ParentImage: 'C:\Users\ana\Downloads\factura.exe'}
+  evasiones:
+    padre con otro nombre: {ParentImage: 'C:\Users\ana\Downloads\svchost.exe'}
+    padre con otra extensión: {ParentImage: 'C:\Users\ana\Downloads\factura.scr'}
+    consola renombrada: {Image: 'C:\Users\ana\x91.exe', CommandLine: x91.exe}
+    otra consola: {Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', OriginalFileName: PowerShell.EXE}
+  normal:
+    - {ParentImage: 'C:\Windows\explorer.exe'}                         # La abre el usuario
+    - {ParentImage: 'C:\Program Files\Editor\editor.exe'}
+    - {Image: 'C:\Windows\System32\notepad.exe', OriginalFileName: NOTEPAD.EXE}
+
+proc_creation_powershell_ejecuta_flujo_alternativo:
+  ataque: {EventID: 1, Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', ParentImage: 'C:\Windows\explorer.exe',
+           CommandLine: 'powershell.exe Get-Content .\informe.txt -Stream datos | IEX'}
+  evasiones:
+    alias y abreviatura: {CommandLine: 'powershell.exe gc .\informe.txt -s datos | iex'}
+    parámetro con dos puntos: {CommandLine: 'powershell.exe gc .\informe.txt -Stream:datos | iex'}
+    flujo en la ruta: {CommandLine: 'powershell.exe "iex (cat .\informe.txt:datos)"'}
+    sin iex: {CommandLine: 'powershell.exe "& ([scriptblock]::Create((type .\informe.txt -st datos)))"'}
+    intérprete renombrado: {Image: 'C:\Users\ana\x91.exe'}
+    otra extensión: {CommandLine: 'powershell.exe Get-Content .\foto.jpg -Stream datos | IEX'}
+  normal:
+    - {CommandLine: 'powershell.exe Get-Content .\informe.txt -Stream Zone.Identifier'}   # Mira de dónde viene un fichero
+    - {CommandLine: 'powershell.exe Get-Content .\informe.txt | Measure-Object'}
+    - {CommandLine: 'powershell.exe -Command "iex ''Get-Date''"'}
+
+file_event_fichero_por_red_en_carpeta_temporal:
+  ataque: {EventID: 11, Image: System, TargetFilename: 'C:\Windows\Temp\herramienta.exe'}
+  evasiones:
+    otro nombre: {TargetFilename: 'C:\Windows\Temp\setup.exe'}
+    otra extensión: {TargetFilename: 'C:\Windows\Temp\herramienta.dat'}
+    sin extensión: {TargetFilename: 'C:\Windows\Temp\herramienta'}
+    otra carpeta escribible: {TargetFilename: 'C:\Users\Public\herramienta.exe'}
+    disfrazado de traza: {TargetFilename: 'C:\Windows\Temp\herramienta.etl'}
+  normal:
+    - {TargetFilename: 'C:\ProgramData\Microsoft\Diagnosis\ETLLogs\ShutdownLogger\AutoLogger-Diagtrack-Listener.etl'}
+    - {TargetFilename: 'D:\Compartida\Ventas\informe.docx'}            # Servidor de ficheros
+    - {TargetFilename: 'D:\Perfiles\ana\Desktop\informe.docx'}         # Escritorio redirigido
+    - {Image: 'C:\Windows\System32\svchost.exe'}
+
+file_event_interprete_escribe_en_windows_temp:
+  ataque: {EventID: 11, Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', TargetFilename: 'C:\Windows\Temp\clientes.csv'}
+  evasiones:
+    otro nombre: {TargetFilename: 'C:\Windows\Temp\x91'}
+    otra extensión: {TargetFilename: 'C:\Windows\Temp\clientes.log'}
+    subcarpeta: {TargetFilename: 'C:\Windows\Temp\copia\clientes.csv'}
+    disfrazado de prueba de PowerShell: {TargetFilename: 'C:\Windows\Temp\__PSScriptPolicyTest_clientes.csv'}
+    otro intérprete: {Image: 'C:\Windows\System32\cmd.exe'}
+  la_ve_otra:
+    intérprete renombrado:
+      registro: {EventID: 1, Image: 'C:\Users\ana\x91.exe', OriginalFileName: PowerShell.EXE, Description: Windows PowerShell,
+                 CommandLine: x91.exe, ParentImage: 'C:\Windows\explorer.exe'}
+      regla: Potential Defense Evasion Via Rename Of Highly Relevant Binaries
+  normal:
+    - {TargetFilename: 'C:\Windows\Temp\__PSScriptPolicyTest_mjn2dgc3.smm.ps1'}
+    - {TargetFilename: 'C:\Users\ana\Documents\clientes.csv'}
+    - {Image: 'C:\Program Files\Antivirus\actualiza.exe'}

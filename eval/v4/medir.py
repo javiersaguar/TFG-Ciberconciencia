@@ -1,11 +1,12 @@
-"""Medida del candidato v4 contra la v2: reglas que pueden saltar, acciones de APT29, campañas y ruido.
+"""Medida del candidato v4 contra la v2: reglas que pueden saltar, acciones de APT29, campañas, ruido y
+qué hace cada regla propia.
 
   python -m eval.v4.medir banco CARPETA        todas las capturas con ficha, original y traducida (unos 6 min)
   python -m eval.v4.medir correlacion CARPETA  P1, P2 y P3 de la v2 en un Flink efímero (unos 4 min)
   python -m eval.v4.medir ruido CARPETA        COMISET, parte de ajuste (unos 3 min)
   python -m eval.v4.medir ruido-v2 CARPETA     lo mismo con la v2 (unos 10 min)
   python -m eval.v4.medir reglas CARPETA       reglas de la v2 que no pueden saltar (segundos)
-  python -m eval.v4.medir resumen CARPETA      escribe eval/resultados/v4/e1.0.json y e1.0-campanas.csv
+  python -m eval.v4.medir resumen CARPETA PASO escribe eval/resultados/v4/PASO.json, PASO-campanas.csv y PASO-propias.csv
 
 La v2 se lee de ClickHouse y no se toca. La parte de comprobación de COMISET y la reserva no se abren.
 """
@@ -23,8 +24,8 @@ from sigma.conditions import ConditionFieldEqualsValueExpression, ConditionValue
 from detection.evaluator import compile_rules, evaluate_all, get_field
 from detection.loader import load_rules
 from detection.v4 import testigos
-from detection.v4.lote import CARPETAS, lote
-from detection.v4.motor import Motor, Vista
+from detection.v4.lote import CARPETAS, DE_SIGMA, PROPIAS, lote
+from detection.v4.motor import Motor, Repetidas, Vista
 from detection.v4.normalizar import normalizar
 from detection.v4.registro import campos, clave
 from eval.run_evaluation import Sources, population, read_version
@@ -143,17 +144,20 @@ def iniciar():
 
 
 def hora(fichero):
-    cuenta, n, distintas = Counter(), 0, 0
+    cuenta, n, distintas, repetida = Counter(), 0, 0, Repetidas()
     with gzip.open(fichero, "rb") as f:
         for n, linea in enumerate(f, 1):
             crudo = {**json.loads(linea), "_tfg_input_format": "comiset"}
             referencia = {r.id for r, _ in originales.detectar_original(crudo)}
             try:
-                salen = [r for r, _ in traducidas.detectar(normalizar(crudo, "comiset", n))]
+                ocsf = normalizar(crudo, "comiset", n)
             except UnmappedEvent:
                 salen = []
+            else:
+                salen = [r for r, _ in traducidas.detectar(ocsf)]
             distintas += {r.id for r in salen} != referencia
-            cuenta.update(f"{r.summary['rule_title']} ({r.summary['rule_level']})" for r in salen)
+            cuenta.update(f"{r.summary['rule_title']} ({r.summary['rule_level']})" for r in salen
+                          if not repetida(r.grupo(ocsf), ocsf["time"]))
     return n, distintas, cuenta
 
 
@@ -185,7 +189,7 @@ def iniciar_v2():
     dan lo mismo, así que se evalúan una vez. Las reglas que buscan en todo el registro se evalúan siempre."""
     global con_campos, con_palabras, rutas_v2, vistos
     con_campos, con_palabras, rutas_v2, vistos = [], [], set(), {}
-    for r in compile_rules(load_rules([str(c) for c in CARPETAS])[0]):
+    for r in compile_rules(load_rules([str(c) for c in DE_SIGMA])[0]):
         partes = [h for c in r.conditions for h in hojas(c)]
         if any(isinstance(h, ConditionValueExpression) for h in partes):
             con_palabras.append(r)
@@ -231,9 +235,9 @@ def ruido_v2():
 
 def preparar():
     global originales, vocabulario, v2
-    originales, vocabulario = Motor(CARPETAS, original=True), testigos.vocabulario()
+    originales, vocabulario = Motor(DE_SIGMA, original=True), testigos.vocabulario()
     v2 = defaultdict(list)
-    for r in compile_rules(load_rules([str(c) for c in CARPETAS])[0]):
+    for r in compile_rules(load_rules([str(c) for c in DE_SIGMA])[0]):
         v2[r.summary["rule_id"]].append(r)
 
 
@@ -273,24 +277,48 @@ def reglas():
                 por_fuente=dict(Counter(m["fuente"] for m in mudas).most_common()), lista=mudas)
 
 
+# Reglas propias ------------------------------------------------------------------------------------------------
+
+def propias(carpeta):
+    """[(regla, captura, origen, programa, a qué, alertas)], para mirar una a una sobre qué ha saltado cada regla."""
+    ids = {r.id: r for rs in Motor([PROPIAS]).reglas.values() for r in rs}
+    origen, filas = fichas(), Counter()
+    for a in leer(carpeta/"alerts.jsonl"):
+        if a["rule_id"] in ids:
+            visto = a["matched_fields"]
+            programa = next((v for k, v in visto.items() if k.endswith("file.path") and "process" in k), "")
+            que = next((v for k, v in visto.items() if v != programa and k.split(".")[-1] in ("path", "cmd_line", "port")), "")
+            filas[a["rule_title"], a["tfg"]["dataset_id"], origen.get(a["tfg"]["dataset_id"], ""), programa, que] += 1
+    return [dict(zip(("regla", "captura", "origen", "programa", "sobre", "alertas"), (*k, n))) for k, n in sorted(filas.items())]
+
+
 # ---------------------------------------------------------------------------------------------------------------
 
-def resumen(carpeta):
+def escribir(fichero, filas):
+    with fichero.open("w", encoding="utf-8", newline="") as f:
+        tabla = csv.DictWriter(f, list(filas[0]), lineterminator="\n")
+        tabla.writeheader()
+        tabla.writerows(filas)
+
+
+def resumen(carpeta, paso):
     banco = json.loads((carpeta/"batch.json").read_text())
     filas = campanas(carpeta)
+    # Lo de la v2 no cambia de un paso a otro: solo está en la carpeta de E1.0.
+    otros = {f.stem.replace("-", "_"): json.loads(f.read_text()) for f in carpeta.glob("*.json")
+             if f.stem in ("reglas", "ruido", "ruido-v2")}
     datos = dict(
-        reglas={k: v for k, v in json.loads((carpeta/"reglas.json").read_text()).items() if k != "lista"},
+        reglas={k: v for k, v in otros.pop("reglas", dict(cargadas=len(banco["rules"]))).items() if k != "lista"},
         traduccion=dict(registros=sum(banco["leídos"].values()), distintas=len(banco["distintas"]),
                         ilegibles=sum(banco["ilegibles"].values()), capturas=len(banco["leídos"])),
         acciones=acciones(carpeta),
         campanas={f"{e} · {l}": n for (e, l), n in sorted(Counter((f["estado"], f["etiqueta"]) for f in filas).items())},
-        ruido=json.loads((carpeta/"ruido.json").read_text()), ruido_v2=json.loads((carpeta/"ruido-v2.json").read_text()))
+        repetidas=sum(banco.get("repetidas", {}).values()), **otros)
     SALIDA.mkdir(parents=True, exist_ok=True)
-    (SALIDA/"e1.0.json").write_text(json.dumps(datos, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-    with (SALIDA/"e1.0-campanas.csv").open("w", encoding="utf-8", newline="") as f:
-        tabla = csv.DictWriter(f, list(filas[0]), lineterminator="\n")
-        tabla.writeheader()
-        tabla.writerows(filas)
+    (SALIDA/f"{paso}.json").write_text(json.dumps(datos, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    escribir(SALIDA/f"{paso}-campanas.csv", filas)
+    if suyas := propias(carpeta):
+        escribir(SALIDA/f"{paso}-propias.csv", suyas)
     return datos
 
 
@@ -307,7 +335,7 @@ def main():
         datos = {"ruido": ruido, "ruido-v2": ruido_v2, "reglas": reglas}[orden]()
         (carpeta/f"{orden}.json").write_text(json.dumps(datos, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
     elif orden == "resumen":
-        print(json.dumps(resumen(carpeta), ensure_ascii=False, indent=1))
+        print(json.dumps(resumen(carpeta, sys.argv[3]), ensure_ascii=False, indent=1))
     else:
         raise SystemExit(__doc__)
 

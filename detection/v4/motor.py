@@ -21,6 +21,7 @@ from detection.v4.tabla import SinFuente, fuentes, ruta, rutas
 
 MULTI, UNO = SpecialChars.WILDCARD_MULTI, SpecialChars.WILDCARD_SINGLE
 RETIRADAS = yaml.safe_load((Path(__file__).parent/"retiradas.yml").read_text(encoding="utf-8"))
+HORA = 3_600_000
 COMPARA = {"<": float.__lt__, "<=": float.__le__, ">": float.__gt__, ">=": float.__ge__}
 
 
@@ -172,6 +173,7 @@ class Regla:
         self.id = self.summary["rule_id"]
         self.si = [(donde(k), {x.lower() for x in v}) for k, v in fuente["si"].items()]
         self.condiciones = [compilar(c.parsed, donde) for c in sigma.detection.parsed_condition]
+        self.agrupar = [donde(campo) for campo in sigma.custom_attributes.get("agrupar", ())]
 
     def evaluar(self, vista):
         """Campos que han casado, o None si la regla no salta."""
@@ -182,6 +184,27 @@ class Regla:
             if condicion(vista, casados):
                 return casados
         return None
+
+    def grupo(self, ocsf):
+        """Lo que dos alertas tienen que compartir para ser la misma repetida, o None si la regla no agrupa."""
+        if not self.agrupar:
+            return None
+        return self.id, ocsf["device"]["hostname"], *(texto(leer(ocsf, partes)) for partes in self.agrupar)
+
+
+class Repetidas:
+    """De cada grupo deja pasar una alerta por hora."""
+
+    def __init__(self):
+        self.ultima = {}
+
+    def __call__(self, grupo, ms):
+        if grupo is None:
+            return False
+        if abs(ms-self.ultima.get(grupo, ms-HORA)) < HORA:
+            return True
+        self.ultima[grupo] = ms
+        return False
 
 
 class Motor:

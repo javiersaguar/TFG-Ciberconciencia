@@ -99,7 +99,7 @@ python -m eval.v4.medir correlacion /tmp/v4        # P1, P2 y P3 en un Flink pro
 python -m eval.v4.medir reglas /tmp/v4             # reglas de la v2 que no pueden saltar
 python -m eval.v4.medir ruido /tmp/v4              # COMISET, parte de ajuste
 python -m eval.v4.medir ruido-v2 /tmp/v4           # lo mismo con la v2, diez minutos
-python -m eval.v4.medir resumen /tmp/v4            # escribe eval/resultados/v4/
+python -m eval.v4.medir resumen /tmp/v4 e1.0       # escribe eval/resultados/v4/e1.0*
 ```
 
 La reserva de Windows y la parte de comprobación de COMISET no se han abierto.

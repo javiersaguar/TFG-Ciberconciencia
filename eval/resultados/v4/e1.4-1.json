@@ -1,0 +1,96 @@
+{
+  "reglas": {
+    "cargadas": 2091
+  },
+  "traduccion": {
+    "registros": 3648385,
+    "distintas": 0,
+    "ilegibles": 14,
+    "capturas": 209
+  },
+  "acciones": {
+    "total": 51,
+    "v2": 13,
+    "v4": 23,
+    "perdidas": [],
+    "nuevas": {
+      "1.A.3": [
+        "Programa en carpeta escribible conecta a un puerto que no es web (medium)"
+      ],
+      "1.B.1": [
+        "Programa en carpeta escribible abre una consola (medium)"
+      ],
+      "8.A.2": [
+        "Potential Remote PowerShell Session Initiated (high)"
+      ],
+      "8.B.1": [
+        "Fichero copiado por la red a una carpeta temporal (medium)"
+      ],
+      "9.A.1": [
+        "Un intérprete deja un fichero en Windows\\Temp (medium)"
+      ],
+      "9.A.2": [
+        "Un intérprete deja un fichero en Windows\\Temp (medium)"
+      ],
+      "11.A.1": [
+        "PowerShell ejecuta código guardado en un flujo alternativo (high)"
+      ],
+      "16.C.1": [
+        "Potential Remote PowerShell Session Initiated (high)"
+      ],
+      "17.B.2": [
+        "Un intérprete deja un fichero en Windows\\Temp (medium)"
+      ],
+      "20.B.2": [
+        "Potential Remote PowerShell Session Initiated (high)"
+      ]
+    }
+  },
+  "campanas": {
+    "desaparece · M": 3,
+    "nueva · patrón esperado": 12,
+    "nueva · por revisar": 13,
+    "se mantiene · M": 8,
+    "se mantiene · R": 5,
+    "se mantiene · V": 53
+  },
+  "repetidas": 409,
+  "ruido": {
+    "distintas": 0,
+    "horas_de_equipo": 1269,
+    "con_procesos_nuevos": 444,
+    "registros": 1224250,
+    "alertas": 725,
+    "por_hora": 0.571,
+    "por_hora_con_procesos": 1.633,
+    "reglas": {
+      "CrashControl CrashDump Disabled (medium)": 216,
+      "Boot Configuration Tampering Via Bcdedit.EXE (high)": 214,
+      "CurrentVersion Autorun Keys Modification (medium)": 87,
+      "Windows Firewall Settings Have Been Changed (low)": 35,
+      "New Root or CA or AuthRoot Certificate to Store (medium)": 24,
+      "CodeIntegrity - Unmet Signing Level Requirements By File Under Validation (low)": 18,
+      "Suspicious High IntegrityLevel Conhost Legacy Option (informational)": 16,
+      "LOLBIN Execution From Abnormal Drive (medium)": 16,
+      "Uncommon Network Connection Initiated By Certutil.EXE (high)": 13,
+      "Wow6432Node CurrentVersion Autorun Keys Modification (medium)": 12,
+      "Read Contents From Stdin Via Cmd.EXE (medium)": 12,
+      "Suspicious Electron Application Child Processes (medium)": 12,
+      "Dynamic CSharp Compile Artefact (low)": 9,
+      "BITS Transfer Job With Uncommon Or Suspicious Remote TLD (medium)": 8,
+      "File Deletion Via Del (low)": 6,
+      "Suspicious Query of MachineGUID (low)": 6,
+      "System Disk And Volume Reconnaissance Via Wmic.EXE (medium)": 5,
+      "New RUN Key Pointing to Suspicious Folder (high)": 3,
+      "Windows Defender Malware Detection History Deletion (informational)": 2,
+      "WMIC Loading Scripting Libraries (medium)": 2,
+      "Rundll32 Internet Connection (medium)": 2,
+      "Non Interactive PowerShell Process Spawned (low)": 2,
+      "Suspicious SYSVOL Domain Group Policy Access (medium)": 1,
+      "New Firewall Rule Added Via Netsh.EXE (medium)": 1,
+      "Potentially Suspicious Rundll32 Activity (medium)": 1,
+      "Windows Binaries Write Suspicious Extensions (high)": 1,
+      "Execution of Suspicious File Type Extension (medium)": 1
+    }
+  }
+}
