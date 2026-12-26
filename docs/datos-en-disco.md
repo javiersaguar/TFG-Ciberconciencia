@@ -1,0 +1,68 @@
+# Dónde están los datos
+
+*26-12-2026.* Los datos en bruto viven en el disco externo, en `D:\TFG-datos` (`/mnt/d/TFG-datos` desde WSL). En `data/` quedan
+enlaces con el nombre de siempre, así que el código no cambia. El origen, la licencia y la huella de cada conjunto están en
+`data/external/MANIFEST.md`.
+
+## Si falta el disco
+
+Los enlaces fallan con «No such file or directory». Con el disco conectado, montarlo en WSL si no aparece solo:
+
+```bash
+sudo mkdir -p /mnt/d && sudo mount -t drvfs D: /mnt/d -o uid=1000,gid=1000
+```
+
+La lista de huellas está en `D:\TFG-datos\SHA256SUMS`. Para comprobarlas: `cd /mnt/d/TFG-datos && sha256sum -c SHA256SUMS --quiet`.
+
+**Se queda en el equipo** lo que hace falta sin el disco: de OTRF, el historial de git, las capturas sueltas, APT29 y APT3; el laboratorio
+propio; los resultados de `data/fa`; y `data/f7`, `data/ml2`, `data/ml3`, `data/cti`, `data/graph`, `data/demo` y `data/sigma`.
+`scripts/evaluar.sh` solo necesita eso. **Con el disco** se ejecutan `demo/check_sources.py` (campañas LSASS) y todo lo que relea COMISET o
+los conjuntos externos.
+
+En `data/Security-Datasets`, git marca como borradas las carpetas enlazadas. Es lo esperado: no hay que restaurarlas.
+
+## Qué hay y para qué sirve ahora
+
+| Conjunto | Sistema | Estado | Uso en los extras |
+|---|---|---|---|
+| APT29 días 1 y 2, LSASS 01–07 y 98 capturas sueltas de OTRF | Windows | Usado en F3–F7 | Desarrollo |
+| APT3 de OTRF | Windows | Usado en F7 | Desarrollo |
+| Laboratorio propio | Windows | Usado en FA y F7 | Desarrollo y línea base |
+| COMISET REAL | Windows | 110 horas usadas de 14 días | Ruido |
+| COMISET LAB | Windows | 18 horas usadas de 201 | Ruido. **No mide aciertos:** sus etiquetas las pone otro sistema de reglas |
+| Log4Shell y GoldenSAML de OTRF | Linux, Windows y nube | Sin usar | Prueba de formato: son secuencias muy cortas |
+| CAM-LDS, escenario 1 | Linux | Sin usar | Desarrollo de E2 |
+| CAM-LDS, escenario 3, y cuatro capturas de AttackMate | Linux | Sin usar | **Reserva de E2** |
+| AIT `russellmitchell` | Linux | Sin usar | Ruido de E2 y exfiltración por DNS |
+| AIT Alert Data Set | Alertas | Usado en F6 | E3, vía A |
+| Orion 2026 | Red | Sin evaluar | E4.1 |
+| BOUN, SDN, AdDDoSDN, fondo de 100 IP, CICIDS2017 y CSE-CIC-IDS2018 | Red | Inspeccionados | Repuesto de E4.1 |
+| Splunk: T1486, T1490, cron y Gatekeeper | Windows, Linux y macOS | Inspeccionados | E4.2 y E4.3 |
+| AnnoCTR e informes públicos | Texto | Usado en F4 | — |
+
+**En disco no queda ninguna reserva de Windows.** Todo lo que tiene verdad independiente ya se ha usado para ajustar.
+
+## Anotados y sin descargar
+
+| Conjunto | Sistema | Tamaño | Para qué |
+|---|---|---:|---|
+| [Splunk Attack Data](https://github.com/splunk/attack_data) | Windows | Por fichero | **Reserva de Windows.** 605 carpetas con registros de Windows o Sysmon y 190 técnicas; se han abierto unas pocas |
+| [macOS-ATTACK-DATASET](https://github.com/sbousseaden/macOS-ATTACK-DATASET) | macOS | Sin comprobar | E4.3. Falta revisar contenido y licencia |
+| Resto de escenarios de AIT v2 | Linux | Por escenario | Más ruido de Linux |
+| CSE-CIC-IDS2018, registros de equipo del día 20 | Sin comprobar | 0,19 GB | Cruce de equipo y red |
+| CICIDS2018 corregido | Red | 10,4 GB | Repuesto de DoS |
+| [DARPA TC, E3](https://github.com/darpa-i2o/Transparent-Computing) | Linux | 1,4 GB (THEIA) | Procedencia. Necesita un mapeador nuevo |
+| [IoT-23](https://www.stratosphereips.org/datasets-iot23) | IoT | Sin decidir | Fuera de alcance por ahora |
+| CICDDoS2019 | Red | Sin comprobar | El enlace oficial no respondía |
+
+## De dónde sale la reserva nueva de Windows (E0.2)
+
+**Propuesta: Splunk Attack Data, elegida solo por metadatos.** Es lo único anotado que tiene Windows, técnica conocida y material
+sin abrir. El recuento anterior sale de los nombres de fichero del commit `5950536`; no se ha abierto ninguna captura.
+
+1. Se excluyen las carpetas usadas en F7 y las inventariadas en FA.
+2. Se fija una semilla y se sortean técnicas y familias de programas maliciosos, antes de descargar.
+3. Se anotan commit, ruta y SHA-256, y se guardan sin abrir hasta E7.
+
+**Límites.** Son capturas cortas de una o pocas técnicas: miden acciones alertadas, no campañas completas. Vienen del mismo editor que la
+reserva ya gastada. Para campañas hace falta una sesión nueva en el laboratorio propio, que complementa a esta y no la sustituye.

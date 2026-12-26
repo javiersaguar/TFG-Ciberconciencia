@@ -35,7 +35,7 @@ Por eso el plan empieza por las reglas y no por los modelos: es lo más barato y
 ## Reglas comunes
 
 - **Cuatro usos de los datos, sin mezclar.** Desarrollo: APT29, los 110 conjuntos de F3 y APT3 (ya visto). Ruido:
-  COMISET y la línea base propia. Validación: la que fije cada bloque. **Reserva: capturas que nadie ha abierto.**
+  COMISET y la línea base propia. Validación: la que fije cada bloque. Catálogo en [datos-en-disco.md](datos-en-disco.md). **Reserva: capturas que nadie ha abierto.**
 - **Ya no queda reserva de Windows.** APT3 y Splunk se gastaron en F7. Hay que conseguir otra antes de E1 (paso E0.2).
 - **Protocolo antes de medir**, con una métrica principal, la línea base y el criterio. Un resultado negativo se escribe igual.
 - **Un bloque, una rama, un anexo.** El cuerpo de la memoria solo lo cita.
@@ -55,10 +55,11 @@ Por eso el plan empieza por las reglas y no por los modelos: es lo más barato y
 
 - [ ] **E0.1** Etiquetar la v2 en los dos repositorios y crear un marcador que compare cualquier candidato con ella: acciones
   alertadas, campañas, ruido y velocidad, en una orden.
-- [ ] **E0.2** Conseguir y sellar la reserva de Windows sin mirarla. Dos opciones: capturas de Splunk Attack Data elegidas solo
-  por sus metadatos, o una sesión nueva en el laboratorio propio con su manifiesto.
-- [ ] **E0.3** Espacio. El disco virtual de WSL crece sobre `C:`, donde quedan 96 GB. Pasar los datos en bruto al disco externo
-  según el procedimiento de ROADMAP §5.
+- [ ] **E0.2** Conseguir y sellar la reserva de Windows sin mirarla. En disco no queda ninguna. Propuesta: Splunk Attack Data, por
+  sorteo sobre sus metadatos ([cómo](datos-en-disco.md#de-dónde-sale-la-reserva-nueva-de-windows-e02)). Para campañas completas, una
+  sesión nueva en el laboratorio propio.
+- [x] **E0.3** Espacio (26-12-2026). Los datos en bruto están en el disco externo, con las 2.387 huellas SHA-256 comprobadas y enlaces en
+  `data/`: [dónde está cada cosa](datos-en-disco.md). Falta compactar el disco virtual de WSL para que `C:` recupere el sitio.
 
 ### E1 · Detección en Windows
 
@@ -91,10 +92,10 @@ Todo está ya descargado.
 
 **Pregunta:** ¿un modelo de baja latencia ve lo que las reglas no ven, o solo ordena mejor?
 
-**Cambio que hay que aprobar.** FB.1 fijaba «solo sobre alertas, nunca sobre eventos». Así el modelo no puede recuperar
-ninguna de las 36 acciones perdidas, porque nunca fueron alerta. Se propone una segunda entrada: **resúmenes de proceso**, un
+**Cambio aprobado por Javier el 26-12-2026.** FB.1 fijaba «solo sobre alertas, nunca sobre eventos». Así el modelo no puede recuperar
+ninguna de las 36 acciones perdidas, porque nunca fueron alerta. Se añade una segunda entrada: **resúmenes de proceso**, un
 texto por proceso con quién lo lanzó, su orden, sus ficheros, sus conexiones y su PowerShell. Son unos 1.030 en los dos días de
-APT29, frente a 780.308 eventos. A 0,2 s por petición serían unos 3,5 minutos en serie, y el coste, de céntimos.
+APT29, frente a 780.308 eventos. A 0,2 s por petición serían unos 3,5 minutos en serie. **Sigue sin poder abrir una campaña sola.**
 
 | Vía | Entrada | Qué aporta | Qué no puede hacer |
 |---|---|---|---|
@@ -102,8 +103,24 @@ APT29, frente a 780.308 eventos. A 0,2 s por petición serían unos 3,5 minutos 
 | B · Sospechar | Resúmenes de proceso sin alerta | Una señal débil, rotulada como del modelo | Abrir campaña sola: hace falta una regla o un hecho del grafo |
 | C · Investigar | Incidentes dudosos | Un informe con citas a eventos | Cambiar datos |
 
+**Qué modelos se prueban.** Primero los abiertos, en el equipo: no cuestan, repiten la respuesta y no envían datos fuera. Jev queda como
+referencia de pago. No tiene nivel gratuito: ni su web lo ofrece ni entra en el crédito gratuito de Vercel AI Gateway. Cuesta 0,042
+dólares por millón de tokens de entrada, así que los 1.030 resúmenes, a unos 1.000 tokens cada uno, serían unos 4 céntimos.
+
+| Modelo | Licencia | En la GPU de 8 GB | Medida publicada por sus autores | Papel |
+|---|---|---|---|---|
+| [Laya](https://github.com/NandhaKishorM/laya) | Apache-2.0 | Sí: 421 M de parámetros, 39,5 ms en una T4 | 73,7 % frente a 74,7 % de Jev 1.14, tras aprender de 1.200 ejemplos y con el lector de 4B | **Primero.** Sabe abstenerse y se ajusta con pocos ejemplos |
+| [Rizzo Flow 4B](https://github.com/Rizzo-AI-Academy/rizzo-flow) | Apache-2.0 | Sí: 5,6 GiB | 64,8 % frente a 72,7 % de Jev 1.13 | **Segundo.** Misma interfaz que Jev. Hay que calibrarlo |
+| [Kev 0.8B](https://github.com/jaredpalmer/kev) | Apache-2.0 | Sí: 4 GB | Índice 23,3 frente a 54,0 de Jev | Barato para afinar; flojo sin afinar |
+| Kev 4B | Apache-2.0 | Sin comprobar: sus autores citan una L40S | Índice 38,0 | Solo si cabe |
+| [Jev 1.16](https://docs.typesafe.ai/models) | Servicio de pago | No aplica | — | Referencia |
+
+Las medidas no son comparables entre filas, porque usan pruebas distintas, y ninguna es de seguridad. Instructor y Outlines no entran:
+dan forma a la respuesta de un modelo, pero no deciden. Rizzo Flow y Kev imitan la petición `/v1/systemone` de Jev, así que cambiar de
+modelo es cambiar una dirección.
+
 - [ ] **E3.1** Protocolo y punto de acceso único en el servidor, con proveedor intercambiable y respuestas guardadas.
-- [ ] **E3.2 Vía A.** Reglas solas, variedad (F6), SecureBERT 2.0 afinado, un modelo abierto y Jev. Con AIT Alert Data Set,
+- [ ] **E3.2 Vía A.** Reglas solas, variedad (F6), SecureBERT 2.0 afinado, Laya, Rizzo Flow y Jev. Con AIT Alert Data Set,
   dejando fuera un escenario cada vez.
 - [ ] **E3.3 Vía B.** Los mismos modelos sobre los resúmenes. Se decide en capturas recientes (CAM-LDS, AttackMate, laboratorio):
   APT29 y APT3 son públicos desde hace años y un modelo puede conocerlos de su entrenamiento.
@@ -198,10 +215,11 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 
 ## Lo que tiene que decidir Javier
 
-1. **La vía B del modelo** (resúmenes de proceso), que cambia una condición fijada en FB.1.
-2. **De dónde sale la reserva nueva** (E0.2): Splunk Attack Data o laboratorio propio.
-3. **Instalaciones y descargas**, cada una en su paso: RSigma, `kind`, `kubectl`, Helm, KEDA y el conjunto de macOS.
-4. **Clave de Jev**, cuando toque E3. La crea Javier y vive solo en el servidor.
+1. ~~La vía B del modelo.~~ Aprobada el 26-12-2026.
+2. **La reserva de Windows** (E0.2): descargar un sorteo de Splunk Attack Data y, si se quieren campañas, otra sesión de laboratorio.
+3. **Instalaciones y descargas**, cada una en su paso: RSigma, `kind`, `kubectl`, Helm, KEDA, Laya, Rizzo Flow y el
+   conjunto de macOS.
+4. **Clave de Jev**, solo si los modelos abiertos dejan señal que comparar. La crea Javier y vive solo en el servidor.
 
 ## Fuentes
 
@@ -209,8 +227,10 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 - RSigma y sus medidas: <https://timescale.github.io/rsigma/>, <https://itnext.io/the-state-of-rsigma-7ba0a99020d9>
 - Jev, precio y latencia: <https://openrouter.ai/models/typesafe/jev-1.13>. 0,042 dólares por millón de tokens de entrada y 0,21 s
   de mediana, consultados el 26-12-2026.
+- Jev, versiones y precio oficial: <https://docs.typesafe.ai/models>. Crédito gratuito de Vercel y sus límites:
+  <https://vercel.com/docs/ai-gateway/pricing>. Consultados el 26-12-2026.
 - Reglas Sigma generadas por modelos: CTI-REALM (arXiv:2603.13517) y Sigma-Hunter (arXiv:2610.09007).
 - Eventos de macOS: <https://github.com/sbousseaden/macOS-ATTACK-DATASET>
 - `kind` sobre WSL2: <https://kind.sigs.k8s.io/docs/user/using-wsl2/>
-- Datos en disco: `data/external/MANIFEST.md`. Medidas propias: [resultados](results.md), [subpasos](f7-subpasos.md),
+- Datos: [catálogo](datos-en-disco.md) y `data/external/MANIFEST.md`. Medidas propias: [resultados](results.md), [subpasos](f7-subpasos.md),
   [rendimiento](f7-rendimiento.md) y [v3](v3-resultados.md).

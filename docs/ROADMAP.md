@@ -2067,7 +2067,7 @@ Condiciones fijadas antes de empezar:
 
 - **El modelo propone; las reglas y el grafo verifican.** Nunca borra una campaña ni una alerta: solo cambia su
   confianza, y ese valor entra en el Pilar C como un factor más, con su origen.
-- **Solo sobre alertas o campañas, nunca sobre eventos.** *(Propuesta de cambio en [E3](plan-extras.md), pendiente de Javier.)* A unos 0,8 s por petición (arXiv:2611.38951), los 195.197
+- **Solo sobre alertas o campañas, nunca sobre eventos.** *(Cambiado el 26-12-2026: también verá resúmenes de proceso, como señal débil que no abre campañas; ver [E3](plan-extras.md).)* A unos 0,8 s por petición (arXiv:2611.38951), los 195.197
   eventos del día 1 serían unas 43 horas en serie; las 741 alertas, unos 10 minutos.
 - **Jev es un candidato, no la elección.** Es una API cerrada y de pago: se compara con un modelo abierto, y falta que la
   tutora vea bien ese cambio en la restricción de la memoria.
@@ -2315,10 +2315,9 @@ se adelantan a la primera semana de enero, sin tocar la v2. Se congela todo el 3
 - **Repetir la investigación.** Reproducir un incidente cambiando un hecho del grafo, por ejemplo un parche, y ver qué ruta
   desaparece. El portal ya simula medidas: faltaría guardar y comparar versiones.
 
-**Datos en bruto al disco externo.** `data/` ocupa 78 GB y `data/external`, 54 (COMISET, 36). Se copia, se comprueba el
-SHA-256 de cada fichero contra `data/external/MANIFEST.md` y solo entonces se borra el original, con el visto bueno de Javier.
-Se quedan en el equipo las muestras de APT29 y APT3, `data/Security-Datasets`, `data/sigma`, `data/cti`, `data/ml2` y
-`data/f7`, que hacen falta para repetir las cifras. Borrar dentro de WSL no libera espacio en `C:` hasta compactar su disco virtual.
+**Datos en bruto en el disco externo** (hecho el 26-12-2026). Unos 70 GB en `D:\TFG-datos`, con el SHA-256 de cada fichero comprobado
+antes de borrar el original. En `data/` quedan enlaces, y en el equipo lo que piden la demo y las comprobaciones:
+[datos-en-disco.md](datos-en-disco.md). Borrar dentro de WSL no libera espacio en `C:` hasta compactar su disco virtual.
 
 ### Puntos de control
 
