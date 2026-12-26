@@ -1,0 +1,95 @@
+patron,dataset,v2,etiqueta,v4,estado,alertas,reglas,segundos
+P1,SDWIN-201018225619,01b8b998f4af91fff7121679a8c37ae4,V,d843036cb3b6a66cc6fc33e4d8547075,se mantiene,,,
+P2,SDWIN-200501225525,07c1426c17179d180b24073e097edfdc,V,07c1426c17179d180b24073e097edfdc,se mantiene,,,
+P3,SDWIN-210314014019,0937e5388bad1cd7973e54c8a9d217c2,V,0937e5388bad1cd7973e54c8a9d217c2,se mantiene,,,
+P1,SDWIN-190518210652,123fdd132e8d77a01c8ab0c9cd29a4dc,M,123fdd132e8d77a01c8ab0c9cd29a4dc,se mantiene,,,
+P3,SDWIN-201017061100,14fdb83e198cba97897a2645bba3be5a,R,14fdb83e198cba97897a2645bba3be5a,se mantiene,,,
+P3,SDWIN-200502035409,14ffc17ff6032bb7fa9570f6051436ac,V,14ffc17ff6032bb7fa9570f6051436ac,se mantiene,,,
+P1,SDWIN-190625133822,16abe48e77ddf3e0059d36219cf96318,V,16abe48e77ddf3e0059d36219cf96318,se mantiene,,,
+P1,SDWIN-190319145126,19154cb679d5a479e190e7e065b8e74f,V,19154cb679d5a479e190e7e065b8e74f,se mantiene,,,
+P1,SDWIN-190625103712,19912848fe527c653085b163f3bd5a0f,V,19912848fe527c653085b163f3bd5a0f,se mantiene,,,
+P1,SDWIN-201029202324,1a6497760c05c9d70e74386f364c6808,M,,desaparece,,,
+P1,LSASS_campaign_03,1b00a9a774cc40ae3e8bdbca8e13a26e,V,b3d677c1dff3076b24c6e55001d13c2b,se mantiene,,,
+P3,COMISET-REAL-v2-host-fed53e099f40-20220705-h18,1c8465adb0b8ba09999264956bc39f4c,V,4ba12f4f6791c15704efc422b8e9ee19,se mantiene,,,
+P1,SDWIN-230718151900,1df898d47bcb43922b2906268b8bdc5e,V,1df898d47bcb43922b2906268b8bdc5e,se mantiene,,,
+P1,SDWIN-201018195009,295d8f322d3914dc748c92b0b73b0099,V,295d8f322d3914dc748c92b0b73b0099,se mantiene,,,
+P1,SDWIN-201019033054,2b57602720ed2870a03a942a06bc547b,V,2b57602720ed2870a03a942a06bc547b,se mantiene,,,
+P3,LSASS_campaign_03,2c7ee1dfaa8f224d042d3173a2f4627e,V,4554ecbf91752d9319645c234e52200e,se mantiene,,,
+P1,LSASS_campaign_01,3518e7106d09160e6c6e7727eb71a771,M,dced10fc0ae2c19bd433b1e1f8f4348a,se mantiene,,,
+P2,SDWIN-201009183000,37bf0eb98370ea43f85a70babfda923d,V,37bf0eb98370ea43f85a70babfda923d,se mantiene,,,
+P2,ATOMIC-covenant_psremoting_grunt,399b71c37b6f2affab52355deb4c8577,V,399b71c37b6f2affab52355deb4c8577,se mantiene,,,
+P1,SDWIN-200807103913,39f8f495e8bd1a4b66987624d4c6886b,V,39f8f495e8bd1a4b66987624d4c6886b,se mantiene,,,
+P1,SDWIN-201023031210,3a57590f507872e9b7676173f60e4f0f,M,c5a15361e43ee896ca593ef6f39c7d04,se mantiene,,,
+P2,SDWIN-190518210125,412f5064df0bcb93a67cced4ad041be4,V,412f5064df0bcb93a67cced4ad041be4,se mantiene,,,
+P1,SDWIN-200916232559,534296c2148122327916d78ab13db3bd,V,534296c2148122327916d78ab13db3bd,se mantiene,,,
+P1,SDWIN-200501225525,585dd85597067feb6f034d6745061d50,M,b4461e79c4447856fd678b6967f11e92,se mantiene,,,
+P3,SDWIN-201021204544,5e662c591a010e9267d21e156806c706,V,5e662c591a010e9267d21e156806c706,se mantiene,,,
+P2,SDWIN-201022042947,5ee8bdd3bc7eb84a4110de9b44ec1542,V,5ee8bdd3bc7eb84a4110de9b44ec1542,se mantiene,,,
+P1,SDWIN-191027055035,5fc68a36e02af036411b147b25b659db,V,f47247be9ab3a2d11f355380547f8134,se mantiene,,,
+P1,SDWIN-201026235835,6304e74eb9ded8116b825784340fe66c,V,6304e74eb9ded8116b825784340fe66c,se mantiene,,,
+P1,SDWIN-190301174830,645566724a0912d50961c95a4264f3fa,V,645566724a0912d50961c95a4264f3fa,se mantiene,,,
+P1,ATOMIC-cmd_dumping_ntds_dit_file_volume_shadow_,67f8d76bc552474e2d1a4fa237fd0a09,V,67f8d76bc552474e2d1a4fa237fd0a09,se mantiene,,,
+P3,LSASS_campaign_01,680a6822c26d29143fca56311a1d4468,V,680a6822c26d29143fca56311a1d4468,se mantiene,,,
+P3,SDWIN-201219070027,6f8890b61a7fdd3f1ee609d893a9c611,V,6f8890b61a7fdd3f1ee609d893a9c611,se mantiene,,,
+P1,SDWIN-190518235535,708f6b4c141b7385556ce096b7708f67,V,708f6b4c141b7385556ce096b7708f67,se mantiene,,,
+P3,SDWIN-201009183000,754c69540b98ad3f7cbbf722ece93a05,M,,desaparece,,,
+P1,LSASS_campaign_02,759c6b60be9b1c67d38ba021953516c3,V,759c6b60be9b1c67d38ba021953516c3,se mantiene,,,
+P1,SDWIN-200502035409,76e84516cf73166e4b7251e7f1b559ee,V,54d8e6f84101b115f6c7377a443d8ea9,se mantiene,,,
+P1,COMISET-REAL-v2-host-fed53e099f40-20220705-h17,7e8926060dd3cfdac86ce9f228dfa35f,V,dc89f47dcb5e815341b2203bebd86a60,se mantiene,,,
+P1,SDWIN-200921230246,81b99d70dadadae9388b509c830ec8b1,V,81b99d70dadadae9388b509c830ec8b1,se mantiene,,,
+P1,LSASS_campaign_07,859c4e8815d2884d234b34fcad50b4cc,V,859c4e8815d2884d234b34fcad50b4cc,se mantiene,,,
+P3,SDWIN-200501225525,8959033dce5c3738135f1db84e6244de,V,8959033dce5c3738135f1db84e6244de,se mantiene,,,
+P1,SDWIN-200502035409,9aa0ad4a43e47e83eba4928f1959ead3,V,9aa0ad4a43e47e83eba4928f1959ead3,se mantiene,,,
+P1,SDWIN-190319023812,9cc3870dc338ba8463a5f3935764c0ef,R,9cc3870dc338ba8463a5f3935764c0ef,se mantiene,,,
+P1,SDWIN-201019002900,9cd0e1c4fcbf0198dc1b79ba672de22e,V,5d6f401ba77feae4070f8286dc2359d0,se mantiene,,,
+P3,SDWIN-200904032946,a0650d38bafaa0a834cd1e8a697bb0c1,V,a0650d38bafaa0a834cd1e8a697bb0c1,se mantiene,,,
+P3,SDWIN-190518210652,a36e9d37760a89c90ea4fa20d505fec3,M,a36e9d37760a89c90ea4fa20d505fec3,se mantiene,,,
+P1,VM-TFGCIBER-20260730-ataque,a69a98e8bee508c6cdbef2a687b83d6c,V,a69a98e8bee508c6cdbef2a687b83d6c,se mantiene,,,
+P3,SDWIN-190518210125,ab51eb5b00babe30682e766519c1dd19,M,ab51eb5b00babe30682e766519c1dd19,se mantiene,,,
+P1,LSASS_campaign_05,b210a1d50d6c20f4d42d06f7f14e37a2,V,b210a1d50d6c20f4d42d06f7f14e37a2,se mantiene,,,
+P1,SDWIN-200501225525,bd92a84c8a7746f7cbb7f63bcaaaf568,V,bd92a84c8a7746f7cbb7f63bcaaaf568,se mantiene,,,
+P1,SDWIN-200806115603,c3787879854b1f3fca99400ddf5ff4f9,M,f751730d60c15c3713f3fd82ac53cb6f,se mantiene,,,
+P2,SDWIN-200806115603,c6f77be86886e45657beb899f38ca38f,V,c6f77be86886e45657beb899f38ca38f,se mantiene,,,
+P1,ATOMIC-cmd_process_herpaderping_mimiexplorer,cdd8bd5570421bc508b6fe6d81e6ed60,V,cdd8bd5570421bc508b6fe6d81e6ed60,se mantiene,,,
+P2,SDWIN-200502035409,ce92a0d6cd9658e6eca16b01c92b2cdb,V,ce92a0d6cd9658e6eca16b01c92b2cdb,se mantiene,,,
+P1,SDWIN-201022042947,cee0543b79ccf7036f5869bfef9a65f9,M,,desaparece,,,
+P1,LSASS_campaign_04,d262a0b1cf8acc11150ec166449bd5dc,V,6b7d7cd33bee9eecf9cfc61b32d43c23,se mantiene,,,
+P3,COMISET-REAL-v2-host-fed53e099f40-20220705-h17,d5101d31ff0039118fe01d0a09164b18,R,d5101d31ff0039118fe01d0a09164b18,se mantiene,,,
+P3,SDWIN-201022013121,d66ec415b5392d327b23a6b623b5631f,R,d66ec415b5392d327b23a6b623b5631f,se mantiene,,,
+P1,SDWIN-190518230752,dc2c17075a06dfd499b73e786e6d7fba,V,dc2c17075a06dfd499b73e786e6d7fba,se mantiene,,,
+P1,SDWIN-190518210125,dc342d5ea338de60a1e92e95b3c7d631,M,dc342d5ea338de60a1e92e95b3c7d631,se mantiene,,,
+P3,SDWIN-201022015432,dd92d24cddc68983aff4d95eb2d75cd0,V,dd92d24cddc68983aff4d95eb2d75cd0,se mantiene,,,
+P2,SDWIN-201022042947,df78fa5e4850e2d4e0e64ba853ba302e,V,df78fa5e4850e2d4e0e64ba853ba302e,se mantiene,,,
+P3,SDWIN-190518184306,e14e8a7f04c41a3b5b660a0e77cf6a7e,V,e14e8a7f04c41a3b5b660a0e77cf6a7e,se mantiene,,,
+P1,SDWIN-200502035409,e29e7a29b586626ae6b4680ad11a5651,V,e29e7a29b586626ae6b4680ad11a5651,se mantiene,,,
+P1,COMISET-REAL-v2-host-fed53e099f40-20220705-h18,ecff14aab23a6b90fbe0b2e9a46c5bbe,V,8abd2566665845fa4b920d1bb38221a0,se mantiene,,,
+P3,SDWIN-190518200432,f23db86eb1568db1d0402a3830866815,V,f23db86eb1568db1d0402a3830866815,se mantiene,,,
+P3,SDWIN-201022035214,f677969ade89da31de063b795ac6380d,R,f677969ade89da31de063b795ac6380d,se mantiene,,,
+P2,SDWIN-200502035409,f87d452ee61d147fdc67c99124fd2396,V,f87d452ee61d147fdc67c99124fd2396,se mantiene,,,
+P1,LSASS_campaign_06,f9e27b311516feab05491ec1f56959ba,V,76fa7a911fb2a5551908845a2f5022a5,se mantiene,,,
+P1,SDWIN-190319131123,fb92a476114cd5dd3c945fb117919aa8,V,fb92a476114cd5dd3c945fb117919aa8,se mantiene,,,
+P1,SDWIN-190301174830,,patrón esperado,2f7599f0e240b00ff52abefd56257ac4,nueva,6,Active Directory Replication from Non Machine Account; Mimikatz DC Sync,0
+P1,SDWIN-190319131123,,por revisar,5aafe270ef5dd2a6a5dc5aa7aecfb57d,nueva,2,Mimikatz Use,4
+P1,SDWIN-190518184306,,por revisar,61a48489881944d38ddf1fd8e69c4d18,nueva,2,Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-190518184306,,por revisar,8d63d7b1e98abf13bff12f1096bf5fb8,nueva,2,Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-190518184306,,por revisar,bc7b59e274e9a6891a81937cc00380a2,nueva,3,Potentially Suspicious AccessMask Requested From LSASS; Suspicious SYSTEM User Process Creation,150
+P1,SDWIN-190518202151,,patrón esperado,3b206621979b150083e8bbebcd06fdf4,nueva,3,LSASS Access From Non System Account; Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-190518210125,,por revisar,3b308652d03e62cd78a87c8abd1e7a90,nueva,2,Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-190518235535,,patrón esperado,706bf8922486f9b474376785b6bca666,nueva,4,DPAPI Domain Backup Key Extraction,0
+P1,SDWIN-200501225525,,patrón esperado,87b5524794560d999497524e71f9d3bb,nueva,2,Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-200501225525,,patrón esperado,8c349b0d5dce1f66e31f79d6fc49d77e,nueva,2,Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-200501225525,,patrón esperado,94f1f8f09f8b244dd407eddb813e2bb7,nueva,2,Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-200501225525,,patrón esperado,f477672095d0714c7d40c136c6da40b2,nueva,2,Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-200502035409,,patrón esperado,915f29de7b085df27a2e5d14d4a49476,nueva,2,Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-200502035409,,patrón esperado,afec4262df29febbec112ff2caf592e1,nueva,2,Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-200609225055,,por revisar,9c6c36856a1a9235ae7e3ad919108c51,nueva,2,Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-200805020926,,patrón esperado,54a5bfe78639dd0e9a7aa5d9e9e28694,nueva,6,Active Directory Replication from Non Machine Account; Mimikatz DC Sync,0
+P1,SDWIN-200806031938,,por revisar,f15670514ea911fadfc35775ff71026f,nueva,2,Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-200921175806,,por revisar,252a6cec361fd398afb56f55de52ba32,nueva,2,Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-200922042230,,patrón esperado,d1451fc089831ac75c285b5de8c3e6ea,nueva,2,LSASS Access From Non System Account; Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-201009173318,,por revisar,d0fa4f7834e6424eb620c21698a341e2,nueva,2,Potentially Suspicious AccessMask Requested From LSASS,0
+P1,SDWIN-220630130349,,por revisar,bad99e18fdd797b2bb21485edd91b7b6,nueva,4,Potentially Suspicious AccessMask Requested From LSASS,0
+P2,SDWIN-200805020926,,por revisar,9e227485d37746ca8ceefa6f835c112e,nueva,6,Active Directory Replication from Non Machine Account; Mimikatz DC Sync,0
+P2,SDWIN-200805020926,,por revisar,fccffc9bcd63a87fd9030d3645c9c4a0,nueva,6,Active Directory Replication from Non Machine Account; Mimikatz DC Sync,0
+P3,SDWIN-190518224039,,por revisar,d6215f80cf549674b2a8c8151e222c78,nueva,1,SCM Database Privileged Operation,0
+P3,SDWIN-200501225525,,patrón esperado,83fae2c059147fc076cea15e54cfcf36,nueva,8,SCM Database Privileged Operation,401

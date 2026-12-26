@@ -1,0 +1,166 @@
+{
+  "reglas": {
+    "cargadas_v2": 2093,
+    "v4": 2086,
+    "retiradas": [
+      "COM Object Execution via Xwizard.EXE",
+      "Suspicious ASPX File Drop by Exchange",
+      "Suspicious File Drop by Exchange",
+      "NTDS.DIT Creation By Uncommon Parent Process",
+      "Suspicious Network Connection Binary No CommandLine",
+      "Potentially Suspicious Wuauclt Network Connection",
+      "Eventlog Cleared"
+    ],
+    "mudas_v2": 497,
+    "recuperadas": 490,
+    "por_nivel": {
+      "medium": 195,
+      "low": 43,
+      "critical": 16,
+      "high": 230,
+      "informational": 6
+    },
+    "por_fuente": {
+      "security": 144,
+      "process_creation": 116,
+      "system": 62,
+      "network_connection": 40,
+      "application": 23,
+      "windefend": 16,
+      "codeintegrity-operational": 10,
+      "appxdeployment-server": 9,
+      "firewall-as": 8,
+      "image_load": 8,
+      "msexchange-management": 7,
+      "bits-client": 7,
+      "dns-client": 6,
+      "iis-configuration": 4,
+      "taskscheduler": 3,
+      "ntlm": 3,
+      "security-mitigations": 2,
+      "wmi": 2,
+      "applocker": 2,
+      "dns-server": 2,
+      "null": 1,
+      "driver-framework": 1,
+      "ldap": 1,
+      "openssh": 1,
+      "diagnosis-scripted": 1,
+      "certificateservicesclient-lifecycle-system": 1,
+      "terminalservices-localsessionmanager": 1,
+      "smbclient-security": 1,
+      "lsa-server": 1,
+      "shell-core": 1,
+      "smbserver-connectivity": 1,
+      "microsoft-servicebus-client": 1,
+      "appxpackaging-om": 1,
+      "appmodel-runtime": 1,
+      "capi2": 1,
+      "registry_event": 1
+    }
+  },
+  "traduccion": {
+    "registros": 3648385,
+    "distintas": 0,
+    "ilegibles": 14,
+    "capturas": 209
+  },
+  "acciones": {
+    "total": 51,
+    "v2": 13,
+    "v4": 16,
+    "perdidas": [],
+    "nuevas": {
+      "8.A.2": [
+        "Potential Remote PowerShell Session Initiated (high)"
+      ],
+      "16.C.1": [
+        "Potential Remote PowerShell Session Initiated (high)"
+      ],
+      "20.B.2": [
+        "Potential Remote PowerShell Session Initiated (high)"
+      ]
+    }
+  },
+  "campanas": {
+    "desaparece · M": 3,
+    "nueva · patrón esperado": 12,
+    "nueva · por revisar": 13,
+    "se mantiene · M": 8,
+    "se mantiene · R": 5,
+    "se mantiene · V": 53
+  },
+  "ruido": {
+    "horas_de_equipo": 1269,
+    "con_procesos_nuevos": 444,
+    "registros": 1224250,
+    "distintas": 0,
+    "alertas": 725,
+    "por_hora": 0.571,
+    "por_hora_con_procesos": 1.633,
+    "reglas": {
+      "CrashControl CrashDump Disabled (medium)": 216,
+      "Boot Configuration Tampering Via Bcdedit.EXE (high)": 214,
+      "CurrentVersion Autorun Keys Modification (medium)": 87,
+      "Windows Firewall Settings Have Been Changed (low)": 35,
+      "New Root or CA or AuthRoot Certificate to Store (medium)": 24,
+      "CodeIntegrity - Unmet Signing Level Requirements By File Under Validation (low)": 18,
+      "Suspicious High IntegrityLevel Conhost Legacy Option (informational)": 16,
+      "LOLBIN Execution From Abnormal Drive (medium)": 16,
+      "Uncommon Network Connection Initiated By Certutil.EXE (high)": 13,
+      "Wow6432Node CurrentVersion Autorun Keys Modification (medium)": 12,
+      "Read Contents From Stdin Via Cmd.EXE (medium)": 12,
+      "Suspicious Electron Application Child Processes (medium)": 12,
+      "Dynamic CSharp Compile Artefact (low)": 9,
+      "BITS Transfer Job With Uncommon Or Suspicious Remote TLD (medium)": 8,
+      "File Deletion Via Del (low)": 6,
+      "Suspicious Query of MachineGUID (low)": 6,
+      "System Disk And Volume Reconnaissance Via Wmic.EXE (medium)": 5,
+      "New RUN Key Pointing to Suspicious Folder (high)": 3,
+      "Windows Defender Malware Detection History Deletion (informational)": 2,
+      "WMIC Loading Scripting Libraries (medium)": 2,
+      "Rundll32 Internet Connection (medium)": 2,
+      "Non Interactive PowerShell Process Spawned (low)": 2,
+      "Suspicious SYSVOL Domain Group Policy Access (medium)": 1,
+      "New Firewall Rule Added Via Netsh.EXE (medium)": 1,
+      "Potentially Suspicious Rundll32 Activity (medium)": 1,
+      "Windows Binaries Write Suspicious Extensions (high)": 1,
+      "Execution of Suspicious File Type Extension (medium)": 1
+    }
+  },
+  "ruido_v2": {
+    "horas_de_equipo": 1269,
+    "con_procesos_nuevos": 444,
+    "registros": 1224250,
+    "alertas": 3291,
+    "por_hora": 2.593,
+    "por_hora_con_procesos": 7.412,
+    "reglas": {
+      "Removal Of Index Value to Hide Schedule Task - Registry (medium)": 1822,
+      "Removal Of SD Value to Hide Schedule Task - Registry (medium)": 800,
+      "CrashControl CrashDump Disabled (medium)": 216,
+      "Boot Configuration Tampering Via Bcdedit.EXE (high)": 214,
+      "CurrentVersion Autorun Keys Modification (medium)": 87,
+      "New Root or CA or AuthRoot Certificate to Store (medium)": 24,
+      "Internet Explorer Autorun Keys Modification (medium)": 20,
+      "Suspicious High IntegrityLevel Conhost Legacy Option (informational)": 16,
+      "LOLBIN Execution From Abnormal Drive (medium)": 16,
+      "Wow6432Node CurrentVersion Autorun Keys Modification (medium)": 12,
+      "Read Contents From Stdin Via Cmd.EXE (medium)": 12,
+      "Suspicious Electron Application Child Processes (medium)": 12,
+      "Dynamic CSharp Compile Artefact (low)": 9,
+      "Suspicious Query of MachineGUID (low)": 6,
+      "System Disk And Volume Reconnaissance Via Wmic.EXE (medium)": 5,
+      "CurrentControlSet Autorun Keys Modification (medium)": 5,
+      "Relevant Anti-Virus Signature Keywords In Application Log (high)": 3,
+      "New RUN Key Pointing to Suspicious Folder (high)": 3,
+      "WMIC Loading Scripting Libraries (medium)": 2,
+      "Non Interactive PowerShell Process Spawned (low)": 2,
+      "Suspicious SYSVOL Domain Group Policy Access (medium)": 1,
+      "New Firewall Rule Added Via Netsh.EXE (medium)": 1,
+      "Execution of Suspicious File Type Extension (medium)": 1,
+      "Windows Binaries Write Suspicious Extensions (high)": 1,
+      "Potentially Suspicious Rundll32 Activity (medium)": 1
+    }
+  }
+}

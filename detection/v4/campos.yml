@@ -1,0 +1,97 @@
+# Tabla única de la detección v4. La leen el normalizador (para guardar cada valor) y el motor (para
+# buscarlo), así que una regla no puede pedir un campo que se guarda en otro sitio.
+#
+# Un campo que no aparece aquí se guarda tal cual en unmapped.<Campo>, que es donde OCSF pone lo que
+# no tiene atributo propio. Solo se declara una ruta si conserva el valor exacto: los identificadores de
+# proceso de Security, en hexadecimal, o los hashes, que OCSF separa por algoritmo, van a unmapped.
+
+canales:
+  sysmon: microsoft-windows-sysmon/operational
+  security: security
+
+# Categoría de Sigma -> registros de Windows. Fuente: tests/thor.yml de SigmaHQ.
+categorias:
+  process_creation:
+    - {canal: sysmon, evento: 1}
+    - canal: security
+      evento: 4688
+      alias: {Image: NewProcessName, ParentImage: ParentProcessName, ProcessId: NewProcessId, ParentProcessId: ProcessId}
+  network_connection: [{canal: sysmon, evento: 3}]
+  image_load: [{canal: sysmon, evento: 7}]
+  process_access: [{canal: sysmon, evento: 10}]
+  file_event: [{canal: sysmon, evento: 11}]
+  registry_event: [{canal: sysmon, evento: 12}, {canal: sysmon, evento: 13}, {canal: sysmon, evento: 14}]
+  registry_add: [{canal: sysmon, evento: 12, si: {EventType: [CreateKey]}}]
+  registry_delete: [{canal: sysmon, evento: 12, si: {EventType: [DeleteKey, DeleteValue]}}]
+  registry_set: [{canal: sysmon, evento: 13}]
+
+# Metadatos del registro, comunes a todos los canales.
+comunes:
+  EventID: tfg.source_event_id
+  Channel: tfg.source_channel
+  Computer: device.hostname
+  Provider_Name: metadata.log_provider
+  SourceName: metadata.log_provider
+  Level: metadata.log_level
+  Message: message
+
+campos:
+  sysmon:
+    1:
+      Image: process.file.path
+      ProcessId: process.pid
+      CommandLine: process.cmd_line
+      User: process.user.name
+      OriginalFileName: process.file.internal_name
+      Description: process.file.desc
+      Product: process.file.product.name
+      Company: process.file.company_name
+      FileVersion: process.file.version
+      IntegrityLevel: process.integrity
+      CurrentDirectory: process.working_directory
+      ParentImage: process.parent_process.file.path
+      ParentProcessId: process.parent_process.pid
+      ParentCommandLine: process.parent_process.cmd_line
+      ParentUser: process.parent_process.user.name
+    3:
+      Image: actor.process.file.path
+      ProcessId: actor.process.pid
+      User: actor.user.name
+      SourceIp: src_endpoint.ip
+      SourcePort: src_endpoint.port
+      SourceHostname: src_endpoint.hostname
+      DestinationIp: dst_endpoint.ip
+      DestinationPort: dst_endpoint.port
+      DestinationHostname: dst_endpoint.hostname
+      Protocol: connection_info.protocol_name
+    7:
+      Image: actor.process.file.path
+      ProcessId: actor.process.pid
+      User: actor.user.name
+      ImageLoaded: module.file.path
+      OriginalFileName: module.file.internal_name
+      Description: module.file.desc
+      Product: module.file.product.name
+      Company: module.file.company_name
+      FileVersion: module.file.version
+    10:
+      SourceImage: actor.process.file.path
+      SourceProcessId: actor.process.pid
+      TargetImage: process.file.path
+      TargetProcessId: process.pid
+    11: &fichero
+      Image: actor.process.file.path
+      ProcessId: actor.process.pid
+      User: actor.user.name
+      TargetFilename: file.path
+    12: &registro
+      Image: actor.process.file.path
+      ProcessId: actor.process.pid
+      User: actor.user.name
+    13: *registro
+    14: *registro
+  security:
+    4688:
+      NewProcessName: process.file.path
+      ParentProcessName: process.parent_process.file.path
+      CommandLine: process.cmd_line
