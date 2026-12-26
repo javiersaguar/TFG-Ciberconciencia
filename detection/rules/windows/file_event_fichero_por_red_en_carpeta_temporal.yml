@@ -1,0 +1,40 @@
+title: Fichero copiado por la red a una carpeta temporal
+id: 7efe2703-75e3-419c-b029-f8beca2a5a75
+status: experimental
+description: |
+  Otro equipo deja un fichero en una carpeta temporal o común a través de una carpeta compartida. En ese caso lo
+  escribe el proceso System. Es la forma habitual de llevar una herramienta a un equipo antes de ejecutarla en él.
+  No mira la extensión, porque cambiarla no impide ejecutar el fichero.
+references:
+  - https://attack.mitre.org/techniques/T1570/
+  - https://www.elastic.co/guide/en/security/current/potential-lateral-tool-transfer-via-smb-share.html
+author: Javier Saguar
+date: 2026-12-27
+tags:
+  - attack.lateral-movement
+  - attack.t1570
+logsource:
+  product: windows
+  category: file_event
+detection:
+  # Sin Escritorio, Descargas ni AppData\Roaming: con perfiles en red, un servidor los escribe a diario.
+  copia:
+    Image: System
+    TargetFilename|contains:
+      - ':\$Recycle.Bin\'
+      - ':\PerfLogs\'
+      - ':\ProgramData\'
+      - ':\Temp\'
+      - ':\Users\Default\'
+      - ':\Users\Public\'
+      - ':\Windows\Tasks\'
+      - ':\Windows\Temp\'
+      - '\AppData\Local\Temp\'
+  # Trazas de telemetría que el propio núcleo de Windows escribe al arrancar y al apagarse.
+  filter_main_trazas:
+    TargetFilename|contains: ':\ProgramData\Microsoft\Diagnosis\ETLLogs\'
+    TargetFilename|endswith: '.etl'
+  condition: copia and not 1 of filter_main_*
+falsepositives:
+  - Distribución de programas o análisis de vulnerabilidades que copian su agente por la red
+level: medium
