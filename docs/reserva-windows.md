@@ -19,7 +19,11 @@ en el commit `5950536`. El [sorteo](../eval/windows_reserve/draw.py) lee las fic
 ## Resultado
 
 **120 capturas, 155 ficheros y 637 MB**, de 497 capturas válidas. La lista, con ruta, tamaño y SHA-256, está en
-[draw.csv](../eval/windows_reserve/draw.csv). **Todavía no se ha descargado ninguna.**
+[draw.csv](../eval/windows_reserve/draw.csv). **Descargadas el 26-12-2026** en
+`D:\TFG-datos\reserva-windows`, con su SHA-256 comprobado y sin abrir.
+
+**Quedan 118 útiles.** Windows Defender bloqueó un fichero de `T1608/snapattack` y otro de `gootloader/partial_ttps`, porque contienen texto
+de programas maliciosos. No se ha desactivado el antivirus: las dos capturas cuentan como descartes por no poder leerse, sin sustituirlas.
 
 | Registros de la captura | Capturas |
 |---|---:|

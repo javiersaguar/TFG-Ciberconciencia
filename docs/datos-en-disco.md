@@ -28,7 +28,7 @@ En `data/Security-Datasets`, git marca como borradas las carpetas enlazadas. Es 
 | APT29 días 1 y 2, LSASS 01–07 y 98 capturas sueltas de OTRF | Windows | Usado en F3–F7 | Desarrollo |
 | APT3 de OTRF | Windows | Usado en F7 | Desarrollo |
 | Laboratorio propio | Windows | Usado en FA y F7 | Desarrollo y línea base |
-| COMISET REAL | Windows | 110 horas usadas de 14 días | Ruido |
+| COMISET REAL | Windows | 110 horas de equipo usadas de 1.792 | Ruido, actividad normal por equipo y carga (E0.4) |
 | COMISET LAB | Windows | 18 horas usadas de 201 | Ruido. **No mide aciertos:** sus etiquetas las pone otro sistema de reglas |
 | Log4Shell y GoldenSAML de OTRF | Linux, Windows y nube | Sin usar | Prueba de formato: son secuencias muy cortas |
 | CAM-LDS, escenario 1 | Linux | Sin usar | Desarrollo de E2 |
@@ -40,7 +40,7 @@ En `data/Security-Datasets`, git marca como borradas las carpetas enlazadas. Es 
 | Splunk: T1486, T1490, cron y Gatekeeper | Windows, Linux y macOS | Inspeccionados | E4.2 y E4.3 |
 | AnnoCTR e informes públicos | Texto | Usado en F4 | — |
 
-**En disco no queda ninguna reserva de Windows.** Todo lo que tiene verdad independiente ya se ha usado para ajustar.
+**La única reserva de Windows es la de Splunk.** Todo lo demás con verdad independiente ya se ha usado para ajustar.
 
 ## Anotados y sin descargar
 
@@ -58,7 +58,8 @@ En `data/Security-Datasets`, git marca como borradas las carpetas enlazadas. Es 
 ## De dónde sale la reserva nueva de Windows (E0.2)
 
 **Splunk Attack Data, elegida por sorteo y solo por metadatos.** Es lo único anotado que tiene Windows, técnica conocida y material sin
-abrir. El sorteo está hecho, con 120 capturas y 637 MB, y falta descargarlas: [criterios y resultado](reserva-windows.md).
+abrir. Son 118 capturas útiles, de 120 sorteadas, en `D:\TFG-datos\reserva-windows` y **selladas hasta E7**: no se abren ni se busca
+dentro. [Criterios y resultado](reserva-windows.md).
 
 **Límites.** Son capturas cortas de una o pocas técnicas: miden acciones alertadas, no campañas completas. Vienen del mismo editor que la
 reserva ya gastada. Para campañas hace falta una sesión nueva en el laboratorio propio, que complementa a esta y no la sustituye.

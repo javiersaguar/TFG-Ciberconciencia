@@ -55,11 +55,27 @@ Por eso el plan empieza por las reglas y no por los modelos: es lo más barato y
 
 - [ ] **E0.1** Etiquetar la v2 en los dos repositorios y crear un marcador que compare cualquier candidato con ella: acciones
   alertadas, campañas, ruido y velocidad, en una orden.
-- [ ] **E0.2** Conseguir y sellar la reserva de Windows sin mirarla. **Sorteo hecho el 26-12-2026:** 120 capturas de Splunk Attack Data y
-  637 MB, elegidas solo por sus metadatos ([criterios y resultado](reserva-windows.md)). Falta descargarlas y comprobar su SHA-256. Para
-  campañas completas, una sesión nueva en el laboratorio propio.
+- [x] **E0.2** Reserva de Windows (26-12-2026). 120 capturas de Splunk Attack Data sorteadas por metadatos: 118 están en el disco
+  externo, con su SHA-256 comprobado y sin abrir. El antivirus bloqueó las otras dos ([criterios y resultado](reserva-windows.md)). Para campañas completas haría falta una sesión nueva
+  en el laboratorio propio.
 - [x] **E0.3** Espacio (26-12-2026). Los datos en bruto están en el disco externo, con las 2.387 huellas SHA-256 comprobadas y enlaces en
   `data/`: [dónde está cada cosa](datos-en-disco.md). Falta compactar el disco virtual de WSL para que `C:` recupere el sitio.
+
+- [ ] **E0.4 COMISET REAL entero** *(propuesto el 26-12-2026)*. Ya está en el disco: 202,3 millones de registros y 1.792 horas de equipo, de
+  las que solo se han usado 110, y recortadas a 20.000 registros. Una pasada para comprobar duplicados, quitar el equipo con Atomic Red Team
+  y partirlo por fecha, antes de probar ningún cambio:
+
+  | Parte | Fechas de 2022 | Horas de equipo | Registros | Uso |
+  |---|---|---:|---:|---|
+  | Ajuste | 27-06 a 07-07 | 1.269 | 102,1 M | Quitar falsas alarmas y aprender qué es normal en cada equipo |
+  | Comprobación | 08-07 a 20-07 | 487 sin ver, de 519 | 100,0 M | Medir el ruido de lo que salga. No se ajusta con ella |
+
+  - **Mejora la detección de forma indirecta.** Es actividad normal: no contiene los ataques que se pierden y no puede subir por sí sola las
+    15 de 51 acciones de APT29. Permite cargar más reglas sin llenar de ruido (E1.2–E1.4), saber qué comando es raro en cada equipo (E1.5) y
+    dar ejemplos normales a los modelos (E3).
+  - **Afina la medida del ruido.** Con cero campañas en esas 487 horas, la cota superior bajaría de 0,06 a menos de 0,01 por equipo y hora.
+  - **Coste.** A 836 registros/s, pasarlo entero son unas 67 horas. Sin los accesos entre procesos quedan unos 6 millones de registros y dos
+    horas. Se empieza por ahí, y el resto espera al motor rápido (E1.6).
 
 ### E1 · Detección en Windows
 
@@ -146,19 +162,23 @@ Se mide calidad con intervalo, latencia p50 y p95, coste y si repite la respuest
 
 **Pregunta:** ¿cuántos equipos aguanta, qué lo frena y qué cuesta doblar?
 
-**Cuánto es «grande».** En COMISET cada equipo emite unos 9 registros por segundo, y el 97 % son accesos entre procesos (Sysmon 10).
-A ese ritmo, los 836 registros/s de hoy cubren **unos 90 equipos**.
+**Cuánto es «grande».** En COMISET cada equipo activo emite de media 31 registros por segundo, y en la muestra usada el 97 % son accesos
+entre procesos (Sysmon 10). A ese ritmo, los 836 registros/s de hoy cubren **unos 27 equipos**. En la hora más cargada, 13 equipos sumaron
+1.548 registros/s: el sistema actual no llegaría.
+
+*Corregido el 26-12-2026:* antes decía 9 registros/s y 90 equipos. Salía de la muestra, que recorta las horas con más actividad.
 
 | Perfil | Equipos | Registros/s, configuración de COMISET |
 |---|---:|---:|
-| Pequeña | 50 | 460 |
-| Mediana | 500 | 4.600 |
-| Grande | 5.000 | 46.000 |
+| Pequeña | 50 | 1.600 |
+| Mediana | 500 | 16.000 |
+| Grande | 5.000 | 157.000 |
 
 - [ ] **E5.1 Despliegue** con `kind` y un chart de Helm: Redpanda, normalizador, detector, Flink, ClickHouse, Neo4j, API y portal.
   Fuera quedan OpenCTI y MLflow. Dagster pasa a tarea programada.
-- [ ] **E5.2 Generador de carga.** Copias de capturas reales con otros nombres de equipo y desfases con semilla. Mide capacidad, no
-  calidad de detección, y así se rotula.
+- [ ] **E5.2 Generador de carga.** Primero, los 13 equipos de COMISET a la vez y a su ritmo real, con sus picos, y después más deprisa. Para
+  llegar a más equipos, copias con otros nombres y desfases con semilla.
+  Mide capacidad, no calidad de detección, y así se rotula.
 - [ ] **E5.3 Escalar por cola** con KEDA. El número de detectores útiles no pasa del de particiones: hoy 6. Probar 6, 12 y 24.
 - [ ] **E5.4 Pruebas:** rampa hasta que la cola crezca, pico, una hora sostenida, y matar un detector, un nodo y el bus.
 - [ ] **E5.5 Reducir en origen.** Quedarse solo con los accesos a LSASS y comprobar que no se pierde ninguna campaña.
@@ -216,14 +236,14 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 ## Lo que tiene que decidir Javier
 
 1. ~~La vía B del modelo.~~ Aprobada el 26-12-2026.
-2. **La reserva de Windows** (E0.2): descargar las 120 capturas sorteadas (637 MB) y, si se quieren campañas, otra sesión de
-   laboratorio.
+2. ~~La reserva de Windows.~~ Descargada y sellada el 26-12-2026. Queda decidir si se hace otra sesión de laboratorio para campañas.
 3. **Instalaciones y descargas**, cada una en su paso: RSigma, `kind`, `kubectl`, Helm, KEDA, Laya, Rizzo Flow y el
    conjunto de macOS.
 4. **Clave de Jev**, solo si los modelos abiertos dejan señal que comparar. La crea Javier y vive solo en el servidor.
 
 ## Fuentes
 
+- COMISET: <https://zenodo.org/records/15375146>, CC BY 4.0. Una sola versión, con dos ficheros; los dos están en disco.
 - KEDA, escalado por cola de Kafka y límite por particiones: <https://keda.sh/docs/2.17/scalers/apache-kafka>
 - RSigma y sus medidas: <https://timescale.github.io/rsigma/>, <https://itnext.io/the-state-of-rsigma-7ba0a99020d9>
 - Jev, precio y latencia: <https://openrouter.ai/models/typesafe/jev-1.13>. 0,042 dólares por millón de tokens de entrada y 0,21 s
