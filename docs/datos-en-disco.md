@@ -57,12 +57,8 @@ En `data/Security-Datasets`, git marca como borradas las carpetas enlazadas. Es 
 
 ## De dónde sale la reserva nueva de Windows (E0.2)
 
-**Propuesta: Splunk Attack Data, elegida solo por metadatos.** Es lo único anotado que tiene Windows, técnica conocida y material
-sin abrir. El recuento anterior sale de los nombres de fichero del commit `5950536`; no se ha abierto ninguna captura.
-
-1. Se excluyen las carpetas usadas en F7 y las inventariadas en FA.
-2. Se fija una semilla y se sortean técnicas y familias de programas maliciosos, antes de descargar.
-3. Se anotan commit, ruta y SHA-256, y se guardan sin abrir hasta E7.
+**Splunk Attack Data, elegida por sorteo y solo por metadatos.** Es lo único anotado que tiene Windows, técnica conocida y material sin
+abrir. El sorteo está hecho, con 120 capturas y 637 MB, y falta descargarlas: [criterios y resultado](reserva-windows.md).
 
 **Límites.** Son capturas cortas de una o pocas técnicas: miden acciones alertadas, no campañas completas. Vienen del mismo editor que la
 reserva ya gastada. Para campañas hace falta una sesión nueva en el laboratorio propio, que complementa a esta y no la sustituye.

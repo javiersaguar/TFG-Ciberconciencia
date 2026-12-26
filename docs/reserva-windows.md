@@ -16,6 +16,24 @@ en el commit `5950536`. El [sorteo](../eval/windows_reserve/draw.py) lee las fic
 3. **Se sortean** 95 técnicas y 25 familias de programas maliciosos, y una sola captura de cada una. Así ninguna técnica pesa más que otra.
 4. **La semilla es el propio commit.** El orden sale de su SHA-256 con el nombre de cada carpeta, de modo que nadie puede elegirla.
 
+## Resultado
+
+**120 capturas, 155 ficheros y 637 MB**, de 497 capturas válidas. La lista, con ruta, tamaño y SHA-256, está en
+[draw.csv](../eval/windows_reserve/draw.csv). **Todavía no se ha descargado ninguna.**
+
+| Registros de la captura | Capturas |
+|---|---:|
+| Solo Sysmon | 101 |
+| Solo PowerShell | 9 |
+| Sysmon y seguridad | 5 |
+| PowerShell con Sysmon, con o sin seguridad | 5 |
+
+La mitad ocupa menos de 28 kB. Son recortes con pocos registros alrededor de la acción.
+
+```bash
+.venv/bin/python -m eval.windows_reserve.draw --check   # repite el sorteo y lo compara
+```
+
 ## Por qué 120
 
 La v2 ya alertaba nueve de las diez pruebas sueltas de Splunk en F7: el margen de mejora es pequeño y hace falta una muestra grande. Si el
@@ -34,7 +52,8 @@ Se sortean 120 para que queden unas 80 aunque un tercio no sirva.
 
 - **Descarga.** Se comprueba el SHA-256 de cada fichero y se guarda sin abrir hasta E7.
 - **Referencia.** En cada captura se marca una acción, la que describe su ficha, leyendo el registro original y antes de ejecutar ningún
-  detector.
+  detector. *Añadido tras el sorteo y antes de abrir nada:* algunas fichas solo nombran el programa malicioso. En ese caso se marca su
+  primera ejecución o, si no aparece, el primer cambio que hace en el equipo.
 - **Descartes.** Una captura solo se descarta si no se puede leer o si no contiene la acción descrita. No se sustituye por otra, y la lista
   de descartes se publica.
 - **Medida.** Acciones con alerta en su registro exacto, v2 frente al candidato, sobre las mismas entradas. Se abre una sola vez.

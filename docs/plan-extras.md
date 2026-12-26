@@ -55,9 +55,9 @@ Por eso el plan empieza por las reglas y no por los modelos: es lo más barato y
 
 - [ ] **E0.1** Etiquetar la v2 en los dos repositorios y crear un marcador que compare cualquier candidato con ella: acciones
   alertadas, campañas, ruido y velocidad, en una orden.
-- [ ] **E0.2** Conseguir y sellar la reserva de Windows sin mirarla. En disco no queda ninguna. Propuesta: Splunk Attack Data, por
-  sorteo sobre sus metadatos ([cómo](datos-en-disco.md#de-dónde-sale-la-reserva-nueva-de-windows-e02)). Para campañas completas, una
-  sesión nueva en el laboratorio propio.
+- [ ] **E0.2** Conseguir y sellar la reserva de Windows sin mirarla. **Sorteo hecho el 26-12-2026:** 120 capturas de Splunk Attack Data y
+  637 MB, elegidas solo por sus metadatos ([criterios y resultado](reserva-windows.md)). Falta descargarlas y comprobar su SHA-256. Para
+  campañas completas, una sesión nueva en el laboratorio propio.
 - [x] **E0.3** Espacio (26-12-2026). Los datos en bruto están en el disco externo, con las 2.387 huellas SHA-256 comprobadas y enlaces en
   `data/`: [dónde está cada cosa](datos-en-disco.md). Falta compactar el disco virtual de WSL para que `C:` recupere el sitio.
 
@@ -216,7 +216,8 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 ## Lo que tiene que decidir Javier
 
 1. ~~La vía B del modelo.~~ Aprobada el 26-12-2026.
-2. **La reserva de Windows** (E0.2): descargar un sorteo de Splunk Attack Data y, si se quieren campañas, otra sesión de laboratorio.
+2. **La reserva de Windows** (E0.2): descargar las 120 capturas sorteadas (637 MB) y, si se quieren campañas, otra sesión de
+   laboratorio.
 3. **Instalaciones y descargas**, cada una en su paso: RSigma, `kind`, `kubectl`, Helm, KEDA, Laya, Rizzo Flow y el
    conjunto de macOS.
 4. **Clave de Jev**, solo si los modelos abiertos dejan señal que comparar. La crea Javier y vive solo en el servidor.

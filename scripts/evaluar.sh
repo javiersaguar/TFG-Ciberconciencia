@@ -6,7 +6,8 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONHASHSEED=0
 py=.venv/bin/python
-offline=("eval.reserve.report" "eval.v3.report" "eval.perf.report" "eval.perf.figure" "eval.perf.http_tcp")
+offline=("eval.reserve.report" "eval.v3.report" "eval.perf.report" "eval.perf.figure" "eval.perf.http_tcp"
+         "eval.windows_reserve.draw")
 base=("eval.run_evaluation" "eval.substeps" "eval.technical" "eval.budgets" "eval.v3.history" "eval.v3.operation")
 tasks=("${offline[@]}")
 [[ "${1:-}" == "--offline" ]] || tasks+=("${base[@]}")
