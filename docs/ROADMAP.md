@@ -2067,7 +2067,7 @@ Condiciones fijadas antes de empezar:
 
 - **El modelo propone; las reglas y el grafo verifican.** Nunca borra una campaña ni una alerta: solo cambia su
   confianza, y ese valor entra en el Pilar C como un factor más, con su origen.
-- **Solo sobre alertas o campañas, nunca sobre eventos.** A unos 0,8 s por petición (arXiv:2611.38951), los 195.197
+- **Solo sobre alertas o campañas, nunca sobre eventos.** *(Propuesta de cambio en [E3](plan-extras.md), pendiente de Javier.)* A unos 0,8 s por petición (arXiv:2611.38951), los 195.197
   eventos del día 1 serían unas 43 horas en serie; las 741 alertas, unos 10 minutos.
 - **Jev es un candidato, no la elección.** Es una API cerrada y de pago: se compara con un modelo abierto, y falta que la
   tutora vea bien ese cambio en la restricción de la memoria.
@@ -2214,15 +2214,14 @@ después del primer ensayo. Mantener F6 en lectura y separar el estado de cada r
 > recorta del desarrollo.
 
 - [ ] Bibliografía en BibTeX **desde el día uno**.
-- [ ] **Huecos que quedan** (25-12-2026). Presupuesto: horas por fase, coste horario, y precio y vida útil del equipo (datos
-      de Javier). Estado del arte: referencias sobre fatiga de alertas, MulVAL reciente y grafos a partir de informes, IA
-      neurosimbólica en seguridad, y la tabla comparativa con trabajos concretos.
-- [ ] Aspectos éticos y legales (aprovechar *Marco ético y legal*): RGPD, licencias, uso
+- [x] **Presupuesto y estado del arte** (26-12-2026). Presupuesto con fuentes publicadas: 9.750,01 € con IVA. Son supuestos el
+      reparto de horas por tarea y el precio del equipo, que es el del fabricante.
+- [x] Aspectos éticos y legales (aprovechar *Marco ético y legal*): RGPD, licencias, uso
   responsable, **y sesgo de los modelos de aprendizaje**.
 - [ ] Entregar al tutor **≥3 semanas** antes del depósito.
 
 ### F9.3 Defensa
-- [ ] **Presentación animada** (React + Vite + Motion, un único HTML que funciona sin conexión), en
+- [x] **Presentación animada** (hecha el 26-12-2026, versiones de 20 y 15 min) (React + Vite + Motion, un único HTML que funciona sin conexión), en
   `tfg-memoria/presentacion/`. Primero se aprueban el guion, la identidad visual y las escenas; después se programa.
 
   La normativa fija el examen entre **25 y 40 minutos**, y el presidente del tribunal puede poner un máximo a la
@@ -2244,7 +2243,7 @@ después del primer ensayo. Mantener F6 en lectura y separar el estado de cada r
 - [ ] **Demo de tres minutos** · [Guion de Recordly](demo/recordly.md). Dos pantallas narradas, desde el mando
   hasta el SOC. APT29 → alertas → campaña → ruta → prioridad → respuesta verificada si está disponible.
   Conservar la API en directo, los datos locales y el vídeo reproducible sin Internet.
-- [ ] **Guion escrito con tiempos** por diapositiva, en las notas del presentador.
+- [x] **Guion escrito con tiempos** por diapositiva, en las notas del presentador.
 - [ ] Ensayar ≥3 veces cronometrando.
 - [ ] Preparar respuestas: ¿por qué Datalog y no un motor de reglas? ¿cómo evitas el
   sobreajuste? ¿**por qué combinar símbolo y aprendizaje en vez de solo uno**? ¿cómo
@@ -2299,16 +2298,12 @@ protocolo de F7, la puntuación desglosada ni la memoria.
 4. La presentación tiene demo, vídeo de respaldo y guion con tiempos.
 
 **Extras tras el MVP.** Cada uno se documenta en **un anexo propio de la memoria**, con la misma plantilla: qué pregunta
-responde, criterio fijado antes de medir, línea base, resultado y límites. El cuerpo solo lo cita. Orden propuesto, por
-lo que aporta frente a lo que cuesta:
+responde, criterio fijado antes de medir, línea base, resultado y límites. El cuerpo solo lo cita.
 
-1. **Filtro por servicio en Sigma** (de la v3). Un cambio pequeño y ya medido. Exige regenerar las cifras de la v2.
-2. **Punto de acceso común a los modelos**, y con él el clasificador rápido (FB.1), comparado con la severidad, la variedad y un modelo abierto.
-3. **Aviso por correo** (FC.1 y FC.2) y **copiloto**, que reutilizan ese punto de acceso.
-4. **Agente investigador** (FB.1, paso 4), frente a una sola llamada al mismo modelo.
-5. **Linux** (FA.4) con CAM-LDS y AIT, y después **denegación de servicio** (FA.5).
-6. **HydraDB** (FB.2), dos días como máximo.
-7. Resto: ML-4, B5 con Wazuh, WebSocket, Kubernetes, cargas ×10 y ×100, varias organizaciones.
+**Plan completo: [plan-extras.md](plan-extras.md)** (26-12-2026, propuesto por pasos). Orden: E0 base común · E1 detección en
+Windows · E2 Linux · E3 modelo rápido y agente · E4 más ataques y sistemas · E5 Kubernetes y carga · E6 demo con varios
+ataques · E7 decisión final. La memoria y la presentación se cerraron antes de lo previsto, así que E0 y el principio de E1
+se adelantan a la primera semana de enero, sin tocar la v2. Se congela todo el 30-04-2027.
 
 **Ideas nuevas, sin compromiso** (25-12-2026):
 - **Reglas propuestas por un modelo.** Dar a un modelo las 36 acciones de APT29 sin alerta y pedirle reglas Sigma. Se
