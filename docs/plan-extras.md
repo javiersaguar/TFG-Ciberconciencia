@@ -252,10 +252,12 @@ Cada paso es una rama con su medida. Si no cumple su condición, se para y se cu
   COMISET, parte de ajuste. Es una señal, nunca una alerta.
   - APT29 no trae días normales de sus equipos, así que ahí se usa la frecuencia general y no la de cada equipo. Se declara como límite.
   - Se mide contra las 105 campañas falsas que abrió la v3.
-- [ ] **E1.6 Motor de reglas más rápido.** *Casi resuelto en E1.0: el motor nuevo evalúa 9.214 registros/s con un proceso y el de la v2,
-  156, con más reglas útiles. Falta medirlo dentro del sistema completo.* El plan era, primero, compilar las condiciones del evaluador
-  propio: en esta medida procesó 783.367 registros en 148 s con 12 procesos y todas las reglas, sin Kafka ni OCSF. Después, si hace falta,
-  RSigma (código abierto, Rust). **Condición: las mismas alertas, una a una.**
+- [x] **E1.6 La v4 en el sistema completo** (27-12-2026). Lee de Redpanda, publica en temas propios y se guarda en ClickHouse, junto a la v2.
+  - **Las mismas alertas, una a una,** en las 209 capturas, también matando 12 procesos a mitad de la carga.
+  - Una alerta se puede consultar en **1,1 s como mucho** en los dos momentos más cargados de APT29.
+  - Un proceso admite 2.960 registros/s, y cuatro, 5.475. Con seis no se gana más: una partición lleva casi la mitad de los registros.
+  - **RSigma, descartado:** las reglas son la mitad del trabajo, así que como mucho lo doblaría.
+  - El portal, el grafo y la priorización siguen con la v2. Detalle y límites en [v4-sistema.md](v4-sistema.md).
 - [ ] **E1.7 Secuencias.** Con los tipos de correlación de Sigma (`event_count`, `value_count`, `temporal`, `temporal_ordered`) sobre las
   señales:
   - Ráfaga de descubrimiento: varias órdenes distintas del mismo proceso en pocos minutos (4.B.1, 14.B.2).
@@ -522,11 +524,11 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 
 1. ~~La vía B del modelo.~~ Aprobada el 26-12-2026.
 2. ~~La reserva de Windows.~~ Descargada y sellada el 26-12-2026. Queda decidir si se hace otra sesión de laboratorio para campañas.
-3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ ~~E1.1.~~ ~~E1.2.~~ ~~E1.3.~~ ~~La misma vara para las reglas antiguas.~~ Hechos. Lo siguiente es
-   **E1.6**, llevar la v4 al sistema completo, o el segundo bloque de **E1.4**.
+3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ ~~E1.1.~~ ~~E1.2.~~ ~~E1.3.~~ ~~La misma vara para las reglas antiguas.~~ ~~E1.6.~~ Hechos.
+   Lo siguiente es el segundo bloque de **E1.4**. Queda decidir también si E5 repite su prueba de carga con la v4.
 4. ~~Descargar DEDALE.~~ Hecho el 27-12-2026. Queda evtx-baseline (621 MB, Apache-2.0), el único que trae PowerShell y Security.
 5. **Corregir en la memoria** las reglas que pueden saltar y el origen del ruido de COMISET.
-6. **Instalaciones y descargas**, cada una en su paso: RSigma, `kind`, `kubectl`, Helm, KEDA, Laya, Rizzo Flow y el
+6. **Instalaciones y descargas**, cada una en su paso: `kind`, `kubectl`, Helm, KEDA, Laya, Rizzo Flow y el
    conjunto de macOS.
 7. **Clave de Jev**, solo si los modelos abiertos dejan señal que comparar. La crea Javier y vive solo en el servidor.
 

@@ -1,0 +1,342 @@
+{
+ "fecha": "2026-12-27",
+ "notas": [
+  "Con la prueba de carga de E5 corriendo a la vez en el mismo equipo (24 hilos, 43 GB).",
+  "primera_pasada es anterior al orden fijo de los empates y a la mejora del motor, y comparaba las etapas en el orden en que se escriben, que la v2 no fija: de ahí con_otras_etapas. El resto de medidas son posteriores.",
+  "El punto de seis procesos de capacidad se midió aparte, con los mismos registros."
+ ],
+ "primera_pasada": {
+  "enviados": 3648385,
+  "segundos": 532.5,
+  "muertes": [],
+  "det.alerts.v4": {
+   "ficheros": 14732,
+   "servicio": 14732,
+   "faltan": 0,
+   "sobran": 0,
+   "guardadas_iguales": true
+  },
+  "det.signals.v4": {
+   "ficheros": 13025,
+   "servicio": 13025,
+   "faltan": 0,
+   "sobran": 0,
+   "guardadas_iguales": true
+  },
+  "det.evidence.v4": {
+   "ficheros": 18273,
+   "servicio": 18273,
+   "faltan": 0,
+   "sobran": 0
+  },
+  "norm.events.v4": {
+   "ficheros": 3647403,
+   "servicio": 3647403,
+   "de_correlacion": {
+    "ficheros": 253889,
+    "servicio": 253889,
+    "distintos": 0
+   }
+  },
+  "dlq.v4": {
+   "ficheros": 982,
+   "servicio": 982,
+   "motivos": {
+    "sin mapeador para (microsoft-windows-kernel-io/operational, ": 310,
+    "sin mapeador para (microsoft-exchange-activemonitoring/monit": 293,
+    "sin mapeador para (microsoft-exchange-activemonitoring/respo": 167,
+    "sin mapeador para (microsoft-windows-terminalservices-remote": 80,
+    "sin mapeador para (microsoft-exchange-activemonitoring/probe": 57
+   }
+  },
+  "campanas": {
+   "ficheros": 84,
+   "publicadas": 84,
+   "solo_senales": 0,
+   "guardadas": 84,
+   "faltan": [
+    "4554ecbf91752d9319645c234e52200e",
+    "680a6822c26d29143fca56311a1d4468"
+   ],
+   "sobran": [
+    "2c7ee1dfaa8f224d042d3173a2f4627e",
+    "ac6237462f25d3358df894e26c888a02"
+   ],
+   "con_otras_etapas": [
+    "0937e5388bad1cd7973e54c8a9d217c2",
+    "83fae2c059147fc076cea15e54cfcf36",
+    "a0650d38bafaa0a834cd1e8a697bb0c1",
+    "a36e9d37760a89c90ea4fa20d505fec3",
+    "ab51eb5b00babe30682e766519c1dd19",
+    "d5101d31ff0039118fe01d0a09164b18"
+   ]
+  }
+ },
+ "patrones_en_orden_al_azar": {
+  "campanas": {
+   "ficheros": 84,
+   "publicadas": 84,
+   "solo_senales": 0,
+   "guardadas": 84,
+   "faltan": [
+    "4554ecbf91752d9319645c234e52200e"
+   ],
+   "sobran": [
+    "2c7ee1dfaa8f224d042d3173a2f4627e"
+   ],
+   "con_otras_etapas": []
+  }
+ },
+ "con_caidas": {
+  "enviados": 3648385,
+  "segundos": 528.5,
+  "muertes": [
+   {
+    "proceso": "servicio0",
+    "segundos_fuera": 0,
+    "cola": 80037
+   },
+   {
+    "proceso": "servicio3",
+    "segundos_fuera": 14,
+    "cola": 365726
+   },
+   {
+    "proceso": "servicio2",
+    "segundos_fuera": 0,
+    "cola": 401062
+   },
+   {
+    "proceso": "servicio0",
+    "segundos_fuera": 14,
+    "cola": 712166
+   },
+   {
+    "proceso": "servicio0",
+    "segundos_fuera": 0,
+    "cola": 864502
+   },
+   {
+    "proceso": "servicio1",
+    "segundos_fuera": 14,
+    "cola": 1003473
+   },
+   {
+    "proceso": "servicio5",
+    "segundos_fuera": 0,
+    "cola": 990225
+   },
+   {
+    "proceso": "servicio0",
+    "segundos_fuera": 14,
+    "cola": 1156621
+   },
+   {
+    "proceso": "servicio5",
+    "segundos_fuera": 0,
+    "cola": 1162643
+   },
+   {
+    "proceso": "servicio3",
+    "segundos_fuera": 14,
+    "cola": 1328811
+   },
+   {
+    "proceso": "servicio3",
+    "segundos_fuera": 0,
+    "cola": 1320345
+   },
+   {
+    "proceso": "servicio1",
+    "segundos_fuera": 14,
+    "cola": 1392142
+   }
+  ],
+  "det.alerts.v4": {
+   "ficheros": 14732,
+   "servicio": 14732,
+   "faltan": 0,
+   "sobran": 0,
+   "guardadas_iguales": true
+  },
+  "det.signals.v4": {
+   "ficheros": 13025,
+   "servicio": 13025,
+   "faltan": 0,
+   "sobran": 0,
+   "guardadas_iguales": true
+  },
+  "det.evidence.v4": {
+   "ficheros": 18273,
+   "servicio": 18273,
+   "faltan": 0,
+   "sobran": 0
+  },
+  "norm.events.v4": {
+   "ficheros": 3647403,
+   "servicio": 3647403,
+   "de_correlacion": {
+    "ficheros": 253889,
+    "servicio": 253889,
+    "distintos": 0
+   }
+  },
+  "dlq.v4": {
+   "ficheros": 982,
+   "servicio": 982,
+   "motivos": {
+    "sin mapeador para (microsoft-windows-kernel-io/operational, ": 310,
+    "sin mapeador para (microsoft-exchange-activemonitoring/monit": 293,
+    "sin mapeador para (microsoft-exchange-activemonitoring/respo": 167,
+    "sin mapeador para (microsoft-windows-terminalservices-remote": 80,
+    "sin mapeador para (microsoft-exchange-activemonitoring/probe": 57
+   }
+  },
+  "campanas": {
+   "ficheros": 84,
+   "publicadas": 84,
+   "solo_senales": 0,
+   "guardadas": 84,
+   "faltan": [
+    "4554ecbf91752d9319645c234e52200e"
+   ],
+   "sobran": [
+    "2c7ee1dfaa8f224d042d3173a2f4627e"
+   ],
+   "con_otras_etapas": []
+  }
+ },
+ "ritmo": {
+  "apt29_minuto": {
+   "registros": 120588,
+   "segundos": 179.5,
+   "procesos": 3,
+   "equipos": 4,
+   "mayor_segundo": 2474,
+   "retraso_del_emisor_ms": 9,
+   "cola": [0, 0, 5, 1, 360, 89, 96, 182, 107, 533, 279, 97, 145, 232, 1672, 548, 3, 35, 0, 173, 276, 968, 264, 10, 272, 543, 246, 304, 0, 102, 879, 128, 178, 0, 0, 47, 0, 0, 0, 337, 0, 237, 0, 30, 0, 2, 0, 0, 98, 439, 0, 0, 687, 0, 0, 131, 719, 3, 0, 0, 0, 69, 0, 145, 715, 53, 240, 0, 31, 22, 123, 122, 30, 27, 143, 928, 345, 363, 96, 82, 259, 26, 421, 70, 116, 343, 345, 476, 22, 793, 273, 98, 390, 237, 298, 0, 661, 220, 87, 108, 264, 63, 304, 590, 26, 482, 70, 763, 33, 0, 0, 345, 0, 316, 551, 233, 231, 138, 1, 21, 0, 0, 0, 0, 0, 0, 0, 0, 30, 85, 1, 0, 45, 0, 0, 0, 4, 7, 6, 4, 2, 4, 4, 2, 4, 4, 47, 4, 23, 0, 0, 22, 20, 0, 28, 21, 18, 0, 3, 21, 0, 0, 0, 0, 0, 21, 136, 503, 1601, 632, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+   "cola_al_acabar": 0,
+   "drenaje_s": 0.01,
+   "iguales": [
+    true,
+    true
+   ],
+   "alertas_y_senales": {
+    "n": 157,
+    "p50": 431,
+    "p95": 791,
+    "p99": 964,
+    "maximo": 964
+   },
+   "eventos": {
+    "n": 120588,
+    "p50": 500,
+    "p95": 752,
+    "p99": 1102,
+    "maximo": 1107
+   }
+  },
+  "apt29_segundo": {
+   "registros": 35192,
+   "segundos": 179.6,
+   "procesos": 3,
+   "equipos": 4,
+   "mayor_segundo": 8543,
+   "retraso_del_emisor_ms": 11,
+   "cola": [0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 3, 0, 59, 15, 21, 58, 34, 13, 3, 28, 6, 12, 28, 30, 73, 17, 6, 6, 15, 34, 25, 43, 6, 8, 6, 31, 25, 6, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1302, 82, 1, 36, 0, 0, 0, 49, 0, 0, 0, 0, 1, 0, 0, 0, 0, 33, 0, 8, 0, 1, 10, 0, 1, 14, 2, 38, 73, 0, 0, 0, 0, 53, 11, 0, 0, 0, 9, 0, 21, 3539, 10, 11, 5, 12, 8, 13, 4, 453, 8, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 0, 8, 0, 0, 0, 0, 0, 10, 0, 0, 4, 0, 17, 21, 42, 38, 0, 0, 0, 18, 10, 5, 0, 0, 5, 0, 0, 1, 0, 0, 0, 0, 0, 2, 1229, 782, 170, 30, 9, 6, 818, 1119, 23, 15, 0, 37, 5, 0, 7, 21, 1, 0, 0, 170, 552, 0, 0, 0],
+   "cola_al_acabar": 0,
+   "drenaje_s": 0.01,
+   "iguales": [
+    true,
+    true
+   ],
+   "alertas_y_senales": {
+    "n": 144,
+    "p50": 408,
+    "p95": 764,
+    "p99": 810,
+    "maximo": 1077
+   },
+   "eventos": {
+    "n": 35192,
+    "p50": 485,
+    "p95": 984,
+    "p99": 1168,
+    "maximo": 1168
+   }
+  },
+  "comiset": {
+   "registros": 94896,
+   "segundos": 59.8,
+   "procesos": 3,
+   "equipos": 13,
+   "mayor_segundo": 6068,
+   "retraso_del_emisor_ms": 2,
+   "cola": [0, 0, 1255, 705, 17, 1400, 374, 3, 471, 3, 517, 543, 0, 340, 0, 866, 1027, 0, 1035, 205, 3, 1201, 1, 0, 3, 0, 611, 1808, 695, 179, 3, 570, 0, 0, 1629, 0, 162, 31, 0, 15, 1007, 768, 1884, 0, 107, 0, 3, 1290, 0, 0, 1271, 398, 0, 2, 18, 1442, 398, 1195, 206, 92, 942],
+   "cola_al_acabar": 0,
+   "drenaje_s": 0.01,
+   "iguales": [
+    true,
+    true
+   ],
+   "alertas_y_senales": {
+    "n": 1,
+    "p50": 619,
+    "p95": 619,
+    "p99": 619,
+    "maximo": 619
+   },
+   "eventos": {
+    "n": 94896,
+    "p50": 558,
+    "p95": 827,
+    "p99": 955,
+    "maximo": 1025
+   }
+  }
+ },
+ "capacidad": {
+  "registros": 400000,
+  "equipos": 13,
+  "mayor_equipo": 74450,
+  "por_particion": [38407, 87768, 196482, 0, 40541, 36802],
+  "procesos": {
+   "1": {
+    "segundos": 135.1,
+    "por_segundo": 2960,
+    "memoria_mb": 278,
+    "guardado_a_los": 135.5,
+    "eventos": 395725,
+    "guardados_iguales": true
+   },
+   "2": {
+    "segundos": 114.5,
+    "por_segundo": 3494,
+    "memoria_mb": 247,
+    "guardado_a_los": 114.8,
+    "eventos": 395725,
+    "guardados_iguales": true
+   },
+   "4": {
+    "segundos": 73.1,
+    "por_segundo": 5475,
+    "memoria_mb": 257,
+    "guardado_a_los": 73.4,
+    "eventos": 395725,
+    "guardados_iguales": true
+   },
+   "6": {
+    "segundos": 72.6,
+    "por_segundo": 5506,
+    "memoria_mb": 259,
+    "guardado_a_los": 73.0,
+    "eventos": 395725,
+    "guardados_iguales": true
+   }
+  }
+ },
+ "parte_de_las_reglas": {
+  "actividad_normal": 0.42,
+  "apt29_minuto": 0.51
+ }
+}
