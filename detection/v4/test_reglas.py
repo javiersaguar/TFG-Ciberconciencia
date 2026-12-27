@@ -11,11 +11,11 @@ import pytest
 import yaml
 
 from detection.v4.lote import CARPETAS, DE_SIGMA, PROPIAS, SIGMA
-from detection.v4.motor import Motor, RETIRADAS, SENALES
+from detection.v4.motor import FILTROS, Motor, RETIRADAS, SENALES
 from detection.v4.normalizar import normalizar
 from detection.v4.tabla import TABLA
 from detection.v4.testigos import fabricar, vocabulario
-from pipeline.normalize.registry import UnmappedEvent
+from eval.v4.medir import ids_v2
 
 REGRESION = SIGMA/"regression_data"
 HUELLA = "2a1c60c08e6e67c5ea7d1dcad2faf0f14d7cac7c0c9dc0178a7797fcbd498277"
@@ -59,20 +59,24 @@ def test_se_cargan_todas_menos_las_listadas(motores):
     sin_registro = set(TABLA["sin_registro"].values())
     for motor in motores:
         esperan = Counter(motivo for _, _, motivo in motor.retiradas if motivo in sin_registro)
-        assert esperan.keys() == sin_registro and esperan.total() == 74
+        assert esperan.keys() == sin_registro and esperan.total() == 15
         assert {uid for uid, _, motivo in motor.retiradas if motivo not in sin_registro} == set(RETIRADAS)
-        assert len(motor.reglas) == 2796+len(list(PROPIAS.glob("*.yml")))
+        assert len(motor.reglas) == 2855+len(list(PROPIAS.glob("*.yml")))
 
 
 def test_senales(motores):
-    """Ninguna regla que ya avisaba deja de hacerlo, y una nueva de nivel bajo nunca avisa."""
+    """La misma vara para todas, y los patrones siguen leyendo todas las reglas con las que se validaron."""
+    antiguas = ids_v2()
     for motor in motores:
         for uid, (regla, *_) in motor.reglas.items():
-            if uid in SENALES["reglas"]:
-                assert regla.senal
-            elif regla.senal:
-                assert regla.summary["rule_level"] in ("low", "informational")
-        assert SENALES["reglas"].keys() <= motor.reglas.keys()
+            assert regla.senal == (uid in SENALES["reglas"] or regla.summary["rule_level"] in ("low", "informational"))
+            assert regla.evidencia == (not regla.senal or uid in antiguas), uid
+        assert SENALES["reglas"].keys() | set(SENALES["nuevas"]) <= motor.reglas.keys()
+
+
+def test_filtros_de_reglas_que_existen(motores):
+    for filtro in FILTROS:
+        assert {r.reference for r in filtro.filter.rules} <= motores[0].reglas.keys()
 
 
 def test_toda_regla_cargada_puede_saltar(testigos):
@@ -117,20 +121,15 @@ def leer(fichero):
 def test_regresion_de_sigmahq(motores):
     """Capturas reales publicadas con las reglas: cada una tiene que disparar la suya."""
     traducidas, _ = motores
-    vistas, fallos, sin_mapeador = 0, [], set()
+    vistas, fallos = 0, []
     for ficha in sorted(REGRESION.rglob("info.yml")):
         datos = yaml.safe_load(ficha.read_text(encoding="utf-8"))
         for uid in {r["id"] for r in datos["rule_metadata"]} & set(traducidas.reglas):
             if (fichero := ficha.parent/f"{uid}.json").exists():
-                try:
-                    n = sum(uid in {r.id for r, _ in traducidas.detectar(normalizar(e, "prueba", i))}
-                            for i, e in enumerate(leer(fichero), 1))
-                except UnmappedEvent as motivo:
-                    sin_mapeador.add(str(motivo))
-                    continue
+                n = sum(uid in {r.id for r, _ in traducidas.detectar(normalizar(e, "prueba", i))}
+                        for i, e in enumerate(leer(fichero), 1))
                 pedidas = min((p.get("match_count") or 1 for p in datos.get("regression_tests_info") or []), default=1)
                 vistas += 1
                 if n < pedidas:
                     fallos.append((ficha.parent.name, n, pedidas))
-    assert not fallos and vistas == 466
-    assert sin_mapeador == {"sin mapeador para (microsoft-windows-sysmon/operational, 17)"}
+    assert not fallos and vistas == 474

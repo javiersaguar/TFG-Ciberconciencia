@@ -8,6 +8,7 @@
 canales:
   sysmon: microsoft-windows-sysmon/operational
   security: security
+  system: system
   powershell: microsoft-windows-powershell/operational
   powershell_7: powershellcore/operational
   powershell_clasico: windows powershell
@@ -30,8 +31,17 @@ categorias:
   file_change: [{canal: sysmon, evento: 2}]
   create_remote_thread: [{canal: sysmon, evento: 8}]
   raw_access_thread: [{canal: sysmon, evento: 9}]
-  pipe_created: [{canal: sysmon, evento: 18}]   # Falta el 17, la creación: llega con E1.3
-  file_delete: [{canal: sysmon, evento: 23}]
+  pipe_created: [{canal: sysmon, evento: 17}, {canal: sysmon, evento: 18}]
+  # El 26 es una extensión nuestra. Cuenta lo mismo que el 23, salvo que Sysmon no guarda copia del fichero.
+  file_delete: [{canal: sysmon, evento: 23}, {canal: sysmon, evento: 26}]
+  create_stream_hash: [{canal: sysmon, evento: 15}]
+  driver_load: [{canal: sysmon, evento: 6}]
+  dns_query: [{canal: sysmon, evento: 22}]
+  wmi_event: [{canal: sysmon, evento: 19}, {canal: sysmon, evento: 20}, {canal: sysmon, evento: 21}]
+  process_tampering: [{canal: sysmon, evento: 25}]
+  file_executable_detected: [{canal: sysmon, evento: 29}]
+  sysmon_status: [{canal: sysmon, evento: 4}, {canal: sysmon, evento: 16}]
+  sysmon_error: [{canal: sysmon, evento: 255}]
   ps_module: [{canal: powershell, evento: 4103}, {canal: powershell_7, evento: 4103}]
   ps_script: [{canal: powershell, evento: 4104}, {canal: powershell_7, evento: 4104}]
   ps_classic_start: [{canal: powershell_clasico, evento: 400}]
@@ -39,17 +49,32 @@ categorias:
 
 # Reglas que no se cargan porque su registro no llega al motor.
 sin_registro:
-  dns_query: Sysmon 22, sin mapeador hasta E1.3
-  driver_load: Sysmon 6, sin mapeador hasta E1.3
-  create_stream_hash: Sysmon 15, sin mapeador hasta E1.3
-  wmi_event: Sysmon 19, 20 y 21, sin mapeador hasta E1.3
-  process_tampering: Sysmon 25, sin mapeador hasta E1.3
-  file_executable_detected: Sysmon 29, sin mapeador hasta E1.3
-  sysmon_status: Sysmon 4 y 16, sin mapeador hasta E1.3
-  sysmon_error: Sysmon 255, sin mapeador hasta E1.3
-  sysmon: Sysmon 16, 27, 28 y 255, sin mapeador hasta E1.3
   file_access: traza de Microsoft-Windows-Kernel-File, que no se guarda en ningún registro de eventos
   file_rename: traza de Microsoft-Windows-Kernel-File, que no se guarda en ningún registro de eventos
+
+# Registros sin mapeador en la v2: clase, actividad y nombre de OCSF 1.5. Clase 0, Base Event: OCSF no tiene otra.
+# Un evento de Sysmon que no esté ni aquí ni en la v2 se descarta. Solo queda el 24, el portapapeles: ninguna regla lo pide.
+clases:
+  sysmon:
+    4: &base {clase: 0, actividad: 0, nombre: "Base Event: Unknown"}
+    6: {clase: 1002, actividad: 1, nombre: "Kernel Extension Activity: Load"}
+    15: &crear {clase: 1001, actividad: 1, nombre: "File System Activity: Create"}
+    16: *base
+    17: {clase: 1007, actividad: 0, nombre: Named Pipe Activity}   # Como el 18 en la v2
+    19: *base
+    20: *base
+    21: *base
+    22: {clase: 4003, actividad: 1, nombre: "DNS Activity: Query"}
+    25: {clase: 1007, actividad: 99, nombre: "Process Activity: Other"}
+    26: {clase: 1001, actividad: 4, nombre: "File System Activity: Delete"}
+    27: {<<: *crear, status_id: 2}   # Sysmon lo impide: la acción no llega a ocurrir
+    28: {clase: 1001, actividad: 4, nombre: "File System Activity: Delete", status_id: 2}
+    29: *crear
+    255: *base
+  security:
+    4697: &servicio {clase: 201004, actividad: 1, nombre: "Windows Service Activity: Create"}
+  system:
+    7045: *servicio
 
 # Metadatos del registro, comunes a todos los canales.
 comunes:
@@ -120,7 +145,39 @@ campos:
     23: *fichero
     9: *registro
     18: *registro
+    17: *registro
+    15: *fichero
+    26: *fichero
+    27: *fichero
+    28: *fichero
+    29: *fichero
+    6:
+      ImageLoaded: driver.file.path
+    22:
+      Image: actor.process.file.path
+      ProcessId: actor.process.pid
+      User: actor.user.name
+      QueryName: query.hostname
+    25:
+      Image: process.file.path
+      ProcessId: process.pid
+      User: process.user.name
+    19: &wmi
+      User: actor.user.name
+    20: *wmi
+    21: *wmi
+  system:
+    7045:
+      ServiceName: win_service.name
+      ImagePath: win_service.cmd_line
+      ServiceType: win_service.service_type
+      StartType: win_service.service_start_type
   security:
+    4697:
+      ServiceName: win_service.name
+      ServiceFileName: win_service.cmd_line
+      ServiceAccount: win_service.service_start_name
+      SubjectUserName: actor.user.name
     4688:
       NewProcessName: process.file.path
       ParentProcessName: process.parent_process.file.path

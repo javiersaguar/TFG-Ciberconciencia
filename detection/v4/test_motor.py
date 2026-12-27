@@ -2,9 +2,12 @@
 import pytest
 from sigma.rule import SigmaRule
 
-from detection.v4.motor import Motor, es_senal
+from detection.v4.motor import FILTROS, SENALES, Motor
 from detection.v4.normalizar import normalizar
-from detection.v4.registro import campos
+from detection.v4.registro import campos, de_sysmon
+from detection.v4.tabla import CLASES
+from detection.v4.winlogbeat import aplanar
+from pipeline.normalize.registry import UnmappedEvent
 
 SYSMON = "Microsoft-Windows-Sysmon/Operational"
 WHOAMI = dict(EventID=1, Channel=SYSMON, Hostname="pc", TimeCreated="2026-01-01T00:00:00Z",
@@ -12,11 +15,10 @@ WHOAMI = dict(EventID=1, Channel=SYSMON, Hostname="pc", TimeCreated="2026-01-01T
               Description="Windows Command Processor", IntegrityLevel="High")
 
 
-def motor(fuente, original=False, condicion="s", **detecciones):
+def motor(fuente, original=False, condicion="s", uid="00000000-0000-4000-8000-000000000001", nivel="low", fichero="", **detecciones):
     m = Motor([], original)
-    m.anadir(SigmaRule.from_dict(dict(title="Prueba", id="00000000-0000-4000-8000-000000000001", level="low",
-                                      logsource=dict(product="windows", **fuente),
-                                      detection=dict(detecciones, condition=condicion))), original)
+    m.anadir(SigmaRule.from_dict(dict(title="Prueba", id=uid, level=nivel, logsource=dict(product="windows", **fuente),
+                                      detection=dict(detecciones, condition=condicion))), original, fichero)
     return m
 
 
@@ -78,12 +80,50 @@ def test_registro(numero, tipo, categoria, esperado, pisado):
 
 def test_canal_sin_mapeador():
     """Lo que no tiene mapeador propio se conserva como evento base, con todos sus campos."""
-    evento = dict(EventID=7045, Channel="System", Hostname="pc", TimeCreated="2026-01-01T00:00:00Z",
-                  SourceName="Service Control Manager", ServiceName="X", ImagePath=r"C:\Temp\x.exe")
-    regla = {"Provider_Name": "Service Control Manager", "EventID": 7045, "ImagePath|contains": r"\temp" "\\"}
+    evento = dict(EventID=7036, Channel="System", Hostname="pc", TimeCreated="2026-01-01T00:00:00Z",
+                  SourceName="Service Control Manager", param1="Windows Defender", param2="stopped")
+    regla = {"Provider_Name": "Service Control Manager", "EventID": 7036, "param1|contains": "defender"}
     assert normalizar(dict(evento), "prueba", 1)["class_uid"] == 0
     assert salta(evento, dict(service="system"), s=regla)
     assert not salta(evento, dict(service="security"), s=regla)
+
+
+@pytest.mark.parametrize("canal, servicio, numero, orden", [
+    ("System", "system", 7045, "ImagePath"), ("Security", "security", 4697, "ServiceFileName")])
+def test_servicio_nuevo(canal, servicio, numero, orden):
+    evento = {"EventID": numero, "Channel": canal, "Hostname": "pc", "TimeCreated": "2026-01-01T00:00:00Z",
+              "ServiceName": "X", orden: r"C:\Temp\x.exe"}
+    ocsf = normalizar(dict(evento), "prueba", 1)
+    assert (ocsf["type_uid"], ocsf["category_uid"], ocsf["type_name"]) == (20100401, 1, "Windows Service Activity: Create")
+    assert ocsf["win_service"] == {"name": "X", "cmd_line": r"C:\Temp\x.exe"} and not ocsf["unmapped"]
+    assert salta(evento, dict(service=servicio), s={"EventID": numero, f"{orden}|contains": r"\temp" "\\"})
+    # Sin número de evento, la regla mira todo el canal y no debe contar el mismo registro dos veces.
+    assert len(motor(dict(service=servicio), s={"ServiceName": "x"}).detectar(ocsf)) == 1
+    assert salta(evento, dict(service=servicio), s={"ServiceName": "otro"}, condicion="not s")
+    assert not salta(evento, dict(service=servicio), s={"ServiceName": "x"}, condicion="not s")
+
+
+def test_no_se_repite_el_trabajo(monkeypatch):
+    """Dos registros iguales en lo que miran las reglas se evalúan una vez. Una regla de palabras mira todo el registro."""
+    m = motor(dict(category="process_creation"), s={"Image|endswith": "cmd.exe"})
+    assert m.detectar(normalizar(dict(WHOAMI), "prueba", 1))   # Una regla añadida después también cuenta
+    m.anadir(SigmaRule.from_dict(dict(title="Palabra", id="00000000-0000-4000-8000-000000000002", level="low",
+                                      logsource=dict(product="windows"), detection=dict(s=["mimikatz"], condition="s"))), False)
+    veces, evaluar = [], type(m.reglas["00000000-0000-4000-8000-000000000001"][0]).evaluar
+    monkeypatch.setattr("detection.v4.motor.Regla.evaluar", lambda r, v: veces.append(r.summary["rule_title"]) or evaluar(r, v))
+
+    def salen(**cambios):
+        veces.clear()
+        return [(r.summary["rule_title"], casados) for r, casados in m.detectar(normalizar({**WHOAMI, **cambios}, "prueba", 1))]
+    primera = salen(CommandLine="uno")
+    assert [t for t, _ in primera] == ["Prueba"] and len(veces) == 2
+    primera[0][1]["borrado"] = "sí"   # Quien recibe el resultado puede cambiarlo sin estropear el siguiente
+    assert salen(CommandLine="otro") == [("Prueba", {k: v for k, v in primera[0][1].items() if k != "borrado"})] and veces == ["Palabra"]
+    assert [t for t, _ in salen(CommandLine="mimikatz")] == ["Prueba", "Palabra"]
+    assert not salen(Image=r"C:\otro.exe") and len(veces) == 2
+    monkeypatch.setattr("detection.v4.motor.RECUERDA", 1)
+    salen(Image=r"C:\tres.exe")
+    assert len(m.vistos) == 1 and salen(CommandLine="uno")
 
 
 def test_palabras_sin_campo():
@@ -144,6 +184,19 @@ def test_vacio_no_es_ausente():
     (9, "raw_access_thread", dict(Image=r"C:\a.exe", Device=r"\Device\Harddisk0\DR0")),
     (18, "pipe_created", dict(Image=r"C:\a.exe", PipeName=r"\lsass")),
     (23, "file_delete", dict(Image=r"C:\a.exe", TargetFilename=r"C:\b.txt", User="pc\\ana")),
+    (4, "sysmon_status", dict(State="Stopped")),
+    (6, "driver_load", dict(ImageLoaded=r"C:\malo.sys", Hashes="SHA1=AA,MD5=BB", Signed="false")),
+    (15, "create_stream_hash", dict(Image=r"C:\a.exe", TargetFilename=r"C:\b.exe:Zone.Identifier", Contents="x", Hash="MD5=BB")),
+    (16, "sysmon_status", dict(Configuration=r"C:\c.xml")),
+    (17, "pipe_created", dict(Image=r"C:\a.exe", PipeName=r"\lsass", ProcessId="8")),
+    (19, "wmi_event", dict(Name=' "x"', Query=' "SELECT"')),
+    (20, "wmi_event", dict(Destination=' "powershell -e AA"', User="pc\\ana")),
+    (21, "wmi_event", dict(Consumer="x", Filter="y")),
+    (22, "dns_query", dict(Image=r"C:\a.exe", QueryName="x.example", QueryResults="10.0.0.1;")),
+    (25, "process_tampering", dict(Image=r"C:\a.exe", Type="Image is replaced", ProcessId="8")),
+    (26, "file_delete", dict(Image=r"C:\a.exe", TargetFilename=r"C:\b.txt", IsExecutable="false")),
+    (29, "file_executable_detected", dict(Image=r"C:\a.exe", TargetFilename=r"C:\b.exe")),
+    (255, "sysmon_error", dict(Description="Failed to open", ID="x")),
 ])
 def test_sysmon_sin_cargar_en_la_v2(numero, categoria, campos_evento):
     evento = dict(EventID=numero, Channel=SYSMON, Hostname="pc", TimeCreated="2026-01-01T00:00:00Z", **campos_evento)
@@ -162,16 +215,24 @@ def test_palabra_con_expresion_regular():
     assert casados == {"_palabras_clave": [r"0x\d+"]}   # El analista ve qué ha casado
 
 
-@pytest.mark.parametrize("fichero, nivel, senal", [
-    ("data/x/rules/windows/powershell/a.yml", "low", True), ("data/x/rules/windows/powershell/a.yml", "medium", False),
-    ("data/x/rules-threat-hunting/windows/process_creation/a.yml", "informational", True),
-    ("data/x/rules/windows/process_creation/a.yml", "low", False), ("detection/rules/windows/a.yml", "low", True),
+NUEVA, RUIDOSA = SENALES["nuevas"][0], next(iter(SENALES["reglas"].keys() - set(SENALES["nuevas"])), None)
+
+
+@pytest.mark.parametrize("fichero, nivel, uid, senal, evidencia", [
+    ("data/x/rules/windows/powershell/a.yml", "low", None, True, False),
+    ("data/x/rules/windows/powershell/a.yml", "medium", None, False, True),
+    ("data/x/rules-threat-hunting/windows/process_creation/a.yml", "informational", None, True, False),
+    ("data/x/rules/windows/process_creation/a.yml", "low", None, True, True),      # La v2 la cargaba: baja, pero acompaña
+    ("data/x/rules/windows/process_creation/a.yml", "high", None, False, True),
+    ("data/x/rules/windows/process_creation/a.yml", "low", NUEVA, True, False),
+    ("data/x/rules/windows/registry/registry_set/a.yml", "high", RUIDOSA, True, True),
+    ("detection/rules/windows/a.yml", "low", None, True, False),
 ])
-def test_alerta_o_senal(fichero, nivel, senal):
-    regla = SigmaRule.from_dict(dict(title="Prueba", id="00000000-0000-4000-8000-000000000001", level=nivel,
-                                     logsource=dict(product="windows", category="process_creation"),
-                                     detection=dict(s=dict(Image="a"), condition="s")))
-    assert es_senal(regla, fichero) is senal
+def test_alerta_o_senal(fichero, nivel, uid, senal, evidencia):
+    m = motor(dict(category="process_creation"), nivel=nivel, fichero=fichero, s=dict(Image="a"),
+              **({"uid": uid} if uid else {}))
+    (regla,), = [rs[:1] for rs in m.reglas.values()]
+    assert (regla.senal, regla.evidencia) == (senal, evidencia)
 
 
 def test_campos_con_espacios():
@@ -180,3 +241,82 @@ def test_campos_con_espacios():
               "New Value": r"HKLM\X", "Source Name": "Real-Time Protection"}
     regla = {"NewValue|contains": "hklm", "SourceName": "Real-Time Protection", "Provider_Name|endswith": "Windows Defender"}
     assert salta(evento, dict(service="windefend"), s=regla)
+
+
+def test_clases_nuevas():
+    for (canal, numero), clase in CLASES.items():
+        ocsf = normalizar(dict(EventID=numero, Channel=canal, Hostname="pc", TimeCreated="2026-01-01T00:00:00Z", ProcessId="0"),
+                          "prueba", 1)
+        assert ocsf["type_uid"] == clase["clase"]*100+clase["actividad"] and ocsf["type_name"] == clase["nombre"]
+        assert ocsf.get("status_id") == (2 if numero in (27, 28) else None)   # Lo que Sysmon impide no ha ocurrido
+    with pytest.raises(UnmappedEvent):
+        normalizar(dict(EventID=24, Channel=SYSMON, Hostname="pc", TimeCreated="2026-01-01T00:00:00Z"), "prueba", 1)
+
+
+def test_nombre_y_proceso():
+    ocsf = normalizar(dict(EventID=15, Channel=SYSMON, Hostname="pc", TimeCreated="2026-01-01T00:00:00Z", ProcessId="8",
+                           Image=r"C:\Temp\a.exe", TargetFilename=r"C:\b.exe:Zone.Identifier"), "prueba", 1)
+    assert ocsf["actor"]["process"] == {"name": "a.exe", "pid": 8, "file": {"path": r"C:\Temp\a.exe"}}
+    assert ocsf["file"]["name"] == "b.exe:Zone.Identifier"
+
+
+def test_reglas_del_canal_de_sysmon():
+    """Piden el evento por su número, y sus campos están donde los deja ese evento."""
+    evento = dict(EventID=27, Channel=SYSMON, Hostname="pc", TimeCreated="2026-01-01T00:00:00Z", Image=r"C:\a.exe")
+    assert salta(evento, dict(service="sysmon"), s={"EventID": 27, "Image|endswith": "a.exe"})
+    assert not salta(evento, dict(service="sysmon"), s={"EventID": 28, "Image|endswith": "a.exe"})
+
+
+def test_wmi_solo_en_el_mensaje():
+    evento = dict(EventID=20, Channel=SYSMON, Hostname="pc", TimeCreated="2026-01-01T00:00:00Z", EventType="INFO",
+                  Message="WmiEventConsumer activity detected:\r\nRuleName: -\r\nEventType: WmiConsumerEvent\r\n"
+                          "UtcTime: 2026-01-01 00:00:00.000\r\nOperation: Created\r\nDestination:  \"powershell\r\n-e AA\"")
+    for destino in ("powershell", "-e aa"):
+        assert salta(evento, dict(category="wmi_event"), s={"Destination|contains": destino, "EventType": "WmiConsumerEvent"})
+    assert "UtcTime" not in campos(evento)   # La hora la pone el evento, venga de donde venga
+    assert salta({**evento, "Operation": "x"}, dict(category="wmi_event"), s={"Destination": None})   # Sus campos mandan
+
+
+def test_mensaje_de_sysmon():
+    assert de_sysmon("Dns query:\r\nRuleName: -\r\nQueryName: a.b\r\nCommandLine: x\r\n  y: z\r\nUser:") == {
+        "RuleName": "-", "QueryName": "a.b", "CommandLine": "x\n  y: z", "User": ""}
+    assert de_sysmon(None) == {}
+
+
+SERVICIO = r"C:\Program Files (x86)\Faronics\Deep Freeze\Install C-0\DFServ.exe"
+
+
+@pytest.mark.parametrize("numero, legitimo, ajeno", [
+    (1, dict(ParentImage=SERVICIO), dict(ParentImage=r"C:\Users\ana\DFServ.exe")),
+    (13, dict(Image=SERVICIO, TargetObject=r"HKLM\System\CurrentControlSet\Control\CrashControl\LogEvent"),
+         dict(Image=SERVICIO, TargetObject=r"HKLM\System\CurrentControlSet\Control\CrashControl\CrashDumpEnabled")),
+    (13, dict(Image=r"c:\windows\system32\svchost.exe", TargetObject=r"HKU\S-1\X\CurrentVersion\Group Policy\Scripts\Logon\0\Script"),
+         dict(Image=r"C:\Windows\System32\svchost.exe", TargetObject=r"HKU\S-1\X\CurrentVersion\Run\malo")),
+    (13, dict(Image=r"C:\Windows\Sysmon64.exe"), dict(Image=r"C:\Windows\Temp\Sysmon64.exe")),
+])
+def test_filtros(numero, legitimo, ajeno):
+    """Un filtro quita un programa por su ruta entera, y solo en su regla."""
+    fuente = dict(category="process_creation" if numero == 1 else "registry_set")
+    evento = dict(EventID=numero, Channel=SYSMON, Hostname="pc", TimeCreated="2026-01-01T00:00:00Z", Details="x")
+
+    def avisa(datos, **resto):
+        return salta({**evento, **datos}, fuente, s={"EventID": numero}, **resto)
+    filtradas = [r.reference for f in FILTROS for r in f.filter.rules]
+    assert avisa(legitimo) and len(filtradas) == len(set(filtradas)) == 4
+    assert sum(not avisa(legitimo, uid=uid) for uid in filtradas) == 1
+    assert all(avisa(ajeno, uid=uid) for uid in filtradas if not avisa(legitimo, uid=uid))
+
+
+def test_winlogbeat():
+    """El módulo de Sysmon vacía event_data: los campos se recuperan del mensaje."""
+    documento = {"@timestamp": "2024-12-27T13:00:01.422Z", "log": {"level": "information"},
+                 "message": "Pipe Created:\nRuleName: -\nEventType: CreatePipe\nUtcTime: 2024-12-27 13:00:01.422\nPipeName: \\a\nImage: C:\\b.exe",
+                 "winlog": {"channel": SYSMON, "event_id": 17, "computer_name": "pc.dominio", "provider_name": "Microsoft-Windows-Sysmon",
+                            "record_id": 3, "event_data": {"RuleName": "-", "EventType": "CreatePipe"}}}
+    evento = aplanar(documento)
+    assert salta(evento, dict(category="pipe_created"), s={"PipeName": r"\a", "Image|endswith": r"\b.exe", "Level": 4})
+    assert normalizar(evento, "prueba", 1)["time"] == 1735304401422
+    assert campos(aplanar({**documento, "message": None}))["EventType"] == "CreatePipe"
+    acceso = {**documento, "message": "Se inició sesión.", "winlog": {**documento["winlog"], "channel": "Security", "event_id": 4624,
+              "keywords": ["Audit Success"], "event_data": {"LogonType": "3"}, "user_data": None}}
+    assert salta(aplanar(acceso), dict(service="security"), s={"EventID": 4624, "LogonType": 3, "Keywords": "0x8020000000000000"})

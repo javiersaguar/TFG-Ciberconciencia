@@ -7,6 +7,8 @@ from sigma.pipelines.common import windows_logsource_mapping
 
 TABLA = yaml.safe_load((Path(__file__).parent/"campos.yml").read_text(encoding="utf-8"))
 CANALES = TABLA["canales"]
+PROPIOS = {CANALES[canal]: eventos for canal, eventos in TABLA["campos"].items()}
+CLASES = {(CANALES[canal], n): clase for canal, eventos in TABLA["clases"].items() for n, clase in eventos.items()}
 # Los servicios que faltan en pySigma o que tienen otro nombre están en tests/thor.yml de SigmaHQ.
 SERVICIOS = {**{k: [v] if isinstance(v, str) else v for k, v in windows_logsource_mapping.items()},
              "ldap": ["Microsoft-Windows-LDAP-Client/Debug"],
@@ -34,15 +36,20 @@ def fuentes(logsource):
     if logsource.service:
         if logsource.service not in SERVICIOS:
             raise SinFuente(f"servicio {logsource.service}")
-        return [dict(canal=c.lower(), evento=None, alias={}, si={}) for c in SERVICIOS[logsource.service]]
+        salen = []
+        for canal in map(str.lower, SERVICIOS[logsource.service]):
+            # Un evento con campos propios se busca en ellos, y el resto del canal, en unmapped.
+            propios = PROPIOS.get(canal, {})
+            salen += [dict(canal=canal, evento=n, alias={}, si={}) for n in propios]
+            salen.append(dict(canal=canal, evento=None, alias={}, si={}, menos=propios.keys()))
+        return salen
     return [dict(canal=None, evento=None, alias={}, si={})]
 
 
 @cache
 def rutas(canal, evento):
     """Campo de Windows -> ruta OCSF, para los campos con atributo propio."""
-    propios = {CANALES[k]: v for k, v in TABLA["campos"].items()}.get(canal, {}).get(evento, {})
-    return {k: tuple(v.split(".")) for k, v in {**TABLA["comunes"], **propios}.items()}
+    return {k: tuple(v.split(".")) for k, v in {**TABLA["comunes"], **PROPIOS.get(canal, {}).get(evento, {})}.items()}
 
 
 def ruta(canal, evento, campo):

@@ -4,13 +4,16 @@ qué hace cada regla propia.
   python -m eval.v4.medir banco CARPETA        todas las capturas con ficha, original y traducida (unos 6 min)
   python -m eval.v4.medir correlacion CARPETA  P1, P2 y P3 de la v2 en un Flink efímero (unos 4 min)
   python -m eval.v4.medir ruido CARPETA        COMISET, parte de ajuste (unos 3 min)
-  python -m eval.v4.medir senales CARPETA      reglas nuevas que avisan y pasan del límite de ruido (segundos)
+  python -m eval.v4.medir dedale CARPETA       DEDALE, 20 horas de las semanas normales (unos 40 min)
+  python -m eval.v4.medir senales CARPETA      reglas que avisan y no pasan la vara (segundos)
   python -m eval.v4.medir ruido-v2 CARPETA     lo mismo con la v2 (unos 10 min)
   python -m eval.v4.medir reglas CARPETA       reglas de la v2 que no pueden saltar (segundos)
   python -m eval.v4.medir resumen CARPETA PASO escribe eval/resultados/v4/PASO.json, PASO-campanas.csv y PASO-propias.csv
 
-La v2 se lee de ClickHouse y no se toca. La parte de comprobación de COMISET y la reserva no se abren.
+La v2 se lee de ClickHouse y no se toca. No se abren la parte de comprobación de COMISET, las semanas de ataque de
+DEDALE ni la reserva.
 """
+import bz2
 from collections import Counter, defaultdict
 import csv
 import gzip
@@ -18,17 +21,20 @@ from itertools import batched, islice
 import json
 import multiprocessing as mp
 from pathlib import Path
+import re
 import sys
+import zipfile
 
-from sigma.conditions import ConditionFieldEqualsValueExpression, ConditionValueExpression
+from sigma.conditions import ConditionValueExpression
 
 from detection.evaluator import compile_rules, evaluate_all, get_field
 from detection.loader import load_rules
 from detection.v4 import testigos
 from detection.v4.lote import CARPETAS, PROPIAS, lote
-from detection.v4.motor import Motor, Repetidas, Vista
+from detection.v4.motor import hojas, Motor, Repetidas, Vista
 from detection.v4.normalizar import normalizar
-from detection.v4.registro import campos, clave
+from detection.v4.registro import campos, clave, plano
+from detection.v4.winlogbeat import aplanar
 from eval.run_evaluation import Sources, population, read_version
 from eval.substeps import connect
 from pipeline.jobs.detect_job import DEFAULT_RULE_DIRS
@@ -42,11 +48,15 @@ CORPUS = {APT29["1"]: "data/samples/apt29/apt29_evals_day1_manual_2020-05-012255
           "SDWIN-201018195009": "data/samples/psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json"}
 LSASS = Path("data/Security-Datasets/datasets/compound")
 COMISET = Path("data/external/comiset/real-completo")
+DEDALE = Path("data/external/dedale/daily_winlogbeat.zip")
+# Días laborables de las semanas 1 y 2, sin ataque, a las 11 y a las 15 UTC. Del 13 en adelante no se abre.
+HORAS_DEDALE = re.compile(r"D(1|2|3|4|5|8|9|10|11|12)_H(11|15)_")
+SIMULADOR = "C:\\Python37\\"   # El guion que hace de usuario. Lo que lanza él se cuenta aparte
 CORTE = "20220708"   # Las fechas posteriores son la parte de comprobación
 SALIDA = Path("eval/resultados/v4")
 DE_LA_V2 = [Path("data/sigma/rules/windows", c) for c in DEFAULT_RULE_DIRS]
 LINEA_BASE = "VM-TFGCIBER-20260730-base"
-LIMITE = .01   # Alertas de una regla por equipo y hora. Está en docs/v4-reglas-publicas.md
+LIMITE = .01   # Alertas de una regla por equipo y hora. Está en docs/v4-registros.md
 
 
 def fichas():
@@ -102,6 +112,24 @@ def acciones(carpeta):
 
 # Campañas ------------------------------------------------------------------------------------------------------
 
+def correlacion(carpeta):
+    """P1, P2 y P3 de la v2 leen las evidencias. Una campaña hecha solo de señales no se abre."""
+    from detection.v3.lab import correlate
+    banco, trabajo = json.loads((carpeta/"batch.json").read_text()), carpeta/"correlacion"
+    trabajo.mkdir()
+    (trabajo/"alerts.jsonl").symlink_to((carpeta/"evidencias.jsonl").resolve())
+    (trabajo/"batch.json").write_text(json.dumps({**banco, "alerts": banco["evidencias"]}))
+    (trabajo/"p4.jsonl").touch()   # Vacío: P4 es de la v3
+    correlate([carpeta/"events.jsonl"], trabajo, 49251)
+    alertas = {a["alert_id"] for a in leer(carpeta/"alerts.jsonl")}
+    docs = list(leer(trabajo/"campaigns.jsonl"))
+    abren = [d for d in docs if any(e["uid"] in alertas for e in d["finding_info"]["related_events"])]
+    with (carpeta/"campaigns.jsonl").open("w", encoding="utf-8") as f:
+        f.writelines(json.dumps(d, ensure_ascii=False)+"\n" for d in abren)
+    (carpeta/"solo_senales.json").write_text(json.dumps(
+        dict(Counter(d["tfg"]["pattern_id"] for d in docs if d not in abren)), indent=1)+"\n")
+
+
 def de_la_v2():
     with connect() as db:
         fuentes = Sources()
@@ -121,7 +149,7 @@ def huella(alertas):
 def campanas(carpeta):
     verdad, antes = de_la_v2()
     medidas = json.loads((carpeta/"batch.json").read_text())["leídos"].keys()
-    alertas = {a["alert_id"]: a for a in leer(carpeta/"alerts.jsonl")}
+    alertas = {a["alert_id"]: a for a in leer(carpeta/"evidencias.jsonl")}
     ahora = []
     for doc in leer(carpeta/"campaigns.jsonl"):
         suyas = [alertas[e["uid"]] for e in doc["finding_info"]["related_events"] if e["uid"] in alertas]
@@ -152,28 +180,50 @@ def iniciar():
     traducidas, originales = Motor(CARPETAS), Motor(CARPETAS, original=True)
 
 
-def hora(fichero):
-    cuenta, n, distintas, repetida = Counter(), 0, 0, Repetidas()
+def de_comiset(fichero):
     with gzip.open(fichero, "rb") as f:
-        for n, linea in enumerate(f, 1):
-            crudo = {**json.loads(linea), "_tfg_input_format": "comiset"}
-            referencia = {r.id for r, _ in originales.detectar_original(crudo)}
-            try:
-                ocsf = normalizar(crudo, "comiset", n)
-            except UnmappedEvent:
-                salen = []
-            else:
-                salen = [r for r, _ in traducidas.detectar(ocsf)]
-            distintas += {r.id for r in salen} != referencia
-            cuenta.update(r.id for r in salen if not repetida(r.grupo(ocsf), ocsf["time"]))
-    return n, distintas, cuenta
+        for linea in f:
+            yield {**json.loads(linea), "_tfg_input_format": "comiset"}
 
 
-def tasas(registros, reglas):
+def de_dedale(nombre):
+    with zipfile.ZipFile(DEDALE) as z, z.open(nombre) as comprimido, bz2.open(comprimido) as f:
+        for linea in f:
+            yield aplanar(json.loads(linea))
+
+
+def hora(entrada):
+    lector, fichero = entrada
+    cuenta, tipos, programas, repetida = Counter(), Counter(), Counter(), Repetidas()
+    equipos, n, distintas = set(), 0, 0
+    for n, crudo in enumerate(lector(fichero), 1):
+        referencia = {r.id for r, _ in originales.detectar_original(crudo)}
+        try:
+            ocsf = normalizar(crudo, lector.__name__, n)
+        except UnmappedEvent:
+            salen = []
+        else:
+            salen = [r for r, _ in traducidas.detectar(ocsf)]
+            tipos[f"{ocsf['tfg']['source_channel']} {ocsf['tfg']['source_event_id']}"] += 1
+            equipos.add(ocsf["device"]["hostname"])
+        distintas += {r.id for r in salen} != referencia
+        for r in salen:
+            if not repetida(r.grupo(ocsf), ocsf["time"]):
+                cuenta[r.id] += 1
+                visto = campos(plano(crudo))
+                programas[r.id, str(visto.get("Image") or visto.get("SourceImage")), str(visto.get("ParentImage"))] += 1
+    return n, distintas, cuenta, tipos, programas, len(equipos)
+
+
+def horas_de_comiset():
+    """Horas de equipo de la parte de ajuste, y en cuántas se crea algún proceso."""
     celdas = [c for c in json.loads((COMISET/"MANIFEST.json").read_text())["celdas"] if c["parte"] == "ajuste"]
-    con_procesos = sum(c["tipos"].get("sysmon-1", 0) > 0 for c in celdas)
-    return dict(horas_de_equipo=len(celdas), con_procesos_nuevos=con_procesos, registros=registros,
-                alertas=reglas.total(), por_hora=round(reglas.total()/len(celdas), 3),
+    return len(celdas), sum(c["tipos"].get("sysmon-1", 0) > 0 for c in celdas)
+
+
+def tasas(registros, reglas, horas, con_procesos):
+    return dict(horas_de_equipo=horas, con_procesos_nuevos=con_procesos, registros=registros,
+                alertas=reglas.total(), por_hora=round(reglas.total()/horas, 3),
                 por_hora_con_procesos=round(reglas.total()/con_procesos, 3), reglas=dict(reglas.most_common()))
 
 
@@ -181,38 +231,60 @@ def ids_v2():
     return {str(r.id) for r in load_rules([str(c) for c in DE_LA_V2])[0]}
 
 
-def ruido():
+def ruido(orden):
+    """Cuántas veces salta cada regla. No depende de cuáles avisan: eso se decide después, sin releer los datos."""
+    if orden == "dedale":
+        with zipfile.ZipFile(DEDALE) as z:
+            entradas = [(de_dedale, n) for n in sorted(z.namelist()) if HORAS_DEDALE.search(Path(n).name)]
+    else:
+        entradas = [(de_comiset, f) for f in sorted((COMISET/"ajuste").rglob("*.jsonl.gz"))]
     iniciar()   # Los procesos heredan las reglas ya compiladas
-    with mp.get_context("fork").Pool(18) as grupo:
-        partes = grupo.map(hora, sorted((COMISET/"ajuste").rglob("*.jsonl.gz")), chunksize=4)
-    por_id, cuentas = sum((c for _, _, c in partes), Counter()), {False: Counter(), True: Counter()}
-    for uid, n in por_id.items():
-        regla = traducidas.reglas[uid][0]
-        cuentas[regla.senal][f"{regla.summary['rule_title']} ({regla.summary['rule_level']})"] += n
-    registros = sum(n for n, _, _ in partes)
-    return dict(distintas=sum(d for _, d, _ in partes), **tasas(registros, cuentas[False]),
-                senales=tasas(registros, cuentas[True]), por_id=dict(por_id.most_common()))
+    with mp.get_context("fork").Pool(20) as grupo:
+        partes = grupo.map(hora, entradas, chunksize=1 if orden == "dedale" else 4)
+    registros, distintas, equipos = (sum(p[i] for p in partes) for i in (0, 1, 5))
+    por_id, tipos, programas = (sum((p[i] for p in partes), Counter()) for i in (2, 3, 4))
+    del_guion = Counter()
+    if orden == "dedale":
+        for (uid, *quienes), n in programas.items():
+            del_guion[uid] += n*any(q.startswith(SIMULADOR) for q in quienes)
+    horas, con_procesos = (equipos, equipos) if orden == "dedale" else horas_de_comiset()
+    return dict(registros=registros, distintas=distintas, horas_de_equipo=horas, con_procesos_nuevos=con_procesos,
+                por_id=dict((por_id - del_guion).most_common()), del_guion=dict((+del_guion).most_common()),
+                por_registro=dict(tipos.most_common()), programas=[[*k, n] for k, n in programas.most_common()])
+
+
+def clasificar(cuenta, motor):
+    """Alertas y señales por equipo y hora, a partir de lo que ha contado `ruido`."""
+    def por_titulo(veces, senal):
+        resumenes = {u: motor.reglas[u][0].summary for u in veces if motor.reglas[u][0].senal == senal}
+        return sum((Counter({f"{r['rule_title']} ({r['rule_level']})": veces[u]}) for u, r in resumenes.items()), Counter())
+    medido = [cuenta[k] for k in ("horas_de_equipo", "con_procesos_nuevos")]
+    return dict(distintas=cuenta["distintas"], **tasas(cuenta["registros"], por_titulo(cuenta["por_id"], False), *medido),
+                senales=tasas(cuenta["registros"], por_titulo(cuenta["por_id"], True), *medido),
+                del_guion=dict(por_titulo(cuenta["del_guion"], False)), por_registro=cuenta["por_registro"])
+
+
+def registros_que_pide(versiones):
+    """Registros a los que se aplica una regla, como «canal evento». Las de servicio los piden en su condición."""
+    pedidos = {str(h.value) for c in versiones[0].sigma.detection.parsed_condition for h in hojas(c.parsed)
+               if getattr(h, "field", None) == "EventID"}
+    return {f"{r.fuente['canal']} {n}" for r in versiones
+            for n in (pedidos if versiones[-1].fuente["evento"] is None else [r.fuente["evento"]])}
 
 
 def senales(carpeta):
-    """Las reglas nuevas que avisan y no deberían, con el motivo. Se copian en detection/v4/senales.yml."""
-    medida, base = json.loads((carpeta/"ruido.json").read_text()), Counter()
-    for o in leer(carpeta/"origen.jsonl"):
-        if o["dataset"] == LINEA_BASE:
-            base[o["rule_id"]] += 1
-    tope, viejas = LIMITE*medida["horas_de_equipo"], ids_v2()
-    return {uid: dict(titulo=r.summary["rule_title"], nivel=r.summary["rule_level"], comiset=medida["por_id"].get(uid, 0),
-                      linea_base=base[uid])
-            for uid, (r, *_) in Motor(CARPETAS).reglas.items() if uid not in viejas and not r.senal
-            if medida["por_id"].get(uid, 0) > tope or base[uid]}
-
-
-def hojas(condicion):
-    if isinstance(condicion, (ConditionFieldEqualsValueExpression, ConditionValueExpression)):
-        yield condicion
-    else:
-        for parte in condicion.args:
-            yield from hojas(parte)
+    """Las reglas que avisan y no pasan la vara, con el motivo. Se copian en detection/v4/senales.yml."""
+    normal = {n: json.loads((carpeta/f"{n}.json").read_text()) for n in ("ruido", "dedale")}
+    base, viejas, salen = Counter(o["rule_id"] for o in leer(carpeta/"origen.jsonl") if o["dataset"] == LINEA_BASE), ids_v2(), {}
+    for uid, versiones in Motor(CARPETAS).reglas.items():
+        veces = {n: m["por_id"].get(uid, 0) for n, m in normal.items()}
+        ruidosa = any(veces[n] > LIMITE*m["horas_de_equipo"] for n, m in normal.items())
+        # Donde COMISET tiene el registro, mandan sus 1.269 horas y no los guiones del laboratorio.
+        sin_medir = base[uid] and not registros_que_pide(versiones) & normal["ruido"]["por_registro"].keys()
+        if not versiones[0].senal and (ruidosa or sin_medir):
+            salen[uid] = dict(titulo=versiones[0].summary["rule_title"], nivel=versiones[0].summary["rule_level"],
+                              nueva=uid not in viejas, linea_base=base[uid], **veces)
+    return salen
 
 
 def iniciar_v2():
@@ -259,7 +331,7 @@ def ruido_v2():
         for n, cuenta in grupo.imap_unordered(tramo_v2, tramos()):
             registros += n
             reglas += cuenta
-    return tasas(registros, reglas)
+    return tasas(registros, reglas, *horas_de_comiset())
 
 
 # Reglas de la v2 que no pueden saltar --------------------------------------------------------------------------
@@ -337,13 +409,18 @@ def resumen(carpeta, paso):
     filas = campanas(carpeta)
     # Lo de la v2 no cambia de un paso a otro: solo está en la carpeta de E1.0.
     otros = {f.stem.replace("-", "_"): json.loads(f.read_text()) for f in carpeta.glob("*.json")
-             if f.stem in ("reglas", "ruido", "ruido-v2")}
+             if f.stem in ("reglas", "ruido", "ruido-v2", "dedale", "solo_senales")}
+    motor = Motor(CARPETAS)
+    # La lista de ahora: `senales.yml` puede haber cambiado después de medir las capturas.
+    de_senal = {uid for uid, v in motor.reglas.items() if v[0].senal}
+    for normal in {"ruido", "dedale"} & otros.keys():
+        otros[normal] = clasificar(otros[normal], motor)
     datos = dict(
         reglas={k: v for k, v in otros.pop("reglas", dict(cargadas=len(banco["rules"]))).items() if k != "lista"},
         traduccion=dict(registros=sum(banco["leídos"].values()), distintas=len(banco["distintas"]),
                         ilegibles=sum(banco["ilegibles"].values()), capturas=len(banco["leídos"])),
-        senales=dict(reglas=len(banco["rules_senal"]), guardadas=banco["senales"],
-                     entre_las_alertas=len({a["rule_id"] for a in leer(carpeta/"alerts.jsonl")} & set(banco["rules_senal"])),
+        senales=dict(reglas=len(de_senal), guardadas=banco["senales"], evidencias=banco["evidencias"],
+                     entre_las_alertas=len({a["rule_id"] for a in leer(carpeta/"alerts.jsonl")} & de_senal),
                      avisan_y_no_deberian=senales(carpeta) if (carpeta/"ruido.json").exists() else None),
         acciones=acciones(carpeta),
         campanas={f"{e} · {l}": n for (e, l), n in sorted(Counter((f["estado"], f["etiqueta"]) for f in filas).items())},
@@ -362,11 +439,9 @@ def main():
         r = lote(capturas(), carpeta, procesos=20)
         print(r["alerts"], "alertas,", r["senales"], "señales,", len(r["distintas"]), "registros con resultado distinto")
     elif orden == "correlacion":
-        from detection.v3.lab import correlate
-        (carpeta/"p4.jsonl").touch()   # Vacío: P4 es de la v3
-        correlate([carpeta/"events.jsonl"], carpeta, 49251)
-    elif orden in ("ruido", "ruido-v2", "reglas"):
-        datos = {"ruido": ruido, "ruido-v2": ruido_v2, "reglas": reglas}[orden]()
+        correlacion(carpeta)
+    elif orden in ("ruido", "dedale", "ruido-v2", "reglas"):
+        datos = {"ruido-v2": ruido_v2, "reglas": reglas}[orden]() if orden in ("ruido-v2", "reglas") else ruido(orden)
         (carpeta/f"{orden}.json").write_text(json.dumps(datos, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
     elif orden == "senales":
         print(json.dumps(senales(carpeta), ensure_ascii=False, indent=1))

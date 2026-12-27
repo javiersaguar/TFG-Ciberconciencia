@@ -1,0 +1,15 @@
+title: Deep Freeze protege el arranque
+id: 5b0c4a5e-3f0e-4b0a-9f0b-1a8e2f1d7c01
+status: experimental
+description: >
+  Deep Freeze (Faronics) deja el equipo como estaba en cada reinicio. Para que el arranque no se pare en la reparación
+  automática, llama a bcdedit. En la parte de ajuste de COMISET causa las 214 alertas de la regla.
+references: [docs/v4-registros.md]
+author: Javier Saguar
+date: 2026-12-27
+logsource: {category: process_creation, product: windows}
+filter:
+  rules: [1444443e-6757-43e4-9ea4-c8fc705f79a2]   # Boot Configuration Tampering Via Bcdedit.EXE
+  servicio:
+    ParentImage: 'C:\Program Files (x86)\Faronics\Deep Freeze\Install C-0\DFServ.exe'
+  condition: not servicio

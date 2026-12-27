@@ -176,10 +176,13 @@ def crudo(datos, regla):
 def fabricar(regla, campos_fuente):
     """Primer registro que dispara la regla original y solo usa campos de la fuente, o None."""
     permitidos = set(campos_fuente) | METADATOS if campos_fuente else None
+    numero = regla.fuente["evento"]
     for condicion in regla.sigma.detection.parsed_condition:
         for rama in islice(ramas(condicion.parsed), INTENTOS):
             pide = {c for c, v, quiero in rama if c and quiero and not isinstance(v, SigmaNull)}
             if permitidos and not pide <= permitidos:
+                continue
+            if numero and any(c == "EventID" and quiero and str(v) != str(numero) for c, v, quiero in rama):
                 continue
             for datos in registros(rama):
                 evento = crudo(datos, regla)

@@ -21,8 +21,10 @@ POWERSHELL = {
     4103: re.compile(r"(?P<Payload>.*)\n\r?\nContext:\r?\n(?P<ContextInfo>.*?)\r?\n\r?\n\r?\nUser Data:\r?\n.*", re.S),
     4104: re.compile(r"Creating Scriptblock text \((?P<MessageNumber>\d+) of (?P<MessageTotal>\d+)\):\r?\n"
                      r"(?P<ScriptBlockText>.*)\n\r?\nScriptBlock ID: (?P<ScriptBlockId>\S*)\r?\nPath: ?(?P<Path>.*)", re.S)}
+CAMPO = re.compile(r"([A-Z]\w*):(?: (.*))?")
 TIPO = re.compile(r"^EventType:\s*(\S+)\s*$", re.M)
 SYSMON = "microsoft-windows-sysmon/operational"
+WMI = {(SYSMON, 19), (SYSMON, 20), (SYSMON, 21)}
 
 
 def clave(evento):
@@ -31,6 +33,18 @@ def clave(evento):
         return str(evento.get("Channel") or "").strip().lower(), int(evento.get("EventID"))
     except (TypeError, ValueError):
         return None
+
+
+def de_sysmon(mensaje):
+    """Campos de un mensaje de Sysmon: uno por línea. La línea que no empieza por un nombre sigue al campo anterior."""
+    datos, ultimo = {}, None
+    for linea in str(mensaje or "").splitlines():
+        if visto := CAMPO.fullmatch(linea):
+            ultimo = visto[1]
+            datos[ultimo] = visto[2] or ""
+        elif ultimo:
+            datos[ultimo] += "\n"+linea
+    return datos
 
 
 def plano(evento):
@@ -66,6 +80,8 @@ def campos(crudo):
         datos["EventType"] = visto[1]
     elif "EventReceivedTime" in crudo:
         datos.pop("EventType", None)
+    if clave(crudo) in WMI and "Operation" not in datos:   # A veces NXLog solo deja el mensaje
+        datos = {k: v for k, v in de_sysmon(datos.get("Message")).items() if k not in RECOLECTOR} | datos
     return datos | de_powershell(crudo, datos)
 
 

@@ -10,6 +10,7 @@ import yaml
 from sigma.collection import SigmaCollection
 from sigma.conditions import (ConditionAND, ConditionFieldEqualsValueExpression, ConditionNOT, ConditionOR,
                               ConditionValueExpression)
+from sigma.filters import SigmaFilter
 from sigma.types import (SigmaBool, SigmaCasedString, SigmaCIDRExpression, SigmaCompareExpression, SigmaExists,
                          SigmaExpansion, SigmaFieldReference, SigmaNull, SigmaNumber, SigmaRegularExpression, SigmaString,
                          SpecialChars)
@@ -22,7 +23,11 @@ from detection.v4.tabla import SinFuente, fuentes, ruta, rutas
 MULTI, UNO = SpecialChars.WILDCARD_MULTI, SpecialChars.WILDCARD_SINGLE
 RETIRADAS = yaml.safe_load((Path(__file__).parent/"retiradas.yml").read_text(encoding="utf-8"))
 SENALES = yaml.safe_load((Path(__file__).parent/"senales.yml").read_text(encoding="utf-8"))
+# Programas legítimos conocidos que no cuentan para una regla concreta. El criterio está en docs/v4-registros.md.
+FILTROS = [SigmaFilter.from_yaml(f.read_text(encoding="utf-8"))
+           for f in sorted((Path(__file__).parent.parent/"rules/filtros").glob("*.yml"))]
 HORA = 3_600_000
+RECUERDA = 50_000   # Combinaciones de valores que guarda el motor antes de empezar de nuevo
 PEDIR, USAR = 4656, 4663   # Windows anota el acceso a un objeto dos veces: al pedirlo y al usarlo
 APERTURA = ("ProcessId", "HandleId", "ObjectName")
 COMPARA = {"<": float.__lt__, "<=": float.__le__, ">": float.__gt__, ">=": float.__ge__}
@@ -52,10 +57,15 @@ class Vista(dict):
         return self.libre
 
 
-def es_senal(sigma, fichero):
-    """La regla deja constancia de lo que ve, pero no avisa."""
-    avisaba = any(f"/rules/windows/{c}/" in fichero for c in SENALES["ya_avisaban"])
-    return str(sigma.id) in SENALES["reglas"] or not avisaba and sigma.level.name.lower() in SENALES["niveles"]
+def es_senal(sigma):
+    """La regla deja constancia de lo que ve, pero no avisa. La vara es la misma para todas."""
+    return str(sigma.id) in SENALES["reglas"] or sigma.level.name.lower() in SENALES["niveles"]
+
+
+def es_evidencia(sigma, fichero):
+    """Lo que leen P1, P2 y P3: las alertas, y las señales de las reglas con las que se validaron."""
+    de_la_v2 = any(f"/rules/windows/{c}/" in fichero for c in SENALES["carpetas_v2"]) and str(sigma.id) not in SENALES["nuevas"]
+    return de_la_v2 or not es_senal(sigma)
 
 
 def comodines(valor, con_mayusculas=False):
@@ -172,19 +182,32 @@ def compilar(cond, donde):
     return campo
 
 
+def hojas(cond):
+    if isinstance(cond, (ConditionAND, ConditionOR, ConditionNOT)):
+        for a in cond.args:
+            yield from hojas(a)
+    else:
+        yield cond
+
+
 class Regla:
     """Una regla compilada para uno de los registros a los que se aplica."""
 
-    def __init__(self, sigma, fuente, original, senal):
+    def __init__(self, sigma, fuente, original, fichero):
         canal, numero, alias = fuente["canal"], fuente["evento"], fuente["alias"]
+        self.lee = set()
 
         def donde(campo):
             campo = alias.get(campo, campo)
-            return (campo,) if original else ruta(canal, numero, campo)
-        self.sigma, self.fuente, self.senal, self.summary = sigma, fuente, senal, rule_summary(sigma)
-        self.id = self.summary["rule_id"]
+            partes = (campo,) if original else ruta(canal, numero, campo)
+            self.lee.add(partes)
+            return partes
+        self.sigma, self.fuente, self.summary = sigma, fuente, rule_summary(sigma)
+        self.id, self.menos = self.summary["rule_id"], fuente.get("menos", ())
+        self.senal, self.evidencia = es_senal(sigma), es_evidencia(sigma, fichero)
         self.si = [(donde(k), {x.lower() for x in v}) for k, v in fuente["si"].items()]
         self.condiciones = [compilar(c.parsed, donde) for c in sigma.detection.parsed_condition]
+        self.todo = any(isinstance(h, ConditionValueExpression) for c in sigma.detection.parsed_condition for h in hojas(c.parsed))
         self.agrupar = [donde(campo) for campo in sigma.custom_attributes.get("agrupar", ())]
 
     def evaluar(self, vista):
@@ -256,22 +279,33 @@ class Motor:
         if str(sigma.id) in RETIRADAS:
             self.retiradas.append((str(sigma.id), sigma.title, RETIRADAS[str(sigma.id)]))
             return
+        for filtro in FILTROS:
+            sigma = filtro.apply_on_rule(sigma)
         try:
-            compiladas = [Regla(sigma, f, original, es_senal(sigma, fichero)) for f in fuentes(sigma.logsource)]
+            compiladas = [Regla(sigma, f, original, fichero) for f in fuentes(sigma.logsource)]
         except (NoCompila, SinFuente) as motivo:
             self.retiradas.append((str(sigma.id), sigma.title, str(motivo)))
             return
         self.reglas[str(sigma.id)] = compiladas
+        self.candidatas, self.vistos = {}, {}
         for regla in compiladas:
             self.por_fuente[regla.fuente["canal"], regla.fuente["evento"]].append(regla)
 
     def evaluar(self, canal, numero, vista):
-        salen = []
-        for k in ((canal, numero), (canal, None), (None, None)):
-            for regla in self.por_fuente.get(k, ()):
-                if (casados := regla.evaluar(vista)) is not None:
-                    salen.append((regla, casados))
-        return salen
+        """Dos registros iguales en todo lo que miran las reglas dan lo mismo, así que se evalúan una vez. Las que buscan
+        palabras en el registro entero se evalúan siempre."""
+        if (canal, numero) not in self.candidatas:
+            reglas = [r for k in ((canal, numero), (canal, None), (None, None)) for r in self.por_fuente.get(k, ())
+                      if numero not in r.menos]
+            fijas = [r for r in reglas if not r.todo]
+            self.candidatas[canal, numero] = fijas, [r for r in reglas if r.todo], sorted(set().union(*(r.lee for r in fijas)))
+        fijas, libres, lee = self.candidatas[canal, numero]
+        valores = canal, numero, *(tuple(t for t, _ in vista[p]) for p in lee)
+        if (salen := self.vistos.get(valores)) is None:
+            if len(self.vistos) >= RECUERDA:
+                self.vistos.clear()
+            salen = self.vistos[valores] = [(r, m) for r in fijas if (m := r.evaluar(vista)) is not None]
+        return [(r, dict(m)) for r, m in salen] + [(r, m) for r in libres if (m := r.evaluar(vista)) is not None]
 
     def detectar(self, ocsf):
         """Reglas que saltan en un evento normalizado: [(regla, campos que casan)]."""

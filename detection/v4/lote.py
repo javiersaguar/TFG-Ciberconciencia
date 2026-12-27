@@ -1,8 +1,9 @@
 """Pasa ficheros crudos por el normalizador y el motor, y comprueba registro a registro que la regla
 traducida da lo mismo que la original.
 
-Deja en la carpeta de salida los ficheros que lee el banco de campañas (detection/v3/lab.py). Las señales van
-en senales.jsonl, que el banco no lee.
+Deja en la carpeta de salida lo que lee el banco de campañas (detection/v3/lab.py). Las alertas van en
+alerts.jsonl y las señales, en senales.jsonl. En evidencias.jsonl está lo que leen los patrones: las alertas y las
+señales de las reglas con las que se validaron.
 """
 from collections import Counter
 import gzip
@@ -87,7 +88,7 @@ def tramo(registros):
             alerta["detected_at"], alerta["tfg"]["detector"] = ocsf["time"], "sigma-v4"
             alertas.append((regla.grupo(ocsf), ocsf["time"], json.dumps(alerta, ensure_ascii=False).encode()))
             origen.append(dict(alert_id=alerta["alert_id"], rule_id=regla.id, dataset=dataset, fichero=fichero, linea=n,
-                               senal=regla.senal))
+                               senal=regla.senal, evidencia=regla.evidencia))
     return cuenta, eventos, alertas, origen, distintas
 
 
@@ -99,7 +100,7 @@ def lote(fuentes, salida, carpetas=CARPETAS, procesos=12, guardar=para_correlaci
     cuenta, distintas, repetidas, repetida, n = Counter(), [], Counter(), Repetidas(), Counter()
     with (mp.get_context("fork").Pool(procesos) as grupo,
           (salida/"events.jsonl").open("wb") as f_ev, (salida/"alerts.jsonl").open("wb") as f_al,
-          (salida/"senales.jsonl").open("wb") as f_se, (salida/"origen.jsonl").open("w", encoding="utf-8") as f_or):
+          (salida/"senales.jsonl").open("wb") as f_se, (salida/"evidencias.jsonl").open("wb") as f_pa, (salida/"origen.jsonl").open("w", encoding="utf-8") as f_or):
         for c, eventos, alertas, origen, dif in grupo.imap(tramo, batched(lineas(fuentes), por_tramo)):
             cuenta.update(c)
             distintas += dif
@@ -108,13 +109,17 @@ def lote(fuentes, salida, carpetas=CARPETAS, procesos=12, guardar=para_correlaci
             repetidas.update(motor.reglas[o["rule_id"]][0].summary["rule_title"]
                              for o, sale in zip(origen, salen) if not sale)
             alertas, origen = [a for _, _, a in compress(alertas, salen)], list(compress(origen, salen))
-            n.update(o["senal"] for o in origen)
+            n.update(k for o in origen for k in ("senal", "evidencia") if o[k])
+            n["alerta"] += sum(not o["senal"] for o in origen)
             f_ev.writelines(chain.from_iterable((e, b"\n") for e in eventos))
             for alerta, o in zip(alertas, origen):
                 (f_se if o["senal"] else f_al).write(alerta+b"\n")
+                if o["evidencia"]:
+                    f_pa.write(alerta+b"\n")
             f_or.writelines(json.dumps(o, ensure_ascii=False)+"\n" for o in origen)
     de = {k: {d: v for (c, d), v in cuenta.items() if c == k} for k in ("eventos", "normalizados", "leídos", "ilegibles")}
-    resumen = dict(version="v4", alerts=n[False], senales=n[True], rules=sorted(motor.reglas),
+    resumen = dict(version="v4", alerts=n["alerta"], senales=n["senal"], evidencias=n["evidencia"],
+                   rules=sorted(motor.reglas),
                    rules_senal=sorted(u for u, (r, *_) in motor.reglas.items() if r.senal),
                    retiradas=motor.retiradas, repetidas=repetidas, counts=de.pop("eventos"), **de, distintas=distintas)
     (salida/"batch.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")

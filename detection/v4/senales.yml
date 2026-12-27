@@ -1,15 +1,22 @@
-# Qué reglas dejan una señal en vez de una alerta. El criterio y su origen están en docs/v4-reglas-publicas.md.
+# Qué reglas dejan una señal en vez de una alerta. El criterio y su origen están en docs/v4-registros.md.
+# La vara es la misma para las que ya cargaba la v2 y para las nuevas.
 
 # Norma de Sigma: una informativa no debe abrir ninguna alerta y una baja rara vez es un incidente por sí sola.
 niveles: [informational, low]
 
-# Las carpetas que ya cargaba la v2 siguen avisando a cualquier nivel: P3 necesita varias como evidencia.
-ya_avisaban: [process_creation, process_access, image_load, file/file_event, network_connection, registry, builtin]
-
-# Una a una, con su motivo: pasan del límite de ruido, saltan en la línea base del laboratorio, o son nuevas y de
-# nivel bajo en una carpeta de las de arriba.
+# Una a una, con su motivo: pasan del límite de ruido, saltan en la línea base del laboratorio o abren una campaña
+# en actividad normal.
 reglas:
-  f14b1e99-5e53-4598-98dc-6f20ad7b35e0: nivel bajo, y la v2 no la tenía
-  d2b7a134-9c3e-4f8a-b56d-e0c1f8a29b47: 1 vez en la línea base del laboratorio
-  61065c72-5d7d-44ef-bf41-6a36684b545f: 2 veces en la línea base del laboratorio
   678dfc63-fefb-47a5-a04c-26bcf8cc9f65: 6 de sus 8 avisos son del agente de Azure, y reabre 5 campañas falsas de las que quitó E1.1
+  d2b7a134-9c3e-4f8a-b56d-e0c1f8a29b47: abre una campaña falsa en la línea base del laboratorio, con una calculadora
+  0dba975d-a193-4ed1-a067-424df57570d1: 13 alertas en COMISET, todas de certutil.exe por el puerto 80. No se sabe qué hacen
+  d4ca7c59-e9e4-42d8-bf57-91a776efcb87: 16 alertas en COMISET, casi todas del instalador de DirectX de los juegos
+  b3d34dc5-2efd-4ae3-845f-8ec14921f449: 4.023 alertas en DEDALE, de Firefox cuando se relanza y de su actualizador
+
+# P1, P2 y P3 se validaron con las reglas de estas carpetas. Si una baja a señal, los patrones la siguen leyendo.
+carpetas_v2: [process_creation, process_access, image_load, file/file_event, network_connection, registry, builtin]
+# Señales que están en esas carpetas, pero que la v2 no cargaba. Los patrones no las leen.
+nuevas:
+  - f14b1e99-5e53-4598-98dc-6f20ad7b35e0
+  - 678dfc63-fefb-47a5-a04c-26bcf8cc9f65
+  - d2b7a134-9c3e-4f8a-b56d-e0c1f8a29b47

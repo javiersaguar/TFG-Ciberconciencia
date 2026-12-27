@@ -1,0 +1,15 @@
+title: Sysmon comprueba firmas y guarda los certificados raíz
+id: 5b0c4a5e-3f0e-4b0a-9f0b-1a8e2f1d7c04
+status: experimental
+description: >
+  Sysmon comprueba la firma de lo que se ejecuta, y Windows añade entonces al almacén los certificados raíz que faltan.
+  En la parte de ajuste de COMISET causa 18 de las 24 alertas de la regla.
+references: [docs/v4-registros.md]
+author: Javier Saguar
+date: 2026-12-27
+logsource: {category: registry_set, product: windows}
+filter:
+  rules: [d223b46b-5621-4037-88fe-fda32eead684]   # New Root or CA or AuthRoot Certificate to Store
+  sysmon:
+    Image: 'C:\Windows\Sysmon64.exe'
+  condition: not sysmon
