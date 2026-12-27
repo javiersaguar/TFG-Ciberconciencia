@@ -27,6 +27,7 @@ SENALES = yaml.safe_load((Path(__file__).parent/"senales.yml").read_text(encodin
 FILTROS = [SigmaFilter.from_yaml(f.read_text(encoding="utf-8"))
            for f in sorted((Path(__file__).parent.parent/"rules/filtros").glob("*.yml"))]
 HORA = 3_600_000
+DIA = 24*HORA
 RECUERDA = 50_000   # Combinaciones de valores que guarda el motor antes de empezar de nuevo
 PEDIR, USAR = 4656, 4663   # Windows anota el acceso a un objeto dos veces: al pedirlo y al usarlo
 APERTURA = ("ProcessId", "HandleId", "ObjectName")
@@ -242,7 +243,7 @@ class Repetidas:
     """
 
     def __init__(self):
-        self.ultima = {}
+        self.ultima, self.techo = {}, RECUERDA
 
     def __call__(self, grupo, ms):
         if grupo is None:
@@ -258,6 +259,19 @@ class Repetidas:
         if numero == PEDIR or not repite:
             self.ultima[comun] = ms, numero
         return repite
+
+    def olvidar(self):
+        """Quita lo que un equipo dejó de hacer hace más de un día, para no crecer sin fin. Devuelve lo que quita."""
+        if len(self.ultima) < self.techo:
+            return []
+        reciente = {}
+        for (captura, equipo, *_), (ms, _) in self.ultima.items():
+            reciente[captura, equipo] = max(ms, reciente.get((captura, equipo), ms))
+        viejos = [g for g, (ms, _) in self.ultima.items() if reciente[g[0], g[1]]-ms > DIA]
+        for grupo in viejos:
+            del self.ultima[grupo]
+        self.techo = max(RECUERDA, 2*len(self.ultima))
+        return viejos
 
 
 class Motor:

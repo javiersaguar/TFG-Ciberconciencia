@@ -50,6 +50,12 @@ def lineas(fuentes):
             yield str(fichero), dataset, ordinal[dataset], linea
 
 
+def aviso(regla, casados, ocsf, dataset, huella):
+    alerta = build_alert(regla, casados, ocsf, dataset, huella)
+    alerta["tfg"]["detector"] = "sigma-v4"
+    return alerta
+
+
 def para_correlacion(ocsf):
     """Los eventos que leen P2 (conexiones de Sysmon) y P3 (bloques de PowerShell)."""
     if ocsf["class_uid"] == 1009:
@@ -84,8 +90,8 @@ def tramo(registros):
             cuenta["eventos", dataset] += 1
             eventos.append(texto)
         for regla, casados in saltan:
-            alerta = build_alert(regla, casados, ocsf, dataset, huella)
-            alerta["detected_at"], alerta["tfg"]["detector"] = ocsf["time"], "sigma-v4"
+            alerta = aviso(regla, casados, ocsf, dataset, huella)
+            alerta["detected_at"] = ocsf["time"]
             alertas.append((regla.grupo(ocsf), ocsf["time"], json.dumps(alerta, ensure_ascii=False).encode()))
             origen.append(dict(alert_id=alerta["alert_id"], rule_id=regla.id, dataset=dataset, fichero=fichero, linea=n,
                                senal=regla.senal, evidencia=regla.evidencia))
