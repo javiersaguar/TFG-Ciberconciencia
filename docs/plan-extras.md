@@ -128,7 +128,7 @@ Arreglarlo sube la detección y baja el ruido a la vez.
 |---|---|---|---|
 | 8.A.2, 16.C.1, 20.B.2 | PowerShell abre una sesión remota (puerto 5985) | La regla está cargada, pero pide un campo que se pierde | E1.0 |
 | 7.A.2 | Lee el portapapeles | No se cargan las reglas de PowerShell | E1.2, hecha |
-| 15.A.2 | Persistencia con una suscripción WMI | No hay mapeador de Sysmon 19–21 | E1.3 |
+| 15.A.2 | Persistencia con una suscripción WMI | No había mapeador de Sysmon 19–21 | E1.3, hecha |
 | 1.A.1, 1.A.2 | Ejecuta un `.scr` con el nombre invertido por un carácter Unicode | La regla está en la carpeta de caza | E1.2, hecha |
 | 12.A.2 | Cambia la fecha de creación de un fichero | Ídem, de nivel bajo | E1.2, señal |
 | 16.D.1 | La consola remota escribe un ejecutable en `System32` | Ídem, de nivel bajo | E1.2, señal |
@@ -142,7 +142,7 @@ Arreglarlo sube la detección y baja el ruido a la vez.
 | 4.A.3 | Lo descomprime | No se cargan las reglas de PowerShell. La que hay es informativa: servirá de señal | E1.2, señal |
 | 8.B.1 | Copia un ejecutable a `Windows\Temp` desde otro equipo | Ídem | E1.4, hecha |
 | 9.A.1, 9.A.2 | Un ejecutable temporal suelta otros dos | Ídem | E1.4, hecha |
-| 5.A.1 | Instala un servicio como persistencia | No hay mapeador del evento 7045. Hay regla crítica en el contiguo (4697), hoy inservible | E1.3 y E1.4 |
+| 5.A.1 | Instala un servicio como persistencia | Una regla crítica salta en el registro contiguo (4697), pero no en el 7045, que es el que marca la prueba | Cuenta como misma acción. Para la estricta, E1.4 |
 | 8.C.3 | El servicio de PsExec lanza un ejecutable temporal | Ninguna regla mira qué lanza el servicio | E1.4 |
 | 10.A.1 | El servicio instalado arranca tras reiniciar | Hace falta saber que el fichero es reciente | E1.4 |
 | 9.C.1, 9.C.2, 9.C.4 | Borra sus propias herramientas | Borrar es normal. Lo raro es crear, ejecutar y borrar | E1.4 |
@@ -197,14 +197,15 @@ La tercera equivale a lo que MITRE llamó «Correlated» en su evaluación, y ta
 Junto a ellas, siempre: alertas por equipo y hora, campañas falsas en la línea base, campañas correctas conservadas y latencia p95.
 
 **Dónde se mide el ruido.** COMISET REAL no tiene los canales de Security ni de PowerShell, ni servicios instalados. Para esas reglas solo hay 5,8 horas de línea
-base propia, que es poco. Dos conjuntos públicos lo arreglarían, pendientes del visto bueno de Javier para descargarlos:
+base propia, que es poco. Se miraron dos conjuntos públicos:
 
 - [evtx-baseline](https://github.com/NextronSystems/evtx-baseline) (Apache-2.0, 621 MB): registros de Windows 7, 10, 11 y Server 2022 con
   software normal, recogidos con Sysmon, PowerShell y Security activados. SigmaHQ prueba contra él todas sus reglas en cada cambio, así que
-  para ellas la cifra saldría optimista. Para las propias sí es una prueba.
-- [DEDALE](https://dedale.inria.fr) (ESORICS 2025, redistribución libre citándolo): 28 días, 55 máquinas y unos 20 días sin ataque. Incluye
+  para ellas la cifra saldría optimista. Para las propias sí es una prueba. **Es el único que cubre PowerShell y Security, y falta el visto bueno.**
+- **Descargado el 27-12-2026:** [DEDALE](https://dedale.inria.fr) (ESORICS 2025, redistribución libre citándolo): 28 días, 55 máquinas y unos 20 días sin ataque. Incluye
   una campaña completa de 8 días etiquetada, con correo, PowerShell, movimiento lateral y exfiltración. **Sería la segunda campaña con la que
-  medir**, que hoy no tenemos. La parte de equipos ocupa 63 GB comprimidos. En F6 ya usamos sus alertas, así que valida, pero no es reserva.
+  medir**, que hoy no tenemos. En F6 ya usamos sus alertas, así que valida, pero no es reserva. *Corregido:* no trae PowerShell ni accesos a
+  objetos de Security, así que no mide ese ruido. Sí mide DNS, tuberías, flujos y borrados. Los registros de Windows son 27 GB.
 
 #### Pasos
 
@@ -232,11 +233,15 @@ Cada paso es una rama con su medida. Si no cumple su condición, se para y se cu
     E1.7 y E1.8. Son 91.
   - *Límite:* 76 reglas nuevas que avisan, entre ellas la de 7.A.2, miran registros que ninguna captura normal trae. Su ruido está sin medir.
   - DNS, WMI, controladores y otras 59 reglas en total necesitan un mapeador: pasan a E1.3.
-- [ ] **E1.3 Mapeadores que faltan:** 7045 y 4697 (servicios), Sysmon 19, 20 y 21 (WMI), 15 (flujos alternativos), 17 (tuberías), 22 (DNS) y
-  26 (borrado). Se añaden 6 (controladores), 25 (proceso manipulado), 29 (ejecutable nuevo) y los avisos del propio Sysmon (4, 16, 27, 28 y
-  255), que piden 18 de las 59 reglas en espera.
-  - *Se espera:* 15.A.2 en la medida estricta, **27 de 51**, y 5.A.1 en la de misma acción. Con señales, 32. Es el techo de lo que ya existe
-    más el primer bloque de reglas propias.
+- [x] **E1.3 Mapeadores que faltaban, y la misma vara para todas las reglas.** Hecho el 27-12-2026. Detalle en
+  [v4-registros.md](v4-registros.md).
+  - Se leen servicios, WMI, flujos, tuberías, DNS, borrados, controladores y los avisos del propio Sysmon. Entran las 59 reglas en espera:
+    **2.860** en total.
+  - **25 de 51** con alerta y **32** con señales. Con las reglas originales eran 27. Son dos menos porque las reglas antiguas de nivel bajo
+    ya no avisan, por decisión de Javier.
+  - Ruido: de 0,58 a **0,06** alertas por equipo y hora en COMISET, y **0** en DEDALE. Siguen las 53 campañas correctas y ninguna nueva en
+    actividad normal.
+  - *Límite:* 491 reglas que avisan miran registros que ni COMISET ni DEDALE traen.
 - [ ] **E1.4 Reglas nuevas de comportamiento.** Propuesta detallada en «Reglas nuevas: propuesta».
   - [x] **Primer bloque** (27-12-2026): a1, a2, a3, c1 y f2. **23 de 51**, dos más de lo previsto, con el mismo ruido y las mismas campañas.
     Detalle y límites en [v4-reglas-propias.md](v4-reglas-propias.md).
@@ -336,7 +341,7 @@ con a2, b1, b2, b3, c1, d1 y e1.
 
 1. ~~**Primer bloque: a1, a2, a3, c1 y f2.**~~ Hecho: de 16 a 23. f2 ya no mira la extensión y ve también 9.A.1 y 9.A.2, aunque solo porque
    el programa del ataque se llama `python.exe`. c2 sigue haciendo falta.
-2. **E1.1, E1.2 y E1.3**, como estaba previsto. Suman cuatro alertas de reglas públicas y traen los registros que faltan. Con ellos, d2 y e1.
+2. **E1.1, E1.2 y E1.3**, como estaba previsto. Suman cuatro alertas de reglas públicas y traen los registros que faltaban. **Hecho.** Lo siguiente son d2 y e1.
 3. **Las tres con memoria**, m1 a m3.
 4. **Las seis sin confirmar.** Antes hay que grabar en el laboratorio propio la misma conducta con otras herramientas. Si no saltan ahí, se
    quedan como señal y no como alerta.
@@ -352,10 +357,10 @@ propone reglas solo con la descripción de la técnica, **nunca con la captura**
 | v2 | 13 (25 %) | Medido |
 | E1.0 | 16 (31 %) | Medido |
 | E1.4, primer bloque | 23 (45 %) | Medido |
-| **E1.2, hoy en la v4** | **26 (51 %)** | **Medido. Con señales, 31** |
-| E1.3 | 27 (53 %) | Medido con las reglas originales. Con señales, 32 |
-| E1.4, reglas confirmadas en otra captura | 32 (63 %) | Medido en borrador |
-| E1.4 completo | 41 (80 %) | Medido en borrador. Con señales, 46 |
+| E1.2 | 26 (51 %) | Medido. Con señales, 31 |
+| **E1.3, hoy en la v4** | **25 (49 %)** | **Medido, con la misma vara para todas las reglas. Con señales, 32** |
+| E1.4, reglas confirmadas en otra captura | 30 (59 %) | Medido en borrador |
+| E1.4 completo | 39 (76 %) | Medido en borrador. Con señales, 46 |
 
 - **Las dos últimas filas son un techo.** Los borradores se han escrito sabiendo qué faltaba en esta grabación. Lo que vale como prueba es la
   reserva sellada, en E7, y ahí la cifra bajará.
@@ -517,10 +522,9 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 
 1. ~~La vía B del modelo.~~ Aprobada el 26-12-2026.
 2. ~~La reserva de Windows.~~ Descargada y sellada el 26-12-2026. Queda decidir si se hace otra sesión de laboratorio para campañas.
-3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ ~~E1.1.~~ ~~E1.2.~~ Hechos. Lo siguiente es **E1.3**.
-   Aparte queda decidir si las reglas antiguas se miden con la misma vara que las nuevas (bajaría a 24 de 51, ver v4-reglas-publicas.md).
-4. **Dos descargas para medir E1,** al disco externo: la parte de equipos de DEDALE (63 GB), que es la que hace falta para el ruido de
-   PowerShell y Security, y evtx-baseline (621 MB, Apache-2.0), que SigmaHQ ya usa para depurar sus reglas.
+3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ ~~E1.1.~~ ~~E1.2.~~ ~~E1.3.~~ ~~La misma vara para las reglas antiguas.~~ Hechos. Lo siguiente es
+   **E1.6**, llevar la v4 al sistema completo, o el segundo bloque de **E1.4**.
+4. ~~Descargar DEDALE.~~ Hecho el 27-12-2026. Queda evtx-baseline (621 MB, Apache-2.0), el único que trae PowerShell y Security.
 5. **Corregir en la memoria** las reglas que pueden saltar y el origen del ruido de COMISET.
 6. **Instalaciones y descargas**, cada una en su paso: RSigma, `kind`, `kubectl`, Helm, KEDA, Laya, Rizzo Flow y el
    conjunto de macOS.

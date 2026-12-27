@@ -79,9 +79,9 @@ Medido el 27-12-2026 con las condiciones ya confirmadas en la rama (`1012855`). 
 - **Una sola regla da 6.564 de las 17.355 alertas.** «Alternate PowerShell Hosts» salta con cada orden de PowerShell que no lance
   `powershell.exe`, 3.954 veces en los dos días de APT29. Es una de esas 76. Antes de llevar la v4 al portal hay que medirla en uso normal
   o contarla una vez por proceso, como ya hace a1.
-- **Las reglas antiguas tienen un trato mejor.** Con la misma vara para todas serían **24 de 51**: 1.B.2 y 4.A.2 dependen de una regla de nivel
-  bajo. Aplicar a las antiguas solo el límite de ruido dejaría las 26 y bajaría el ruido de 0,58 a 0,08, pero pasaría a señal nueve reglas,
-  dos de nivel alto. Falta ver qué campañas perdería. Es una decisión aparte.
+- **Las reglas antiguas tienen un trato mejor.** *Resuelto en E1.3: ya se miden igual.* Con la misma vara para todas serían **24 de 51**:
+  1.B.2 y 4.A.2 dependen de una regla de nivel bajo. Aplicar a las antiguas solo el límite de ruido dejaría las 26 y bajaría el ruido de 0,58 a
+  0,08, pero pasaría a señal nueve reglas, dos de nivel alto. Faltaba ver qué campañas perdería.
 - **Las seis campañas nuevas de este paso son de P3 y están en capturas de ataque.** Hay que mirarlas a mano. La más dudosa es la del laboratorio
   propio, que junta un `whoami`, un `systeminfo` y un hilo remoto de origen desconocido en 95 segundos.
 
@@ -109,8 +109,9 @@ Es cobertura sobre el papel: que haya una regla no quiere decir que detecte la t
 ## Qué queda
 
 - **Medir el ruido de PowerShell y Security.** evtx-baseline ocupa solo 621 MB, pero SigmaHQ ya prueba contra él todas sus reglas en cada cambio.
-  Sirve para las reglas propias y para lo demás da una cifra optimista. **El que de verdad hace falta es DEDALE.**
-- **E1.3:** los mapeadores que faltan. Con ellos entran 59 reglas más.
+  Sirve para las reglas propias y para lo demás da una cifra optimista. *Corregido al preparar E1.3:* aquí se decía que el que hacía falta era
+  DEDALE, pero no trae PowerShell ni los accesos a objetos de Security.
+- ~~**E1.3:** los mapeadores que faltan.~~ Hecho, en [v4-registros.md](v4-registros.md).
 - **P3 no lee todavía el código recuperado.** Se ha dejado igual para no mezclar dos cambios.
 
 ## Repetirlo

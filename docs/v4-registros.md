@@ -73,3 +73,106 @@ Escritas el 27-12-2026. Si falla una de las cinco primeras, el cambio no se adop
 
 **Qué se espera.** 25 de 51 acciones con alerta y 32 contando señales. La vara igual para todas quita dos (1.B.2 y 4.A.2, que dependen de una regla
 de nivel bajo), y la suscripción de WMI añade una (15.A.2). **La cifra baja de 26 a 25 a propósito.**
+
+
+## Resultado
+
+Medido el 27-12-2026 con las condiciones ya confirmadas en la rama (`4adb17d`). **Se cumplen todas las condiciones.**
+La primera pasada incumplía dos, y abajo se explica qué se hizo.
+
+| Medida | Antes (E1.2) | Ahora |
+|---|---:|---:|
+| Acciones de APT29 con alerta | 26 de 51 | **25 de 51** |
+| Acciones de APT29 con alerta o señal | 31 | **32** |
+| Campañas correctas de la v2 conservadas | 53 de 53 | **53 de 53** |
+| Campañas nuevas en actividad normal | 0 | **0** |
+| Campañas nuevas en capturas de ataque, por revisar | 18 | **18** |
+| Alertas por equipo y hora en COMISET, parte de ajuste | 0,58 | **0,06** |
+| Alertas por equipo y hora en DEDALE | sin medir | **0** en 600 horas |
+| Registros con traducción distinta | 0 de 3,6 millones | **0 de 3,6 millones** |
+| Reglas cargadas | 2.801 | **2.860** |
+| De ellas, dejan señal | 91 | 224 |
+| Alertas en las 209 capturas | 17.355 | 14.732 |
+
+- **La cifra baja a propósito.** 1.B.2 y 4.A.2 siguen viéndose, pero como señal: solo las veía una regla de nivel bajo. Entra 15.A.2, la
+  suscripción de WMI que deja el atacante para volver.
+- **5.A.1 cuenta como misma acción, no en la medida estricta.** «CosmicDuke Service Installation», de nivel crítico, salta con el servicio
+  `javamtsup` en el registro 4697. La prueba marca el 7045, que cuenta lo mismo, y ahí ninguna regla pública lo reconoce.
+- **El ruido de COMISET baja de 736 alertas a 78.** Los cuatro filtros quitan 535: 430 de Deep Freeze, 87 de la directiva de grupo y 18 de
+  Sysmon. El resto baja por la vara común.
+- **DEDALE: ninguna alerta en 600 horas de equipo** y 18 millones de registros, con traducida y original iguales en todos. Deja 9,8 señales por
+  equipo y hora. La mayoría son de Firefox, que el simulador abre en modo de control remoto.
+
+## Qué falló en la primera pasada
+
+**1. Una campaña falsa en la línea base del laboratorio.** La abría «Suspicious Cross-User Process Spawn», que avisa si la calculadora o el bloc
+de notas se abren con otro usuario. En E1.2 era señal porque saltaba ahí, y el tercer criterio, más suave, la devolvió a alerta.
+
+Se añade un cuarto criterio, igual para todas las reglas: **si una regla abre una campaña en actividad normal, deja señal.** Es el motivo por el
+que ya lo era la del agente de Azure. **Es un cambio hecho después de medir**, y solo puede bajar las cifras. La tabla es de la medida completa,
+repetida después.
+
+**2. El ruido en DEDALE: 6,7 alertas por equipo y hora.** Las 4.023 eran de una sola regla antigua, «Browser Started with Remote Debugging».
+Pasa a señal por el segundo criterio, sin excepción.
+
+- Casi todas salen del Firefox que abre el simulador y que luego se relanza a sí mismo. En una empresa no existirían.
+- Siguiendo la cadena de procesos quedan nueve que no se puede demostrar que sean suyas, siete de ellas del actualizador de Firefox. Son 0,015 por
+  hora, y el límite es 0,01. Contadas de una forma o de otra, la regla pasa del límite.
+- No salta ninguna vez en COMISET ni en las 209 capturas, así que no cambia ninguna otra cifra.
+
+## Qué reglas antiguas bajan a señal
+
+129 de las 2.093 de la v2: 118 de nivel bajo, 8 informativas y 3 por la lista de `senales.yml`. Las que más saltaban en COMISET:
+
+| Regla | Nivel | Alertas en COMISET |
+|---|---|---:|
+| Windows Firewall Settings Have Been Changed | bajo | 35 |
+| CodeIntegrity - Unmet Signing Level Requirements | bajo | 18 |
+| Suspicious High IntegrityLevel Conhost Legacy Option | informativo | 16 |
+| LOLBIN Execution From Abnormal Drive | medio | 16 |
+| **Uncommon Network Connection Initiated By Certutil.EXE** | **alto** | 13 |
+| Dynamic CSharp Compile Artefact | bajo | 9 |
+
+**La de Certutil es la que más se pierde.** Es de nivel alto y descargar con `certutil.exe` es una técnica conocida. En COMISET son 13 conexiones
+por el puerto 80 y no se sabe qué hacen. Sigue siendo evidencia para los patrones.
+
+## Lo que hay que saber de la cifra
+
+- **491 de las 2.636 reglas que avisan miran registros que ni COMISET ni DEDALE traen,** dos de cada tres de PowerShell o Security. Su ruido está
+  sin medir, y una de ellas da 7.A.2. Para medirlo hace falta evtx-baseline (621 MB), pendiente del visto bueno.
+- **El límite es más exigente en DEDALE.** Son 600 horas de equipo frente a 1.269, así que basta con siete alertas.
+- **DEDALE son guiones.** Navegan, escriben documentos y se conectan por SSH, pero nadie administra equipos ni instala programas. Su ruido es
+  una cota baja.
+- **Las 18 campañas nuevas son las de E1.2.** Seis son del patrón que se esperaba en su captura y doce hay que mirarlas a mano. Ninguna
+  campaña se apoya solo en señales.
+- **P3 no es del todo repetible.** Con la misma entrada, una de las 84 campañas perdió su primer paso entre una pasada y otra. En ese paso hay dos
+  alertas con el mismo milisegundo, y parece depender de cuál llega antes. La campaña sale igual. El patrón es el de la v2, que no se ha tocado.
+
+## El motor recuerda lo que ya ha evaluado
+
+Leer 20 horas de DEDALE habría llevado horas. Dos registros iguales en **todos** los campos que miran las reglas dan lo mismo, así que se
+evalúan una vez. Las reglas que buscan palabras en el registro entero se evalúan siempre. No es una aproximación: las alertas son idénticas,
+una a una, a las de la versión anterior del motor.
+
+Con 60 segundos reales de mucha carga (94.896 registros de COMISET), un solo proceso evalúa unos 5.000 registros por segundo. Llegan unos 1.600.
+Es solo la evaluación: falta medirlo dentro del sistema completo.
+
+## Qué queda
+
+- **Medir el ruido de PowerShell y Security** con evtx-baseline.
+- **E1.9:** las semanas 3 y 4 de DEDALE, sin abrir. Son la segunda campaña completa.
+- **P3 no lee todavía el código recuperado de PowerShell.** Se ha dejado igual para no mezclar cambios.
+- **Los filtros valen para estos equipos.** Otra empresa tendrá los suyos, con las mismas tres condiciones.
+
+## Repetirlo
+
+```bash
+python -m pytest detection/v4 eval/v4         # 163 pruebas
+python -m eval.v4.medir banco /tmp/v4
+python -m eval.v4.medir correlacion /tmp/v4
+python -m eval.v4.medir ruido /tmp/v4
+python -m eval.v4.medir dedale /tmp/v4        # necesita el disco externo; unos 40 minutos
+python -m eval.v4.medir senales /tmp/v4       # reglas que avisan y pasan del límite: ninguna
+python -m eval.v4.medir resumen /tmp/v4 e1.3
+python -m detection.v4.cobertura
+```
