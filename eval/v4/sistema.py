@@ -4,7 +4,7 @@
   python -m eval.v4.sistema caidas CARPETA BANCO     lo mismo, matando procesos a mitad
   python -m eval.v4.sistema patrones CARPETA BANCO   P1, P2 y P3 con la evidencia de los ficheros en un orden de llegada al azar
   python -m eval.v4.sistema ritmo CARPETA ENTRADA    una entrada a su ritmo: cola y espera hasta poder consultar
-  python -m eval.v4.sistema capacidad CARPETA        registros por segundo con 1, 2, 4 y 6 procesos
+  python -m eval.v4.sistema capacidad CARPETA [N…]   registros por segundo con N procesos: 1, 2, 4 y 6
 
 BANCO es la carpeta que deja `eval.v4.medir banco` y `correlacion`. ENTRADA es apt29-minuto, apt29-segundo o un
 fichero de COMISET.
@@ -343,6 +343,7 @@ def apt29(tramo):
     return [(ms, linea) for ms, linea in todas if centro-1 <= ms//60_000 <= centro+1]
 
 
+IDENTIDAD = "concat(dataset_id, '|', device_hostname, '|', source_channel, '|', toString(record_number))"
 TRAMOS = {"apt29-minuto": 60_000, "apt29-segundo": 1000}
 
 
@@ -400,11 +401,10 @@ def ritmo(carpeta, entrada, procesos=3):
         fin, ultima = time.time(), cola()
         e.esperar(lambda: cola() == 0, "procesar la cola")
         drenaje = round(time.time()-fin, 2)
-        identidad = "concat(dataset_id, '|', device_hostname, '|', source_channel, '|', toString(record_number))"
         de_avisos = lambda: llegadas(e, "alerts_v4", "alert_id") | llegadas(e, "signals_v4", "alert_id")
-        e.esperar(lambda: len(de_avisos()) >= len(avisos) and len(llegadas(e, "events_v4", identidad)) >= len(eventos),
+        e.esperar(lambda: len(de_avisos()) >= len(avisos) and len(llegadas(e, "events_v4", IDENTIDAD)) >= len(eventos),
                   "guardar", 60)
-        vistos, guardados = de_avisos(), llegadas(e, "events_v4", identidad)
+        vistos, guardados = de_avisos(), llegadas(e, "events_v4", IDENTIDAD)
 
         def espera(llegan, de):
             return percentiles([llegan[k]-origen-filas[n][0] for k, n in de.items()])
@@ -415,30 +415,37 @@ def ritmo(carpeta, entrada, procesos=3):
                     alertas_y_senales=espera(vistos, avisos), eventos=espera(guardados, eventos))
 
 
-def capacidad(carpeta, registros=400_000):
+def capacidad(carpeta, *procesos, registros=400_000):
     """Actividad normal de COMISET, sin repetir ningún registro, publicada de golpe."""
     ficheros = sorted((COMISET/"ajuste").rglob("*.jsonl.gz"))
     random.Random(6).shuffle(ficheros)
     lineas_de = [linea for _, linea in islice((fila for f in ficheros for fila in de_comiset(f)), registros)]
     claves, datos = [equipo(linea) for linea in lineas_de], {}
-    for procesos in (1, 2, 4, 6):
-        with entorno(carpeta/str(procesos), 6) as e:
-            e.servicios(procesos)
+    for cuantos in map(int, procesos or (1, 2, 4, 6)):
+        with entorno(carpeta/str(cuantos), 6) as e:
+            e.servicios(cuantos)
             e.guardar("eventos", "eventos")
-            p, inicio = productor(), time.monotonic()
+            p, hora, inicio = productor(), time.time(), time.monotonic()
             for n, (clave, linea) in enumerate(zip(claves, lineas_de), 1):
                 publicar(p, linea, clave, "capacidad", n)
             p.flush(60)
+            del p   # Si sigue vivo, le pide el tema al Redpanda siguiente antes de que se cree
             e.esperar(lambda: cola() == 0, "procesar")
             segundos = time.monotonic()-inicio
             memoria = [int(Path(f"/proc/{q.pid}/statm").read_text().split()[1])*os.sysconf("SC_PAGE_SIZE")//2**20
                        for nombre, q in e.procesos.items() if nombre.startswith("servicio")]
-            total = sum(1 for _ in mensajes(EVENTOS))
-            e.esperar(lambda: e.ch.query("SELECT count() FROM events_v4").result_rows[0][0] >= total, "guardar", 300)
-            datos[procesos] = dict(segundos=round(segundos, 1), por_segundo=round(registros/segundos), memoria_mb=max(memoria),
-                                   guardado_a_los=round(time.monotonic()-inicio, 1))
-            print(procesos, datos[procesos], flush=True)
-    return dict(registros=registros, equipos=len(set(claves)), mayor_equipo=Counter(claves).most_common(1)[0][1], procesos=datos)
+            publicados = {(m.key().decode(), json.loads(m.value())["time"]) for m in mensajes(EVENTOS)}
+            filas = f"SELECT {IDENTIDAD}, toUnixTimestamp64Milli(time) FROM events_v4 FINAL"
+            e.esperar(lambda: e.ch.query("SELECT count() FROM events_v4 FINAL").result_rows[0][0] >= len(publicados), "guardar", 300)
+            ultima = e.ch.query("SELECT toUnixTimestamp64Milli(max(guardada)) FROM events_v4").result_rows[0][0]
+            datos[cuantos] = dict(segundos=round(segundos, 1), por_segundo=round(registros/segundos), memoria_mb=max(memoria),
+                                   guardado_a_los=round(ultima/1000-hora, 1), eventos=len(publicados),
+                                   guardados_iguales=set(e.ch.query(filas).result_rows) == publicados)
+            print(cuantos, datos[cuantos], flush=True)
+            with lector("lectura") as c:
+                partes = [c.get_watermark_offsets(TopicPartition(ENTRADA, i), timeout=15)[1] for i in range(6)]
+    return dict(registros=registros, equipos=len(set(claves)), mayor_equipo=Counter(claves).most_common(1)[0][1],
+                por_particion=partes, procesos=datos)
 
 
 def main():
@@ -446,7 +453,7 @@ def main():
     carpeta = Path(carpeta)
     datos = dict(iguales=lambda: iguales(carpeta, Path(*mas)), caidas=lambda: iguales(carpeta, Path(*mas), caidas=True),
                  patrones=lambda: patrones(carpeta, Path(*mas)), ritmo=lambda: ritmo(carpeta, *mas),
-                 capacidad=lambda: capacidad(carpeta))[orden]()
+                 capacidad=lambda: capacidad(carpeta, *mas))[orden]()
     (carpeta/"resultado.json").write_text(json.dumps(datos, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
     print(json.dumps(datos, ensure_ascii=False, indent=1))
 
