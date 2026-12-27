@@ -56,13 +56,13 @@ def test_normal(propias, nombre, registro):
     assert not salta(propias, nombre, registro)
 
 
-@pytest.mark.skipif(not SIGMA.exists(), reason="data/sigma no se versiona")
+@pytest.mark.skipif(not SIGMA.exists(), reason=f"{SIGMA} no se versiona")
 def test_lo_que_no_ve_lo_ve_otra():
     motor = Motor(DE_SIGMA)
     for caso in CASOS.values():
         for otra in caso.get("la_ve_otra", {}).values():
             salen = motor.detectar(normalizar({**COMUN, **otra["registro"]}, "prueba", 1))
-            assert otra["regla"] in {r.sigma.title for r, _ in salen}
+            assert otra["regla"] in {r.sigma.title for r, _ in salen if not r.senal}
 
 
 @pytest.mark.parametrize("nombre", REGLAS)

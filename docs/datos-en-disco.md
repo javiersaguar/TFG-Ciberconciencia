@@ -15,7 +15,7 @@ sudo mkdir -p /mnt/d && sudo mount -t drvfs D: /mnt/d -o uid=1000,gid=1000
 La lista de huellas está en `D:\TFG-datos\SHA256SUMS`. Para comprobarlas: `cd /mnt/d/TFG-datos && sha256sum -c SHA256SUMS --quiet`.
 
 **Se queda en el equipo** lo que hace falta sin el disco: de OTRF, el historial de git, las capturas sueltas, APT29 y APT3; el laboratorio
-propio; los resultados de `data/fa`; y `data/f7`, `data/ml2`, `data/ml3`, `data/cti`, `data/graph`, `data/demo` y `data/sigma`.
+propio; los resultados de `data/fa`; y `data/f7`, `data/ml2`, `data/ml3`, `data/cti`, `data/graph`, `data/demo`, `data/sigma` y `data/sigma-7e5653f`.
 `scripts/evaluar.sh` solo necesita eso. **Con el disco** se ejecutan `demo/check_sources.py` (campañas LSASS) y todo lo que relea COMISET o
 los conjuntos externos.
 

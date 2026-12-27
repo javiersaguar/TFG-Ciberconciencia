@@ -16,6 +16,11 @@ RECOLECTOR = {
     "TimeCreatedLocal", "LevelDisplayName", "RecordNumber", "EventRecordID", "Hostname", "AccountType",
     "Domain", "UserID", "ActivityID", "RelatedActivityID", "ProviderName", "SourceName", "UtcTime",
 }
+# Con un bloque largo, NXLog deja el mensaje de PowerShell y pierde los campos con los que Windows lo compone.
+POWERSHELL = {
+    4103: re.compile(r"(?P<Payload>.*)\n\r?\nContext:\r?\n(?P<ContextInfo>.*?)\r?\n\r?\n\r?\nUser Data:\r?\n.*", re.S),
+    4104: re.compile(r"Creating Scriptblock text \((?P<MessageNumber>\d+) of (?P<MessageTotal>\d+)\):\r?\n"
+                     r"(?P<ScriptBlockText>.*)\n\r?\nScriptBlock ID: (?P<ScriptBlockId>\S*)\r?\nPath: ?(?P<Path>.*)", re.S)}
 TIPO = re.compile(r"^EventType:\s*(\S+)\s*$", re.M)
 SYSMON = "microsoft-windows-sysmon/operational"
 
@@ -45,11 +50,12 @@ def plano(evento):
 
 def campos(crudo):
     """Campos del registro. El resultado no depende de con qué se recogió."""
-    datos = {k: v for k, v in crudo.items()
-             if v is not None and k not in RECOLECTOR and not k.startswith("_tfg_")}
-    proveedor = crudo.get("SourceName") or crudo.get("ProviderName")
-    if proveedor:
-        datos["Provider_Name"] = datos["SourceName"] = proveedor
+    # Defender escribe sus campos con espacios («New Value») y las reglas los piden sin ellos.
+    datos = {k.replace(" ", ""): crudo[k] for k in sorted(crudo, key=lambda k: " " in k)
+             if crudo[k] is not None and k not in RECOLECTOR and not k.startswith("_tfg_")}
+    if proveedor := crudo.get("SourceName") or crudo.get("ProviderName"):
+        datos["Provider_Name"] = proveedor
+        datos.setdefault("SourceName", proveedor)   # En Defender, «Source Name» es qué protección avisó
     if crudo.get("Hostname"):
         datos.setdefault("Computer", crudo["Hostname"])
     if isinstance(datos.get("Keywords"), int):
@@ -60,4 +66,16 @@ def campos(crudo):
         datos["EventType"] = visto[1]
     elif "EventReceivedTime" in crudo:
         datos.pop("EventType", None)
-    return datos
+    return datos | de_powershell(crudo, datos)
+
+
+def de_powershell(crudo, datos):
+    """Campos de PowerShell que solo han quedado en el mensaje."""
+    canal, numero = clave(crudo) or (None, None)
+    mensaje = str(datos.get("Message", ""))
+    if canal == "windows powershell" and "Data" not in datos and mensaje:
+        return {"Data": mensaje}   # Sus datos no tienen nombre y el mensaje es su única copia
+    if canal in ("microsoft-windows-powershell/operational", "powershellcore/operational") and numero in POWERSHELL:
+        if partes := POWERSHELL[numero].fullmatch(mensaje):
+            return {k: v.removesuffix("\r") for k, v in partes.groupdict().items() if v and k not in datos}
+    return {}

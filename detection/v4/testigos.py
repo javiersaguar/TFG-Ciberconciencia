@@ -22,7 +22,7 @@ INTENTOS, LIBRE = 4000, "palabras sueltas"
 METADATOS = {"EventID", "Channel", "Provider_Name", "SourceName", "Computer", "Level", "Keywords", "Message"}
 
 
-def vocabulario(ruta="data/sigma/tests/logsource.json"):
+def vocabulario(ruta="data/sigma-7e5653f/tests/logsource.json"):
     """Campos que emite cada fuente. Vacío: la lista oficial no la detalla."""
     with open(ruta, encoding="utf-8") as f:
         oficial = json.load(f)["legit"]["windows"]
@@ -127,7 +127,7 @@ def componer(pedidos):
 
 def registros(rama):
     """Registros de Windows candidatos para una rama."""
-    pedidos, ausentes, copias, libres = defaultdict(list), set(), [], []
+    pedidos, ausentes, copias, distintos, libres = defaultdict(list), set(), [], [], []
     for campo, valor, quiero in rama:
         if campo is None:
             if quiero:
@@ -137,8 +137,7 @@ def registros(rama):
         elif isinstance(valor, SigmaExists):
             pedidos[campo] if quiero else ausentes.add(campo)
         elif isinstance(valor, SigmaFieldReference):
-            if quiero:
-                copias.append((campo, valor.field))
+            (copias if quiero else distintos).append((campo, valor.field))
         elif quiero:
             pedidos[campo].append(valor)
     if ausentes & set(pedidos):
@@ -148,6 +147,9 @@ def registros(rama):
         datos = dict(zip(pedidos, textos))
         for a, b in copias:
             datos[a] = datos.setdefault(b, "a")
+        for a, b in distintos:
+            if datos.get(a) is not None and datos.get(a) == datos.get(b):
+                datos[a] += "b"
         if libres:
             datos[LIBRE] = " ".join("".join(p[:3])+(p[3] or "") for p in libres)
         yield datos

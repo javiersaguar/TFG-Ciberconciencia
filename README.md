@@ -139,6 +139,9 @@ docker exec -it redpanda rpk topic create dlq.normalize -p 1
 # 3. Obtener los datasets de referencia y las reglas de detección
 git clone --depth 1 https://github.com/OTRF/Security-Datasets.git data/Security-Datasets
 git clone --depth 1 https://github.com/SigmaHQ/sigma.git data/sigma
+# La v4 usa una copia fijada a un commit; detection/v4/test_reglas.py comprueba que es esa
+mkdir -p data/sigma-7e5653f && curl -L https://github.com/SigmaHQ/sigma/archive/7e5653f48a85fd2e12f79f2ead7451776e49dce0.tar.gz \
+  | tar -xz --strip-components=1 -C data/sigma-7e5653f
 
 # 4. Reproducir un dataset hacia el bus de eventos
 python -m pipeline.replay_dataset \

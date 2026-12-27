@@ -8,6 +8,9 @@
 canales:
   sysmon: microsoft-windows-sysmon/operational
   security: security
+  powershell: microsoft-windows-powershell/operational
+  powershell_7: powershellcore/operational
+  powershell_clasico: windows powershell
 
 # Categoría de Sigma -> registros de Windows. Fuente: tests/thor.yml de SigmaHQ.
 categorias:
@@ -24,6 +27,29 @@ categorias:
   registry_add: [{canal: sysmon, evento: 12, si: {EventType: [CreateKey]}}]
   registry_delete: [{canal: sysmon, evento: 12, si: {EventType: [DeleteKey, DeleteValue]}}]
   registry_set: [{canal: sysmon, evento: 13}]
+  file_change: [{canal: sysmon, evento: 2}]
+  create_remote_thread: [{canal: sysmon, evento: 8}]
+  raw_access_thread: [{canal: sysmon, evento: 9}]
+  pipe_created: [{canal: sysmon, evento: 18}]   # Falta el 17, la creación: llega con E1.3
+  file_delete: [{canal: sysmon, evento: 23}]
+  ps_module: [{canal: powershell, evento: 4103}, {canal: powershell_7, evento: 4103}]
+  ps_script: [{canal: powershell, evento: 4104}, {canal: powershell_7, evento: 4104}]
+  ps_classic_start: [{canal: powershell_clasico, evento: 400}]
+  ps_classic_provider_start: [{canal: powershell_clasico, evento: 600}]
+
+# Reglas que no se cargan porque su registro no llega al motor.
+sin_registro:
+  dns_query: Sysmon 22, sin mapeador hasta E1.3
+  driver_load: Sysmon 6, sin mapeador hasta E1.3
+  create_stream_hash: Sysmon 15, sin mapeador hasta E1.3
+  wmi_event: Sysmon 19, 20 y 21, sin mapeador hasta E1.3
+  process_tampering: Sysmon 25, sin mapeador hasta E1.3
+  file_executable_detected: Sysmon 29, sin mapeador hasta E1.3
+  sysmon_status: Sysmon 4 y 16, sin mapeador hasta E1.3
+  sysmon_error: Sysmon 255, sin mapeador hasta E1.3
+  sysmon: Sysmon 16, 27, 28 y 255, sin mapeador hasta E1.3
+  file_access: traza de Microsoft-Windows-Kernel-File, que no se guarda en ningún registro de eventos
+  file_rename: traza de Microsoft-Windows-Kernel-File, que no se guarda en ningún registro de eventos
 
 # Metadatos del registro, comunes a todos los canales.
 comunes:
@@ -31,7 +57,6 @@ comunes:
   Channel: tfg.source_channel
   Computer: device.hostname
   Provider_Name: metadata.log_provider
-  SourceName: metadata.log_provider
   Level: metadata.log_level
   Message: message
 
@@ -74,11 +99,12 @@ campos:
       Product: module.file.product.name
       Company: module.file.company_name
       FileVersion: module.file.version
-    10:
+    8: &entre_procesos
       SourceImage: actor.process.file.path
       SourceProcessId: actor.process.pid
       TargetImage: process.file.path
       TargetProcessId: process.pid
+    10: *entre_procesos
     11: &fichero
       Image: actor.process.file.path
       ProcessId: actor.process.pid
@@ -90,6 +116,10 @@ campos:
       User: actor.user.name
     13: *registro
     14: *registro
+    2: *fichero
+    23: *fichero
+    9: *registro
+    18: *registro
   security:
     4688:
       NewProcessName: process.file.path

@@ -21,6 +21,7 @@ from detection.v4.tabla import SinFuente, fuentes, ruta, rutas
 
 MULTI, UNO = SpecialChars.WILDCARD_MULTI, SpecialChars.WILDCARD_SINGLE
 RETIRADAS = yaml.safe_load((Path(__file__).parent/"retiradas.yml").read_text(encoding="utf-8"))
+SENALES = yaml.safe_load((Path(__file__).parent/"senales.yml").read_text(encoding="utf-8"))
 HORA = 3_600_000
 PEDIR, USAR = 4656, 4663   # Windows anota el acceso a un objeto dos veces: al pedirlo y al usarlo
 APERTURA = ("ProcessId", "HandleId", "ObjectName")
@@ -49,6 +50,12 @@ class Vista(dict):
             t = " ".join(texto(v) for v in self.libre() if v is not None)
             self.libre = (t, t.lower())
         return self.libre
+
+
+def es_senal(sigma, fichero):
+    """La regla deja constancia de lo que ve, pero no avisa."""
+    avisaba = any(f"/rules/windows/{c}/" in fichero for c in SENALES["ya_avisaban"])
+    return str(sigma.id) in SENALES["reglas"] or not avisaba and sigma.level.name.lower() in SENALES["niveles"]
 
 
 def comodines(valor, con_mayusculas=False):
@@ -124,6 +131,9 @@ def compilar(cond, donde):
         f = compilar(cond.args[0], donde)
         return lambda v, m: not f(v, {})
     if isinstance(cond, ConditionValueExpression):
+        if isinstance(cond.value, SigmaRegularExpression):
+            busca, patron = valor(cond.value), str(cond.value.regexp)
+            return lambda v, m: busca(v.todo()) and bool(m.setdefault("_palabras_clave", [patron]))
         if not isinstance(cond.value, SigmaString):
             raise NoCompila(f"palabra clave {type(cond.value).__name__}")
         libre = SigmaString()
@@ -165,13 +175,13 @@ def compilar(cond, donde):
 class Regla:
     """Una regla compilada para uno de los registros a los que se aplica."""
 
-    def __init__(self, sigma, fuente, original):
+    def __init__(self, sigma, fuente, original, senal):
         canal, numero, alias = fuente["canal"], fuente["evento"], fuente["alias"]
 
         def donde(campo):
             campo = alias.get(campo, campo)
             return (campo,) if original else ruta(canal, numero, campo)
-        self.sigma, self.fuente, self.summary = sigma, fuente, rule_summary(sigma)
+        self.sigma, self.fuente, self.senal, self.summary = sigma, fuente, senal, rule_summary(sigma)
         self.id = self.summary["rule_id"]
         self.si = [(donde(k), {x.lower() for x in v}) for k, v in fuente["si"].items()]
         self.condiciones = [compilar(c.parsed, donde) for c in sigma.detection.parsed_condition]
@@ -239,14 +249,15 @@ class Motor:
         for carpeta in map(Path, carpetas):
             for fichero in sorted(carpeta.rglob("*.yml")) if carpeta.is_dir() else [carpeta]:
                 for sigma in SigmaCollection.from_yaml(fichero.read_text(encoding="utf-8")).rules:
-                    self.anadir(sigma, original)
+                    if sigma.logsource.product == "windows":   # Las de amenazas emergentes son de varios sistemas
+                        self.anadir(sigma, original, fichero.as_posix())
 
-    def anadir(self, sigma, original):
+    def anadir(self, sigma, original, fichero=""):
         if str(sigma.id) in RETIRADAS:
             self.retiradas.append((str(sigma.id), sigma.title, RETIRADAS[str(sigma.id)]))
             return
         try:
-            compiladas = [Regla(sigma, f, original) for f in fuentes(sigma.logsource)]
+            compiladas = [Regla(sigma, f, original, es_senal(sigma, fichero)) for f in fuentes(sigma.logsource)]
         except (NoCompila, SinFuente) as motivo:
             self.retiradas.append((str(sigma.id), sigma.title, str(motivo)))
             return

@@ -1,7 +1,8 @@
 """Pasa ficheros crudos por el normalizador y el motor, y comprueba registro a registro que la regla
 traducida da lo mismo que la original.
 
-Deja en la carpeta de salida los ficheros que lee el banco de campañas (detection/v3/lab.py).
+Deja en la carpeta de salida los ficheros que lee el banco de campañas (detection/v3/lab.py). Las señales van
+en senales.jsonl, que el banco no lee.
 """
 from collections import Counter
 import gzip
@@ -14,11 +15,11 @@ import zipfile
 
 from detection.v4.motor import Motor, Repetidas
 from detection.v4.normalizar import normalizar
-from pipeline.jobs.detect_job import DEFAULT_RULE_DIRS, build_alert
+from pipeline.jobs.detect_job import build_alert
 from pipeline.normalize.registry import UnmappedEvent
 
-SIGMA = Path("data/sigma/rules/windows")
-DE_SIGMA = [SIGMA/d for d in DEFAULT_RULE_DIRS]
+SIGMA = Path("data/sigma-7e5653f")   # La v2 sigue con data/sigma, de julio
+DE_SIGMA = [SIGMA/"rules/windows", SIGMA/"rules-threat-hunting/windows", SIGMA/"rules-emerging-threats"]
 PROPIAS = Path("detection/rules/windows")
 CARPETAS = [*DE_SIGMA, PROPIAS]
 
@@ -85,18 +86,20 @@ def tramo(registros):
             alerta = build_alert(regla, casados, ocsf, dataset, huella)
             alerta["detected_at"], alerta["tfg"]["detector"] = ocsf["time"], "sigma-v4"
             alertas.append((regla.grupo(ocsf), ocsf["time"], json.dumps(alerta, ensure_ascii=False).encode()))
-            origen.append(dict(alert_id=alerta["alert_id"], rule_id=regla.id, dataset=dataset, fichero=fichero, linea=n))
+            origen.append(dict(alert_id=alerta["alert_id"], rule_id=regla.id, dataset=dataset, fichero=fichero, linea=n,
+                               senal=regla.senal))
     return cuenta, eventos, alertas, origen, distintas
 
 
 def lote(fuentes, salida, carpetas=CARPETAS, procesos=12, guardar=para_correlacion, por_tramo=256):
     salida = Path(salida)
     salida.mkdir(parents=True)
-    motor = Motor(carpetas)   # Se compila también aquí para fallar antes de abrir procesos
-    cuenta, distintas, repetidas, repetida, n = Counter(), [], Counter(), Repetidas(), 0
-    with (mp.get_context("fork").Pool(procesos, iniciar, (carpetas, guardar)) as grupo,
+    iniciar(carpetas, guardar)   # Los procesos heredan las reglas ya compiladas
+    motor = traducidas
+    cuenta, distintas, repetidas, repetida, n = Counter(), [], Counter(), Repetidas(), Counter()
+    with (mp.get_context("fork").Pool(procesos) as grupo,
           (salida/"events.jsonl").open("wb") as f_ev, (salida/"alerts.jsonl").open("wb") as f_al,
-          (salida/"origen.jsonl").open("w", encoding="utf-8") as f_or):
+          (salida/"senales.jsonl").open("wb") as f_se, (salida/"origen.jsonl").open("w", encoding="utf-8") as f_or):
         for c, eventos, alertas, origen, dif in grupo.imap(tramo, batched(lineas(fuentes), por_tramo)):
             cuenta.update(c)
             distintas += dif
@@ -105,12 +108,14 @@ def lote(fuentes, salida, carpetas=CARPETAS, procesos=12, guardar=para_correlaci
             repetidas.update(motor.reglas[o["rule_id"]][0].summary["rule_title"]
                              for o, sale in zip(origen, salen) if not sale)
             alertas, origen = [a for _, _, a in compress(alertas, salen)], list(compress(origen, salen))
-            n += len(alertas)
+            n.update(o["senal"] for o in origen)
             f_ev.writelines(chain.from_iterable((e, b"\n") for e in eventos))
-            f_al.writelines(chain.from_iterable((a, b"\n") for a in alertas))
+            for alerta, o in zip(alertas, origen):
+                (f_se if o["senal"] else f_al).write(alerta+b"\n")
             f_or.writelines(json.dumps(o, ensure_ascii=False)+"\n" for o in origen)
     de = {k: {d: v for (c, d), v in cuenta.items() if c == k} for k in ("eventos", "normalizados", "leídos", "ilegibles")}
-    resumen = dict(version="v4", alerts=n, rules=sorted(motor.reglas), retiradas=motor.retiradas, repetidas=repetidas,
-                   counts=de.pop("eventos"), **de, distintas=distintas)
+    resumen = dict(version="v4", alerts=n[False], senales=n[True], rules=sorted(motor.reglas),
+                   rules_senal=sorted(u for u, (r, *_) in motor.reglas.items() if r.senal),
+                   retiradas=motor.retiradas, repetidas=repetidas, counts=de.pop("eventos"), **de, distintas=distintas)
     (salida/"batch.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
     return resumen

@@ -42,7 +42,8 @@ def normalizar(evento, dataset_id=None, ordinal=None):
         ocsf["tfg"]["dataset_id"] = dataset_id
         if "_tfg_source_ref" in evento:
             ocsf["unmapped"]["source_ref"] = evento["_tfg_source_ref"]
-    ocsf["unmapped"].pop("comiset_source", None)
+    # Los mapeadores de la v2 dejan vacío el campo que no venía. Para una regla no es lo mismo vacío que ausente.
+    ocsf["unmapped"] = {k: v for k, v in ocsf["unmapped"].items() if k != "comiset_source" and v not in (None, "")}
     for campo, valor in campos(crudo).items():
         # El canal y el número ya están en su sitio, y el canal, en minúsculas a propósito.
         if campo in ("Channel", "EventID") or (campo == "Message" and canal not in CON_MENSAJE):

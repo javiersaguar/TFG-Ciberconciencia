@@ -23,13 +23,16 @@ class SinFuente(ValueError):
 
 def fuentes(logsource):
     """Registros a los que se aplica una regla: canal, evento, alias y condición."""
+    pide = logsource.category or logsource.service
+    if pide in TABLA["sin_registro"]:
+        raise SinFuente(TABLA["sin_registro"][pide])
     if logsource.category:
         if logsource.category not in TABLA["categorias"]:
             raise SinFuente(f"categoría {logsource.category}")
         return [dict(canal=CANALES[f["canal"]], evento=f["evento"], alias=f.get("alias", {}), si=f.get("si", {}))
                 for f in TABLA["categorias"][logsource.category]]
     if logsource.service:
-        if logsource.service not in SERVICIOS or logsource.service == "sysmon":
+        if logsource.service not in SERVICIOS:
             raise SinFuente(f"servicio {logsource.service}")
         return [dict(canal=c.lower(), evento=None, alias={}, si={}) for c in SERVICIOS[logsource.service]]
     return [dict(canal=None, evento=None, alias={}, si={})]

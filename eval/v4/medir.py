@@ -4,6 +4,7 @@ qué hace cada regla propia.
   python -m eval.v4.medir banco CARPETA        todas las capturas con ficha, original y traducida (unos 6 min)
   python -m eval.v4.medir correlacion CARPETA  P1, P2 y P3 de la v2 en un Flink efímero (unos 4 min)
   python -m eval.v4.medir ruido CARPETA        COMISET, parte de ajuste (unos 3 min)
+  python -m eval.v4.medir senales CARPETA      reglas nuevas que avisan y pasan del límite de ruido (segundos)
   python -m eval.v4.medir ruido-v2 CARPETA     lo mismo con la v2 (unos 10 min)
   python -m eval.v4.medir reglas CARPETA       reglas de la v2 que no pueden saltar (segundos)
   python -m eval.v4.medir resumen CARPETA PASO escribe eval/resultados/v4/PASO.json, PASO-campanas.csv y PASO-propias.csv
@@ -24,12 +25,13 @@ from sigma.conditions import ConditionFieldEqualsValueExpression, ConditionValue
 from detection.evaluator import compile_rules, evaluate_all, get_field
 from detection.loader import load_rules
 from detection.v4 import testigos
-from detection.v4.lote import CARPETAS, DE_SIGMA, PROPIAS, lote
+from detection.v4.lote import CARPETAS, PROPIAS, lote
 from detection.v4.motor import Motor, Repetidas, Vista
 from detection.v4.normalizar import normalizar
 from detection.v4.registro import campos, clave
 from eval.run_evaluation import Sources, population, read_version
 from eval.substeps import connect
+from pipeline.jobs.detect_job import DEFAULT_RULE_DIRS
 from pipeline.normalize import fa_registry
 from pipeline.load_atomics import ATOMIC_BASE, load_metadata_index, summarize
 from pipeline.normalize.registry import UnmappedEvent, normalize
@@ -42,6 +44,9 @@ LSASS = Path("data/Security-Datasets/datasets/compound")
 COMISET = Path("data/external/comiset/real-completo")
 CORTE = "20220708"   # Las fechas posteriores son la parte de comprobación
 SALIDA = Path("eval/resultados/v4")
+DE_LA_V2 = [Path("data/sigma/rules/windows", c) for c in DEFAULT_RULE_DIRS]
+LINEA_BASE = "VM-TFGCIBER-20260730-base"
+LIMITE = .01   # Alertas de una regla por equipo y hora. Está en docs/v4-reglas-publicas.md
 
 
 def fichas():
@@ -74,21 +79,25 @@ def leer(ruta):
 # Acciones de APT29 --------------------------------------------------------------------------------------------
 
 def acciones(carpeta):
-    """Medida estricta: salta una alerta en el registro que prueba la acción."""
+    """Medida estricta: salta una alerta en el registro que prueba la acción. Las señales se cuentan aparte."""
     with open("eval/resultados/subpasos.csv", encoding="utf-8") as f:
         pasos = {r["step"]: r for r in csv.DictReader(f) if r["confirmed"] == "1"}
     prueba = json.loads(Path("data/f7/originals.json").read_text())["events"]
     titulos, por_linea = {}, defaultdict(set)
-    for a in leer(carpeta/"alerts.jsonl"):
-        titulos[a["rule_id"]] = f"{a['rule_title']} ({a['rule_level']})"
+    for fichero in ("alerts.jsonl", "senales.jsonl"):
+        for a in leer(carpeta/fichero):
+            titulos[a["rule_id"]] = f"{a['rule_title']} ({a['rule_level']})"
     for o in leer(carpeta/"origen.jsonl"):
-        por_linea[o["dataset"], o["linea"]].add(o["rule_id"])
-    ahora = {s: sorted(titulos[r] for r in set().union(*(por_linea[APT29[p["day"]], e["line"]] for e in prueba[s])))
-             for s, p in pasos.items()}
-    ahora = {s: r for s, r in ahora.items() if r}
+        por_linea[o["senal"], o["dataset"], o["linea"]].add(o["rule_id"])
+
+    def vistas(senal):
+        reglas = {s: set().union(*(por_linea[senal, APT29[p["day"]], e["line"]] for e in prueba[s])) for s, p in pasos.items()}
+        return {s: sorted(titulos[u] for u in r) for s, r in reglas.items() if r}
+    ahora, senales = vistas(False), vistas(True)
     antes = {s for s, p in pasos.items() if p["alert"] == "1"}
-    return dict(total=len(pasos), v2=len(antes), v4=len(ahora), perdidas=sorted(antes-ahora.keys()),
-                nuevas={s: ahora[s] for s in ahora if s not in antes})
+    return dict(total=len(pasos), v2=len(antes), v4=len(ahora), con_senales=len(ahora.keys() | senales.keys()),
+                perdidas=sorted(antes-ahora.keys()), nuevas={s: ahora[s] for s in ahora if s not in antes},
+                solo_senal={s: senales[s] for s in senales if s not in ahora})
 
 
 # Campañas ------------------------------------------------------------------------------------------------------
@@ -156,8 +165,7 @@ def hora(fichero):
             else:
                 salen = [r for r, _ in traducidas.detectar(ocsf)]
             distintas += {r.id for r in salen} != referencia
-            cuenta.update(f"{r.summary['rule_title']} ({r.summary['rule_level']})" for r in salen
-                          if not repetida(r.grupo(ocsf), ocsf["time"]))
+            cuenta.update(r.id for r in salen if not repetida(r.grupo(ocsf), ocsf["time"]))
     return n, distintas, cuenta
 
 
@@ -169,11 +177,34 @@ def tasas(registros, reglas):
                 por_hora_con_procesos=round(reglas.total()/con_procesos, 3), reglas=dict(reglas.most_common()))
 
 
+def ids_v2():
+    return {str(r.id) for r in load_rules([str(c) for c in DE_LA_V2])[0]}
+
+
 def ruido():
-    with mp.get_context("fork").Pool(18, iniciar) as grupo:
+    iniciar()   # Los procesos heredan las reglas ya compiladas
+    with mp.get_context("fork").Pool(18) as grupo:
         partes = grupo.map(hora, sorted((COMISET/"ajuste").rglob("*.jsonl.gz")), chunksize=4)
-    return dict(distintas=sum(d for _, d, _ in partes),
-                **tasas(sum(n for n, _, _ in partes), sum((c for _, _, c in partes), Counter())))
+    por_id, cuentas = sum((c for _, _, c in partes), Counter()), {False: Counter(), True: Counter()}
+    for uid, n in por_id.items():
+        regla = traducidas.reglas[uid][0]
+        cuentas[regla.senal][f"{regla.summary['rule_title']} ({regla.summary['rule_level']})"] += n
+    registros = sum(n for n, _, _ in partes)
+    return dict(distintas=sum(d for _, d, _ in partes), **tasas(registros, cuentas[False]),
+                senales=tasas(registros, cuentas[True]), por_id=dict(por_id.most_common()))
+
+
+def senales(carpeta):
+    """Las reglas nuevas que avisan y no deberían, con el motivo. Se copian en detection/v4/senales.yml."""
+    medida, base = json.loads((carpeta/"ruido.json").read_text()), Counter()
+    for o in leer(carpeta/"origen.jsonl"):
+        if o["dataset"] == LINEA_BASE:
+            base[o["rule_id"]] += 1
+    tope, viejas = LIMITE*medida["horas_de_equipo"], ids_v2()
+    return {uid: dict(titulo=r.summary["rule_title"], nivel=r.summary["rule_level"], comiset=medida["por_id"].get(uid, 0),
+                      linea_base=base[uid])
+            for uid, (r, *_) in Motor(CARPETAS).reglas.items() if uid not in viejas and not r.senal
+            if medida["por_id"].get(uid, 0) > tope or base[uid]}
 
 
 def hojas(condicion):
@@ -189,7 +220,7 @@ def iniciar_v2():
     dan lo mismo, así que se evalúan una vez. Las reglas que buscan en todo el registro se evalúan siempre."""
     global con_campos, con_palabras, rutas_v2, vistos
     con_campos, con_palabras, rutas_v2, vistos = [], [], set(), {}
-    for r in compile_rules(load_rules([str(c) for c in DE_SIGMA])[0]):
+    for r in compile_rules(load_rules([str(c) for c in DE_LA_V2])[0]):
         partes = [h for c in r.conditions for h in hojas(c)]
         if any(isinstance(h, ConditionValueExpression) for h in partes):
             con_palabras.append(r)
@@ -235,9 +266,9 @@ def ruido_v2():
 
 def preparar():
     global originales, vocabulario, v2
-    originales, vocabulario = Motor(DE_SIGMA, original=True), testigos.vocabulario()
+    originales, vocabulario = Motor(DE_LA_V2, original=True), testigos.vocabulario()
     v2 = defaultdict(list)
-    for r in compile_rules(load_rules([str(c) for c in DE_SIGMA])[0]):
+    for r in compile_rules(load_rules([str(c) for c in DE_LA_V2])[0]):
         v2[r.summary["rule_id"]].append(r)
 
 
@@ -311,6 +342,9 @@ def resumen(carpeta, paso):
         reglas={k: v for k, v in otros.pop("reglas", dict(cargadas=len(banco["rules"]))).items() if k != "lista"},
         traduccion=dict(registros=sum(banco["leídos"].values()), distintas=len(banco["distintas"]),
                         ilegibles=sum(banco["ilegibles"].values()), capturas=len(banco["leídos"])),
+        senales=dict(reglas=len(banco["rules_senal"]), guardadas=banco["senales"],
+                     entre_las_alertas=len({a["rule_id"] for a in leer(carpeta/"alerts.jsonl")} & set(banco["rules_senal"])),
+                     avisan_y_no_deberian=senales(carpeta) if (carpeta/"ruido.json").exists() else None),
         acciones=acciones(carpeta),
         campanas={f"{e} · {l}": n for (e, l), n in sorted(Counter((f["estado"], f["etiqueta"]) for f in filas).items())},
         repetidas=banco.get("repetidas", {}), **otros)
@@ -326,7 +360,7 @@ def main():
     orden, carpeta = sys.argv[1], Path(sys.argv[2])
     if orden == "banco":
         r = lote(capturas(), carpeta, procesos=20)
-        print(r["alerts"], "alertas,", len(r["distintas"]), "registros con resultado distinto")
+        print(r["alerts"], "alertas,", r["senales"], "señales,", len(r["distintas"]), "registros con resultado distinto")
     elif orden == "correlacion":
         from detection.v3.lab import correlate
         (carpeta/"p4.jsonl").touch()   # Vacío: P4 es de la v3
@@ -334,6 +368,8 @@ def main():
     elif orden in ("ruido", "ruido-v2", "reglas"):
         datos = {"ruido": ruido, "ruido-v2": ruido_v2, "reglas": reglas}[orden]()
         (carpeta/f"{orden}.json").write_text(json.dumps(datos, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
+    elif orden == "senales":
+        print(json.dumps(senales(carpeta), ensure_ascii=False, indent=1))
     elif orden == "resumen":
         print(json.dumps(resumen(carpeta, sys.argv[3]), ensure_ascii=False, indent=1))
     else:

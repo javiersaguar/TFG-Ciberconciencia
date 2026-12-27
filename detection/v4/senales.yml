@@ -1,0 +1,14 @@
+# Qué reglas dejan una señal en vez de una alerta. El criterio y su origen están en docs/v4-reglas-publicas.md.
+
+# Norma de Sigma: una informativa no debe abrir ninguna alerta y una baja rara vez es un incidente por sí sola.
+niveles: [informational, low]
+
+# Las carpetas que ya cargaba la v2 siguen avisando a cualquier nivel: P3 necesita varias como evidencia.
+ya_avisaban: [process_creation, process_access, image_load, file/file_event, network_connection, registry, builtin]
+
+# Una a una, con su motivo: pasan del límite de ruido, saltan en la línea base del laboratorio, o son nuevas y de
+# nivel bajo en una carpeta de las de arriba.
+reglas:
+  f14b1e99-5e53-4598-98dc-6f20ad7b35e0: nivel bajo, y la v2 no la tenía
+  d2b7a134-9c3e-4f8a-b56d-e0c1f8a29b47: 1 vez en la línea base del laboratorio
+  61065c72-5d7d-44ef-bf41-6a36684b545f: 2 veces en la línea base del laboratorio
