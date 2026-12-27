@@ -37,6 +37,10 @@ Escritas el 27-12-2026. Si falla una de las cuatro primeras, el cambio no se ado
 | **Señales aparte** | Ninguna señal entre las alertas ni en la evidencia de una campaña |
 | **Campañas nuevas** | Se cuentan y se miran una a una. No se suman a las correctas hasta que las revise una persona |
 
+**Añadido después de la primera medida.** «Uncommon GrantedAccess Flags On LSASS», de caza, pasa a señal. Seis de sus ocho avisos eran del
+agente de Azure, un programa legítimo, y volvían a abrir cinco campañas falsas de las que quitó E1.1. Ninguna acción de APT29 ni campaña
+correcta depende de ella, así que el cambio solo puede bajar las cifras. Después se ha repetido la medida entera.
+
 **Lo que ya se sabía al fijarlas.** El plan midió estas reglas sobre APT29 con los nombres de campo originales: se esperan tres acciones más
 como alerta (1.A.1, 1.A.2 y 7.A.2) y cinco como señal (3.B.3, 4.A.3, 11.A.13, 12.A.2 y 16.D.1). También se sabía que «Scheduled Task Created»
 da 328 alertas en una muestra pequeña de COMISET. El ruido de las demás no se ha mirado.

@@ -12,3 +12,4 @@ reglas:
   f14b1e99-5e53-4598-98dc-6f20ad7b35e0: nivel bajo, y la v2 no la tenía
   d2b7a134-9c3e-4f8a-b56d-e0c1f8a29b47: 1 vez en la línea base del laboratorio
   61065c72-5d7d-44ef-bf41-6a36684b545f: 2 veces en la línea base del laboratorio
+  678dfc63-fefb-47a5-a04c-26bcf8cc9f65: 6 de sus 8 avisos son del agente de Azure, y reabre 5 campañas falsas de las que quitó E1.1
