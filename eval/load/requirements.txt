@@ -1,0 +1,4 @@
+confluent-kafka==2.15.0
+isal==1.9.1
+orjson==3.13.0
+zstandard==0.26.0

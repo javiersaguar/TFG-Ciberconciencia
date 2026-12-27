@@ -1,0 +1,39 @@
+{
+  "calendar_sha256": {
+    "control": "b75cc1587298331c96fdf0d41df8d81ca54bf41bc1040ce555209ee92ae6f6a2",
+    "double": "1c0e85ce390d7b83398c43b36c4f1adc621b2dd442497debd69d5534422aefd3",
+    "h6": "1c0e85ce390d7b83398c43b36c4f1adc621b2dd442497debd69d5534422aefd3",
+    "h7": "930f117b40189a8fffdb785984c23ba1df7f4fe030fe5324e785ff2375559d37",
+    "pilot": "578d06844442ce208900b0af199db3c272ec889d3a1f4b5459e77621fb62ef46",
+    "replicas": "0f61989746be158522f6d174e7b1d5bc94545c842509e7eeeb9c958fe019c69e",
+    "replicas-repeat": "0f61989746be158522f6d174e7b1d5bc94545c842509e7eeeb9c958fe019c69e"
+  },
+  "control_sha256": "233ad3b3d402e2b42e8cca7a01179a573f96bdb38456864ecd166560684cfd18",
+  "status": "verified",
+  "totals": {
+    "6": {
+      "backwards": 522318,
+      "count": 5255470,
+      "duplicates": 0,
+      "filtered_count": 68107,
+      "hosts": 13,
+      "peak": 6068,
+      "peak_second": 493,
+      "raw_count": 5255470,
+      "rejected": 0,
+      "sysmon10": 5212528
+    },
+    "7": {
+      "backwards": 625934,
+      "count": 4292571,
+      "duplicates": 0,
+      "filtered_count": 43566,
+      "hosts": 13,
+      "peak": 5011,
+      "peak_second": 710,
+      "raw_count": 4292571,
+      "rejected": 0,
+      "sysmon10": 4269442
+    }
+  }
+}

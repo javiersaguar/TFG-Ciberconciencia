@@ -1,6 +1,6 @@
 # E5.2 · Generador de carga reproducible para Zenit
 
-**Estado propuesto.** Pendiente de implementar. [Plan de extras](plan-extras.md#e5--kubernetes-y-organizaciones-grandes) · [Laboratorio E5.1](kubernetes.md) · [Protocolo P10](f7-p10-metodo.md).
+**Estado del 27-12-2026.** [E5.2a y E5.2b implementadas y verificadas](e5-2-ejecucion.md). E5.2c y E5.2d pendientes. [Plan de extras](plan-extras.md#e5--kubernetes-y-organizaciones-grandes) · [Laboratorio E5.1](kubernetes.md) · [Protocolo P10](f7-p10-metodo.md).
 
 ## Qué se quiere demostrar
 
@@ -43,19 +43,19 @@ PY
 
 ### E5.2a · Preparar las dos ventanas completas
 
-- [ ] Crear un extractor específico en `eval/load/`. Leer el ZIP original de COMISET REAL una vez y seleccionar las dos ventanas con el mismo criterio de equipo, fecha y hora de E0.4. Excluir el equipo apartado, la parte de comprobación y cualquier reserva. Conservar Sysmon 10 completo.
-- [ ] Escribir los fragmentos comprimidos y ordenados en una carpeta nueva del disco externo. Comprobar el montaje y el espacio disponible. No incluir telemetría en Git, imágenes, ConfigMaps ni informes publicados.
-- [ ] Contrastar primero el recuento bruto por equipo y tipo con el manifiesto. En la hora 06 deben aparecer 5.212.528 registros Sysmon 10 y 68.107 registros que pasarían el filtro de E0.4. Registrar las copias exactas por separado y eliminar solo las confirmadas antes de fijar el recuento de envío. Investigar colisiones de identidad con contenido distinto.
-- [ ] Guardar revisión de código, origen y licencia, SHA-256 de las entradas y salidas, equipo seudonimizado, ordinal original, zona horaria, histograma de eventos por segundo, desorden temporal y motivos de descarte. Dos preparaciones del mismo origen deben producir idéntica secuencia lógica.
+- [x] Crear un extractor específico en `eval/load/`. Leer el ZIP original de COMISET REAL una vez y seleccionar las dos ventanas con el mismo criterio de equipo, fecha y hora de E0.4. Excluir el equipo apartado, la parte de comprobación y cualquier reserva. Conservar Sysmon 10 completo.
+- [x] Escribir los fragmentos comprimidos y ordenados en una carpeta nueva del disco externo. Comprobar el montaje y el espacio disponible. No incluir telemetría en Git, imágenes, ConfigMaps ni informes publicados.
+- [x] Contrastar primero el recuento bruto por equipo y tipo con el manifiesto. En la hora 06 deben aparecer 5.212.528 registros Sysmon 10 y 68.107 registros que pasarían el filtro de E0.4. Registrar las copias exactas por separado y eliminar solo las confirmadas antes de fijar el recuento de envío. Investigar colisiones de identidad con contenido distinto.
+- [x] Guardar revisión de código, origen y licencia, SHA-256 de las entradas y salidas, equipo seudonimizado, ordinal original, zona horaria, histograma de eventos por segundo, desorden temporal y motivos de descarte. Dos preparaciones del mismo origen deben producir idéntica secuencia lógica.
 
 **Salida de control.** Un manifiesto y una secuencia por equipo. Si no cuadran las 13 series originales, detener esta fase antes de probar rendimiento.
 
 ### E5.2b · Emitir a ritmo real y mezclar APT29
 
-- [ ] Reutilizar el reloj y los controles de [P10](../eval/perf/). Mezclar las series ordenando por instante UTC, origen y línea original. Mantener las pausas, incluidos los silencios al principio y al final de la hora. Preparar una lectura anticipada acotada para separar el coste del disco del envío.
-- [ ] Programar cada envío con reloj monotónico. El plazo será el inicio del ensayo más el tiempo relativo del evento dividido por la velocidad. Medir el envío y la confirmación del broker por separado. Registrar esperas de productor, reintentos y errores. Evitar que una espera desplace todos los plazos posteriores.
-- [ ] Superponer APT29 día 1 completo desde el minuto 10 de la hora de fondo, comprobando que cabe. Desplazar solo el calendario de emisión. Conservar el cuerpo, los tiempos internos, `dataset_id` y `line_no` de D1 para mantener sus identificadores. Mantener separado el tiempo de evento del tiempo de reproducción.
-- [ ] Para repeticiones sintéticas, asignar un identificador de réplica, nombres de equipo y referencias coherentes. Usar semilla inicial `5202` y registrar el algoritmo de desfase. No reutilizar identidades entre réplicas ni modificar APT29. Verificar que la clave de ClickHouse `(dataset_id, device_hostname, source_channel, record_number)` no colapsa eventos diferentes. Registrar el reparto de carga por partición.
+- [x] Reutilizar el reloj y los controles de [P10](../eval/perf/). Mezclar las series ordenando por instante UTC, origen y línea original. Mantener las pausas, incluidos los silencios al principio y al final de la hora. Preparar una lectura anticipada acotada para separar el coste del disco del envío.
+- [x] Programar cada envío con reloj monotónico. El plazo será el inicio del ensayo más el tiempo relativo del evento dividido por la velocidad. Medir el envío y la confirmación del broker por separado. Registrar esperas de productor, reintentos y errores. Evitar que una espera desplace todos los plazos posteriores.
+- [x] Superponer APT29 día 1 completo desde el minuto 10 de la hora de fondo, comprobando que cabe. Desplazar solo el calendario de emisión. Conservar el cuerpo, los tiempos internos, `dataset_id` y `line_no` de D1 para mantener sus identificadores. Mantener separado el tiempo de evento del tiempo de reproducción.
+- [x] Para repeticiones sintéticas, asignar un identificador de réplica, nombres de equipo y referencias coherentes. Usar semilla inicial `5202` y registrar el algoritmo de desfase. No reutilizar identidades entre réplicas ni modificar APT29. Verificar que la clave de ClickHouse `(dataset_id, device_hostname, source_channel, record_number)` no colapsa eventos diferentes. Registrar el reparto de carga por partición.
 
 **Salida de control.** Una prueba sin Kafka con reloj simulado debe reproducir el mismo orden y los mismos plazos para la misma semilla, incluso con empates, eventos desordenados y pausas largas. A 2× solo cambia el calendario.
 
@@ -94,8 +94,8 @@ En los perfiles de más de 13 equipos se replican grupos completos y se elige co
 
 La v2 alcanzó 836 registros/s en la prueba anterior con seis procesos. La hora 06 ofrece unos 1.460 registros/s de media antes de sumar APT29. Es razonable esperar saturación, pero hay que medirla. Si el sistema acumula cola a 1×, no aumentar la presión sobre el circuito completo hasta resolver el cuello de botella. Se puede validar el emisor acelerado contra un consumidor de control y dejar constancia del límite.
 
-## 4. Qué se puede empezar ya
+## 4. Siguiente entrega
 
-**Primera entrega propuesta** en una rama propia de E5.2, con extractor, manifiestos de ajuste, simulador de reloj y pruebas deterministas. E5.2a y E5.2b pueden avanzar en paralelo a E1.6. El piloto de E5.2c permite localizar límites de la v2. Antes de escalar, exigir que el motor rápido de E1.6 conserve las alertas una a una y repetir la referencia en solitario.
+La próxima entrega es E5.2c. Reutilizar las ventanas y el calendario que ya se comprobaron en el [generador](e5-2-ejecucion.md). Conectar el perfil concurrente de Kubernetes, adaptar COMISET a la normalización y comprobar la integridad del subconjunto APT29. El piloto de E5.2c permite localizar límites de la v2. Antes de escalar, exigir que el motor rápido de E1.6 conserve las alertas una a una y repetir la referencia en solitario.
 
 E5.2 se cierra con un comando reproducible, pruebas automáticas, manifiestos de ejecución, informe agregado en Markdown y una explicación de cualquier intento fallido. El autoescalado con KEDA corresponde a E5.3, las pruebas de resistencia y recuperación a E5.4 y la reducción de Sysmon 10 a E5.5.
