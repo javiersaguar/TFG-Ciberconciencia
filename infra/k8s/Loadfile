@@ -1,0 +1,6 @@
+FROM zenit-e5/app:v1
+USER root
+RUN pip install --no-cache-dir orjson==3.13.0 zstandard==0.26.0 && pip check
+COPY eval/load/ eval/load/
+USER 1000
+RUN python -c "from eval.load import timeline, emit; from pipeline.normalize.comiset import normalize_comiset"

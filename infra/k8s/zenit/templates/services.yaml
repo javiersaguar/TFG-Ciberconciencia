@@ -1,3 +1,4 @@
+{{- if not .Values.load.enabled }}
 {{- $old := lookup "v1" "Secret" .Release.Namespace "graph-access" }}
 apiVersion: v1
 kind: Secret
@@ -13,7 +14,9 @@ metadata:
 data:
   Caddyfile: |
 {{ .Files.Get "Caddyfile" | indent 4 }}
+{{- end }}
 {{- range $name, $s := .Values.services }}
+{{- if and $.Values.load.enabled (not (has $name (list "warehouse" "redpanda" "flink-jobmanager" "flink-taskmanager"))) }}{{ continue }}{{ end }}
 {{- $image := default $name $s.image }}
 {{- if $s.volume }}
 ---

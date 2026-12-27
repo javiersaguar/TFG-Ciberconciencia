@@ -1,6 +1,6 @@
 # E5.2 · Generador de carga reproducible para Zenit
 
-**Estado del 27-12-2026.** [E5.2a y E5.2b implementadas y verificadas](e5-2-ejecucion.md). E5.2c y E5.2d pendientes. [Plan de extras](plan-extras.md#e5--kubernetes-y-organizaciones-grandes) · [Laboratorio E5.1](kubernetes.md) · [Protocolo P10](f7-p10-metodo.md).
+**Estado del 27-12-2026.** [E5.2a y E5.2b implementadas y verificadas](e5-2-ejecucion.md). [E5.2c integrada y verificada](e5-2c-kubernetes.md). Pendiente la matriz de E5.2d. [Plan de extras](plan-extras.md#e5--kubernetes-y-organizaciones-grandes) · [Laboratorio E5.1](kubernetes.md) · [Protocolo P10](f7-p10-metodo.md).
 
 ## Qué se quiere demostrar
 
@@ -61,13 +61,13 @@ PY
 
 ### E5.2c · Integrar la reproducción concurrente en Kubernetes
 
-- [ ] Añadir un perfil de carga independiente en [el chart](../infra/k8s/zenit). Mantener intactos el modo por lotes de E5.1 y su verificación. Montar las ventanas en solo lectura en el nodo de kind y únicamente en el emisor. Dimensionar los volúmenes del ensayo a partir de un piloto que mida bytes por evento, retención y espacio libre real.
-- [ ] Encauzar las entradas de COMISET mediante [su adaptador](../pipeline/normalize/comiset.py). El [normalizador actual](../pipeline/jobs/normalize_job.py) espera eventos Windows con `Channel` y `EventID`. Probar la selección por origen explícito, preservar la trazabilidad y comprobar que D1 sigue dando el mismo resultado.
-- [ ] Arrancar consumidores, seis detectores y escritores **antes** del emisor. Esperar asignaciones, carga de reglas y disponibilidad del broker. Desactivar la salida por inactividad durante el ensayo. Cerrar cada etapa al alcanzar los desplazamientos finales confirmados de su entrada y vaciar sus productores. Una pausa de diez segundos no debe cerrar el lote.
-- [ ] Separar los datos por origen en la auditoría. Ejecutar los seis SQL acotados de Flink después del drenaje y medir su duración aparte. Comparar únicamente la proyección de APT29 con D1, conservando las alertas y campañas del fondo en su propio informe. El trabajo de Dagster de E5.1 espera exactamente cuatro campañas y no debe recibir el lote mixto sin filtrar.
-- [ ] Comprobar recuentos en las tablas antes y después de `FINAL`, más offsets, identificadores y motivos de rechazo. Verificar las copias y pérdidas por origen para que dos errores opuestos no se oculten en el total.
+- [x] Añadir un perfil de carga independiente en [el chart](../infra/k8s/zenit). Mantener intactos el modo por lotes de E5.1 y su verificación. Montar las ventanas en solo lectura en el nodo de kind y únicamente en el emisor. Dimensionar los volúmenes del ensayo a partir de un piloto que mida bytes por evento, retención y espacio libre real.
+- [x] Encauzar las entradas de COMISET mediante [su adaptador](../pipeline/normalize/comiset.py). El [normalizador actual](../pipeline/jobs/normalize_job.py) espera eventos Windows con `Channel` y `EventID`. Probar la selección por origen explícito, preservar la trazabilidad y comprobar que D1 sigue dando el mismo resultado.
+- [x] Arrancar consumidores, seis detectores y escritores **antes** del emisor. Esperar asignaciones, carga de reglas y disponibilidad del broker. Desactivar la salida por inactividad durante el ensayo. Cerrar cada etapa al alcanzar los desplazamientos finales confirmados de su entrada y vaciar sus productores. Una pausa de diez segundos no debe cerrar el lote.
+- [x] Separar los datos por origen en la auditoría. Ejecutar los seis SQL acotados de Flink después del drenaje y medir su duración aparte. Comparar únicamente la proyección de APT29 con D1, conservando las alertas y campañas del fondo en su propio informe. El trabajo de Dagster de E5.1 espera exactamente cuatro campañas y no debe recibir el lote mixto sin filtrar.
+- [x] Comprobar recuentos en las tablas antes y después de `FINAL`, más offsets, identificadores y motivos de rechazo. Verificar las copias y pérdidas por origen para que dos errores opuestos no se oculten en el total.
 
-**Salida de control.** La misma captura APT29 produce las mismas 742 alertas y cuatro campañas con v2, tanto sola como bajo carga. Si se ensaya otro motor, congelar primero su referencia en solitario y mostrar por separado cualquier diferencia con v2.
+**[Salida verificada](e5-2c-kubernetes.md).** La misma captura APT29 produce las mismas 742 alertas y cuatro campañas con v2, tanto sola como bajo carga. Si se ensaya otro motor, congelar primero su referencia en solitario y mostrar por separado cualquier diferencia con v2.
 
 ### E5.2d · Ejecutar la matriz y publicar los resultados
 
@@ -96,6 +96,6 @@ La v2 alcanzó 836 registros/s en la prueba anterior con seis procesos. La hora 
 
 ## 4. Siguiente entrega
 
-La próxima entrega es E5.2c. Reutilizar las ventanas y el calendario que ya se comprobaron en el [generador](e5-2-ejecucion.md). Conectar el perfil concurrente de Kubernetes, adaptar COMISET a la normalización y comprobar la integridad del subconjunto APT29. El piloto de E5.2c permite localizar límites de la v2. Antes de escalar, exigir que el motor rápido de E1.6 conserve las alertas una a una y repetir la referencia en solitario.
+La próxima entrega es E5.2d. [El control y la mezcla de E5.2c](e5-2c-kubernetes.md) conservan las huellas de D1 con fondo muestreado. Repetir el dimensionamiento durante cinco minutos y medir la hora completa de ajuste a 1×. Antes de escalar, exigir que el motor rápido de E1.6 conserve las alertas una a una y repetir la referencia en solitario.
 
 E5.2 se cierra con un comando reproducible, pruebas automáticas, manifiestos de ejecución, informe agregado en Markdown y una explicación de cualquier intento fallido. El autoescalado con KEDA corresponde a E5.3, las pruebas de resistencia y recuperación a E5.4 y la reducción de Sysmon 10 a E5.5.

@@ -4,6 +4,9 @@ metadata:
   name: tasks
 data:
 {{ (.Files.Glob "tasks/*.py").AsConfig | indent 2 }}
+{{- if .Values.load.enabled }}
+{{ (.Files.Glob "load/*.py").AsConfig | indent 2 }}
+{{- else }}
 {{- $source := list "--brokers" "redpanda:29092" "--from-beginning" "--idle-exit" "10" }}
 {{- $sink := concat $source (list "--ch-host" "warehouse") }}
 {{- $jobs := dict
@@ -48,3 +51,4 @@ spec:
       activeDeadlineSeconds: 900
       template:
         {{- include "zenit.task" (dict "name" "dagster" "args" (list "tasks.finish") "image" .Values.images.app) | nindent 8 }}
+{{- end }}

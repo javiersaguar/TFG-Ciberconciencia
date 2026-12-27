@@ -370,7 +370,9 @@ registros/s pertenece a comprobación y queda fuera de E5.2.
   llegar a más equipos, copias con otros nombres y desfases con semilla.
   - [x] **[E5.2a y E5.2b](e5-2-ejecucion.md)**. Se recuperaron 9.548.041 registros de dos horas de ajuste del ZIP original.
     Se verificaron los calendarios completos y dos tramos de diez segundos en Redpanda.
-  - [ ] **E5.2c y E5.2d**. Conectar los consumidores en Kubernetes y medir la capacidad y el drenaje bajo carga mixta.
+  - [x] **[E5.2c Integración concurrente](e5-2c-kubernetes.md)**. APT29 completa sola y con 89.891 registros de COMISET
+    a 2× conserva las 742 alertas y cuatro campañas de D1. Se comprobaron los rechazos por origen y el cierre sin cola.
+  - [ ] **[E5.2d Matriz de carga](e5-2-generador-carga.md#e52d--ejecutar-la-matriz-y-publicar-los-resultados)**. Medir capacidad y drenaje con las horas completas de ajuste.
 - [ ] **E5.3 Escalar por cola** con KEDA. El número de detectores útiles no pasa del de particiones: hoy 6. Probar 6, 12 y 24.
 - [ ] **E5.4 Pruebas:** rampa hasta que la cola crezca, pico, una hora sostenida, y matar un detector, un nodo y el bus.
 - [ ] **E5.5 Reducir en origen.** Quedarse solo con los accesos a LSASS y comprobar que no se pierde ninguna campaña.

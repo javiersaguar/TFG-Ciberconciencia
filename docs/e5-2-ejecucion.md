@@ -2,7 +2,7 @@
 
 [Plan y criterios](e5-2-generador-carga.md) · [Laboratorio E5.1](kubernetes.md) · [Método de P10](f7-p10-metodo.md) · [Código](../eval/load)
 
-El objetivo es convertir dos horas de COMISET REAL en un flujo reproducible y superponer el día 1 de APT29 sin cambiar sus evidencias. La salida de esta fase termina en Redpanda. Medir el rendimiento del detector bajo esa carga requiere E5.2c y E5.2d.
+El objetivo es convertir dos horas de COMISET REAL en un flujo reproducible y superponer el día 1 de APT29 sin cambiar sus evidencias. La salida de esta fase termina en Redpanda. La [integración en Kubernetes de E5.2c](e5-2c-kubernetes.md) comprueba la integridad del control con fondo muestreado. La medida de capacidad con las horas completas queda para E5.2d.
 
 ## Entradas y aislamiento
 

@@ -1,0 +1,5 @@
+images:
+  app: zenit-e5/load:v1
+load:
+  enabled: true
+  scenario: pilot

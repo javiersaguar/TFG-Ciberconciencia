@@ -63,3 +63,6 @@ services:
     ports: [8080]
     path: /
     memory: 256Mi
+
+load:
+  enabled: false
