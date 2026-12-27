@@ -31,6 +31,7 @@ DIA = 24*HORA
 RECUERDA = 50_000   # Combinaciones de valores que guarda el motor antes de empezar de nuevo
 PEDIR, USAR = 4656, 4663   # Windows anota el acceso a un objeto dos veces: al pedirlo y al usarlo
 APERTURA = ("ProcessId", "HandleId", "ObjectName")
+SIN_TEXTO = SigmaNull, SigmaExists, SigmaFieldReference   # No se comparan con el texto del campo
 COMPARA = {"<": float.__lt__, "<=": float.__le__, ">": float.__gt__, ">=": float.__ge__}
 
 
@@ -94,6 +95,34 @@ def comodines(valor, con_mayusculas=False):
     return lambda t: rx.fullmatch(t[0]) is not None
 
 
+def alternativas(valores):
+    """Función texto -> bool que se cumple con cualquiera de los valores. Los de texto se miran juntos: hay reglas con cientos."""
+    iguales, principios, finales, dentro, otras, quedan = set(), [], [], [], [], list(valores)
+    sitio = {(): lambda _: iguales.add(""), (0,): iguales.add, (0, 1): principios.append, (1, 0): finales.append, (1, 0, 1): dentro.append}
+    while quedan:
+        v = quedan.pop()
+        if isinstance(v, SigmaExpansion):
+            quedan += v.values
+        elif type(v) is SigmaString and (forma := tuple(0 if isinstance(p, str) else 1 if p is MULTI else 2 for p in v.s)) in sitio:
+            sitio[forma]("".join(p for p in v.s if isinstance(p, str)).lower())
+        else:
+            otras.append(valor(v))
+    principios, finales = tuple(principios), tuple(finales)
+
+    def alguna(t):
+        bajo = t[1]
+        if bajo in iguales or bajo.startswith(principios) or bajo.endswith(finales):
+            return True
+        for x in dentro:
+            if x in bajo:
+                return True
+        for f in otras:
+            if f(t):
+                return True
+        return False
+    return alguna
+
+
 def valor(v):
     if isinstance(v, SigmaExpansion):   # Variantes de un modificador: guiones, desplazamientos de Base64
         fs = [valor(x) for x in v.values]
@@ -133,11 +162,26 @@ def valor(v):
 def compilar(cond, donde):
     """Condición de Sigma -> función (vista, casados) -> bool. `donde` da la ruta de cada campo."""
     if isinstance(cond, ConditionAND):
-        fs = [compilar(a, donde) for a in cond.args]
-        return lambda v, m: all(f(v, m) for f in fs)
+        todas = [compilar(a, donde) for a in cond.args]
+
+        def cada_una(v, m):
+            for f in todas:
+                if not f(v, m):
+                    return False
+            return True
+        return cada_una
     if isinstance(cond, ConditionOR):
-        fs = [compilar(a, donde) for a in cond.args]
-        return lambda v, m: any(f(v, m) for f in fs)
+        if {type(a) for a in cond.args} == {ConditionFieldEqualsValueExpression} and len({a.field for a in cond.args}) == 1 \
+                and not any(isinstance(a.value, SIN_TEXTO) for a in cond.args):
+            return casa(donde(cond.args[0].field), alternativas(a.value for a in cond.args))
+        varias = [compilar(a, donde) for a in cond.args]
+
+        def alguna(v, m):
+            for f in varias:
+                if f(v, m):
+                    return True
+            return False
+        return alguna
     if isinstance(cond, ConditionNOT):
         f = compilar(cond.args[0], donde)
         return lambda v, m: not f(v, {})
@@ -168,18 +212,28 @@ def compilar(cond, donde):
     if isinstance(cond.value, SigmaFieldReference):
         if cond.value.starts_with or cond.value.ends_with:
             raise NoCompila("referencia parcial a otro campo")
-        otra = donde(cond.value.field)
-        prueba = lambda v: any(a[1] == b[1] for a in v[partes] for b in v[otra])
-    else:
-        f = valor(cond.value)
-        prueba = lambda v: any(map(f, v[partes]))
+        otra, nombre = donde(cond.value.field), ".".join(partes)
+
+        def iguales(v, m):
+            if not any(a[1] == b[1] for a in v[partes] for b in v[otra]):
+                return False
+            m[nombre] = v[partes][0][0]
+            return True
+        return iguales
+    return casa(partes, valor(cond.value))
+
+
+def casa(partes, prueba):
+    """Algún valor del campo cumple la prueba. Se anota el campo, no cuál de las alternativas ha sido."""
     nombre = ".".join(partes)
 
     def campo(v, m):
-        if not prueba(v):
-            return False
-        m[nombre] = v[partes][0][0]
-        return True
+        textos = v[partes]
+        for t in textos:
+            if prueba(t):
+                m[nombre] = textos[0][0]
+                return True
+        return False
     return campo
 
 
@@ -213,7 +267,7 @@ class Regla:
 
     def evaluar(self, vista):
         """Campos que han casado, o None si la regla no salta."""
-        if not all(any(t[1] in v for t in vista[p]) for p, v in self.si):
+        if self.si and not all(any(t[1] in v for t in vista[p]) for p, v in self.si):
             return None
         for condicion in self.condiciones:
             casados = {}

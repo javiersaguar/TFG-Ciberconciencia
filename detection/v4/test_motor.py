@@ -1,8 +1,9 @@
 """Pruebas del normalizador y del motor de la v4 con reglas y registros escritos a mano."""
 import pytest
 from sigma.rule import SigmaRule
+from sigma.types import SigmaNumber, SigmaString
 
-from detection.v4.motor import FILTROS, SENALES, Motor
+from detection.v4.motor import FILTROS, SENALES, Motor, alternativas, valor
 from detection.v4.normalizar import normalizar
 from detection.v4.registro import campos, de_sysmon
 from detection.v4.tabla import CLASES
@@ -320,3 +321,10 @@ def test_winlogbeat():
     acceso = {**documento, "message": "Se inició sesión.", "winlog": {**documento["winlog"], "channel": "Security", "event_id": 4624,
               "keywords": ["Audit Success"], "event_data": {"LogonType": "3"}, "user_data": None}}
     assert salta(aplanar(acceso), dict(service="security"), s={"EventID": 4624, "LogonType": 3, "Keywords": "0x8020000000000000"})
+
+
+def test_las_alternativas_juntas_dan_lo_mismo_que_una_a_una():
+    valores = [SigmaString(x) for x in (r"*\cmd.exe", "net*", "*usuario*", "WhoAmI", "", "a?c", "x*z")]+[SigmaNumber(5)]
+    juntas, una = alternativas(valores), [valor(v) for v in valores]
+    dan = {t: juntas((t, t.lower())) for t in (r"C:\CMD.exe", "NETSH", "un Usuario más", "whoami", "", "abc", "x--z", "5", "nada", "whoami2")}
+    assert dan == {t: any(f((t, t.lower())) for f in una) for t in dan} and [t for t in dan if not dan[t]] == ["nada", "whoami2"]

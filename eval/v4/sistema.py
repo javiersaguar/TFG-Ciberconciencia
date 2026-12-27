@@ -6,7 +6,8 @@
   python -m eval.v4.sistema ritmo CARPETA ENTRADA    una entrada a su ritmo: cola y espera hasta poder consultar
   python -m eval.v4.sistema capacidad CARPETA        registros por segundo con 1, 2, 4 y 6 procesos
 
-BANCO es la carpeta que deja `eval.v4.medir banco` y `correlacion`. ENTRADA es apt29 o un fichero de COMISET.
+BANCO es la carpeta que deja `eval.v4.medir banco` y `correlacion`. ENTRADA es apt29-minuto, apt29-segundo o un
+fichero de COMISET.
 """
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -334,12 +335,15 @@ def de_comiset(fichero):
             yield event_time(plano(crudo))[0], json.dumps(crudo, ensure_ascii=False).encode()
 
 
-def minuto_de_apt29():
-    """Tres minutos del segundo día, con el más cargado en medio."""
+def apt29(tramo):
+    """Tres minutos del segundo día. En medio, el minuto más cargado o el que tiene el segundo más cargado: no coinciden."""
     with open(CORPUS[APT29["2"]], "rb") as f:
         todas = [(event_time(json.loads(linea))[0], linea.rstrip()) for linea in f]
-    centro, _ = Counter(ms//60_000 for ms, _ in todas).most_common(1)[0]
+    centro = Counter(ms//tramo for ms, _ in todas).most_common(1)[0][0]*tramo//60_000
     return [(ms, linea) for ms, linea in todas if centro-1 <= ms//60_000 <= centro+1]
+
+
+TRAMOS = {"apt29-minuto": 60_000, "apt29-segundo": 1000}
 
 
 def previsto(filas):
@@ -369,7 +373,7 @@ def percentiles(ms):
 
 def ritmo(carpeta, entrada, procesos=3):
     """Cada registro sale a su hora. La espera se cuenta desde que tenía que salir hasta que su fila entra en ClickHouse."""
-    filas = sorted(minuto_de_apt29() if entrada == "apt29" else de_comiset(entrada), key=lambda f: f[0])
+    filas = sorted(apt29(TRAMOS[entrada]) if entrada in TRAMOS else de_comiset(entrada), key=lambda f: f[0])
     (avisos, eventos), claves = previsto(filas), [equipo(linea) for _, linea in filas]
     desde = filas[0][0]
     with entorno(carpeta, procesos) as e, ThreadPoolExecutor(1) as aparte:
