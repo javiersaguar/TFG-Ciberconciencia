@@ -466,13 +466,17 @@ registros/s pertenece a comprobación y queda fuera de E5.2.
 - [x] **[E5.1 Despliegue](kubernetes.md)** con `kind` y un chart de Helm: Redpanda, normalizador, detector, Flink, ClickHouse, Neo4j, API y portal.
   Dagster queda como tarea programada. OpenCTI y MLflow quedan fuera. El ensayo desde cero reprodujo las 742 alertas
   y las cuatro campañas de APT29 día 1 con las mismas huellas de referencia.
-- [ ] **[E5.2 Generador de carga](e5-2-generador-carga.md).** Primero, los 13 equipos de COMISET a la vez y a su ritmo real, con sus picos, y después más deprisa. Para
+- [x] **[E5.2 Generador de carga](e5-2-generador-carga.md).** Primero, los 13 equipos de COMISET a la vez y a su ritmo real, con sus picos, y después más deprisa. Para
   llegar a más equipos, copias con otros nombres y desfases con semilla.
   - [x] **[E5.2a y E5.2b](e5-2-ejecucion.md)**. Se recuperaron 9.548.041 registros de dos horas de ajuste del ZIP original.
     Se verificaron los calendarios completos y dos tramos de diez segundos en Redpanda.
   - [x] **[E5.2c Integración concurrente](e5-2c-kubernetes.md)**. APT29 completa sola y con 89.891 registros de COMISET
     a 2× conserva las 742 alertas y cuatro campañas de D1. Se comprobaron los rechazos por origen y el cierre sin cola.
-  - [ ] **[E5.2d Matriz de carga](e5-2-generador-carga.md#e52d--ejecutar-la-matriz-y-publicar-los-resultados)**. Medir capacidad y drenaje con las horas completas de ajuste.
+  - [x] **[E5.2d Matriz de carga](e5-2d-matriz.md)**. [Serie cerrada el 28-12-2026](e5-2d-resultados.md).
+    Tres repeticiones de la hora 06 y una de la 07 con las mismas huellas de APT29. Sigma acumuló cola a 1×.
+    El bus pasó a 2× y 4×. El envío con 13 equipos originales y 37 copias superó el límite p99.
+**[Cierre de la evaluación local](e5-2-resumen.md).** La serie `d02` basta para documentar la capacidad observada. Las repeticiones y los ensayos prolongados de E5.3 y E5.4 quedan como ampliación opcional si se consigue hardware prestado. La demo E6.2 puede utilizar las mediciones guardadas.
+
 - [ ] **E5.3 Escalar por cola** con KEDA. El número de detectores útiles no pasa del de particiones: hoy 6. Probar 6, 12 y 24.
 - [ ] **E5.4 Pruebas:** rampa hasta que la cola crezca, pico, una hora sostenida, y matar un detector, un nodo y el bus.
 - [ ] **E5.5 Reducir en origen.** Quedarse solo con los accesos a LSASS y comprobar que no se pierde ninguna campaña.
@@ -523,7 +527,7 @@ La demo de tres minutos de la defensa no crece: APT29 sigue siendo el caso princ
 | 1 – 15 may | Anexos y cambios en la memoria | Memoria a la tutora |
 
 De febrero a mayo hay prácticas. Si falta tiempo se recorta en este orden: E4.4, E4.3, E3.4, E3.5, E5.5 y E4.2.
-**No se recortan** E0, E1.0–E1.4, E1.7, E2 ni E5.1–E5.4.
+**No se recortan** E0, E1.0–E1.4, E1.7, E2 ni E5.1–E5.4, salvo los ensayos prolongados de E5.3 y E5.4 condicionados a disponer de hardware.
 
 Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), HydraDB (FB.2), copiloto, ML-4 y Wazuh (B5).
 

@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from confluent_kafka import Consumer, TopicPartition
 from demo.report import query
 from eval.load.common import require
+from tasks.profiles import MATRIX
 from tasks.common import BROKER
 from tasks.contract import (APT, RAW, NORM, ALERTS, CAMPAIGNS, SOURCES, DETECTORS,
                             Ledger, marks, trace, union)
@@ -69,7 +70,7 @@ def compare_d1(client, sources):
 def audit(client, scenario):
     data = marks(client)
     emit, normal = data["done-emit"], data["done-normalize"]
-    require(data["start"]["scenario"] == scenario and emit["timing_valid"], "Emisión fuera del protocolo")
+    require(data["start"]["scenario"] == scenario and (scenario in MATRIX or emit["timing_valid"]), "Emisión fuera del protocolo")
     topics, consumed = check_offsets()
     require(topics[RAW] == data["readback"]["records"] == emit["sends"], "Entrada incompleta")
     require(consumed == topics[NORM] == topics[RAW] - topics["dlq.normalize"], "Recuento incoherente")
@@ -94,8 +95,18 @@ def audit(client, scenario):
             sources[dataset][name]["id_sum"] = ledger.get(dataset, [0, None])[1]
     require(sum(s["alerts"]["final"] for s in sources.values()) == topics[ALERTS], "Alertas incompletas")
     require(sum(s["campaigns_v2"]["final"] for s in sources.values()) == topics[CAMPAIGNS], "Campañas incompletas")
-    d1 = compare_d1(client, sources) if scenario != "pilot" else None
-    print(json.dumps({"scenario": scenario, "status": "verified", "sources": sources, "topics": topics,
+    d1 = compare_d1(client, sources) if scenario not in ("pilot", "adjust", "background") else None
+    metrics = {}
+    if scenario in MATRIX:
+        latencies = data["done-sink-alerts"]["latencies"]
+        for dataset, source in sources.items():
+            require(latencies.get(dataset, {}).get("count", 0) == source["alerts"]["final"],
+                    "Faltan tiempos de alerta")
+        closed = max(data["done-" + role]["closed_ns"] for role in ["normalize", "sink-events", "sink-alerts", *DETECTORS])
+        metrics = {"alert_latency": latencies, "drain_ns": closed - emit["finished_ns"]}
+        require(metrics["drain_ns"] >= 0, "Cierre anticipado")
+    emit.pop("finished_ns", None)
+    print(json.dumps({**metrics, "scenario": scenario, "status": "verified" if emit["timing_valid"] else "invalid-timing", "sources": sources, "topics": topics,
                       "emit": emit, "readback": data["readback"], "calendar": data["start"],
                       "retention_ms": data["prepared"]["retention_ms"], "d1": d1,
                       "offsets": {k[5:]: v["offsets"] for k, v in data.items() if "offsets" in v}}))

@@ -1,5 +1,6 @@
 {{- if .Values.load.enabled }}
 {{- range $name := list "prepare" "observe" "normalize" "detector" "sink-events" "sink-alerts" "emit" "sink-campaigns" "audit" }}
+{{- if and $.Values.load.transport (not (has $name (list "prepare" "emit"))) }}{{ continue }}{{ end }}
 ---
 apiVersion: batch/v1
 kind: Job
@@ -8,14 +9,15 @@ metadata:
 spec:
   suspend: true
   backoffLimit: 0
-  activeDeadlineSeconds: 3600
+  activeDeadlineSeconds: {{ default 3600 $.Values.load.deadline }}
   {{- if eq $name "detector" }}
   completionMode: Indexed
   completions: 6
   parallelism: 6
   {{- end }}
   template:
-    {{- $args := list "tasks.worker" $name $.Values.load.scenario }}
+    {{- $role := ternary "transport" $name (and (eq $name "emit") (default false $.Values.load.transport)) }}
+    {{- $args := list "tasks.worker" $role $.Values.load.scenario }}
     {{- include "zenit.task" (dict "name" $name "args" $args "image" $.Values.images.app) | nindent 4 }}
 {{- end }}
 {{- end }}

@@ -17,6 +17,7 @@ data:
 {{- end }}
 {{- range $name, $s := .Values.services }}
 {{- if and $.Values.load.enabled (not (has $name (list "warehouse" "redpanda" "flink-jobmanager" "flink-taskmanager"))) }}{{ continue }}{{ end }}
+{{- if and $.Values.load.enabled $.Values.load.transport (eq $s.image "flink") }}{{ continue }}{{ end }}
 {{- $image := default $name $s.image }}
 {{- if $s.volume }}
 ---

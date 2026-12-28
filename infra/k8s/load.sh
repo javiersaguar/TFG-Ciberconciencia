@@ -12,6 +12,7 @@ export HELM_CONFIG_HOME="$dir/helm" HELM_CACHE_HOME="$dir/cache" HELM_DATA_HOME=
 unset HELM_KUBEAPISERVER HELM_KUBEASUSER HELM_KUBEASGROUPS HELM_KUBETOKEN HELM_KUBECAFILE
 export HELM_KUBECONTEXT=kind-zenit-load
 ns=e52-pilot
+mode=run
 k() {
   kubectl --context kind-zenit-load --namespace "$ns" "$@"
 }
@@ -54,9 +55,24 @@ EOF
 }
 case "${1:-}" in
   up) up ;;
-  run) check_cluster; source infra/k8s/load-run.sh
+  run|transport) check_cluster; mode=$1; source infra/k8s/load-run.sh
        install_load "${2:?}" "${3:?}" "${4:-pilot}"
        finish_load "$2" "$3" ;;
+  matrix)
+    check_cluster
+    python3 -m infra.k8s.series "${2:?Falta el identificador de la matriz}"
+    ;;
+  park)
+    check_cluster
+    [[ ${2:-} =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]]
+    ns="e52-$2"
+    run="$dir/$2"
+    test -s "$run/report.json"
+    [[ $(k get namespace "$ns" -o jsonpath='{.metadata.uid}') == "$(cat "$run/uid")" ]]
+    k scale deployment --all --replicas=0
+    k wait --for=delete pods -l app --timeout=150s
+    date -u -Iseconds > "$run/parked"
+    ;;
   suite)
     check_cluster
     source infra/k8s/load-run.sh
@@ -72,6 +88,6 @@ case "${1:-}" in
   status) check_cluster; k get pods -A ;;
   down) check_cluster; kind delete cluster --name zenit-load --kubeconfig "$KUBECONFIG"
         mv "$dir/identity" "$dir/identity.$(date +%s)" ;;
-  *) echo 'Uso: bash infra/k8s/load.sh {up|run ESCENARIO ID [PILOTO]|suite ID|status|down}' >&2
+  *) echo 'Uso: bash infra/k8s/load.sh {up|run ESCENARIO ID [PILOTO]|suite ID|matrix ID|status|down}' >&2
      exit 2 ;;
 esac

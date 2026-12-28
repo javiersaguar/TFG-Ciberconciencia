@@ -1,0 +1,4655 @@
+{
+  "complete": true,
+  "manifests": {
+    "01f0937b5acc9e0f5841d16cb57fc6081ea9cddd99138a87a7b1b7a2049c6afe": {
+      "base": "ee2f19d460b21a2e049c664de73e27bb4aaf1932",
+      "sha256": {
+        "eval/load/__init__.py": "52fc3d7cdc63956bf6fa2e3f363244c8ef68c1469909bd3d63a52d64ddc8558f",
+        "eval/load/check.py": "911b0f13bc633659606566cb861c1c827d8b9131cd9474897665e29c9e403727",
+        "eval/load/common.py": "a8f7b635896a678a2ccf5cdf127e13a608b8f091326c3c3215c6a13339261e2c",
+        "eval/load/emit.py": "191802a8c0c6d962496906279fd42efa847a2a45fdd51dcd40b87b047cd05892",
+        "eval/load/extract.py": "15ce6c846aa6bff730c52f08b5e03f0dd0943ad3cd856be1958163842e2618ba",
+        "eval/load/pilot.sh": "1f704e88805b35c644f1fb55abcff482e524149a3d8e6adc9aceb15aecdbeea3",
+        "eval/load/prepare.py": "8e9f643bf29eb89c920066f33246ccd76485c852832af5be3e8dfdb72130b714",
+        "eval/load/requirements.txt": "e7b6f9b71a3e63dfab0fa0b17bf3958b96ca82a1b4a19acca6a6cb8c478afd8b",
+        "eval/load/run.py": "4956ab20994606e86b2a74b265e1aaf4a06bad28990fcc311c1a4bb8ea5558dd",
+        "eval/load/scan.cpp": "917f124c6624e86af5cf3c8338c1a3e76ba48213154a2bba72a130fd9c537ef8",
+        "eval/load/test_load.py": "2a645cabf09d94fabdfffd6415c990efaf617902ebf075caf3ed4fb3072260ac",
+        "eval/load/timeline.py": "7fccf6ef35f72d0f28f5865280d583f6067e6467a30fffea9fee042c768dd29e",
+        "infra/k8s/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "infra/k8s/Dockerfile": "f03f1237032beade933286b6d72e0803dab66e506700ac5b7ee04a0fc8f86b1e",
+        "infra/k8s/Dockerfile.dockerignore": "15d5a9fe3865b30a327c9b49f0237e5cefcbc24a8990df382fd64448b2427ab0",
+        "infra/k8s/Flinkfile": "76dbef3495dcfdab31c2b5f5f714d19ec4ee1b3634499b38c2ade45da744d8e1",
+        "infra/k8s/Flinkfile.dockerignore": "df1b2332b03c227325871f6b9b8baa89d97e4099773215865557df4221203c20",
+        "infra/k8s/Loadfile": "bfbb0c7068737bbeb1e4c34e4f1170a8a46d8457a6e7ba283c54cdbe75c70b61",
+        "infra/k8s/Loadfile.dockerignore": "a182e58ebd8b55ed8f33be0fbd5c8667c13c4774942629241b68222c5944e1e6",
+        "infra/k8s/analysis_load.py": "4c74bffd8da52c51a3e8dc6d2821dff261acbbc71c4f498af84c2085bb6e9375",
+        "infra/k8s/inputs.sh": "71aa946407f5a28f7355d835ed4678cd860a0b7215704e0da7a25a4945dc4608",
+        "infra/k8s/lab.sh": "81bce6f9677428ced69aa53595a2df6019cc84fa0b8edeb74a7c162fca6567b1",
+        "infra/k8s/load-run.sh": "38afa3f050965d3897a7e775c176e02daeb2cb4ad5de111128cd4d3a97498adb",
+        "infra/k8s/load.sh": "4eba6322f28f74a5002a180b80f3506804b64bba3b9df3685e3d1241c70138f4",
+        "infra/k8s/matrix.py": "c5f598e4fe2345f48f118ecaa548f5595a0dcbe26540f3c3e2af6ef95fca1540",
+        "infra/k8s/replay.sh": "1fe2f6607407e8bd498b0f76eec1c2d1afe8f239ed27f6195a5a8126537588e7",
+        "infra/k8s/series.py": "5d7a0c2fda038b0973c2fbb08a7ebb3039812788523eddf8f7e0155026649f68",
+        "infra/k8s/size.py": "954ad4eb2723176a26ec29410d350ee1a84ae5ac6cbc5ba8d51e91884df56a0f",
+        "infra/k8s/summary.py": "a850ce3e9317ab191bdc506f7abac581e9a52cf8d0e8d708ffe2d3252290ec88",
+        "infra/k8s/test_load.py": "8ce1a48c00e754aca1e96b656128ac5a0b89d66053d8ea6617617f00418b8629",
+        "infra/k8s/test_matrix.py": "d48df075af8d7972729426e44999b07dd4e64043e99dd81d2a0380f7ff6a9752",
+        "infra/k8s/tools.sh": "215e9b06d2bc9e7edd4a2a8dbb8bb97c9537d71454957a0ea34455a984b5e058",
+        "infra/k8s/values-load.yaml": "f6f198cda205d1416089dda7f386cf57d0a76a79cf36c534d8757403cee4716f",
+        "infra/k8s/zenit/Caddyfile": "ebedd54a450d97fedfa0292e6ce8abbf9aa877501b54c6af63c1094fc574c97e",
+        "infra/k8s/zenit/Chart.yaml": "89d2e0ffbb0e1d8e975cfcd15e008dbc4d2c8ccf95bee4904c139f3e98711846",
+        "infra/k8s/zenit/load/audit.py": "0d92563ccedf44d7bcd105634d062d965251868ff3c2edae3a120d3bcfc8eb54",
+        "infra/k8s/zenit/load/contract.py": "7761ae876b84668b99a00cd97bf301599128b8d125745958d298f83cfb2f4eb3",
+        "infra/k8s/zenit/load/observe.py": "9ab99f4c08cd9ff241fdacf4a208158d5f16e193b4abf0f3bcd105019098b0aa",
+        "infra/k8s/zenit/load/profiles.py": "ccb14092fc10025690da6fb6ac2619f6e635f7b627596960db181218919cd1fb",
+        "infra/k8s/zenit/load/sender.py": "a2853b267a5f4252a257d78f3f4fe034c50339f77950986eba1493f766bf4235",
+        "infra/k8s/zenit/load/worker.py": "bc7143ff7c38423fdbcb256693beed4f810e2b4904f8e5041c7a531d028375b8",
+        "infra/k8s/zenit/tasks/__init__.py": "93bee2b4e6c31903f6ce99ffa093258cc8f09b0d7e0ecdc9b2514b83bcc68273",
+        "infra/k8s/zenit/tasks/common.py": "63d8ca7d20faf67c4db8c4a42d7a365d5b2f4a0201df7a9a86ee2fa06dd1732c",
+        "infra/k8s/zenit/tasks/finish.py": "d8a99fb66e4446e519f1449c0ee574fcb8233b5aeeda1a1c3ffdbd07b10c18b1",
+        "infra/k8s/zenit/tasks/schema.py": "8b2f053e44bfbf10743e1ece9ce7ebe1404f94e08e4307c4ddc9cc613f9cf5e3",
+        "infra/k8s/zenit/tasks/seed.py": "5399c9301805cc7e85d67a2515b6d1eb330c4d8dda3be241796be5fd6f81365d",
+        "infra/k8s/zenit/tasks/verify.py": "7473033739ffee2aeb3406d9fe2e45e115f2e2eb6857a8f06fbccbed21b79505",
+        "infra/k8s/zenit/templates/_helpers.tpl": "f82b2f1e211ea6a4f584434ed9d245b44fe5c73c07709220aa7103fd9e6ec4ad",
+        "infra/k8s/zenit/templates/_task.tpl": "a5a22ef946f26e68acfdc32d27ef30ba0a4f6d8c3b68caef475449fad36f3f71",
+        "infra/k8s/zenit/templates/load.yaml": "d88e03ed6ccfbeaaeb185c3746f807a08a9da2a973fd4a0ddaf481438708159a",
+        "infra/k8s/zenit/templates/services.yaml": "495b1d1834ef5eee4d15eeb944cb1ae1831ad1b2e65b4533fa1b5273effd175a",
+        "infra/k8s/zenit/templates/tasks.yaml": "a5750a18cb89e8dc210120ad03a7080fbb40c8a5437d724f7b3f870ab8ba518a",
+        "infra/k8s/zenit/values.yaml": "864ded804aaf8cbe0419b8a386595a0b4a06035651f98244fed31f0b953e28f0"
+      }
+    },
+    "36c6e6c4218c941b92d6a1979fd174cff538cbc17ce3f5d6bad015b515af6592": {
+      "base": "ee2f19d460b21a2e049c664de73e27bb4aaf1932",
+      "sha256": {
+        "eval/load/__init__.py": "52fc3d7cdc63956bf6fa2e3f363244c8ef68c1469909bd3d63a52d64ddc8558f",
+        "eval/load/check.py": "911b0f13bc633659606566cb861c1c827d8b9131cd9474897665e29c9e403727",
+        "eval/load/common.py": "a8f7b635896a678a2ccf5cdf127e13a608b8f091326c3c3215c6a13339261e2c",
+        "eval/load/emit.py": "191802a8c0c6d962496906279fd42efa847a2a45fdd51dcd40b87b047cd05892",
+        "eval/load/extract.py": "15ce6c846aa6bff730c52f08b5e03f0dd0943ad3cd856be1958163842e2618ba",
+        "eval/load/pilot.sh": "1f704e88805b35c644f1fb55abcff482e524149a3d8e6adc9aceb15aecdbeea3",
+        "eval/load/prepare.py": "8e9f643bf29eb89c920066f33246ccd76485c852832af5be3e8dfdb72130b714",
+        "eval/load/requirements.txt": "e7b6f9b71a3e63dfab0fa0b17bf3958b96ca82a1b4a19acca6a6cb8c478afd8b",
+        "eval/load/run.py": "4956ab20994606e86b2a74b265e1aaf4a06bad28990fcc311c1a4bb8ea5558dd",
+        "eval/load/scan.cpp": "917f124c6624e86af5cf3c8338c1a3e76ba48213154a2bba72a130fd9c537ef8",
+        "eval/load/test_load.py": "2a645cabf09d94fabdfffd6415c990efaf617902ebf075caf3ed4fb3072260ac",
+        "eval/load/timeline.py": "7fccf6ef35f72d0f28f5865280d583f6067e6467a30fffea9fee042c768dd29e",
+        "infra/k8s/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "infra/k8s/Dockerfile": "f03f1237032beade933286b6d72e0803dab66e506700ac5b7ee04a0fc8f86b1e",
+        "infra/k8s/Dockerfile.dockerignore": "15d5a9fe3865b30a327c9b49f0237e5cefcbc24a8990df382fd64448b2427ab0",
+        "infra/k8s/Flinkfile": "76dbef3495dcfdab31c2b5f5f714d19ec4ee1b3634499b38c2ade45da744d8e1",
+        "infra/k8s/Flinkfile.dockerignore": "df1b2332b03c227325871f6b9b8baa89d97e4099773215865557df4221203c20",
+        "infra/k8s/Loadfile": "bfbb0c7068737bbeb1e4c34e4f1170a8a46d8457a6e7ba283c54cdbe75c70b61",
+        "infra/k8s/Loadfile.dockerignore": "a182e58ebd8b55ed8f33be0fbd5c8667c13c4774942629241b68222c5944e1e6",
+        "infra/k8s/analysis_load.py": "4c74bffd8da52c51a3e8dc6d2821dff261acbbc71c4f498af84c2085bb6e9375",
+        "infra/k8s/inputs.sh": "71aa946407f5a28f7355d835ed4678cd860a0b7215704e0da7a25a4945dc4608",
+        "infra/k8s/lab.sh": "81bce6f9677428ced69aa53595a2df6019cc84fa0b8edeb74a7c162fca6567b1",
+        "infra/k8s/load-run.sh": "38afa3f050965d3897a7e775c176e02daeb2cb4ad5de111128cd4d3a97498adb",
+        "infra/k8s/load.sh": "4eba6322f28f74a5002a180b80f3506804b64bba3b9df3685e3d1241c70138f4",
+        "infra/k8s/matrix.py": "c5f598e4fe2345f48f118ecaa548f5595a0dcbe26540f3c3e2af6ef95fca1540",
+        "infra/k8s/replay.sh": "1fe2f6607407e8bd498b0f76eec1c2d1afe8f239ed27f6195a5a8126537588e7",
+        "infra/k8s/series.py": "5d7a0c2fda038b0973c2fbb08a7ebb3039812788523eddf8f7e0155026649f68",
+        "infra/k8s/size.py": "954ad4eb2723176a26ec29410d350ee1a84ae5ac6cbc5ba8d51e91884df56a0f",
+        "infra/k8s/summary.py": "a850ce3e9317ab191bdc506f7abac581e9a52cf8d0e8d708ffe2d3252290ec88",
+        "infra/k8s/test_load.py": "8ce1a48c00e754aca1e96b656128ac5a0b89d66053d8ea6617617f00418b8629",
+        "infra/k8s/test_matrix.py": "0cbe91d1e466ff42497c99070d6b379459a00073db144e13127a1043562ce120",
+        "infra/k8s/tools.sh": "215e9b06d2bc9e7edd4a2a8dbb8bb97c9537d71454957a0ea34455a984b5e058",
+        "infra/k8s/values-load.yaml": "f6f198cda205d1416089dda7f386cf57d0a76a79cf36c534d8757403cee4716f",
+        "infra/k8s/zenit/Caddyfile": "ebedd54a450d97fedfa0292e6ce8abbf9aa877501b54c6af63c1094fc574c97e",
+        "infra/k8s/zenit/Chart.yaml": "89d2e0ffbb0e1d8e975cfcd15e008dbc4d2c8ccf95bee4904c139f3e98711846",
+        "infra/k8s/zenit/load/audit.py": "0d92563ccedf44d7bcd105634d062d965251868ff3c2edae3a120d3bcfc8eb54",
+        "infra/k8s/zenit/load/contract.py": "7761ae876b84668b99a00cd97bf301599128b8d125745958d298f83cfb2f4eb3",
+        "infra/k8s/zenit/load/observe.py": "9ab99f4c08cd9ff241fdacf4a208158d5f16e193b4abf0f3bcd105019098b0aa",
+        "infra/k8s/zenit/load/profiles.py": "ccb14092fc10025690da6fb6ac2619f6e635f7b627596960db181218919cd1fb",
+        "infra/k8s/zenit/load/sender.py": "a2853b267a5f4252a257d78f3f4fe034c50339f77950986eba1493f766bf4235",
+        "infra/k8s/zenit/load/worker.py": "bc7143ff7c38423fdbcb256693beed4f810e2b4904f8e5041c7a531d028375b8",
+        "infra/k8s/zenit/tasks/__init__.py": "93bee2b4e6c31903f6ce99ffa093258cc8f09b0d7e0ecdc9b2514b83bcc68273",
+        "infra/k8s/zenit/tasks/common.py": "63d8ca7d20faf67c4db8c4a42d7a365d5b2f4a0201df7a9a86ee2fa06dd1732c",
+        "infra/k8s/zenit/tasks/finish.py": "d8a99fb66e4446e519f1449c0ee574fcb8233b5aeeda1a1c3ffdbd07b10c18b1",
+        "infra/k8s/zenit/tasks/schema.py": "8b2f053e44bfbf10743e1ece9ce7ebe1404f94e08e4307c4ddc9cc613f9cf5e3",
+        "infra/k8s/zenit/tasks/seed.py": "5399c9301805cc7e85d67a2515b6d1eb330c4d8dda3be241796be5fd6f81365d",
+        "infra/k8s/zenit/tasks/verify.py": "7473033739ffee2aeb3406d9fe2e45e115f2e2eb6857a8f06fbccbed21b79505",
+        "infra/k8s/zenit/templates/_helpers.tpl": "f82b2f1e211ea6a4f584434ed9d245b44fe5c73c07709220aa7103fd9e6ec4ad",
+        "infra/k8s/zenit/templates/_task.tpl": "a5a22ef946f26e68acfdc32d27ef30ba0a4f6d8c3b68caef475449fad36f3f71",
+        "infra/k8s/zenit/templates/load.yaml": "d88e03ed6ccfbeaaeb185c3746f807a08a9da2a973fd4a0ddaf481438708159a",
+        "infra/k8s/zenit/templates/services.yaml": "495b1d1834ef5eee4d15eeb944cb1ae1831ad1b2e65b4533fa1b5273effd175a",
+        "infra/k8s/zenit/templates/tasks.yaml": "a5750a18cb89e8dc210120ad03a7080fbb40c8a5437d724f7b3f870ab8ba518a",
+        "infra/k8s/zenit/values.yaml": "864ded804aaf8cbe0419b8a386595a0b4a06035651f98244fed31f0b953e28f0"
+      }
+    },
+    "500632c1cc5a3fd388a1cf5642681b51136d47c327fe6a855262375298578c1e": {
+      "base": "ee2f19d460b21a2e049c664de73e27bb4aaf1932",
+      "sha256": {
+        "eval/load/__init__.py": "52fc3d7cdc63956bf6fa2e3f363244c8ef68c1469909bd3d63a52d64ddc8558f",
+        "eval/load/check.py": "911b0f13bc633659606566cb861c1c827d8b9131cd9474897665e29c9e403727",
+        "eval/load/common.py": "a8f7b635896a678a2ccf5cdf127e13a608b8f091326c3c3215c6a13339261e2c",
+        "eval/load/emit.py": "191802a8c0c6d962496906279fd42efa847a2a45fdd51dcd40b87b047cd05892",
+        "eval/load/extract.py": "15ce6c846aa6bff730c52f08b5e03f0dd0943ad3cd856be1958163842e2618ba",
+        "eval/load/pilot.sh": "1f704e88805b35c644f1fb55abcff482e524149a3d8e6adc9aceb15aecdbeea3",
+        "eval/load/prepare.py": "8e9f643bf29eb89c920066f33246ccd76485c852832af5be3e8dfdb72130b714",
+        "eval/load/requirements.txt": "e7b6f9b71a3e63dfab0fa0b17bf3958b96ca82a1b4a19acca6a6cb8c478afd8b",
+        "eval/load/run.py": "4956ab20994606e86b2a74b265e1aaf4a06bad28990fcc311c1a4bb8ea5558dd",
+        "eval/load/scan.cpp": "917f124c6624e86af5cf3c8338c1a3e76ba48213154a2bba72a130fd9c537ef8",
+        "eval/load/test_load.py": "2a645cabf09d94fabdfffd6415c990efaf617902ebf075caf3ed4fb3072260ac",
+        "eval/load/timeline.py": "7fccf6ef35f72d0f28f5865280d583f6067e6467a30fffea9fee042c768dd29e",
+        "infra/k8s/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "infra/k8s/Dockerfile": "f03f1237032beade933286b6d72e0803dab66e506700ac5b7ee04a0fc8f86b1e",
+        "infra/k8s/Dockerfile.dockerignore": "15d5a9fe3865b30a327c9b49f0237e5cefcbc24a8990df382fd64448b2427ab0",
+        "infra/k8s/Flinkfile": "76dbef3495dcfdab31c2b5f5f714d19ec4ee1b3634499b38c2ade45da744d8e1",
+        "infra/k8s/Flinkfile.dockerignore": "df1b2332b03c227325871f6b9b8baa89d97e4099773215865557df4221203c20",
+        "infra/k8s/Loadfile": "bfbb0c7068737bbeb1e4c34e4f1170a8a46d8457a6e7ba283c54cdbe75c70b61",
+        "infra/k8s/Loadfile.dockerignore": "a182e58ebd8b55ed8f33be0fbd5c8667c13c4774942629241b68222c5944e1e6",
+        "infra/k8s/analysis_load.py": "4c74bffd8da52c51a3e8dc6d2821dff261acbbc71c4f498af84c2085bb6e9375",
+        "infra/k8s/inputs.sh": "71aa946407f5a28f7355d835ed4678cd860a0b7215704e0da7a25a4945dc4608",
+        "infra/k8s/lab.sh": "81bce6f9677428ced69aa53595a2df6019cc84fa0b8edeb74a7c162fca6567b1",
+        "infra/k8s/load-run.sh": "22bbcb0bebd2788723f051d78a7699c61db95737aba62073fe3f33e2cfef06e1",
+        "infra/k8s/load.sh": "4eba6322f28f74a5002a180b80f3506804b64bba3b9df3685e3d1241c70138f4",
+        "infra/k8s/matrix.py": "c5f598e4fe2345f48f118ecaa548f5595a0dcbe26540f3c3e2af6ef95fca1540",
+        "infra/k8s/replay.sh": "1fe2f6607407e8bd498b0f76eec1c2d1afe8f239ed27f6195a5a8126537588e7",
+        "infra/k8s/series.py": "1a913e828063247bf65c944d02ce58f1fccd2f55fc6443e4cbe6bcb92fe6cb39",
+        "infra/k8s/size.py": "954ad4eb2723176a26ec29410d350ee1a84ae5ac6cbc5ba8d51e91884df56a0f",
+        "infra/k8s/summary.py": "a850ce3e9317ab191bdc506f7abac581e9a52cf8d0e8d708ffe2d3252290ec88",
+        "infra/k8s/test_load.py": "8ce1a48c00e754aca1e96b656128ac5a0b89d66053d8ea6617617f00418b8629",
+        "infra/k8s/test_matrix.py": "d48df075af8d7972729426e44999b07dd4e64043e99dd81d2a0380f7ff6a9752",
+        "infra/k8s/tools.sh": "215e9b06d2bc9e7edd4a2a8dbb8bb97c9537d71454957a0ea34455a984b5e058",
+        "infra/k8s/values-load.yaml": "f6f198cda205d1416089dda7f386cf57d0a76a79cf36c534d8757403cee4716f",
+        "infra/k8s/zenit/Caddyfile": "ebedd54a450d97fedfa0292e6ce8abbf9aa877501b54c6af63c1094fc574c97e",
+        "infra/k8s/zenit/Chart.yaml": "89d2e0ffbb0e1d8e975cfcd15e008dbc4d2c8ccf95bee4904c139f3e98711846",
+        "infra/k8s/zenit/load/audit.py": "0d92563ccedf44d7bcd105634d062d965251868ff3c2edae3a120d3bcfc8eb54",
+        "infra/k8s/zenit/load/contract.py": "7761ae876b84668b99a00cd97bf301599128b8d125745958d298f83cfb2f4eb3",
+        "infra/k8s/zenit/load/observe.py": "9ab99f4c08cd9ff241fdacf4a208158d5f16e193b4abf0f3bcd105019098b0aa",
+        "infra/k8s/zenit/load/profiles.py": "ccb14092fc10025690da6fb6ac2619f6e635f7b627596960db181218919cd1fb",
+        "infra/k8s/zenit/load/sender.py": "a2853b267a5f4252a257d78f3f4fe034c50339f77950986eba1493f766bf4235",
+        "infra/k8s/zenit/load/worker.py": "bc7143ff7c38423fdbcb256693beed4f810e2b4904f8e5041c7a531d028375b8",
+        "infra/k8s/zenit/tasks/__init__.py": "93bee2b4e6c31903f6ce99ffa093258cc8f09b0d7e0ecdc9b2514b83bcc68273",
+        "infra/k8s/zenit/tasks/common.py": "63d8ca7d20faf67c4db8c4a42d7a365d5b2f4a0201df7a9a86ee2fa06dd1732c",
+        "infra/k8s/zenit/tasks/finish.py": "d8a99fb66e4446e519f1449c0ee574fcb8233b5aeeda1a1c3ffdbd07b10c18b1",
+        "infra/k8s/zenit/tasks/schema.py": "8b2f053e44bfbf10743e1ece9ce7ebe1404f94e08e4307c4ddc9cc613f9cf5e3",
+        "infra/k8s/zenit/tasks/seed.py": "5399c9301805cc7e85d67a2515b6d1eb330c4d8dda3be241796be5fd6f81365d",
+        "infra/k8s/zenit/tasks/verify.py": "7473033739ffee2aeb3406d9fe2e45e115f2e2eb6857a8f06fbccbed21b79505",
+        "infra/k8s/zenit/templates/_helpers.tpl": "f82b2f1e211ea6a4f584434ed9d245b44fe5c73c07709220aa7103fd9e6ec4ad",
+        "infra/k8s/zenit/templates/_task.tpl": "a5a22ef946f26e68acfdc32d27ef30ba0a4f6d8c3b68caef475449fad36f3f71",
+        "infra/k8s/zenit/templates/load.yaml": "d88e03ed6ccfbeaaeb185c3746f807a08a9da2a973fd4a0ddaf481438708159a",
+        "infra/k8s/zenit/templates/services.yaml": "495b1d1834ef5eee4d15eeb944cb1ae1831ad1b2e65b4533fa1b5273effd175a",
+        "infra/k8s/zenit/templates/tasks.yaml": "a5750a18cb89e8dc210120ad03a7080fbb40c8a5437d724f7b3f870ab8ba518a",
+        "infra/k8s/zenit/values.yaml": "864ded804aaf8cbe0419b8a386595a0b4a06035651f98244fed31f0b953e28f0"
+      }
+    },
+    "aab95f9cf8cd129ef359efd5772301aa574ce714b995815e3683aae82206f7b3": {
+      "base": "ee2f19d460b21a2e049c664de73e27bb4aaf1932",
+      "sha256": {
+        "eval/load/__init__.py": "52fc3d7cdc63956bf6fa2e3f363244c8ef68c1469909bd3d63a52d64ddc8558f",
+        "eval/load/check.py": "911b0f13bc633659606566cb861c1c827d8b9131cd9474897665e29c9e403727",
+        "eval/load/common.py": "a8f7b635896a678a2ccf5cdf127e13a608b8f091326c3c3215c6a13339261e2c",
+        "eval/load/emit.py": "191802a8c0c6d962496906279fd42efa847a2a45fdd51dcd40b87b047cd05892",
+        "eval/load/extract.py": "15ce6c846aa6bff730c52f08b5e03f0dd0943ad3cd856be1958163842e2618ba",
+        "eval/load/pilot.sh": "1f704e88805b35c644f1fb55abcff482e524149a3d8e6adc9aceb15aecdbeea3",
+        "eval/load/prepare.py": "8e9f643bf29eb89c920066f33246ccd76485c852832af5be3e8dfdb72130b714",
+        "eval/load/requirements.txt": "e7b6f9b71a3e63dfab0fa0b17bf3958b96ca82a1b4a19acca6a6cb8c478afd8b",
+        "eval/load/run.py": "4956ab20994606e86b2a74b265e1aaf4a06bad28990fcc311c1a4bb8ea5558dd",
+        "eval/load/scan.cpp": "917f124c6624e86af5cf3c8338c1a3e76ba48213154a2bba72a130fd9c537ef8",
+        "eval/load/test_load.py": "2a645cabf09d94fabdfffd6415c990efaf617902ebf075caf3ed4fb3072260ac",
+        "eval/load/timeline.py": "7fccf6ef35f72d0f28f5865280d583f6067e6467a30fffea9fee042c768dd29e",
+        "infra/k8s/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "infra/k8s/Dockerfile": "f03f1237032beade933286b6d72e0803dab66e506700ac5b7ee04a0fc8f86b1e",
+        "infra/k8s/Dockerfile.dockerignore": "15d5a9fe3865b30a327c9b49f0237e5cefcbc24a8990df382fd64448b2427ab0",
+        "infra/k8s/Flinkfile": "76dbef3495dcfdab31c2b5f5f714d19ec4ee1b3634499b38c2ade45da744d8e1",
+        "infra/k8s/Flinkfile.dockerignore": "df1b2332b03c227325871f6b9b8baa89d97e4099773215865557df4221203c20",
+        "infra/k8s/Loadfile": "bfbb0c7068737bbeb1e4c34e4f1170a8a46d8457a6e7ba283c54cdbe75c70b61",
+        "infra/k8s/Loadfile.dockerignore": "a182e58ebd8b55ed8f33be0fbd5c8667c13c4774942629241b68222c5944e1e6",
+        "infra/k8s/inputs.sh": "71aa946407f5a28f7355d835ed4678cd860a0b7215704e0da7a25a4945dc4608",
+        "infra/k8s/lab.sh": "81bce6f9677428ced69aa53595a2df6019cc84fa0b8edeb74a7c162fca6567b1",
+        "infra/k8s/load-run.sh": "22bbcb0bebd2788723f051d78a7699c61db95737aba62073fe3f33e2cfef06e1",
+        "infra/k8s/load.sh": "6b4cf18fef817b7902453518408231a3cb70df835c7c4aa1544288a0ed81576f",
+        "infra/k8s/matrix.py": "8e14e081d3137e67eb898a6da86d4774896999d2dc259744aee085ad8ca4a71f",
+        "infra/k8s/replay.sh": "1fe2f6607407e8bd498b0f76eec1c2d1afe8f239ed27f6195a5a8126537588e7",
+        "infra/k8s/size.py": "954ad4eb2723176a26ec29410d350ee1a84ae5ac6cbc5ba8d51e91884df56a0f",
+        "infra/k8s/summary.py": "a850ce3e9317ab191bdc506f7abac581e9a52cf8d0e8d708ffe2d3252290ec88",
+        "infra/k8s/test_load.py": "8ce1a48c00e754aca1e96b656128ac5a0b89d66053d8ea6617617f00418b8629",
+        "infra/k8s/tools.sh": "215e9b06d2bc9e7edd4a2a8dbb8bb97c9537d71454957a0ea34455a984b5e058",
+        "infra/k8s/values-load.yaml": "f6f198cda205d1416089dda7f386cf57d0a76a79cf36c534d8757403cee4716f",
+        "infra/k8s/zenit/Caddyfile": "ebedd54a450d97fedfa0292e6ce8abbf9aa877501b54c6af63c1094fc574c97e",
+        "infra/k8s/zenit/Chart.yaml": "89d2e0ffbb0e1d8e975cfcd15e008dbc4d2c8ccf95bee4904c139f3e98711846",
+        "infra/k8s/zenit/load/audit.py": "0d92563ccedf44d7bcd105634d062d965251868ff3c2edae3a120d3bcfc8eb54",
+        "infra/k8s/zenit/load/contract.py": "7761ae876b84668b99a00cd97bf301599128b8d125745958d298f83cfb2f4eb3",
+        "infra/k8s/zenit/load/observe.py": "9ab99f4c08cd9ff241fdacf4a208158d5f16e193b4abf0f3bcd105019098b0aa",
+        "infra/k8s/zenit/load/profiles.py": "ccb14092fc10025690da6fb6ac2619f6e635f7b627596960db181218919cd1fb",
+        "infra/k8s/zenit/load/sender.py": "a2853b267a5f4252a257d78f3f4fe034c50339f77950986eba1493f766bf4235",
+        "infra/k8s/zenit/load/worker.py": "bc7143ff7c38423fdbcb256693beed4f810e2b4904f8e5041c7a531d028375b8",
+        "infra/k8s/zenit/tasks/__init__.py": "93bee2b4e6c31903f6ce99ffa093258cc8f09b0d7e0ecdc9b2514b83bcc68273",
+        "infra/k8s/zenit/tasks/common.py": "63d8ca7d20faf67c4db8c4a42d7a365d5b2f4a0201df7a9a86ee2fa06dd1732c",
+        "infra/k8s/zenit/tasks/finish.py": "d8a99fb66e4446e519f1449c0ee574fcb8233b5aeeda1a1c3ffdbd07b10c18b1",
+        "infra/k8s/zenit/tasks/schema.py": "8b2f053e44bfbf10743e1ece9ce7ebe1404f94e08e4307c4ddc9cc613f9cf5e3",
+        "infra/k8s/zenit/tasks/seed.py": "5399c9301805cc7e85d67a2515b6d1eb330c4d8dda3be241796be5fd6f81365d",
+        "infra/k8s/zenit/tasks/verify.py": "7473033739ffee2aeb3406d9fe2e45e115f2e2eb6857a8f06fbccbed21b79505",
+        "infra/k8s/zenit/templates/_helpers.tpl": "f82b2f1e211ea6a4f584434ed9d245b44fe5c73c07709220aa7103fd9e6ec4ad",
+        "infra/k8s/zenit/templates/_task.tpl": "a5a22ef946f26e68acfdc32d27ef30ba0a4f6d8c3b68caef475449fad36f3f71",
+        "infra/k8s/zenit/templates/load.yaml": "d88e03ed6ccfbeaaeb185c3746f807a08a9da2a973fd4a0ddaf481438708159a",
+        "infra/k8s/zenit/templates/services.yaml": "495b1d1834ef5eee4d15eeb944cb1ae1831ad1b2e65b4533fa1b5273effd175a",
+        "infra/k8s/zenit/templates/tasks.yaml": "a5750a18cb89e8dc210120ad03a7080fbb40c8a5437d724f7b3f870ab8ba518a",
+        "infra/k8s/zenit/values.yaml": "864ded804aaf8cbe0419b8a386595a0b4a06035651f98244fed31f0b953e28f0"
+      }
+    }
+  },
+  "runs": [
+    {
+      "alert_latency": {
+        "SDWIN-200501225525": {
+          "count": 27,
+          "max_ms": 412800.507084,
+          "p50_ms": 312626.543,
+          "p95_ms": 401912.5277,
+          "p99_ms": 409985.65284
+        }
+      },
+      "calendar": {
+        "expected": {
+          "COMISET-20220706-06-R00": 453457,
+          "SDWIN-200501225525": 28184
+        },
+        "manifest_sha256": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+        "scenario": "adjust",
+        "seconds": 300,
+        "speed": 1
+      },
+      "code": "aab95f9cf8cd129ef359efd5772301aa574ce714b995815e3683aae82206f7b3",
+      "d1": null,
+      "digests": {
+        "audit.log": "0f92f196765eb775d8402af465099661d7de1f582103fcdf3eceb98a3b4eb28b",
+        "disk.tsv": "54d8919d6bf2eed3b3ab5e46287269506642dac85a3194254bf7569ad755b0da",
+        "emit.log": "2a9a88e27e9c3971dca978fcda09ebbc1cbd241bb66209b4c1f31695350ada6e",
+        "node.tsv": "e4b24c69fca0bdb12713f94afb5e2783d3f614b52b9110d3fc1c84fc38af7948",
+        "samples.log": "25e605dd69dbaf6f5d0e91a1bc5d98e2e0a6a43d0ec0aa7b3d20e81494caf8fa"
+      },
+      "drain_ns": 422959786641,
+      "emit": {
+        "ack": {
+          "count": 481641,
+          "max_ms": 594.267,
+          "p50_ms": 37.03,
+          "p95_ms": 203.767,
+          "p99_ms": 302.2678
+        },
+        "backpressure": {
+          "count": 0
+        },
+        "blocked_ms": 0.0,
+        "counts": {
+          "COMISET-20220706-06-R00": 453457,
+          "SDWIN-200501225525": 28184
+        },
+        "duration_ns": 300312094607,
+        "lines": {
+          "COMISET-20220706-06-R00": [
+            453457,
+            "3ce835ed6807089c41e93b27237a6e1f05b911e1d32fd80452ef1929cbb26c2f"
+          ],
+          "SDWIN-200501225525": [
+            28184,
+            "918eb1fbc8049864f24a8de43e9eb2831371510cb764a53b443bca439fddb5c1"
+          ]
+        },
+        "logical_sha256": "1f4ddb426f00a3cad810c9e4461467ed4353acf2a8d80f9a75ef202cf3c3b8a2",
+        "partitions": {
+          "0": 94321,
+          "1": 216244,
+          "2": 171076
+        },
+        "pending": 0,
+        "scheduled_ns": 300000000000,
+        "send_delay": {
+          "count": 481641,
+          "max_ms": 202.595831,
+          "p50_ms": 6.994,
+          "p95_ms": 40.695,
+          "p99_ms": 82.229
+        },
+        "sends": 481641,
+        "timing_valid": true
+      },
+      "id": "d02-adjust",
+      "limits": {
+        "deadline": 4500,
+        "drain": 3300
+      },
+      "node": {
+        "anonymous_peak_bytes": 5088116736,
+        "cores_mean": 6.728,
+        "cores_peak": 8.527,
+        "cpu_seconds": 5005.755,
+        "duration_s": 744.0,
+        "memory_peak_bytes": 8013996032,
+        "ticks": 141
+      },
+      "offsets": {
+        "detector-0": {
+          "0": 80513
+        },
+        "detector-1": {
+          "1": 79927
+        },
+        "detector-2": {
+          "2": 80181
+        },
+        "detector-3": {
+          "3": 80269
+        },
+        "detector-4": {
+          "4": 80025
+        },
+        "detector-5": {
+          "5": 80626
+        },
+        "normalize": {
+          "0": 94321,
+          "1": 216244,
+          "2": 171076
+        },
+        "sink-alerts": {
+          "0": 2,
+          "1": 25,
+          "2": 0
+        },
+        "sink-campaigns": {
+          "0": 0,
+          "1": 0,
+          "2": 0
+        },
+        "sink-events": {
+          "0": 80513,
+          "1": 79927,
+          "2": 80181,
+          "3": 80269,
+          "4": 80025,
+          "5": 80626
+        }
+      },
+      "queues": {
+        "drain_sampled_s": 424.977,
+        "final_lag": 0,
+        "max_gap_s": 5.262,
+        "partitions": {
+          "detector-0/0": {
+            "peak": 53003,
+            "sustained_windows": 33
+          },
+          "detector-1/1": {
+            "peak": 52021,
+            "sustained_windows": 33
+          },
+          "detector-2/2": {
+            "peak": 52290,
+            "sustained_windows": 33
+          },
+          "detector-3/3": {
+            "peak": 52370,
+            "sustained_windows": 33
+          },
+          "detector-4/4": {
+            "peak": 51803,
+            "sustained_windows": 33
+          },
+          "detector-5/5": {
+            "peak": 53166,
+            "sustained_windows": 33
+          },
+          "normalize/0": {
+            "peak": 1151,
+            "sustained_windows": 0
+          },
+          "normalize/1": {
+            "peak": 3543,
+            "sustained_windows": 0
+          },
+          "normalize/2": {
+            "peak": 3147,
+            "sustained_windows": 0
+          },
+          "sink-alerts/0": {
+            "peak": 0,
+            "sustained_windows": 0
+          },
+          "sink-alerts/1": {
+            "peak": 0,
+            "sustained_windows": 0
+          },
+          "sink-alerts/2": {
+            "peak": 0,
+            "sustained_windows": 0
+          },
+          "sink-events/0": {
+            "peak": 174,
+            "sustained_windows": 0
+          },
+          "sink-events/1": {
+            "peak": 158,
+            "sustained_windows": 0
+          },
+          "sink-events/2": {
+            "peak": 166,
+            "sustained_windows": 0
+          },
+          "sink-events/3": {
+            "peak": 168,
+            "sustained_windows": 0
+          },
+          "sink-events/4": {
+            "peak": 160,
+            "sustained_windows": 0
+          },
+          "sink-events/5": {
+            "peak": 178,
+            "sustained_windows": 0
+          }
+        },
+        "peak_by_stage": {
+          "detector": 314653,
+          "normalize": 6186,
+          "sink-alerts": 0,
+          "sink-events": 999
+        },
+        "silent_tail_sampled_s": 0,
+        "ticks": 149
+      },
+      "rates": {
+        "acked_eps": 1603.8015406282389,
+        "processed_eps": 665.7814474539018,
+        "scheduled_eps": 1605.47,
+        "sent_eps": 1603.8015406282389
+      },
+      "readback": {
+        "partition_sha256": [
+          "edc23ca0841028b9438f81f7b6556bd32efa70135e4f793f0e4477466c93c48f",
+          "7680652fab9a9b3b8c58087343913850d8fbb8c3fca937c3df65987eb3f3cb64",
+          "535507373b976032123d07fa5b7877dd7ce335b0cfd942620e8b99ba892fbc5e"
+        ],
+        "records": 481641
+      },
+      "retention_ms": -1,
+      "saturation": [
+        "detector-0/0",
+        "detector-1/1",
+        "detector-2/2",
+        "detector-3/3",
+        "detector-4/4",
+        "detector-5/5"
+      ],
+      "scenario": "adjust",
+      "sources": {
+        "COMISET-20220706-06-R00": {
+          "alerts": {
+            "before_final": 0,
+            "final": 0,
+            "id_sum": null
+          },
+          "campaigns_v2": {
+            "before_final": 0,
+            "final": 0,
+            "id_sum": null
+          },
+          "events": {
+            "before_final": 453449,
+            "final": 453449,
+            "id_sum": "747d96579284445963a941d333e59cfb44be83627d94b2078c1d469be50a1dad"
+          },
+          "raw": 453457,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 2,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 6
+          },
+          "rejections": 8
+        },
+        "SDWIN-200501225525": {
+          "alerts": {
+            "before_final": 27,
+            "final": 27,
+            "id_sum": "332fe53211528e37167381823be274efdaf260b3b5bf4868914c02b558dc84c6"
+          },
+          "campaigns_v2": {
+            "before_final": 0,
+            "final": 0,
+            "id_sum": null
+          },
+          "events": {
+            "before_final": 28092,
+            "final": 28092,
+            "id_sum": "be7b1418242a81a9116cf49e0c735ad7a2457f0550a41d1e070eb515d3aae91e"
+          },
+          "raw": 28184,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-powershell/operational, 40961)": 5,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40962)": 5,
+            "sin mapeador para (microsoft-windows-powershell/operational, 53504)": 5,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 13,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 10,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5858)": 48,
+            "sin mapeador para (security, 4611)": 2,
+            "sin mapeador para (security, 5140)": 1,
+            "sin mapeador para (windows powershell, 403)": 3
+          },
+          "rejections": 92
+        }
+      },
+      "status": "verified",
+      "storage": {
+        "free_kib": [
+          746507264,
+          745382288,
+          745431776
+        ],
+        "observed_kib": [
+          1606128,
+          857848
+        ],
+        "redpanda": {
+          "bytes_per_input": 1464,
+          "kib": [
+            917932,
+            1606128,
+            1606128
+          ]
+        },
+        "requests": {
+          "redpanda": {
+            "size": "16Gi"
+          },
+          "warehouse": {
+            "size": "16Gi"
+          }
+        },
+        "warehouse": {
+          "bytes_per_input": 1820,
+          "kib": [
+            2088,
+            430100,
+            378120
+          ]
+        }
+      },
+      "topics": {
+        "det.alerts": 27,
+        "det.campaigns": 0,
+        "det.p1_flujo": 0,
+        "det.p2_flujo": 0,
+        "det.p3_flujo": 0,
+        "dlq.detect": 0,
+        "dlq.normalize": 100,
+        "norm.events": 481541,
+        "raw.host.windows": 481641
+      }
+    },
+    {
+      "alert_latency": {
+        "SDWIN-200501225525": {
+          "count": 742,
+          "max_ms": 40278.224248,
+          "p50_ms": 582.5835,
+          "p95_ms": 11966.8461,
+          "p99_ms": 37130.04566
+        }
+      },
+      "calendar": {
+        "expected": {
+          "SDWIN-200501225525": 196081
+        },
+        "manifest_sha256": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+        "scenario": "apt",
+        "seconds": 3600,
+        "speed": 1
+      },
+      "code": "500632c1cc5a3fd388a1cf5642681b51136d47c327fe6a855262375298578c1e",
+      "d1": {
+        "alerts_sha256": "df4491bb5256b7ab5f78926c3ac9ebedd6a8c82d872822de5513e80830721d9e",
+        "campaigns_sha256": "a93f180a391652dd1467aa0d03448fc7c6c6ae7ec661efb7c4fe8b678a34d1fc"
+      },
+      "digests": {
+        "audit.log": "a1e15811c0df875b70a28d304b4bf63c63418e73ac19e0823d640545897334b7",
+        "disk.tsv": "2f1b3db6905e2e622c853477a506f45013c87c6f644b26b6d43efa5fe4889098",
+        "emit.log": "2590e691fe216ab9bd5f1b24b193fbc07c16053c5ff5cebefa451a581d072573",
+        "node.tsv": "33a8ff1ed2aec41264e8c6275d7de5c1a0ab6e4160085705cce32dd8d4663900",
+        "samples.log": "e2ce364d2444dc9c4b7130dda705027af699fed9d23273c50e69e1792ed6988c",
+        "sql.ms": "506539024b0abc613558fdc913d28c6fbf83c7eb590b281d149a8866fc3bdbca"
+      },
+      "drain_ns": 5137528889,
+      "emit": {
+        "ack": {
+          "count": 196081,
+          "max_ms": 990.299,
+          "p50_ms": 94.041,
+          "p95_ms": 308.033,
+          "p99_ms": 552.571
+        },
+        "backpressure": {
+          "count": 0
+        },
+        "blocked_ms": 0.0,
+        "counts": {
+          "SDWIN-200501225525": 196081
+        },
+        "duration_ns": 3600037452649,
+        "lines": {
+          "SDWIN-200501225525": [
+            196081,
+            "182ebab7e5ddbc325a441d0e37ed7b280163e9dafd6678190dc7f2b466df796f"
+          ]
+        },
+        "logical_sha256": "b75cc1587298331c96fdf0d41df8d81ca54bf41bc1040ce555209ee92ae6f6a2",
+        "partitions": {
+          "0": 29056,
+          "1": 143090,
+          "2": 23935
+        },
+        "pending": 0,
+        "scheduled_ns": 3600000000000,
+        "send_delay": {
+          "count": 196081,
+          "max_ms": 127.511982,
+          "p50_ms": 0.521,
+          "p95_ms": 16.471,
+          "p99_ms": 39.7254
+        },
+        "sends": 196081,
+        "timing_valid": true
+      },
+      "id": "d02-apt-retry",
+      "limits": {
+        "deadline": 6300,
+        "drain": 1800,
+        "transport": false
+      },
+      "node": {
+        "anonymous_peak_bytes": 4051574784,
+        "cores_mean": 1.063,
+        "cores_peak": 7.376,
+        "cpu_seconds": 3851.603,
+        "duration_s": 3622.11,
+        "memory_peak_bytes": 7669317632,
+        "ticks": 695
+      },
+      "offsets": {
+        "detector-0": {
+          "0": 32462
+        },
+        "detector-1": {
+          "1": 32390
+        },
+        "detector-2": {
+          "2": 32666
+        },
+        "detector-3": {
+          "3": 32413
+        },
+        "detector-4": {
+          "4": 32298
+        },
+        "detector-5": {
+          "5": 32600
+        },
+        "normalize": {
+          "0": 29056,
+          "1": 143090,
+          "2": 23935
+        },
+        "sink-alerts": {
+          "0": 117,
+          "1": 609,
+          "2": 16
+        },
+        "sink-campaigns": {
+          "0": 0,
+          "1": 0,
+          "2": 4
+        },
+        "sink-events": {
+          "0": 32462,
+          "1": 32390,
+          "2": 32666,
+          "3": 32413,
+          "4": 32298,
+          "5": 32600
+        }
+      },
+      "queues": {
+        "drain_sampled_s": 4.997,
+        "final_lag": 0,
+        "max_gap_s": 5.115,
+        "partitions": {
+          "detector-0/0": {
+            "peak": 4460,
+            "sustained_windows": 0
+          },
+          "detector-1/1": {
+            "peak": 4631,
+            "sustained_windows": 0
+          },
+          "detector-2/2": {
+            "peak": 4328,
+            "sustained_windows": 0
+          },
+          "detector-3/3": {
+            "peak": 4465,
+            "sustained_windows": 0
+          },
+          "detector-4/4": {
+            "peak": 4542,
+            "sustained_windows": 0
+          },
+          "detector-5/5": {
+            "peak": 4664,
+            "sustained_windows": 0
+          },
+          "normalize/0": {
+            "peak": 181,
+            "sustained_windows": 0
+          },
+          "normalize/1": {
+            "peak": 2074,
+            "sustained_windows": 0
+          },
+          "normalize/2": {
+            "peak": 392,
+            "sustained_windows": 0
+          },
+          "sink-alerts/0": {
+            "peak": 0,
+            "sustained_windows": 0
+          },
+          "sink-alerts/1": {
+            "peak": 3,
+            "sustained_windows": 0
+          },
+          "sink-alerts/2": {
+            "peak": 0,
+            "sustained_windows": 0
+          },
+          "sink-events/0": {
+            "peak": 129,
+            "sustained_windows": 0
+          },
+          "sink-events/1": {
+            "peak": 136,
+            "sustained_windows": 0
+          },
+          "sink-events/2": {
+            "peak": 130,
+            "sustained_windows": 0
+          },
+          "sink-events/3": {
+            "peak": 176,
+            "sustained_windows": 0
+          },
+          "sink-events/4": {
+            "peak": 165,
+            "sustained_windows": 0
+          },
+          "sink-events/5": {
+            "peak": 170,
+            "sustained_windows": 0
+          }
+        },
+        "peak_by_stage": {
+          "detector": 26978,
+          "normalize": 2074,
+          "sink-alerts": 3,
+          "sink-events": 906
+        },
+        "silent_tail_sampled_s": 1019.926,
+        "ticks": 724
+      },
+      "rates": {
+        "acked_eps": 54.466377802741626,
+        "processed_eps": 54.041482312984485,
+        "scheduled_eps": 54.466944444444444,
+        "sent_eps": 54.466377802741626
+      },
+      "readback": {
+        "partition_sha256": [
+          "691b82268360749d065912d31117ac7b1b00fe050c255f169ada9bf509caeae9",
+          "a036f0463d31f4c182ff404d9884e4cd6fd49403169a0a8d540a042b649e0015",
+          "77e13aa2d9029b28f5188ad0d200730fc25ebac05096a132d0e1d6b4ccff9469"
+        ],
+        "records": 196081
+      },
+      "retention_ms": -1,
+      "saturation": [],
+      "scenario": "apt",
+      "sources": {
+        "SDWIN-200501225525": {
+          "alerts": {
+            "before_final": 742,
+            "final": 742,
+            "id_sum": "bfae3aca1a50cd02676c22ebd4c0e2cb20ff639061a722eeabe46e330f0e7845"
+          },
+          "campaigns_v2": {
+            "before_final": 4,
+            "final": 4,
+            "id_sum": "012381b8244e618fa9df27f466e68fda28e6441d217ec5a4a56c0ed8a6dbd2af"
+          },
+          "events": {
+            "before_final": 194829,
+            "final": 194829,
+            "id_sum": "9470012dea82ff1c35ee1964e6c5ea0965c90cc282362e57cdda149426228f1f"
+          },
+          "raw": 196081,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-bits-client/operational, 306)": 1,
+            "sin mapeador para (microsoft-windows-powershell/operational, 12039)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40961)": 13,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40962)": 11,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4100)": 45,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4101)": 2,
+            "sin mapeador para (microsoft-windows-powershell/operational, 53504)": 16,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8193)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8194)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8195)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8196)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8197)": 12,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 15)": 18,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 84,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 81,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 21)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 22)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 23)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 24)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 32)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 40)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 41)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 42)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 54)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1136)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1149)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 20523)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 258)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 261)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 263)": 8,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2002)": 1,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2004)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2006)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2010)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5857)": 36,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5858)": 49,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5859)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5860)": 3,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5861)": 1,
+            "sin mapeador para (security, 1100)": 1,
+            "sin mapeador para (security, 4608)": 1,
+            "sin mapeador para (security, 4610)": 1,
+            "sin mapeador para (security, 4611)": 14,
+            "sin mapeador para (security, 4614)": 2,
+            "sin mapeador para (security, 4616)": 1,
+            "sin mapeador para (security, 4622)": 10,
+            "sin mapeador para (security, 4648)": 15,
+            "sin mapeador para (security, 4657)": 36,
+            "sin mapeador para (security, 4660)": 15,
+            "sin mapeador para (security, 4661)": 37,
+            "sin mapeador para (security, 4662)": 7,
+            "sin mapeador para (security, 4664)": 4,
+            "sin mapeador para (security, 4674)": 55,
+            "sin mapeador para (security, 4696)": 1,
+            "sin mapeador para (security, 4697)": 23,
+            "sin mapeador para (security, 4702)": 14,
+            "sin mapeador para (security, 4768)": 14,
+            "sin mapeador para (security, 4769)": 28,
+            "sin mapeador para (security, 4776)": 1,
+            "sin mapeador para (security, 4798)": 25,
+            "sin mapeador para (security, 4799)": 24,
+            "sin mapeador para (security, 4826)": 1,
+            "sin mapeador para (security, 4902)": 1,
+            "sin mapeador para (security, 4944)": 1,
+            "sin mapeador para (security, 4946)": 4,
+            "sin mapeador para (security, 4948)": 4,
+            "sin mapeador para (security, 4953)": 3,
+            "sin mapeador para (security, 4956)": 1,
+            "sin mapeador para (security, 4957)": 27,
+            "sin mapeador para (security, 5024)": 1,
+            "sin mapeador para (security, 5033)": 1,
+            "sin mapeador para (security, 5058)": 12,
+            "sin mapeador para (security, 5059)": 3,
+            "sin mapeador para (security, 5061)": 12,
+            "sin mapeador para (security, 5140)": 42,
+            "sin mapeador para (security, 5142)": 4,
+            "sin mapeador para (security, 5157)": 40,
+            "sin mapeador para (security, 5379)": 26,
+            "sin mapeador para (security, 5441)": 57,
+            "sin mapeador para (security, 5442)": 4,
+            "sin mapeador para (security, 5444)": 7,
+            "sin mapeador para (security, 5446)": 40,
+            "sin mapeador para (security, 5448)": 3,
+            "sin mapeador para (security, 5449)": 3,
+            "sin mapeador para (security, 5450)": 8,
+            "sin mapeador para (security, 6416)": 5,
+            "sin mapeador para (system, 1)": 3,
+            "sin mapeador para (system, 10)": 3,
+            "sin mapeador para (system, 10016)": 3,
+            "sin mapeador para (system, 10148)": 1,
+            "sin mapeador para (system, 10149)": 1,
+            "sin mapeador para (system, 1074)": 1,
+            "sin mapeador para (system, 109)": 1,
+            "sin mapeador para (system, 11)": 4,
+            "sin mapeador para (system, 12)": 1,
+            "sin mapeador para (system, 13)": 1,
+            "sin mapeador para (system, 14)": 1,
+            "sin mapeador para (system, 1500)": 2,
+            "sin mapeador para (system, 153)": 1,
+            "sin mapeador para (system, 16)": 5,
+            "sin mapeador para (system, 16962)": 1,
+            "sin mapeador para (system, 172)": 1,
+            "sin mapeador para (system, 18)": 1,
+            "sin mapeador para (system, 20)": 2,
+            "sin mapeador para (system, 25)": 1,
+            "sin mapeador para (system, 27)": 1,
+            "sin mapeador para (system, 3)": 1,
+            "sin mapeador para (system, 32)": 1,
+            "sin mapeador para (system, 35)": 1,
+            "sin mapeador para (system, 37)": 1,
+            "sin mapeador para (system, 46)": 1,
+            "sin mapeador para (system, 50036)": 1,
+            "sin mapeador para (system, 50037)": 1,
+            "sin mapeador para (system, 50103)": 1,
+            "sin mapeador para (system, 50104)": 1,
+            "sin mapeador para (system, 50105)": 1,
+            "sin mapeador para (system, 50106)": 1,
+            "sin mapeador para (system, 51046)": 1,
+            "sin mapeador para (system, 51047)": 1,
+            "sin mapeador para (system, 51057)": 1,
+            "sin mapeador para (system, 55)": 2,
+            "sin mapeador para (system, 6)": 11,
+            "sin mapeador para (system, 6005)": 1,
+            "sin mapeador para (system, 6006)": 1,
+            "sin mapeador para (system, 6009)": 1,
+            "sin mapeador para (system, 6013)": 1,
+            "sin mapeador para (system, 6038)": 1,
+            "sin mapeador para (system, 7001)": 1,
+            "sin mapeador para (system, 7002)": 1,
+            "sin mapeador para (system, 7026)": 1,
+            "sin mapeador para (system, 7036)": 8,
+            "sin mapeador para (system, 7040)": 4,
+            "sin mapeador para (system, 7045)": 5,
+            "sin mapeador para (system, 8013)": 1,
+            "sin mapeador para (system, 98)": 3,
+            "sin mapeador para (windows powershell, 403)": 13
+          },
+          "rejections": 1252
+        }
+      },
+      "sql_ms": {
+        "p1_06_flujo": 14174,
+        "p1_08_emision": 20219,
+        "p2_02_flujo": 15325,
+        "p2_04_emision": 24726,
+        "p3_01_flujo": 13008,
+        "p3_03_emision": 16995
+      },
+      "status": "verified",
+      "storage": {
+        "free_kib": [
+          744526068,
+          740737352,
+          740914848
+        ],
+        "observed_kib": [
+          1049068,
+          2488452
+        ],
+        "redpanda": {
+          "bytes_per_input": 685,
+          "kib": [
+            917932,
+            1049068,
+            1049068
+          ]
+        },
+        "requests": {
+          "redpanda": {
+            "size": "5Gi"
+          },
+          "warehouse": {
+            "size": "5Gi"
+          }
+        },
+        "warehouse": {
+          "bytes_per_input": 12985,
+          "kib": [
+            2176,
+            262292,
+            270972
+          ]
+        }
+      },
+      "topics": {
+        "det.alerts": 742,
+        "det.campaigns": 4,
+        "det.p1_flujo": 6,
+        "det.p2_flujo": 56,
+        "det.p3_flujo": 61,
+        "dlq.detect": 0,
+        "dlq.normalize": 1252,
+        "norm.events": 194829,
+        "raw.host.windows": 196081
+      }
+    },
+    {
+      "alert_latency": {
+        "COMISET-20220706-06-R00": {
+          "count": 149,
+          "max_ms": 1552026.999944,
+          "p50_ms": 1090113.91,
+          "p95_ms": 1459090.1516,
+          "p99_ms": 1519163.67188
+        }
+      },
+      "calendar": {
+        "expected": {
+          "COMISET-20220706-06-R00": 5255470
+        },
+        "manifest_sha256": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+        "scenario": "background",
+        "seconds": 3600,
+        "speed": 1
+      },
+      "code": "500632c1cc5a3fd388a1cf5642681b51136d47c327fe6a855262375298578c1e",
+      "d1": null,
+      "digests": {
+        "audit.log": "0510f8dabe3db762c5675632614c857193063e259f884bcaee57421d5b15848d",
+        "disk.tsv": "3793bfa3f375b930d40b94b405f374b45006c656360f6ac8d13d01c946835e01",
+        "emit.log": "119e6af196a75b5764d9fbd86045b30245a3b2dc7fcc253635424574d796f817",
+        "node.tsv": "d04ec1d64e58ef446ee0226302c2e280e36b091dfef4f37f6659317e99a4cf25",
+        "samples.log": "2d4ff978e96b406b595c30d9a224e7e2eef3e0cbb821f24677e7c8cedcc9359b",
+        "sql.ms": "3cf19b0ba030ee2b8a9f7c0e14269867ec94b60d28a42ca3cc386074f9210a69"
+      },
+      "drain_ns": 1620602378774,
+      "emit": {
+        "ack": {
+          "count": 5255470,
+          "max_ms": 967.627,
+          "p50_ms": 11.533,
+          "p95_ms": 179.122,
+          "p99_ms": 261.02462
+        },
+        "backpressure": {
+          "count": 0
+        },
+        "blocked_ms": 0.0,
+        "counts": {
+          "COMISET-20220706-06-R00": 5255470
+        },
+        "duration_ns": 3600235115646,
+        "lines": {
+          "COMISET-20220706-06-R00": [
+            5255470,
+            "7f4bad5ec890fe395e37bb8cf8c6ca5cb15b3f7be3161f7e7606ada07d252b79"
+          ]
+        },
+        "logical_sha256": "0bf0962f4f7224d89b35e9c09bf7e10ed6bfbe1d227b880a65d9759b6447c967",
+        "partitions": {
+          "0": 972233,
+          "1": 2342556,
+          "2": 1940681
+        },
+        "pending": 0,
+        "scheduled_ns": 3600000000000,
+        "send_delay": {
+          "count": 5255470,
+          "max_ms": 276.643523,
+          "p50_ms": 4.896,
+          "p95_ms": 17.192,
+          "p99_ms": 28.126
+        },
+        "sends": 5255470,
+        "timing_valid": true
+      },
+      "id": "d02-background",
+      "limits": {
+        "deadline": 20288,
+        "drain": 15788,
+        "transport": false
+      },
+      "node": {
+        "anonymous_peak_bytes": 6103695360,
+        "cores_mean": 6.942,
+        "cores_peak": 8.443,
+        "cpu_seconds": 36363.147,
+        "duration_s": 5238.26,
+        "memory_peak_bytes": 10653184000,
+        "ticks": 1003
+      },
+      "offsets": {
+        "detector-0": {
+          "0": 875492
+        },
+        "detector-1": {
+          "1": 874361
+        },
+        "detector-2": {
+          "2": 875465
+        },
+        "detector-3": {
+          "3": 875632
+        },
+        "detector-4": {
+          "4": 875494
+        },
+        "detector-5": {
+          "5": 876585
+        },
+        "normalize": {
+          "0": 972233,
+          "1": 2342556,
+          "2": 1940681
+        },
+        "sink-alerts": {
+          "0": 25,
+          "1": 20,
+          "2": 104
+        },
+        "sink-campaigns": {
+          "0": 0,
+          "1": 0,
+          "2": 0
+        },
+        "sink-events": {
+          "0": 875492,
+          "1": 874361,
+          "2": 875465,
+          "3": 875632,
+          "4": 875494,
+          "5": 876585
+        }
+      },
+      "queues": {
+        "drain_sampled_s": 1620.0,
+        "final_lag": 0,
+        "max_gap_s": 5.189,
+        "partitions": {
+          "detector-0/0": {
+            "peak": 289355,
+            "sustained_windows": 682
+          },
+          "detector-1/1": {
+            "peak": 292271,
+            "sustained_windows": 684
+          },
+          "detector-2/2": {
+            "peak": 300663,
+            "sustained_windows": 685
+          },
+          "detector-3/3": {
+            "peak": 291083,
+            "sustained_windows": 684
+          },
+          "detector-4/4": {
+            "peak": 296395,
+            "sustained_windows": 684
+          },
+          "detector-5/5": {
+            "peak": 300722,
+            "sustained_windows": 685
+          },
+          "normalize/0": {
+            "peak": 1450,
+            "sustained_windows": 0
+          },
+          "normalize/1": {
+            "peak": 1796,
+            "sustained_windows": 0
+          },
+          "normalize/2": {
+            "peak": 1581,
+            "sustained_windows": 0
+          },
+          "sink-alerts/0": {
+            "peak": 1,
+            "sustained_windows": 0
+          },
+          "sink-alerts/1": {
+            "peak": 0,
+            "sustained_windows": 0
+          },
+          "sink-alerts/2": {
+            "peak": 0,
+            "sustained_windows": 0
+          },
+          "sink-events/0": {
+            "peak": 134,
+            "sustained_windows": 0
+          },
+          "sink-events/1": {
+            "peak": 138,
+            "sustained_windows": 0
+          },
+          "sink-events/2": {
+            "peak": 147,
+            "sustained_windows": 0
+          },
+          "sink-events/3": {
+            "peak": 148,
+            "sustained_windows": 0
+          },
+          "sink-events/4": {
+            "peak": 141,
+            "sustained_windows": 0
+          },
+          "sink-events/5": {
+            "peak": 146,
+            "sustained_windows": 0
+          }
+        },
+        "peak_by_stage": {
+          "detector": 1769419,
+          "normalize": 3320,
+          "sink-alerts": 1,
+          "sink-events": 811
+        },
+        "silent_tail_sampled_s": 0,
+        "ticks": 1048
+      },
+      "rates": {
+        "acked_eps": 1459.7574411628382,
+        "processed_eps": 1006.165965827208,
+        "scheduled_eps": 1459.8527777777779,
+        "sent_eps": 1459.7574411628382
+      },
+      "readback": {
+        "partition_sha256": [
+          "5e73fe0b4fd727753daa331a01f0978047f8066d3fea5df3d471fd1109a77c60",
+          "c9d270710b701b104e8e320089957bc54ddb2bb79653daf08d86605bdf90c878",
+          "db6947ac88e393a24ac63a0629f44b52b677f0652f53d9a3c1224bf68d6fbb51"
+        ],
+        "records": 5255470
+      },
+      "retention_ms": -1,
+      "saturation": [
+        "detector-0/0",
+        "detector-1/1",
+        "detector-2/2",
+        "detector-3/3",
+        "detector-4/4",
+        "detector-5/5"
+      ],
+      "scenario": "background",
+      "sources": {
+        "COMISET-20220706-06-R00": {
+          "alerts": {
+            "before_final": 149,
+            "final": 149,
+            "id_sum": "6cc604db3dc353061491a6d076b9703705c6c66941203fd02631906d488854f6"
+          },
+          "campaigns_v2": {
+            "before_final": 0,
+            "final": 0,
+            "id_sum": null
+          },
+          "events": {
+            "before_final": 5253029,
+            "final": 5253029,
+            "id_sum": "d7d273cdcff3491e8c056ff914a9aecd8272bbd15775254725f4099020e9bf2a"
+          },
+          "raw": 5255470,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-sysmon/operational, 15)": 18,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 603,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 357,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 26)": 1463
+          },
+          "rejections": 2441
+        }
+      },
+      "sql_ms": {
+        "p1_06_flujo": 11594,
+        "p1_08_emision": 19204,
+        "p2_02_flujo": 50824,
+        "p2_04_emision": 24440,
+        "p3_01_flujo": 45629,
+        "p3_03_emision": 15295
+      },
+      "status": "verified",
+      "storage": {
+        "free_kib": [
+          741111004,
+          733678484,
+          733892088
+        ],
+        "observed_kib": [
+          8744580,
+          2412160
+        ],
+        "redpanda": {
+          "bytes_per_input": 1525,
+          "kib": [
+            917932,
+            8744580,
+            8744580
+          ]
+        },
+        "requests": {
+          "redpanda": {
+            "size": "22Gi"
+          },
+          "warehouse": {
+            "size": "30Gi"
+          }
+        },
+        "warehouse": {
+          "bytes_per_input": 470,
+          "kib": [
+            2176,
+            1279320,
+            1194756
+          ]
+        }
+      },
+      "topics": {
+        "det.alerts": 149,
+        "det.campaigns": 0,
+        "det.p1_flujo": 0,
+        "det.p2_flujo": 0,
+        "det.p3_flujo": 0,
+        "dlq.detect": 0,
+        "dlq.normalize": 2441,
+        "norm.events": 5253029,
+        "raw.host.windows": 5255470
+      }
+    },
+    {
+      "alert_latency": {
+        "COMISET-20220706-06-R00": {
+          "count": 149,
+          "max_ms": 1545599.718652,
+          "p50_ms": 1015875.924,
+          "p95_ms": 1478208.8034,
+          "p99_ms": 1541754.63352
+        },
+        "SDWIN-200501225525": {
+          "count": 742,
+          "max_ms": 1357691.318538,
+          "p50_ms": 643701.053,
+          "p95_ms": 1227471.1826,
+          "p99_ms": 1284983.5561
+        }
+      },
+      "calendar": {
+        "expected": {
+          "COMISET-20220706-06-R00": 5255470,
+          "SDWIN-200501225525": 196081
+        },
+        "manifest_sha256": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+        "scenario": "h6",
+        "seconds": 3600,
+        "speed": 1
+      },
+      "code": "01f0937b5acc9e0f5841d16cb57fc6081ea9cddd99138a87a7b1b7a2049c6afe",
+      "d1": {
+        "alerts_sha256": "df4491bb5256b7ab5f78926c3ac9ebedd6a8c82d872822de5513e80830721d9e",
+        "campaigns_sha256": "a93f180a391652dd1467aa0d03448fc7c6c6ae7ec661efb7c4fe8b678a34d1fc"
+      },
+      "digests": {
+        "audit.log": "7087f9562cf45882a36db9d919b4ee7574d99d98c131a4823e48dd731a5485db",
+        "disk.tsv": "bc5bca43a45a2f055185cb3afa87c5b4157ab37a1f222a8082e9936ba4541df3",
+        "emit.log": "5c341c85b259ad048949bc2d3b9ed80ea1c6e2e2d9e07706c4864c25d53d9cc3",
+        "node.tsv": "dbfd7eb07add7622bce179f7a5a7f72b3e49f00858f847a919c3c389f84a02d2",
+        "samples.log": "2ab809b6f927439001952281c83a56e03d8f9c5a6dc67b902c08c5b37b04b914",
+        "sql.ms": "19da82ce62a270f00742e9a358f94a587ba581521e912313c306cd43e3f3ee63"
+      },
+      "drain_ns": 1654109774521,
+      "emit": {
+        "ack": {
+          "count": 5451551,
+          "max_ms": 838.913,
+          "p50_ms": 11.422,
+          "p95_ms": 190.7015,
+          "p99_ms": 295.7775
+        },
+        "backpressure": {
+          "count": 0
+        },
+        "blocked_ms": 0.0,
+        "counts": {
+          "COMISET-20220706-06-R00": 5255470,
+          "SDWIN-200501225525": 196081
+        },
+        "duration_ns": 3600260956506,
+        "lines": {
+          "COMISET-20220706-06-R00": [
+            5255470,
+            "7f4bad5ec890fe395e37bb8cf8c6ca5cb15b3f7be3161f7e7606ada07d252b79"
+          ],
+          "SDWIN-200501225525": [
+            196081,
+            "182ebab7e5ddbc325a441d0e37ed7b280163e9dafd6678190dc7f2b466df796f"
+          ]
+        },
+        "logical_sha256": "1c0e85ce390d7b83398c43b36c4f1adc621b2dd442497debd69d5534422aefd3",
+        "partitions": {
+          "0": 1001289,
+          "1": 2485646,
+          "2": 1964616
+        },
+        "pending": 0,
+        "scheduled_ns": 3600000000000,
+        "send_delay": {
+          "count": 5451551,
+          "max_ms": 103.58555,
+          "p50_ms": 4.675,
+          "p95_ms": 16.147,
+          "p99_ms": 26.267
+        },
+        "sends": 5451551,
+        "timing_valid": true
+      },
+      "id": "d02-h61-fresh",
+      "limits": {
+        "deadline": 20877,
+        "drain": 16377,
+        "transport": false
+      },
+      "node": {
+        "anonymous_peak_bytes": 6262853632,
+        "cores_mean": 6.968,
+        "cores_peak": 8.491,
+        "cpu_seconds": 36725.224,
+        "duration_s": 5270.61,
+        "memory_peak_bytes": 17191989248,
+        "ticks": 1015
+      },
+      "offsets": {
+        "detector-0": {
+          "0": 907954
+        },
+        "detector-1": {
+          "1": 906751
+        },
+        "detector-2": {
+          "2": 908131
+        },
+        "detector-3": {
+          "3": 908045
+        },
+        "detector-4": {
+          "4": 907792
+        },
+        "detector-5": {
+          "5": 909185
+        },
+        "normalize": {
+          "0": 1001289,
+          "1": 2485646,
+          "2": 1964616
+        },
+        "sink-alerts": {
+          "0": 142,
+          "1": 629,
+          "2": 120
+        },
+        "sink-campaigns": {
+          "0": 0,
+          "1": 0,
+          "2": 4
+        },
+        "sink-events": {
+          "0": 907954,
+          "1": 906751,
+          "2": 908131,
+          "3": 908045,
+          "4": 907792,
+          "5": 909185
+        }
+      },
+      "queues": {
+        "drain_sampled_s": 1654.999,
+        "final_lag": 0,
+        "max_gap_s": 5.491,
+        "partitions": {
+          "detector-0/0": {
+            "peak": 301642,
+            "sustained_windows": 685
+          },
+          "detector-1/1": {
+            "peak": 302203,
+            "sustained_windows": 685
+          },
+          "detector-2/2": {
+            "peak": 300595,
+            "sustained_windows": 684
+          },
+          "detector-3/3": {
+            "peak": 305779,
+            "sustained_windows": 686
+          },
+          "detector-4/4": {
+            "peak": 300361,
+            "sustained_windows": 684
+          },
+          "detector-5/5": {
+            "peak": 302129,
+            "sustained_windows": 685
+          },
+          "normalize/0": {
+            "peak": 1015,
+            "sustained_windows": 0
+          },
+          "normalize/1": {
+            "peak": 1587,
+            "sustained_windows": 0
+          },
+          "normalize/2": {
+            "peak": 1520,
+            "sustained_windows": 0
+          },
+          "sink-alerts/0": {
+            "peak": 1,
+            "sustained_windows": 0
+          },
+          "sink-alerts/1": {
+            "peak": 8,
+            "sustained_windows": 0
+          },
+          "sink-alerts/2": {
+            "peak": 1,
+            "sustained_windows": 0
+          },
+          "sink-events/0": {
+            "peak": 149,
+            "sustained_windows": 0
+          },
+          "sink-events/1": {
+            "peak": 158,
+            "sustained_windows": 0
+          },
+          "sink-events/2": {
+            "peak": 170,
+            "sustained_windows": 0
+          },
+          "sink-events/3": {
+            "peak": 168,
+            "sustained_windows": 0
+          },
+          "sink-events/4": {
+            "peak": 158,
+            "sustained_windows": 0
+          },
+          "sink-events/5": {
+            "peak": 168,
+            "sustained_windows": 0
+          }
+        },
+        "peak_by_stage": {
+          "detector": 1812543,
+          "normalize": 3145,
+          "sink-alerts": 8,
+          "sink-events": 932
+        },
+        "silent_tail_sampled_s": 0,
+        "ticks": 1054
+      },
+      "rates": {
+        "acked_eps": 1514.2099602942808,
+        "processed_eps": 1036.8240611250478,
+        "scheduled_eps": 1514.3197222222223,
+        "sent_eps": 1514.2099602942808
+      },
+      "readback": {
+        "partition_sha256": [
+          "fd90d40f129ec04cef6934d24a28deda2598a436189d58dc703c31449b464827",
+          "156c4531c3888cd98d1155c0d28a980b382a24440d5ef40949f92d84b687284c",
+          "e744d44e19a4982d7e4866c338b114baa92b025101dfe04a165592ad66453f63"
+        ],
+        "records": 5451551
+      },
+      "retention_ms": -1,
+      "saturation": [
+        "detector-0/0",
+        "detector-1/1",
+        "detector-2/2",
+        "detector-3/3",
+        "detector-4/4",
+        "detector-5/5"
+      ],
+      "scenario": "h6",
+      "sources": {
+        "COMISET-20220706-06-R00": {
+          "alerts": {
+            "before_final": 149,
+            "final": 149,
+            "id_sum": "6cc604db3dc353061491a6d076b9703705c6c66941203fd02631906d488854f6"
+          },
+          "campaigns_v2": {
+            "before_final": 0,
+            "final": 0,
+            "id_sum": null
+          },
+          "events": {
+            "before_final": 5253029,
+            "final": 5253029,
+            "id_sum": "d7d273cdcff3491e8c056ff914a9aecd8272bbd15775254725f4099020e9bf2a"
+          },
+          "raw": 5255470,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-sysmon/operational, 15)": 18,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 603,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 357,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 26)": 1463
+          },
+          "rejections": 2441
+        },
+        "SDWIN-200501225525": {
+          "alerts": {
+            "before_final": 742,
+            "final": 742,
+            "id_sum": "bfae3aca1a50cd02676c22ebd4c0e2cb20ff639061a722eeabe46e330f0e7845"
+          },
+          "campaigns_v2": {
+            "before_final": 4,
+            "final": 4,
+            "id_sum": "012381b8244e618fa9df27f466e68fda28e6441d217ec5a4a56c0ed8a6dbd2af"
+          },
+          "events": {
+            "before_final": 194829,
+            "final": 194829,
+            "id_sum": "9470012dea82ff1c35ee1964e6c5ea0965c90cc282362e57cdda149426228f1f"
+          },
+          "raw": 196081,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-bits-client/operational, 306)": 1,
+            "sin mapeador para (microsoft-windows-powershell/operational, 12039)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40961)": 13,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40962)": 11,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4100)": 45,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4101)": 2,
+            "sin mapeador para (microsoft-windows-powershell/operational, 53504)": 16,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8193)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8194)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8195)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8196)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8197)": 12,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 15)": 18,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 84,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 81,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 21)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 22)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 23)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 24)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 32)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 40)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 41)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 42)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 54)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1136)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1149)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 20523)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 258)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 261)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 263)": 8,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2002)": 1,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2004)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2006)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2010)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5857)": 36,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5858)": 49,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5859)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5860)": 3,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5861)": 1,
+            "sin mapeador para (security, 1100)": 1,
+            "sin mapeador para (security, 4608)": 1,
+            "sin mapeador para (security, 4610)": 1,
+            "sin mapeador para (security, 4611)": 14,
+            "sin mapeador para (security, 4614)": 2,
+            "sin mapeador para (security, 4616)": 1,
+            "sin mapeador para (security, 4622)": 10,
+            "sin mapeador para (security, 4648)": 15,
+            "sin mapeador para (security, 4657)": 36,
+            "sin mapeador para (security, 4660)": 15,
+            "sin mapeador para (security, 4661)": 37,
+            "sin mapeador para (security, 4662)": 7,
+            "sin mapeador para (security, 4664)": 4,
+            "sin mapeador para (security, 4674)": 55,
+            "sin mapeador para (security, 4696)": 1,
+            "sin mapeador para (security, 4697)": 23,
+            "sin mapeador para (security, 4702)": 14,
+            "sin mapeador para (security, 4768)": 14,
+            "sin mapeador para (security, 4769)": 28,
+            "sin mapeador para (security, 4776)": 1,
+            "sin mapeador para (security, 4798)": 25,
+            "sin mapeador para (security, 4799)": 24,
+            "sin mapeador para (security, 4826)": 1,
+            "sin mapeador para (security, 4902)": 1,
+            "sin mapeador para (security, 4944)": 1,
+            "sin mapeador para (security, 4946)": 4,
+            "sin mapeador para (security, 4948)": 4,
+            "sin mapeador para (security, 4953)": 3,
+            "sin mapeador para (security, 4956)": 1,
+            "sin mapeador para (security, 4957)": 27,
+            "sin mapeador para (security, 5024)": 1,
+            "sin mapeador para (security, 5033)": 1,
+            "sin mapeador para (security, 5058)": 12,
+            "sin mapeador para (security, 5059)": 3,
+            "sin mapeador para (security, 5061)": 12,
+            "sin mapeador para (security, 5140)": 42,
+            "sin mapeador para (security, 5142)": 4,
+            "sin mapeador para (security, 5157)": 40,
+            "sin mapeador para (security, 5379)": 26,
+            "sin mapeador para (security, 5441)": 57,
+            "sin mapeador para (security, 5442)": 4,
+            "sin mapeador para (security, 5444)": 7,
+            "sin mapeador para (security, 5446)": 40,
+            "sin mapeador para (security, 5448)": 3,
+            "sin mapeador para (security, 5449)": 3,
+            "sin mapeador para (security, 5450)": 8,
+            "sin mapeador para (security, 6416)": 5,
+            "sin mapeador para (system, 1)": 3,
+            "sin mapeador para (system, 10)": 3,
+            "sin mapeador para (system, 10016)": 3,
+            "sin mapeador para (system, 10148)": 1,
+            "sin mapeador para (system, 10149)": 1,
+            "sin mapeador para (system, 1074)": 1,
+            "sin mapeador para (system, 109)": 1,
+            "sin mapeador para (system, 11)": 4,
+            "sin mapeador para (system, 12)": 1,
+            "sin mapeador para (system, 13)": 1,
+            "sin mapeador para (system, 14)": 1,
+            "sin mapeador para (system, 1500)": 2,
+            "sin mapeador para (system, 153)": 1,
+            "sin mapeador para (system, 16)": 5,
+            "sin mapeador para (system, 16962)": 1,
+            "sin mapeador para (system, 172)": 1,
+            "sin mapeador para (system, 18)": 1,
+            "sin mapeador para (system, 20)": 2,
+            "sin mapeador para (system, 25)": 1,
+            "sin mapeador para (system, 27)": 1,
+            "sin mapeador para (system, 3)": 1,
+            "sin mapeador para (system, 32)": 1,
+            "sin mapeador para (system, 35)": 1,
+            "sin mapeador para (system, 37)": 1,
+            "sin mapeador para (system, 46)": 1,
+            "sin mapeador para (system, 50036)": 1,
+            "sin mapeador para (system, 50037)": 1,
+            "sin mapeador para (system, 50103)": 1,
+            "sin mapeador para (system, 50104)": 1,
+            "sin mapeador para (system, 50105)": 1,
+            "sin mapeador para (system, 50106)": 1,
+            "sin mapeador para (system, 51046)": 1,
+            "sin mapeador para (system, 51047)": 1,
+            "sin mapeador para (system, 51057)": 1,
+            "sin mapeador para (system, 55)": 2,
+            "sin mapeador para (system, 6)": 11,
+            "sin mapeador para (system, 6005)": 1,
+            "sin mapeador para (system, 6006)": 1,
+            "sin mapeador para (system, 6009)": 1,
+            "sin mapeador para (system, 6013)": 1,
+            "sin mapeador para (system, 6038)": 1,
+            "sin mapeador para (system, 7001)": 1,
+            "sin mapeador para (system, 7002)": 1,
+            "sin mapeador para (system, 7026)": 1,
+            "sin mapeador para (system, 7036)": 8,
+            "sin mapeador para (system, 7040)": 4,
+            "sin mapeador para (system, 7045)": 5,
+            "sin mapeador para (system, 8013)": 1,
+            "sin mapeador para (system, 98)": 3,
+            "sin mapeador para (windows powershell, 403)": 13
+          },
+          "rejections": 1252
+        }
+      },
+      "sql_ms": {
+        "p1_06_flujo": 12762,
+        "p1_08_emision": 19735,
+        "p2_02_flujo": 58592,
+        "p2_04_emision": 24299,
+        "p3_01_flujo": 52681,
+        "p3_03_emision": 16379
+      },
+      "status": "verified",
+      "storage": {
+        "free_kib": [
+          727712076,
+          718216200,
+          718269372
+        ],
+        "observed_kib": [
+          8778488,
+          3652020
+        ],
+        "redpanda": {
+          "bytes_per_input": 1477,
+          "kib": [
+            917932,
+            8778488,
+            8778488
+          ]
+        },
+        "requests": {
+          "redpanda": {
+            "size": "23Gi"
+          },
+          "warehouse": {
+            "size": "31Gi"
+          }
+        },
+        "warehouse": {
+          "bytes_per_input": 686,
+          "kib": [
+            1372,
+            1336068,
+            1198728
+          ]
+        }
+      },
+      "topics": {
+        "det.alerts": 891,
+        "det.campaigns": 4,
+        "det.p1_flujo": 6,
+        "det.p2_flujo": 56,
+        "det.p3_flujo": 61,
+        "dlq.detect": 0,
+        "dlq.normalize": 3693,
+        "norm.events": 5447858,
+        "raw.host.windows": 5451551
+      }
+    },
+    {
+      "alert_latency": {
+        "COMISET-20220706-06-R00": {
+          "count": 149,
+          "max_ms": 1733004.676774,
+          "p50_ms": 1126629.399,
+          "p95_ms": 1643951.8054,
+          "p99_ms": 1713828.05484
+        },
+        "SDWIN-200501225525": {
+          "count": 742,
+          "max_ms": 1500566.606953,
+          "p50_ms": 722688.663,
+          "p95_ms": 1359522.24445,
+          "p99_ms": 1422313.03513
+        }
+      },
+      "calendar": {
+        "expected": {
+          "COMISET-20220706-06-R00": 5255470,
+          "SDWIN-200501225525": 196081
+        },
+        "manifest_sha256": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+        "scenario": "h6",
+        "seconds": 3600,
+        "speed": 1
+      },
+      "code": "36c6e6c4218c941b92d6a1979fd174cff538cbc17ce3f5d6bad015b515af6592",
+      "d1": {
+        "alerts_sha256": "df4491bb5256b7ab5f78926c3ac9ebedd6a8c82d872822de5513e80830721d9e",
+        "campaigns_sha256": "a93f180a391652dd1467aa0d03448fc7c6c6ae7ec661efb7c4fe8b678a34d1fc"
+      },
+      "digests": {
+        "audit.log": "50ac6de35cd3e0d5491e5439910b4e2680fb279c6263455d5f9eda1eeda7ec06",
+        "disk.tsv": "a58f20fb311f291da37b4f848937ce5c1b5fa2f057f56687193be8ac27f39c3b",
+        "emit.log": "f817060112cd5150a4783aeaba35ba4a7373c55f01830003e160e1675b2c4139",
+        "node.tsv": "37da9dfb5b0c8cdf5ae93af23c5a35676244c54fb96f473d9d65e4e5d39f8e75",
+        "samples.log": "f5a270c7fd3abe67f55bcf3acb7f9db6ce20da0d1aaa2b144e9357986a13a5e9",
+        "sql.ms": "f1496a0615cec3e0a60d47b262d27900bd389545f99be0e379629ea30db5487f"
+      },
+      "drain_ns": 1824563066573,
+      "emit": {
+        "ack": {
+          "count": 5451551,
+          "max_ms": 838.465,
+          "p50_ms": 11.327,
+          "p95_ms": 191.219,
+          "p99_ms": 295.8865
+        },
+        "backpressure": {
+          "count": 0
+        },
+        "blocked_ms": 0.0,
+        "counts": {
+          "COMISET-20220706-06-R00": 5255470,
+          "SDWIN-200501225525": 196081
+        },
+        "duration_ns": 3600298189774,
+        "lines": {
+          "COMISET-20220706-06-R00": [
+            5255470,
+            "7f4bad5ec890fe395e37bb8cf8c6ca5cb15b3f7be3161f7e7606ada07d252b79"
+          ],
+          "SDWIN-200501225525": [
+            196081,
+            "182ebab7e5ddbc325a441d0e37ed7b280163e9dafd6678190dc7f2b466df796f"
+          ]
+        },
+        "logical_sha256": "1c0e85ce390d7b83398c43b36c4f1adc621b2dd442497debd69d5534422aefd3",
+        "partitions": {
+          "0": 1001289,
+          "1": 2485646,
+          "2": 1964616
+        },
+        "pending": 0,
+        "scheduled_ns": 3600000000000,
+        "send_delay": {
+          "count": 5451551,
+          "max_ms": 107.3669,
+          "p50_ms": 4.646,
+          "p95_ms": 16.097,
+          "p99_ms": 26.438
+        },
+        "sends": 5451551,
+        "timing_valid": true
+      },
+      "id": "d02-h62-retry-fresh",
+      "limits": {
+        "deadline": 20877,
+        "drain": 16377,
+        "transport": false
+      },
+      "node": {
+        "anonymous_peak_bytes": 6523924480,
+        "cores_mean": 6.993,
+        "cores_peak": 8.915,
+        "cpu_seconds": 38037.932,
+        "duration_s": 5439.17,
+        "memory_peak_bytes": 11980021760,
+        "ticks": 1047
+      },
+      "offsets": {
+        "detector-0": {
+          "0": 907954
+        },
+        "detector-1": {
+          "1": 906751
+        },
+        "detector-2": {
+          "2": 908131
+        },
+        "detector-3": {
+          "3": 908045
+        },
+        "detector-4": {
+          "4": 907792
+        },
+        "detector-5": {
+          "5": 909185
+        },
+        "normalize": {
+          "0": 1001289,
+          "1": 2485646,
+          "2": 1964616
+        },
+        "sink-alerts": {
+          "0": 142,
+          "1": 629,
+          "2": 120
+        },
+        "sink-campaigns": {
+          "0": 0,
+          "1": 0,
+          "2": 4
+        },
+        "sink-events": {
+          "0": 907954,
+          "1": 906751,
+          "2": 908131,
+          "3": 908045,
+          "4": 907792,
+          "5": 909185
+        }
+      },
+      "queues": {
+        "drain_sampled_s": 1825.007,
+        "final_lag": 0,
+        "max_gap_s": 5.34,
+        "partitions": {
+          "detector-0/0": {
+            "peak": 325978,
+            "sustained_windows": 686
+          },
+          "detector-1/1": {
+            "peak": 322804,
+            "sustained_windows": 686
+          },
+          "detector-2/2": {
+            "peak": 319458,
+            "sustained_windows": 685
+          },
+          "detector-3/3": {
+            "peak": 323292,
+            "sustained_windows": 686
+          },
+          "detector-4/4": {
+            "peak": 323541,
+            "sustained_windows": 685
+          },
+          "detector-5/5": {
+            "peak": 323279,
+            "sustained_windows": 685
+          },
+          "normalize/0": {
+            "peak": 1103,
+            "sustained_windows": 0
+          },
+          "normalize/1": {
+            "peak": 1959,
+            "sustained_windows": 0
+          },
+          "normalize/2": {
+            "peak": 1589,
+            "sustained_windows": 0
+          },
+          "sink-alerts/0": {
+            "peak": 1,
+            "sustained_windows": 0
+          },
+          "sink-alerts/1": {
+            "peak": 21,
+            "sustained_windows": 0
+          },
+          "sink-alerts/2": {
+            "peak": 1,
+            "sustained_windows": 0
+          },
+          "sink-events/0": {
+            "peak": 154,
+            "sustained_windows": 0
+          },
+          "sink-events/1": {
+            "peak": 162,
+            "sustained_windows": 0
+          },
+          "sink-events/2": {
+            "peak": 152,
+            "sustained_windows": 0
+          },
+          "sink-events/3": {
+            "peak": 159,
+            "sustained_windows": 0
+          },
+          "sink-events/4": {
+            "peak": 148,
+            "sustained_windows": 0
+          },
+          "sink-events/5": {
+            "peak": 152,
+            "sustained_windows": 0
+          }
+        },
+        "peak_by_stage": {
+          "detector": 1937833,
+          "normalize": 2437,
+          "sink-alerts": 21,
+          "sink-events": 872
+        },
+        "silent_tail_sampled_s": 0,
+        "ticks": 1088
+      },
+      "rates": {
+        "acked_eps": 1514.1943007621287,
+        "processed_eps": 1004.2391395035393,
+        "scheduled_eps": 1514.3197222222223,
+        "sent_eps": 1514.1943007621287
+      },
+      "readback": {
+        "partition_sha256": [
+          "fd90d40f129ec04cef6934d24a28deda2598a436189d58dc703c31449b464827",
+          "156c4531c3888cd98d1155c0d28a980b382a24440d5ef40949f92d84b687284c",
+          "e744d44e19a4982d7e4866c338b114baa92b025101dfe04a165592ad66453f63"
+        ],
+        "records": 5451551
+      },
+      "retention_ms": -1,
+      "saturation": [
+        "detector-0/0",
+        "detector-1/1",
+        "detector-2/2",
+        "detector-3/3",
+        "detector-4/4",
+        "detector-5/5"
+      ],
+      "scenario": "h6",
+      "sources": {
+        "COMISET-20220706-06-R00": {
+          "alerts": {
+            "before_final": 149,
+            "final": 149,
+            "id_sum": "6cc604db3dc353061491a6d076b9703705c6c66941203fd02631906d488854f6"
+          },
+          "campaigns_v2": {
+            "before_final": 0,
+            "final": 0,
+            "id_sum": null
+          },
+          "events": {
+            "before_final": 5253029,
+            "final": 5253029,
+            "id_sum": "d7d273cdcff3491e8c056ff914a9aecd8272bbd15775254725f4099020e9bf2a"
+          },
+          "raw": 5255470,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-sysmon/operational, 15)": 18,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 603,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 357,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 26)": 1463
+          },
+          "rejections": 2441
+        },
+        "SDWIN-200501225525": {
+          "alerts": {
+            "before_final": 742,
+            "final": 742,
+            "id_sum": "bfae3aca1a50cd02676c22ebd4c0e2cb20ff639061a722eeabe46e330f0e7845"
+          },
+          "campaigns_v2": {
+            "before_final": 4,
+            "final": 4,
+            "id_sum": "012381b8244e618fa9df27f466e68fda28e6441d217ec5a4a56c0ed8a6dbd2af"
+          },
+          "events": {
+            "before_final": 194829,
+            "final": 194829,
+            "id_sum": "9470012dea82ff1c35ee1964e6c5ea0965c90cc282362e57cdda149426228f1f"
+          },
+          "raw": 196081,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-bits-client/operational, 306)": 1,
+            "sin mapeador para (microsoft-windows-powershell/operational, 12039)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40961)": 13,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40962)": 11,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4100)": 45,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4101)": 2,
+            "sin mapeador para (microsoft-windows-powershell/operational, 53504)": 16,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8193)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8194)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8195)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8196)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8197)": 12,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 15)": 18,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 84,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 81,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 21)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 22)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 23)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 24)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 32)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 40)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 41)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 42)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 54)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1136)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1149)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 20523)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 258)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 261)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 263)": 8,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2002)": 1,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2004)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2006)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2010)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5857)": 36,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5858)": 49,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5859)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5860)": 3,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5861)": 1,
+            "sin mapeador para (security, 1100)": 1,
+            "sin mapeador para (security, 4608)": 1,
+            "sin mapeador para (security, 4610)": 1,
+            "sin mapeador para (security, 4611)": 14,
+            "sin mapeador para (security, 4614)": 2,
+            "sin mapeador para (security, 4616)": 1,
+            "sin mapeador para (security, 4622)": 10,
+            "sin mapeador para (security, 4648)": 15,
+            "sin mapeador para (security, 4657)": 36,
+            "sin mapeador para (security, 4660)": 15,
+            "sin mapeador para (security, 4661)": 37,
+            "sin mapeador para (security, 4662)": 7,
+            "sin mapeador para (security, 4664)": 4,
+            "sin mapeador para (security, 4674)": 55,
+            "sin mapeador para (security, 4696)": 1,
+            "sin mapeador para (security, 4697)": 23,
+            "sin mapeador para (security, 4702)": 14,
+            "sin mapeador para (security, 4768)": 14,
+            "sin mapeador para (security, 4769)": 28,
+            "sin mapeador para (security, 4776)": 1,
+            "sin mapeador para (security, 4798)": 25,
+            "sin mapeador para (security, 4799)": 24,
+            "sin mapeador para (security, 4826)": 1,
+            "sin mapeador para (security, 4902)": 1,
+            "sin mapeador para (security, 4944)": 1,
+            "sin mapeador para (security, 4946)": 4,
+            "sin mapeador para (security, 4948)": 4,
+            "sin mapeador para (security, 4953)": 3,
+            "sin mapeador para (security, 4956)": 1,
+            "sin mapeador para (security, 4957)": 27,
+            "sin mapeador para (security, 5024)": 1,
+            "sin mapeador para (security, 5033)": 1,
+            "sin mapeador para (security, 5058)": 12,
+            "sin mapeador para (security, 5059)": 3,
+            "sin mapeador para (security, 5061)": 12,
+            "sin mapeador para (security, 5140)": 42,
+            "sin mapeador para (security, 5142)": 4,
+            "sin mapeador para (security, 5157)": 40,
+            "sin mapeador para (security, 5379)": 26,
+            "sin mapeador para (security, 5441)": 57,
+            "sin mapeador para (security, 5442)": 4,
+            "sin mapeador para (security, 5444)": 7,
+            "sin mapeador para (security, 5446)": 40,
+            "sin mapeador para (security, 5448)": 3,
+            "sin mapeador para (security, 5449)": 3,
+            "sin mapeador para (security, 5450)": 8,
+            "sin mapeador para (security, 6416)": 5,
+            "sin mapeador para (system, 1)": 3,
+            "sin mapeador para (system, 10)": 3,
+            "sin mapeador para (system, 10016)": 3,
+            "sin mapeador para (system, 10148)": 1,
+            "sin mapeador para (system, 10149)": 1,
+            "sin mapeador para (system, 1074)": 1,
+            "sin mapeador para (system, 109)": 1,
+            "sin mapeador para (system, 11)": 4,
+            "sin mapeador para (system, 12)": 1,
+            "sin mapeador para (system, 13)": 1,
+            "sin mapeador para (system, 14)": 1,
+            "sin mapeador para (system, 1500)": 2,
+            "sin mapeador para (system, 153)": 1,
+            "sin mapeador para (system, 16)": 5,
+            "sin mapeador para (system, 16962)": 1,
+            "sin mapeador para (system, 172)": 1,
+            "sin mapeador para (system, 18)": 1,
+            "sin mapeador para (system, 20)": 2,
+            "sin mapeador para (system, 25)": 1,
+            "sin mapeador para (system, 27)": 1,
+            "sin mapeador para (system, 3)": 1,
+            "sin mapeador para (system, 32)": 1,
+            "sin mapeador para (system, 35)": 1,
+            "sin mapeador para (system, 37)": 1,
+            "sin mapeador para (system, 46)": 1,
+            "sin mapeador para (system, 50036)": 1,
+            "sin mapeador para (system, 50037)": 1,
+            "sin mapeador para (system, 50103)": 1,
+            "sin mapeador para (system, 50104)": 1,
+            "sin mapeador para (system, 50105)": 1,
+            "sin mapeador para (system, 50106)": 1,
+            "sin mapeador para (system, 51046)": 1,
+            "sin mapeador para (system, 51047)": 1,
+            "sin mapeador para (system, 51057)": 1,
+            "sin mapeador para (system, 55)": 2,
+            "sin mapeador para (system, 6)": 11,
+            "sin mapeador para (system, 6005)": 1,
+            "sin mapeador para (system, 6006)": 1,
+            "sin mapeador para (system, 6009)": 1,
+            "sin mapeador para (system, 6013)": 1,
+            "sin mapeador para (system, 6038)": 1,
+            "sin mapeador para (system, 7001)": 1,
+            "sin mapeador para (system, 7002)": 1,
+            "sin mapeador para (system, 7026)": 1,
+            "sin mapeador para (system, 7036)": 8,
+            "sin mapeador para (system, 7040)": 4,
+            "sin mapeador para (system, 7045)": 5,
+            "sin mapeador para (system, 8013)": 1,
+            "sin mapeador para (system, 98)": 3,
+            "sin mapeador para (windows powershell, 403)": 13
+          },
+          "rejections": 1252
+        }
+      },
+      "sql_ms": {
+        "p1_06_flujo": 15840,
+        "p1_08_emision": 23190,
+        "p2_02_flujo": 58527,
+        "p2_04_emision": 24201,
+        "p3_01_flujo": 49382,
+        "p3_03_emision": 18210
+      },
+      "status": "verified",
+      "storage": {
+        "free_kib": [
+          699976144,
+          689583384,
+          689491264
+        ],
+        "observed_kib": [
+          8818224,
+          3939440
+        ],
+        "redpanda": {
+          "bytes_per_input": 1484,
+          "kib": [
+            917932,
+            8818224,
+            8818224
+          ]
+        },
+        "requests": {
+          "redpanda": {
+            "size": "23Gi"
+          },
+          "warehouse": {
+            "size": "31Gi"
+          }
+        },
+        "warehouse": {
+          "bytes_per_input": 740,
+          "kib": [
+            2128,
+            1020976,
+            1009356
+          ]
+        }
+      },
+      "topics": {
+        "det.alerts": 891,
+        "det.campaigns": 4,
+        "det.p1_flujo": 6,
+        "det.p2_flujo": 56,
+        "det.p3_flujo": 61,
+        "dlq.detect": 0,
+        "dlq.normalize": 3693,
+        "norm.events": 5447858,
+        "raw.host.windows": 5451551
+      }
+    },
+    {
+      "alert_latency": {
+        "COMISET-20220706-06-R00": {
+          "count": 149,
+          "max_ms": 2922988.752977,
+          "p50_ms": 1801478.784,
+          "p95_ms": 2668632.2782,
+          "p99_ms": 2916514.4542
+        },
+        "SDWIN-200501225525": {
+          "count": 742,
+          "max_ms": 2359048.780461,
+          "p50_ms": 1093714.772,
+          "p95_ms": 2149114.9395,
+          "p99_ms": 2239997.16477
+        }
+      },
+      "calendar": {
+        "expected": {
+          "COMISET-20220706-06-R00": 5255470,
+          "SDWIN-200501225525": 196081
+        },
+        "manifest_sha256": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+        "scenario": "h6",
+        "seconds": 3600,
+        "speed": 1
+      },
+      "code": "36c6e6c4218c941b92d6a1979fd174cff538cbc17ce3f5d6bad015b515af6592",
+      "d1": {
+        "alerts_sha256": "df4491bb5256b7ab5f78926c3ac9ebedd6a8c82d872822de5513e80830721d9e",
+        "campaigns_sha256": "a93f180a391652dd1467aa0d03448fc7c6c6ae7ec661efb7c4fe8b678a34d1fc"
+      },
+      "digests": {
+        "audit.log": "67761d0d0450c57499f6706850e03b7766a1d543a01455e035714ea02b303674",
+        "disk.tsv": "8d51d97c2866c276d82152f4bb4cef20b3c5205274f477aadcc90b9d8f0f9734",
+        "emit.log": "f749ad52925309a7292d92d5156d3d0aa585fa35257204ca8b4b4059d3a58638",
+        "node.tsv": "f90cc1d8b470012b34b76151c56f11d510d081277c506abc0534b09b57cbafe1",
+        "samples.log": "81fc8a183b5a3f055b6c9f7c63c8b971b5a159626937f92e4d49f351a5ca2331",
+        "sql.ms": "2e1378c6c53e03f1a8fa50b11942b419bcb432089b5beecdb0d8dea4e5ab6917"
+      },
+      "drain_ns": 3137197106797,
+      "emit": {
+        "ack": {
+          "count": 5451551,
+          "max_ms": 838.402,
+          "p50_ms": 13.485,
+          "p95_ms": 188.636,
+          "p99_ms": 295.331
+        },
+        "backpressure": {
+          "count": 0
+        },
+        "blocked_ms": 0.0,
+        "counts": {
+          "COMISET-20220706-06-R00": 5255470,
+          "SDWIN-200501225525": 196081
+        },
+        "duration_ns": 3600388468409,
+        "lines": {
+          "COMISET-20220706-06-R00": [
+            5255470,
+            "7f4bad5ec890fe395e37bb8cf8c6ca5cb15b3f7be3161f7e7606ada07d252b79"
+          ],
+          "SDWIN-200501225525": [
+            196081,
+            "182ebab7e5ddbc325a441d0e37ed7b280163e9dafd6678190dc7f2b466df796f"
+          ]
+        },
+        "logical_sha256": "1c0e85ce390d7b83398c43b36c4f1adc621b2dd442497debd69d5534422aefd3",
+        "partitions": {
+          "0": 1001289,
+          "1": 2485646,
+          "2": 1964616
+        },
+        "pending": 0,
+        "scheduled_ns": 3600000000000,
+        "send_delay": {
+          "count": 5451551,
+          "max_ms": 129.620833,
+          "p50_ms": 6.713,
+          "p95_ms": 23.92,
+          "p99_ms": 38.1495
+        },
+        "sends": 5451551,
+        "timing_valid": true
+      },
+      "id": "d02-h63",
+      "limits": {
+        "deadline": 20877,
+        "drain": 16377,
+        "transport": false
+      },
+      "node": {
+        "anonymous_peak_bytes": 6305415168,
+        "cores_mean": 7.088,
+        "cores_peak": 9.791,
+        "cpu_seconds": 47883.956,
+        "duration_s": 6755.78,
+        "memory_peak_bytes": 13694676992,
+        "ticks": 1292
+      },
+      "offsets": {
+        "detector-0": {
+          "0": 907954
+        },
+        "detector-1": {
+          "1": 906751
+        },
+        "detector-2": {
+          "2": 908131
+        },
+        "detector-3": {
+          "3": 908045
+        },
+        "detector-4": {
+          "4": 907792
+        },
+        "detector-5": {
+          "5": 909185
+        },
+        "normalize": {
+          "0": 1001289,
+          "1": 2485646,
+          "2": 1964616
+        },
+        "sink-alerts": {
+          "0": 142,
+          "1": 629,
+          "2": 120
+        },
+        "sink-campaigns": {
+          "0": 0,
+          "1": 0,
+          "2": 4
+        },
+        "sink-events": {
+          "0": 907954,
+          "1": 906751,
+          "2": 908131,
+          "3": 908045,
+          "4": 907792,
+          "5": 909185
+        }
+      },
+      "queues": {
+        "drain_sampled_s": 3139.996,
+        "final_lag": 0,
+        "max_gap_s": 5.175,
+        "partitions": {
+          "detector-0/0": {
+            "peak": 432736,
+            "sustained_windows": 687
+          },
+          "detector-1/1": {
+            "peak": 428073,
+            "sustained_windows": 687
+          },
+          "detector-2/2": {
+            "peak": 428201,
+            "sustained_windows": 688
+          },
+          "detector-3/3": {
+            "peak": 428758,
+            "sustained_windows": 687
+          },
+          "detector-4/4": {
+            "peak": 429664,
+            "sustained_windows": 687
+          },
+          "detector-5/5": {
+            "peak": 428053,
+            "sustained_windows": 687
+          },
+          "normalize/0": {
+            "peak": 1451,
+            "sustained_windows": 0
+          },
+          "normalize/1": {
+            "peak": 3382,
+            "sustained_windows": 0
+          },
+          "normalize/2": {
+            "peak": 2501,
+            "sustained_windows": 0
+          },
+          "sink-alerts/0": {
+            "peak": 4,
+            "sustained_windows": 0
+          },
+          "sink-alerts/1": {
+            "peak": 15,
+            "sustained_windows": 0
+          },
+          "sink-alerts/2": {
+            "peak": 2,
+            "sustained_windows": 0
+          },
+          "sink-events/0": {
+            "peak": 159,
+            "sustained_windows": 0
+          },
+          "sink-events/1": {
+            "peak": 159,
+            "sustained_windows": 0
+          },
+          "sink-events/2": {
+            "peak": 168,
+            "sustained_windows": 0
+          },
+          "sink-events/3": {
+            "peak": 153,
+            "sustained_windows": 0
+          },
+          "sink-events/4": {
+            "peak": 172,
+            "sustained_windows": 0
+          },
+          "sink-events/5": {
+            "peak": 188,
+            "sustained_windows": 0
+          }
+        },
+        "peak_by_stage": {
+          "detector": 2575450,
+          "normalize": 3881,
+          "sink-alerts": 15,
+          "sink-events": 995
+        },
+        "silent_tail_sampled_s": 0,
+        "ticks": 1351
+      },
+      "rates": {
+        "acked_eps": 1514.156332805116,
+        "processed_eps": 808.5771882509164,
+        "scheduled_eps": 1514.3197222222223,
+        "sent_eps": 1514.156332805116
+      },
+      "readback": {
+        "partition_sha256": [
+          "fd90d40f129ec04cef6934d24a28deda2598a436189d58dc703c31449b464827",
+          "156c4531c3888cd98d1155c0d28a980b382a24440d5ef40949f92d84b687284c",
+          "e744d44e19a4982d7e4866c338b114baa92b025101dfe04a165592ad66453f63"
+        ],
+        "records": 5451551
+      },
+      "retention_ms": -1,
+      "saturation": [
+        "detector-0/0",
+        "detector-1/1",
+        "detector-2/2",
+        "detector-3/3",
+        "detector-4/4",
+        "detector-5/5"
+      ],
+      "scenario": "h6",
+      "sources": {
+        "COMISET-20220706-06-R00": {
+          "alerts": {
+            "before_final": 149,
+            "final": 149,
+            "id_sum": "6cc604db3dc353061491a6d076b9703705c6c66941203fd02631906d488854f6"
+          },
+          "campaigns_v2": {
+            "before_final": 0,
+            "final": 0,
+            "id_sum": null
+          },
+          "events": {
+            "before_final": 5253029,
+            "final": 5253029,
+            "id_sum": "d7d273cdcff3491e8c056ff914a9aecd8272bbd15775254725f4099020e9bf2a"
+          },
+          "raw": 5255470,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-sysmon/operational, 15)": 18,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 603,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 357,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 26)": 1463
+          },
+          "rejections": 2441
+        },
+        "SDWIN-200501225525": {
+          "alerts": {
+            "before_final": 742,
+            "final": 742,
+            "id_sum": "bfae3aca1a50cd02676c22ebd4c0e2cb20ff639061a722eeabe46e330f0e7845"
+          },
+          "campaigns_v2": {
+            "before_final": 4,
+            "final": 4,
+            "id_sum": "012381b8244e618fa9df27f466e68fda28e6441d217ec5a4a56c0ed8a6dbd2af"
+          },
+          "events": {
+            "before_final": 194829,
+            "final": 194829,
+            "id_sum": "9470012dea82ff1c35ee1964e6c5ea0965c90cc282362e57cdda149426228f1f"
+          },
+          "raw": 196081,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-bits-client/operational, 306)": 1,
+            "sin mapeador para (microsoft-windows-powershell/operational, 12039)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40961)": 13,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40962)": 11,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4100)": 45,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4101)": 2,
+            "sin mapeador para (microsoft-windows-powershell/operational, 53504)": 16,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8193)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8194)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8195)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8196)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8197)": 12,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 15)": 18,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 84,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 81,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 21)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 22)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 23)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 24)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 32)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 40)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 41)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 42)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 54)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1136)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1149)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 20523)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 258)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 261)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 263)": 8,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2002)": 1,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2004)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2006)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2010)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5857)": 36,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5858)": 49,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5859)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5860)": 3,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5861)": 1,
+            "sin mapeador para (security, 1100)": 1,
+            "sin mapeador para (security, 4608)": 1,
+            "sin mapeador para (security, 4610)": 1,
+            "sin mapeador para (security, 4611)": 14,
+            "sin mapeador para (security, 4614)": 2,
+            "sin mapeador para (security, 4616)": 1,
+            "sin mapeador para (security, 4622)": 10,
+            "sin mapeador para (security, 4648)": 15,
+            "sin mapeador para (security, 4657)": 36,
+            "sin mapeador para (security, 4660)": 15,
+            "sin mapeador para (security, 4661)": 37,
+            "sin mapeador para (security, 4662)": 7,
+            "sin mapeador para (security, 4664)": 4,
+            "sin mapeador para (security, 4674)": 55,
+            "sin mapeador para (security, 4696)": 1,
+            "sin mapeador para (security, 4697)": 23,
+            "sin mapeador para (security, 4702)": 14,
+            "sin mapeador para (security, 4768)": 14,
+            "sin mapeador para (security, 4769)": 28,
+            "sin mapeador para (security, 4776)": 1,
+            "sin mapeador para (security, 4798)": 25,
+            "sin mapeador para (security, 4799)": 24,
+            "sin mapeador para (security, 4826)": 1,
+            "sin mapeador para (security, 4902)": 1,
+            "sin mapeador para (security, 4944)": 1,
+            "sin mapeador para (security, 4946)": 4,
+            "sin mapeador para (security, 4948)": 4,
+            "sin mapeador para (security, 4953)": 3,
+            "sin mapeador para (security, 4956)": 1,
+            "sin mapeador para (security, 4957)": 27,
+            "sin mapeador para (security, 5024)": 1,
+            "sin mapeador para (security, 5033)": 1,
+            "sin mapeador para (security, 5058)": 12,
+            "sin mapeador para (security, 5059)": 3,
+            "sin mapeador para (security, 5061)": 12,
+            "sin mapeador para (security, 5140)": 42,
+            "sin mapeador para (security, 5142)": 4,
+            "sin mapeador para (security, 5157)": 40,
+            "sin mapeador para (security, 5379)": 26,
+            "sin mapeador para (security, 5441)": 57,
+            "sin mapeador para (security, 5442)": 4,
+            "sin mapeador para (security, 5444)": 7,
+            "sin mapeador para (security, 5446)": 40,
+            "sin mapeador para (security, 5448)": 3,
+            "sin mapeador para (security, 5449)": 3,
+            "sin mapeador para (security, 5450)": 8,
+            "sin mapeador para (security, 6416)": 5,
+            "sin mapeador para (system, 1)": 3,
+            "sin mapeador para (system, 10)": 3,
+            "sin mapeador para (system, 10016)": 3,
+            "sin mapeador para (system, 10148)": 1,
+            "sin mapeador para (system, 10149)": 1,
+            "sin mapeador para (system, 1074)": 1,
+            "sin mapeador para (system, 109)": 1,
+            "sin mapeador para (system, 11)": 4,
+            "sin mapeador para (system, 12)": 1,
+            "sin mapeador para (system, 13)": 1,
+            "sin mapeador para (system, 14)": 1,
+            "sin mapeador para (system, 1500)": 2,
+            "sin mapeador para (system, 153)": 1,
+            "sin mapeador para (system, 16)": 5,
+            "sin mapeador para (system, 16962)": 1,
+            "sin mapeador para (system, 172)": 1,
+            "sin mapeador para (system, 18)": 1,
+            "sin mapeador para (system, 20)": 2,
+            "sin mapeador para (system, 25)": 1,
+            "sin mapeador para (system, 27)": 1,
+            "sin mapeador para (system, 3)": 1,
+            "sin mapeador para (system, 32)": 1,
+            "sin mapeador para (system, 35)": 1,
+            "sin mapeador para (system, 37)": 1,
+            "sin mapeador para (system, 46)": 1,
+            "sin mapeador para (system, 50036)": 1,
+            "sin mapeador para (system, 50037)": 1,
+            "sin mapeador para (system, 50103)": 1,
+            "sin mapeador para (system, 50104)": 1,
+            "sin mapeador para (system, 50105)": 1,
+            "sin mapeador para (system, 50106)": 1,
+            "sin mapeador para (system, 51046)": 1,
+            "sin mapeador para (system, 51047)": 1,
+            "sin mapeador para (system, 51057)": 1,
+            "sin mapeador para (system, 55)": 2,
+            "sin mapeador para (system, 6)": 11,
+            "sin mapeador para (system, 6005)": 1,
+            "sin mapeador para (system, 6006)": 1,
+            "sin mapeador para (system, 6009)": 1,
+            "sin mapeador para (system, 6013)": 1,
+            "sin mapeador para (system, 6038)": 1,
+            "sin mapeador para (system, 7001)": 1,
+            "sin mapeador para (system, 7002)": 1,
+            "sin mapeador para (system, 7026)": 1,
+            "sin mapeador para (system, 7036)": 8,
+            "sin mapeador para (system, 7040)": 4,
+            "sin mapeador para (system, 7045)": 5,
+            "sin mapeador para (system, 8013)": 1,
+            "sin mapeador para (system, 98)": 3,
+            "sin mapeador para (windows powershell, 403)": 13
+          },
+          "rejections": 1252
+        }
+      },
+      "sql_ms": {
+        "p1_06_flujo": 15359,
+        "p1_08_emision": 22251,
+        "p2_02_flujo": 62420,
+        "p2_04_emision": 28595,
+        "p3_01_flujo": 64877,
+        "p3_03_emision": 19213
+      },
+      "status": "verified",
+      "storage": {
+        "free_kib": [
+          689672384,
+          679223800,
+          679225500
+        ],
+        "observed_kib": [
+          9365160,
+          3587884
+        ],
+        "redpanda": {
+          "bytes_per_input": 1587,
+          "kib": [
+            917932,
+            9365160,
+            9365160
+          ]
+        },
+        "requests": {
+          "redpanda": {
+            "size": "23Gi"
+          },
+          "warehouse": {
+            "size": "31Gi"
+          }
+        },
+        "warehouse": {
+          "bytes_per_input": 674,
+          "kib": [
+            2172,
+            1167144,
+            1076416
+          ]
+        }
+      },
+      "topics": {
+        "det.alerts": 891,
+        "det.campaigns": 4,
+        "det.p1_flujo": 6,
+        "det.p2_flujo": 56,
+        "det.p3_flujo": 61,
+        "dlq.detect": 0,
+        "dlq.normalize": 3693,
+        "norm.events": 5447858,
+        "raw.host.windows": 5451551
+      }
+    },
+    {
+      "alert_latency": {
+        "COMISET-20220706-07-R00": {
+          "count": 53,
+          "max_ms": 1723330.811732,
+          "p50_ms": 1661971.72,
+          "p95_ms": 1719092.0502,
+          "p99_ms": 1723056.447
+        },
+        "SDWIN-200501225525": {
+          "count": 742,
+          "max_ms": 1666698.219102,
+          "p50_ms": 885484.2465,
+          "p95_ms": 1572846.8774,
+          "p99_ms": 1624569.57184
+        }
+      },
+      "calendar": {
+        "expected": {
+          "COMISET-20220706-07-R00": 4292571,
+          "SDWIN-200501225525": 196081
+        },
+        "manifest_sha256": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+        "scenario": "h7",
+        "seconds": 3600,
+        "speed": 1
+      },
+      "code": "36c6e6c4218c941b92d6a1979fd174cff538cbc17ce3f5d6bad015b515af6592",
+      "d1": {
+        "alerts_sha256": "df4491bb5256b7ab5f78926c3ac9ebedd6a8c82d872822de5513e80830721d9e",
+        "campaigns_sha256": "a93f180a391652dd1467aa0d03448fc7c6c6ae7ec661efb7c4fe8b678a34d1fc"
+      },
+      "digests": {
+        "audit.log": "ed6294f9255c2cef9e9c54a6f5a3276b2dd4c330bf6d5277d9fbb8b451aded86",
+        "disk.tsv": "416825a9e7ae17c23646984b78e953692d7df8e5424ee802fecedc43678a54de",
+        "emit.log": "3feb1b4717c476545e24c04df5c2458df1129de185080f3f37c7147604b048f9",
+        "node.tsv": "882bd94db72dc741c02328938fcdfc762a3359dae7e5bfab5373622120dd74b1",
+        "samples.log": "37c46c2db634dae2142257488723b15cbcb9973650a830552df0a95c0a11ad8a",
+        "sql.ms": "f3f2f1bd98a2321cc83a6989f70bb7b2979fca3eb7679b4ac7da48d0058a13bc"
+      },
+      "drain_ns": 1753934087143,
+      "emit": {
+        "ack": {
+          "count": 4488652,
+          "max_ms": 1500.993,
+          "p50_ms": 13.369,
+          "p95_ms": 181.668,
+          "p99_ms": 279.43198
+        },
+        "backpressure": {
+          "count": 0
+        },
+        "blocked_ms": 0.0,
+        "counts": {
+          "COMISET-20220706-07-R00": 4292571,
+          "SDWIN-200501225525": 196081
+        },
+        "duration_ns": 3600298077097,
+        "lines": {
+          "COMISET-20220706-07-R00": [
+            4292571,
+            "ce593f26f4b86713a35d1306fc6fc53593c1e0553207f1c9379403107f5f4dd6"
+          ],
+          "SDWIN-200501225525": [
+            196081,
+            "182ebab7e5ddbc325a441d0e37ed7b280163e9dafd6678190dc7f2b466df796f"
+          ]
+        },
+        "logical_sha256": "930f117b40189a8fffdb785984c23ba1df7f4fe030fe5324e785ff2375559d37",
+        "partitions": {
+          "0": 810263,
+          "1": 2035029,
+          "2": 1643360
+        },
+        "pending": 0,
+        "scheduled_ns": 3600000000000,
+        "send_delay": {
+          "count": 4488652,
+          "max_ms": 138.192173,
+          "p50_ms": 6.22,
+          "p95_ms": 22.501,
+          "p99_ms": 35.788
+        },
+        "sends": 4488652,
+        "timing_valid": true
+      },
+      "id": "d02-h7",
+      "limits": {
+        "deadline": 17984,
+        "drain": 13484,
+        "transport": false
+      },
+      "node": {
+        "anonymous_peak_bytes": 6387212288,
+        "cores_mean": 7.102,
+        "cores_peak": 9.085,
+        "cpu_seconds": 38196.37,
+        "duration_s": 5378.15,
+        "memory_peak_bytes": 14867116032,
+        "ticks": 1029
+      },
+      "offsets": {
+        "detector-0": {
+          "0": 747377
+        },
+        "detector-1": {
+          "1": 748709
+        },
+        "detector-2": {
+          "2": 748505
+        },
+        "detector-3": {
+          "3": 746831
+        },
+        "detector-4": {
+          "4": 747638
+        },
+        "detector-5": {
+          "5": 747924
+        },
+        "normalize": {
+          "0": 810263,
+          "1": 2035029,
+          "2": 1643360
+        },
+        "sink-alerts": {
+          "0": 119,
+          "1": 621,
+          "2": 55
+        },
+        "sink-campaigns": {
+          "0": 0,
+          "1": 0,
+          "2": 4
+        },
+        "sink-events": {
+          "0": 747377,
+          "1": 748709,
+          "2": 748505,
+          "3": 746831,
+          "4": 747638,
+          "5": 747924
+        }
+      },
+      "queues": {
+        "drain_sampled_s": 1754.884,
+        "final_lag": 0,
+        "max_gap_s": 5.267,
+        "partitions": {
+          "detector-0/0": {
+            "peak": 264762,
+            "sustained_windows": 596
+          },
+          "detector-1/1": {
+            "peak": 258657,
+            "sustained_windows": 585
+          },
+          "detector-2/2": {
+            "peak": 261590,
+            "sustained_windows": 594
+          },
+          "detector-3/3": {
+            "peak": 262448,
+            "sustained_windows": 591
+          },
+          "detector-4/4": {
+            "peak": 259300,
+            "sustained_windows": 586
+          },
+          "detector-5/5": {
+            "peak": 264974,
+            "sustained_windows": 596
+          },
+          "normalize/0": {
+            "peak": 1558,
+            "sustained_windows": 0
+          },
+          "normalize/1": {
+            "peak": 1952,
+            "sustained_windows": 0
+          },
+          "normalize/2": {
+            "peak": 1781,
+            "sustained_windows": 0
+          },
+          "sink-alerts/0": {
+            "peak": 0,
+            "sustained_windows": 0
+          },
+          "sink-alerts/1": {
+            "peak": 7,
+            "sustained_windows": 0
+          },
+          "sink-alerts/2": {
+            "peak": 0,
+            "sustained_windows": 0
+          },
+          "sink-events/0": {
+            "peak": 156,
+            "sustained_windows": 0
+          },
+          "sink-events/1": {
+            "peak": 149,
+            "sustained_windows": 0
+          },
+          "sink-events/2": {
+            "peak": 153,
+            "sustained_windows": 0
+          },
+          "sink-events/3": {
+            "peak": 148,
+            "sustained_windows": 0
+          },
+          "sink-events/4": {
+            "peak": 149,
+            "sustained_windows": 0
+          },
+          "sink-events/5": {
+            "peak": 171,
+            "sustained_windows": 0
+          }
+        },
+        "peak_by_stage": {
+          "detector": 1571293,
+          "normalize": 2784,
+          "sink-alerts": 7,
+          "sink-events": 911
+        },
+        "silent_tail_sampled_s": 0,
+        "ticks": 1075
+      },
+      "rates": {
+        "acked_eps": 1246.7445483345366,
+        "processed_eps": 838.0256706027426,
+        "scheduled_eps": 1246.8477777777778,
+        "sent_eps": 1246.7445483345366
+      },
+      "readback": {
+        "partition_sha256": [
+          "7492e1b7c047e68aaf4e870d4f131e756e92f3ccc98cb9b54a76e1f0d517893f",
+          "b11a827feeec20149d54cd00308f47644ea3fda8f489603932b5a7907738176e",
+          "f2e2390e3f53a70e16916fca8efa5cd68304615438de80c0748ab801bb848d73"
+        ],
+        "records": 4488652
+      },
+      "retention_ms": -1,
+      "saturation": [
+        "detector-0/0",
+        "detector-1/1",
+        "detector-2/2",
+        "detector-3/3",
+        "detector-4/4",
+        "detector-5/5"
+      ],
+      "scenario": "h7",
+      "sources": {
+        "COMISET-20220706-07-R00": {
+          "alerts": {
+            "before_final": 53,
+            "final": 53,
+            "id_sum": "cc9ea3d06a6e69a3e42bed0e294ba6d5968bacc87f7bbe858428cea01d94b974"
+          },
+          "campaigns_v2": {
+            "before_final": 0,
+            "final": 0,
+            "id_sum": null
+          },
+          "events": {
+            "before_final": 4292155,
+            "final": 4292155,
+            "id_sum": "01d3d2a5a8f16e6cf162196c4777fd86278ddca86be1b858e4bf01bd7931d958"
+          },
+          "raw": 4292571,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 135,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 136,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 26)": 145
+          },
+          "rejections": 416
+        },
+        "SDWIN-200501225525": {
+          "alerts": {
+            "before_final": 742,
+            "final": 742,
+            "id_sum": "bfae3aca1a50cd02676c22ebd4c0e2cb20ff639061a722eeabe46e330f0e7845"
+          },
+          "campaigns_v2": {
+            "before_final": 4,
+            "final": 4,
+            "id_sum": "012381b8244e618fa9df27f466e68fda28e6441d217ec5a4a56c0ed8a6dbd2af"
+          },
+          "events": {
+            "before_final": 194829,
+            "final": 194829,
+            "id_sum": "9470012dea82ff1c35ee1964e6c5ea0965c90cc282362e57cdda149426228f1f"
+          },
+          "raw": 196081,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-bits-client/operational, 306)": 1,
+            "sin mapeador para (microsoft-windows-powershell/operational, 12039)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40961)": 13,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40962)": 11,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4100)": 45,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4101)": 2,
+            "sin mapeador para (microsoft-windows-powershell/operational, 53504)": 16,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8193)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8194)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8195)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8196)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8197)": 12,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 15)": 18,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 84,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 81,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 21)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 22)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 23)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 24)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 32)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 40)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 41)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 42)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 54)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1136)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1149)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 20523)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 258)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 261)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 263)": 8,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2002)": 1,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2004)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2006)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2010)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5857)": 36,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5858)": 49,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5859)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5860)": 3,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5861)": 1,
+            "sin mapeador para (security, 1100)": 1,
+            "sin mapeador para (security, 4608)": 1,
+            "sin mapeador para (security, 4610)": 1,
+            "sin mapeador para (security, 4611)": 14,
+            "sin mapeador para (security, 4614)": 2,
+            "sin mapeador para (security, 4616)": 1,
+            "sin mapeador para (security, 4622)": 10,
+            "sin mapeador para (security, 4648)": 15,
+            "sin mapeador para (security, 4657)": 36,
+            "sin mapeador para (security, 4660)": 15,
+            "sin mapeador para (security, 4661)": 37,
+            "sin mapeador para (security, 4662)": 7,
+            "sin mapeador para (security, 4664)": 4,
+            "sin mapeador para (security, 4674)": 55,
+            "sin mapeador para (security, 4696)": 1,
+            "sin mapeador para (security, 4697)": 23,
+            "sin mapeador para (security, 4702)": 14,
+            "sin mapeador para (security, 4768)": 14,
+            "sin mapeador para (security, 4769)": 28,
+            "sin mapeador para (security, 4776)": 1,
+            "sin mapeador para (security, 4798)": 25,
+            "sin mapeador para (security, 4799)": 24,
+            "sin mapeador para (security, 4826)": 1,
+            "sin mapeador para (security, 4902)": 1,
+            "sin mapeador para (security, 4944)": 1,
+            "sin mapeador para (security, 4946)": 4,
+            "sin mapeador para (security, 4948)": 4,
+            "sin mapeador para (security, 4953)": 3,
+            "sin mapeador para (security, 4956)": 1,
+            "sin mapeador para (security, 4957)": 27,
+            "sin mapeador para (security, 5024)": 1,
+            "sin mapeador para (security, 5033)": 1,
+            "sin mapeador para (security, 5058)": 12,
+            "sin mapeador para (security, 5059)": 3,
+            "sin mapeador para (security, 5061)": 12,
+            "sin mapeador para (security, 5140)": 42,
+            "sin mapeador para (security, 5142)": 4,
+            "sin mapeador para (security, 5157)": 40,
+            "sin mapeador para (security, 5379)": 26,
+            "sin mapeador para (security, 5441)": 57,
+            "sin mapeador para (security, 5442)": 4,
+            "sin mapeador para (security, 5444)": 7,
+            "sin mapeador para (security, 5446)": 40,
+            "sin mapeador para (security, 5448)": 3,
+            "sin mapeador para (security, 5449)": 3,
+            "sin mapeador para (security, 5450)": 8,
+            "sin mapeador para (security, 6416)": 5,
+            "sin mapeador para (system, 1)": 3,
+            "sin mapeador para (system, 10)": 3,
+            "sin mapeador para (system, 10016)": 3,
+            "sin mapeador para (system, 10148)": 1,
+            "sin mapeador para (system, 10149)": 1,
+            "sin mapeador para (system, 1074)": 1,
+            "sin mapeador para (system, 109)": 1,
+            "sin mapeador para (system, 11)": 4,
+            "sin mapeador para (system, 12)": 1,
+            "sin mapeador para (system, 13)": 1,
+            "sin mapeador para (system, 14)": 1,
+            "sin mapeador para (system, 1500)": 2,
+            "sin mapeador para (system, 153)": 1,
+            "sin mapeador para (system, 16)": 5,
+            "sin mapeador para (system, 16962)": 1,
+            "sin mapeador para (system, 172)": 1,
+            "sin mapeador para (system, 18)": 1,
+            "sin mapeador para (system, 20)": 2,
+            "sin mapeador para (system, 25)": 1,
+            "sin mapeador para (system, 27)": 1,
+            "sin mapeador para (system, 3)": 1,
+            "sin mapeador para (system, 32)": 1,
+            "sin mapeador para (system, 35)": 1,
+            "sin mapeador para (system, 37)": 1,
+            "sin mapeador para (system, 46)": 1,
+            "sin mapeador para (system, 50036)": 1,
+            "sin mapeador para (system, 50037)": 1,
+            "sin mapeador para (system, 50103)": 1,
+            "sin mapeador para (system, 50104)": 1,
+            "sin mapeador para (system, 50105)": 1,
+            "sin mapeador para (system, 50106)": 1,
+            "sin mapeador para (system, 51046)": 1,
+            "sin mapeador para (system, 51047)": 1,
+            "sin mapeador para (system, 51057)": 1,
+            "sin mapeador para (system, 55)": 2,
+            "sin mapeador para (system, 6)": 11,
+            "sin mapeador para (system, 6005)": 1,
+            "sin mapeador para (system, 6006)": 1,
+            "sin mapeador para (system, 6009)": 1,
+            "sin mapeador para (system, 6013)": 1,
+            "sin mapeador para (system, 6038)": 1,
+            "sin mapeador para (system, 7001)": 1,
+            "sin mapeador para (system, 7002)": 1,
+            "sin mapeador para (system, 7026)": 1,
+            "sin mapeador para (system, 7036)": 8,
+            "sin mapeador para (system, 7040)": 4,
+            "sin mapeador para (system, 7045)": 5,
+            "sin mapeador para (system, 8013)": 1,
+            "sin mapeador para (system, 98)": 3,
+            "sin mapeador para (windows powershell, 403)": 13
+          },
+          "rejections": 1252
+        }
+      },
+      "sql_ms": {
+        "p1_06_flujo": 13480,
+        "p1_08_emision": 21697,
+        "p2_02_flujo": 51762,
+        "p2_04_emision": 27810,
+        "p3_01_flujo": 46364,
+        "p3_03_emision": 18528
+      },
+      "status": "verified",
+      "storage": {
+        "free_kib": [
+          680378900,
+          672145096,
+          672095528
+        ],
+        "observed_kib": [
+          7809188,
+          3345776
+        ],
+        "redpanda": {
+          "bytes_per_input": 1573,
+          "kib": [
+            917932,
+            7809188,
+            7809188
+          ]
+        },
+        "requests": {
+          "redpanda": {
+            "size": "20Gi"
+          },
+          "warehouse": {
+            "size": "26Gi"
+          }
+        },
+        "warehouse": {
+          "bytes_per_input": 763,
+          "kib": [
+            2172,
+            991620,
+            979564
+          ]
+        }
+      },
+      "topics": {
+        "det.alerts": 795,
+        "det.campaigns": 4,
+        "det.p1_flujo": 6,
+        "det.p2_flujo": 56,
+        "det.p3_flujo": 66,
+        "dlq.detect": 0,
+        "dlq.normalize": 1668,
+        "norm.events": 4486984,
+        "raw.host.windows": 4488652
+      }
+    },
+    {
+      "calendar": {
+        "expected": {
+          "COMISET-20220706-06-R00": 5255470,
+          "SDWIN-200501225525": 196081
+        },
+        "manifest_sha256": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+        "scenario": "double",
+        "seconds": 3600,
+        "speed": 2
+      },
+      "code": "36c6e6c4218c941b92d6a1979fd174cff538cbc17ce3f5d6bad015b515af6592",
+      "digests": {
+        "disk.tsv": "c74d20d74f7b6b3fee5f2f8a73bb121ca8adfc2a8bfcfe683b068078c504c19d",
+        "emit.log": "f00decd8367bab2e190e3ab7d156cae0bf958b754a94b1c805a656896c66caee",
+        "node.tsv": "d901df9a1fb50a7a5624beb8d1af374d44abb3140eb677039f92f2d6c35916a2"
+      },
+      "emit": {
+        "ack": {
+          "count": 5451551,
+          "max_ms": 890.133,
+          "p50_ms": 9.877,
+          "p95_ms": 158.688,
+          "p99_ms": 273.311
+        },
+        "backpressure": {
+          "count": 0
+        },
+        "blocked_ms": 0.0,
+        "counts": {
+          "COMISET-20220706-06-R00": 5255470,
+          "SDWIN-200501225525": 196081
+        },
+        "duration_ns": 1800165358293,
+        "lines": {
+          "COMISET-20220706-06-R00": [
+            5255470,
+            "7f4bad5ec890fe395e37bb8cf8c6ca5cb15b3f7be3161f7e7606ada07d252b79"
+          ],
+          "SDWIN-200501225525": [
+            196081,
+            "182ebab7e5ddbc325a441d0e37ed7b280163e9dafd6678190dc7f2b466df796f"
+          ]
+        },
+        "logical_sha256": "1c0e85ce390d7b83398c43b36c4f1adc621b2dd442497debd69d5534422aefd3",
+        "partitions": {
+          "0": 1001289,
+          "1": 2485646,
+          "2": 1964616
+        },
+        "pending": 0,
+        "scheduled_ns": 1800000000000,
+        "send_delay": {
+          "count": 5451551,
+          "max_ms": 90.567028,
+          "p50_ms": 6.185,
+          "p95_ms": 21.142,
+          "p99_ms": 32.959
+        },
+        "sends": 5451551,
+        "timing_valid": true
+      },
+      "id": "d02-double",
+      "limits": {
+        "deadline": 6300,
+        "drain": 3600,
+        "transport": true
+      },
+      "node": {
+        "anonymous_peak_bytes": 3075055616,
+        "cores_mean": 0.349,
+        "cores_peak": 0.562,
+        "cpu_seconds": 724.107,
+        "duration_s": 2077.33,
+        "memory_peak_bytes": 8826916864,
+        "ticks": 404
+      },
+      "rates": {
+        "acked_eps": 3028.3612418635876,
+        "scheduled_eps": 3028.6394444444445,
+        "sent_eps": 3028.3612418635876
+      },
+      "readback": {
+        "elapsed_ns": 269247527290,
+        "partition_sha256": [
+          "fd90d40f129ec04cef6934d24a28deda2598a436189d58dc703c31449b464827",
+          "156c4531c3888cd98d1155c0d28a980b382a24440d5ef40949f92d84b687284c",
+          "e744d44e19a4982d7e4866c338b114baa92b025101dfe04a165592ad66453f63"
+        ],
+        "records": 5451551
+      },
+      "scenario": "double",
+      "status": "verified",
+      "storage": {
+        "observed_kib": [
+          3689732,
+          51088
+        ],
+        "redpanda": {
+          "bytes_per_input": 521,
+          "kib": [
+            917932,
+            3656964,
+            3656964
+          ]
+        },
+        "warehouse": {
+          "bytes_per_input": 10,
+          "kib": [
+            2176,
+            51488,
+            51488
+          ]
+        }
+      },
+      "transport": true
+    },
+    {
+      "calendar": {
+        "expected": {
+          "COMISET-20220706-06-R00": 5255470,
+          "SDWIN-200501225525": 196081
+        },
+        "manifest_sha256": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+        "scenario": "quad",
+        "seconds": 3600,
+        "speed": 4
+      },
+      "code": "36c6e6c4218c941b92d6a1979fd174cff538cbc17ce3f5d6bad015b515af6592",
+      "digests": {
+        "disk.tsv": "759a0df6b480b39b757deb44aae8fe714f63b91f0e5c7d2f3523ffa256a8b6a4",
+        "emit.log": "d4cdc9034e48d9bb939c1eba783dcc931a16a09a6eb4bcdfb3977e1a3484141a",
+        "node.tsv": "94459f7f85a21910d761c193a1a393369276d866acc9fb327b1f4f6cb0da7e48"
+      },
+      "emit": {
+        "ack": {
+          "count": 5451551,
+          "max_ms": 697.521,
+          "p50_ms": 9.375,
+          "p95_ms": 112.19,
+          "p99_ms": 210.512
+        },
+        "backpressure": {
+          "count": 0
+        },
+        "blocked_ms": 0.0,
+        "counts": {
+          "COMISET-20220706-06-R00": 5255470,
+          "SDWIN-200501225525": 196081
+        },
+        "duration_ns": 900138467741,
+        "lines": {
+          "COMISET-20220706-06-R00": [
+            5255470,
+            "7f4bad5ec890fe395e37bb8cf8c6ca5cb15b3f7be3161f7e7606ada07d252b79"
+          ],
+          "SDWIN-200501225525": [
+            196081,
+            "182ebab7e5ddbc325a441d0e37ed7b280163e9dafd6678190dc7f2b466df796f"
+          ]
+        },
+        "logical_sha256": "1c0e85ce390d7b83398c43b36c4f1adc621b2dd442497debd69d5534422aefd3",
+        "partitions": {
+          "0": 1001289,
+          "1": 2485646,
+          "2": 1964616
+        },
+        "pending": 0,
+        "scheduled_ns": 900000000000,
+        "send_delay": {
+          "count": 5451551,
+          "max_ms": 102.375506,
+          "p50_ms": 8.694,
+          "p95_ms": 33.226,
+          "p99_ms": 53.761
+        },
+        "sends": 5451551,
+        "timing_valid": true
+      },
+      "id": "d02-quad",
+      "limits": {
+        "deadline": 5400,
+        "drain": 3600,
+        "transport": true
+      },
+      "node": {
+        "anonymous_peak_bytes": 3044737024,
+        "cores_mean": 0.473,
+        "cores_peak": 0.674,
+        "cpu_seconds": 555.599,
+        "duration_s": 1175.44,
+        "memory_peak_bytes": 8859054080,
+        "ticks": 229
+      },
+      "rates": {
+        "acked_eps": 6056.34710144239,
+        "scheduled_eps": 6057.278888888889,
+        "sent_eps": 6056.34710144239
+      },
+      "readback": {
+        "elapsed_ns": 264356374604,
+        "partition_sha256": [
+          "fd90d40f129ec04cef6934d24a28deda2598a436189d58dc703c31449b464827",
+          "156c4531c3888cd98d1155c0d28a980b382a24440d5ef40949f92d84b687284c",
+          "e744d44e19a4982d7e4866c338b114baa92b025101dfe04a165592ad66453f63"
+        ],
+        "records": 5451551
+      },
+      "scenario": "quad",
+      "status": "verified",
+      "storage": {
+        "observed_kib": [
+          3688696,
+          42708
+        ],
+        "redpanda": {
+          "bytes_per_input": 521,
+          "kib": [
+            917932,
+            3655928,
+            3655928
+          ]
+        },
+        "warehouse": {
+          "bytes_per_input": 8,
+          "kib": [
+            2176,
+            43676,
+            43676
+          ]
+        }
+      },
+      "transport": true
+    },
+    {
+      "alert_latency": {
+        "SDWIN-200501225525": {
+          "count": 742,
+          "max_ms": 66103.635841,
+          "p50_ms": 1638.948,
+          "p95_ms": 35139.34515,
+          "p99_ms": 62144.49263
+        }
+      },
+      "calendar": {
+        "expected": {
+          "SDWIN-200501225525": 196081
+        },
+        "manifest_sha256": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+        "scenario": "apt",
+        "seconds": 3600,
+        "speed": 1
+      },
+      "code": "500632c1cc5a3fd388a1cf5642681b51136d47c327fe6a855262375298578c1e",
+      "d1": {
+        "alerts_sha256": "df4491bb5256b7ab5f78926c3ac9ebedd6a8c82d872822de5513e80830721d9e",
+        "campaigns_sha256": "a93f180a391652dd1467aa0d03448fc7c6c6ae7ec661efb7c4fe8b678a34d1fc"
+      },
+      "digests": {
+        "audit.log": "f476ff873a56883ec5ebc300a7b344003c2ee788f011a21bf29e1dd28015e78e",
+        "disk.tsv": "73b50506725fff816f345498adf8b218abbf52b1fb793cfbacb3a4678658cc49",
+        "emit.log": "589d1361ab7560b73bc668662f226888128a8bade5837b046c547a932a98f89f",
+        "node.tsv": "eca098a6e034d6f58ba7a0037a05ff82b3d61d2bfc3f29561a38067d634189a0",
+        "samples.log": "87f4e78a92a1ef96ab377514e3bdfcc4566c00cce93078fc222c6dabe6d757c9",
+        "sql.ms": "7b7d7edcaf07d6aee6f77a2c2cf64b669fce4827a271cc7ee8b79d6dc1344682"
+      },
+      "drain_ns": 4943959012,
+      "emit": {
+        "ack": {
+          "count": 196081,
+          "max_ms": 995.032,
+          "p50_ms": 100.182,
+          "p95_ms": 308.562,
+          "p99_ms": 553.8242
+        },
+        "backpressure": {
+          "count": 0
+        },
+        "blocked_ms": 0.0,
+        "counts": {
+          "SDWIN-200501225525": 196081
+        },
+        "duration_ns": 3600053402622,
+        "lines": {
+          "SDWIN-200501225525": [
+            196081,
+            "182ebab7e5ddbc325a441d0e37ed7b280163e9dafd6678190dc7f2b466df796f"
+          ]
+        },
+        "logical_sha256": "b75cc1587298331c96fdf0d41df8d81ca54bf41bc1040ce555209ee92ae6f6a2",
+        "partitions": {
+          "0": 29056,
+          "1": 143090,
+          "2": 23935
+        },
+        "pending": 0,
+        "scheduled_ns": 3600000000000,
+        "send_delay": {
+          "count": 196081,
+          "max_ms": 412.774178,
+          "p50_ms": 0.643,
+          "p95_ms": 68.982,
+          "p99_ms": 256.7196
+        },
+        "sends": 196081,
+        "timing_valid": false
+      },
+      "id": "d02-apt",
+      "limits": {
+        "deadline": 6300,
+        "drain": 1800,
+        "transport": false
+      },
+      "node": {
+        "anonymous_peak_bytes": 4256002048,
+        "cores_mean": 1.299,
+        "cores_peak": 7.319,
+        "cpu_seconds": 4707.202,
+        "duration_s": 3622.9,
+        "memory_peak_bytes": 7993380864,
+        "ticks": 688
+      },
+      "offsets": {
+        "detector-0": {
+          "0": 32462
+        },
+        "detector-1": {
+          "1": 32390
+        },
+        "detector-2": {
+          "2": 32666
+        },
+        "detector-3": {
+          "3": 32413
+        },
+        "detector-4": {
+          "4": 32298
+        },
+        "detector-5": {
+          "5": 32600
+        },
+        "normalize": {
+          "0": 29056,
+          "1": 143090,
+          "2": 23935
+        },
+        "sink-alerts": {
+          "0": 117,
+          "1": 609,
+          "2": 16
+        },
+        "sink-campaigns": {
+          "0": 0,
+          "1": 0,
+          "2": 4
+        },
+        "sink-events": {
+          "0": 32462,
+          "1": 32390,
+          "2": 32666,
+          "3": 32413,
+          "4": 32298,
+          "5": 32600
+        }
+      },
+      "queues": {
+        "drain_sampled_s": 5.001,
+        "final_lag": 0,
+        "max_gap_s": 5.149,
+        "partitions": {
+          "detector-0/0": {
+            "peak": 5154,
+            "sustained_windows": 0
+          },
+          "detector-1/1": {
+            "peak": 4980,
+            "sustained_windows": 0
+          },
+          "detector-2/2": {
+            "peak": 5118,
+            "sustained_windows": 0
+          },
+          "detector-3/3": {
+            "peak": 5156,
+            "sustained_windows": 0
+          },
+          "detector-4/4": {
+            "peak": 5129,
+            "sustained_windows": 0
+          },
+          "detector-5/5": {
+            "peak": 5185,
+            "sustained_windows": 0
+          },
+          "normalize/0": {
+            "peak": 472,
+            "sustained_windows": 0
+          },
+          "normalize/1": {
+            "peak": 7797,
+            "sustained_windows": 0
+          },
+          "normalize/2": {
+            "peak": 151,
+            "sustained_windows": 0
+          },
+          "sink-alerts/0": {
+            "peak": 0,
+            "sustained_windows": 0
+          },
+          "sink-alerts/1": {
+            "peak": 8,
+            "sustained_windows": 0
+          },
+          "sink-alerts/2": {
+            "peak": 1,
+            "sustained_windows": 0
+          },
+          "sink-events/0": {
+            "peak": 332,
+            "sustained_windows": 0
+          },
+          "sink-events/1": {
+            "peak": 341,
+            "sustained_windows": 0
+          },
+          "sink-events/2": {
+            "peak": 350,
+            "sustained_windows": 0
+          },
+          "sink-events/3": {
+            "peak": 361,
+            "sustained_windows": 0
+          },
+          "sink-events/4": {
+            "peak": 392,
+            "sustained_windows": 0
+          },
+          "sink-events/5": {
+            "peak": 401,
+            "sustained_windows": 0
+          }
+        },
+        "peak_by_stage": {
+          "detector": 30516,
+          "normalize": 7799,
+          "sink-alerts": 8,
+          "sink-events": 2177
+        },
+        "silent_tail_sampled_s": 1019.998,
+        "ticks": 724
+      },
+      "rates": {
+        "acked_eps": 54.46613649041701,
+        "processed_eps": 54.0441449620623,
+        "scheduled_eps": 54.466944444444444,
+        "sent_eps": 54.46613649041701
+      },
+      "readback": {
+        "partition_sha256": [
+          "691b82268360749d065912d31117ac7b1b00fe050c255f169ada9bf509caeae9",
+          "a036f0463d31f4c182ff404d9884e4cd6fd49403169a0a8d540a042b649e0015",
+          "77e13aa2d9029b28f5188ad0d200730fc25ebac05096a132d0e1d6b4ccff9469"
+        ],
+        "records": 196081
+      },
+      "retention_ms": -1,
+      "saturation": [],
+      "scenario": "apt",
+      "sources": {
+        "SDWIN-200501225525": {
+          "alerts": {
+            "before_final": 742,
+            "final": 742,
+            "id_sum": "bfae3aca1a50cd02676c22ebd4c0e2cb20ff639061a722eeabe46e330f0e7845"
+          },
+          "campaigns_v2": {
+            "before_final": 4,
+            "final": 4,
+            "id_sum": "012381b8244e618fa9df27f466e68fda28e6441d217ec5a4a56c0ed8a6dbd2af"
+          },
+          "events": {
+            "before_final": 194829,
+            "final": 194829,
+            "id_sum": "9470012dea82ff1c35ee1964e6c5ea0965c90cc282362e57cdda149426228f1f"
+          },
+          "raw": 196081,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-bits-client/operational, 306)": 1,
+            "sin mapeador para (microsoft-windows-powershell/operational, 12039)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40961)": 13,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40962)": 11,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4100)": 45,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4101)": 2,
+            "sin mapeador para (microsoft-windows-powershell/operational, 53504)": 16,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8193)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8194)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8195)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8196)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8197)": 12,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 15)": 18,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 84,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 81,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 21)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 22)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 23)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 24)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 32)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 40)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 41)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 42)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 54)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1136)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1149)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 20523)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 258)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 261)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 263)": 8,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2002)": 1,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2004)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2006)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2010)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5857)": 36,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5858)": 49,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5859)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5860)": 3,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5861)": 1,
+            "sin mapeador para (security, 1100)": 1,
+            "sin mapeador para (security, 4608)": 1,
+            "sin mapeador para (security, 4610)": 1,
+            "sin mapeador para (security, 4611)": 14,
+            "sin mapeador para (security, 4614)": 2,
+            "sin mapeador para (security, 4616)": 1,
+            "sin mapeador para (security, 4622)": 10,
+            "sin mapeador para (security, 4648)": 15,
+            "sin mapeador para (security, 4657)": 36,
+            "sin mapeador para (security, 4660)": 15,
+            "sin mapeador para (security, 4661)": 37,
+            "sin mapeador para (security, 4662)": 7,
+            "sin mapeador para (security, 4664)": 4,
+            "sin mapeador para (security, 4674)": 55,
+            "sin mapeador para (security, 4696)": 1,
+            "sin mapeador para (security, 4697)": 23,
+            "sin mapeador para (security, 4702)": 14,
+            "sin mapeador para (security, 4768)": 14,
+            "sin mapeador para (security, 4769)": 28,
+            "sin mapeador para (security, 4776)": 1,
+            "sin mapeador para (security, 4798)": 25,
+            "sin mapeador para (security, 4799)": 24,
+            "sin mapeador para (security, 4826)": 1,
+            "sin mapeador para (security, 4902)": 1,
+            "sin mapeador para (security, 4944)": 1,
+            "sin mapeador para (security, 4946)": 4,
+            "sin mapeador para (security, 4948)": 4,
+            "sin mapeador para (security, 4953)": 3,
+            "sin mapeador para (security, 4956)": 1,
+            "sin mapeador para (security, 4957)": 27,
+            "sin mapeador para (security, 5024)": 1,
+            "sin mapeador para (security, 5033)": 1,
+            "sin mapeador para (security, 5058)": 12,
+            "sin mapeador para (security, 5059)": 3,
+            "sin mapeador para (security, 5061)": 12,
+            "sin mapeador para (security, 5140)": 42,
+            "sin mapeador para (security, 5142)": 4,
+            "sin mapeador para (security, 5157)": 40,
+            "sin mapeador para (security, 5379)": 26,
+            "sin mapeador para (security, 5441)": 57,
+            "sin mapeador para (security, 5442)": 4,
+            "sin mapeador para (security, 5444)": 7,
+            "sin mapeador para (security, 5446)": 40,
+            "sin mapeador para (security, 5448)": 3,
+            "sin mapeador para (security, 5449)": 3,
+            "sin mapeador para (security, 5450)": 8,
+            "sin mapeador para (security, 6416)": 5,
+            "sin mapeador para (system, 1)": 3,
+            "sin mapeador para (system, 10)": 3,
+            "sin mapeador para (system, 10016)": 3,
+            "sin mapeador para (system, 10148)": 1,
+            "sin mapeador para (system, 10149)": 1,
+            "sin mapeador para (system, 1074)": 1,
+            "sin mapeador para (system, 109)": 1,
+            "sin mapeador para (system, 11)": 4,
+            "sin mapeador para (system, 12)": 1,
+            "sin mapeador para (system, 13)": 1,
+            "sin mapeador para (system, 14)": 1,
+            "sin mapeador para (system, 1500)": 2,
+            "sin mapeador para (system, 153)": 1,
+            "sin mapeador para (system, 16)": 5,
+            "sin mapeador para (system, 16962)": 1,
+            "sin mapeador para (system, 172)": 1,
+            "sin mapeador para (system, 18)": 1,
+            "sin mapeador para (system, 20)": 2,
+            "sin mapeador para (system, 25)": 1,
+            "sin mapeador para (system, 27)": 1,
+            "sin mapeador para (system, 3)": 1,
+            "sin mapeador para (system, 32)": 1,
+            "sin mapeador para (system, 35)": 1,
+            "sin mapeador para (system, 37)": 1,
+            "sin mapeador para (system, 46)": 1,
+            "sin mapeador para (system, 50036)": 1,
+            "sin mapeador para (system, 50037)": 1,
+            "sin mapeador para (system, 50103)": 1,
+            "sin mapeador para (system, 50104)": 1,
+            "sin mapeador para (system, 50105)": 1,
+            "sin mapeador para (system, 50106)": 1,
+            "sin mapeador para (system, 51046)": 1,
+            "sin mapeador para (system, 51047)": 1,
+            "sin mapeador para (system, 51057)": 1,
+            "sin mapeador para (system, 55)": 2,
+            "sin mapeador para (system, 6)": 11,
+            "sin mapeador para (system, 6005)": 1,
+            "sin mapeador para (system, 6006)": 1,
+            "sin mapeador para (system, 6009)": 1,
+            "sin mapeador para (system, 6013)": 1,
+            "sin mapeador para (system, 6038)": 1,
+            "sin mapeador para (system, 7001)": 1,
+            "sin mapeador para (system, 7002)": 1,
+            "sin mapeador para (system, 7026)": 1,
+            "sin mapeador para (system, 7036)": 8,
+            "sin mapeador para (system, 7040)": 4,
+            "sin mapeador para (system, 7045)": 5,
+            "sin mapeador para (system, 8013)": 1,
+            "sin mapeador para (system, 98)": 3,
+            "sin mapeador para (windows powershell, 403)": 13
+          },
+          "rejections": 1252
+        }
+      },
+      "sql_ms": {
+        "p1_06_flujo": 16604,
+        "p1_08_emision": 22080,
+        "p2_02_flujo": 17077,
+        "p2_04_emision": 28877,
+        "p3_01_flujo": 14618,
+        "p3_03_emision": 18873
+      },
+      "status": "invalid-timing",
+      "storage": {
+        "free_kib": [
+          745397448,
+          744323700,
+          744299984
+        ],
+        "observed_kib": [
+          1049068,
+          2205804
+        ],
+        "redpanda": {
+          "bytes_per_input": 685,
+          "kib": [
+            917932,
+            1049068,
+            1049068
+          ]
+        },
+        "requests": {
+          "redpanda": {
+            "size": "5Gi"
+          },
+          "warehouse": {
+            "size": "5Gi"
+          }
+        },
+        "warehouse": {
+          "bytes_per_input": 11509,
+          "kib": [
+            2176,
+            280044,
+            292456
+          ]
+        }
+      },
+      "topics": {
+        "det.alerts": 742,
+        "det.campaigns": 4,
+        "det.p1_flujo": 6,
+        "det.p2_flujo": 56,
+        "det.p3_flujo": 61,
+        "dlq.detect": 0,
+        "dlq.normalize": 1252,
+        "norm.events": 194829,
+        "raw.host.windows": 196081
+      }
+    },
+    {
+      "alert_latency": {
+        "COMISET-20220706-06-R00": {
+          "count": 149,
+          "max_ms": 2658650.744091,
+          "p50_ms": 1607955.439,
+          "p95_ms": 2438833.4036,
+          "p99_ms": 2653722.46736
+        },
+        "SDWIN-200501225525": {
+          "count": 742,
+          "max_ms": 2111612.263163,
+          "p50_ms": 936160.997,
+          "p95_ms": 1934963.1039,
+          "p99_ms": 2011092.04599
+        }
+      },
+      "calendar": {
+        "expected": {
+          "COMISET-20220706-06-R00": 5255470,
+          "SDWIN-200501225525": 196081
+        },
+        "manifest_sha256": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+        "scenario": "h6",
+        "seconds": 3600,
+        "speed": 1
+      },
+      "code": "01f0937b5acc9e0f5841d16cb57fc6081ea9cddd99138a87a7b1b7a2049c6afe",
+      "d1": {
+        "alerts_sha256": "df4491bb5256b7ab5f78926c3ac9ebedd6a8c82d872822de5513e80830721d9e",
+        "campaigns_sha256": "a93f180a391652dd1467aa0d03448fc7c6c6ae7ec661efb7c4fe8b678a34d1fc"
+      },
+      "digests": {
+        "audit.log": "82c015fc048c8a17e9eab7c94d64695bac955be9b3d42f07e94fd688cd81bbd0",
+        "disk.tsv": "0e1baa27aa573e4deddf3888fc7c6b43ab6c2aa2b1c7132b983481f679799e64",
+        "emit.log": "c3c533149d27a6b4ef9aafb343ad89737f9ba59dc946be7a32eb5bf8e5508bb0",
+        "node.tsv": "a851c2f523b08e2d09de296f171ebb9aaab4dc6b502b37ca1b8b6be0119e1abb",
+        "samples.log": "2562c6dab8936418ff6f5bae073161dbd22b569963e4d740a86094f922e51124",
+        "sql.ms": "f9f368feb7ce194bcdebeb7f2e7f447866f463a6d35f6645d6ee8f2d4295cafe"
+      },
+      "drain_ns": 2884011786266,
+      "emit": {
+        "ack": {
+          "count": 5451551,
+          "max_ms": 838.459,
+          "p50_ms": 13.197,
+          "p95_ms": 188.955,
+          "p99_ms": 293.177
+        },
+        "backpressure": {
+          "count": 0
+        },
+        "blocked_ms": 0.0,
+        "counts": {
+          "COMISET-20220706-06-R00": 5255470,
+          "SDWIN-200501225525": 196081
+        },
+        "duration_ns": 3600404616461,
+        "lines": {
+          "COMISET-20220706-06-R00": [
+            5255470,
+            "7f4bad5ec890fe395e37bb8cf8c6ca5cb15b3f7be3161f7e7606ada07d252b79"
+          ],
+          "SDWIN-200501225525": [
+            196081,
+            "182ebab7e5ddbc325a441d0e37ed7b280163e9dafd6678190dc7f2b466df796f"
+          ]
+        },
+        "logical_sha256": "1c0e85ce390d7b83398c43b36c4f1adc621b2dd442497debd69d5534422aefd3",
+        "partitions": {
+          "0": 1001289,
+          "1": 2485646,
+          "2": 1964616
+        },
+        "pending": 0,
+        "scheduled_ns": 3600000000000,
+        "send_delay": {
+          "count": 5451551,
+          "max_ms": 5197.72784,
+          "p50_ms": 6.061,
+          "p95_ms": 24.535,
+          "p99_ms": 789.66
+        },
+        "sends": 5451551,
+        "timing_valid": false
+      },
+      "id": "d02-h62",
+      "limits": {
+        "deadline": 20877,
+        "drain": 16377,
+        "transport": false
+      },
+      "node": {
+        "anonymous_peak_bytes": 6469169152,
+        "cores_mean": 7.065,
+        "cores_peak": 12.244,
+        "cpu_seconds": 45948.68,
+        "duration_s": 6503.85,
+        "memory_peak_bytes": 17990316032,
+        "ticks": 1243
+      },
+      "offsets": {
+        "detector-0": {
+          "0": 907954
+        },
+        "detector-1": {
+          "1": 906751
+        },
+        "detector-2": {
+          "2": 908131
+        },
+        "detector-3": {
+          "3": 908045
+        },
+        "detector-4": {
+          "4": 907792
+        },
+        "detector-5": {
+          "5": 909185
+        },
+        "normalize": {
+          "0": 1001289,
+          "1": 2485646,
+          "2": 1964616
+        },
+        "sink-alerts": {
+          "0": 142,
+          "1": 629,
+          "2": 120
+        },
+        "sink-campaigns": {
+          "0": 0,
+          "1": 0,
+          "2": 4
+        },
+        "sink-events": {
+          "0": 907954,
+          "1": 906751,
+          "2": 908131,
+          "3": 908045,
+          "4": 907792,
+          "5": 909185
+        }
+      },
+      "queues": {
+        "drain_sampled_s": 2884.993,
+        "final_lag": 0,
+        "max_gap_s": 5.787,
+        "partitions": {
+          "detector-0/0": {
+            "peak": 404249,
+            "sustained_windows": 686
+          },
+          "detector-1/1": {
+            "peak": 398098,
+            "sustained_windows": 686
+          },
+          "detector-2/2": {
+            "peak": 399599,
+            "sustained_windows": 686
+          },
+          "detector-3/3": {
+            "peak": 403509,
+            "sustained_windows": 687
+          },
+          "detector-4/4": {
+            "peak": 400672,
+            "sustained_windows": 686
+          },
+          "detector-5/5": {
+            "peak": 405658,
+            "sustained_windows": 686
+          },
+          "normalize/0": {
+            "peak": 10685,
+            "sustained_windows": 0
+          },
+          "normalize/1": {
+            "peak": 32744,
+            "sustained_windows": 0
+          },
+          "normalize/2": {
+            "peak": 24668,
+            "sustained_windows": 0
+          },
+          "sink-alerts/0": {
+            "peak": 1,
+            "sustained_windows": 0
+          },
+          "sink-alerts/1": {
+            "peak": 7,
+            "sustained_windows": 0
+          },
+          "sink-alerts/2": {
+            "peak": 1,
+            "sustained_windows": 0
+          },
+          "sink-events/0": {
+            "peak": 154,
+            "sustained_windows": 0
+          },
+          "sink-events/1": {
+            "peak": 151,
+            "sustained_windows": 0
+          },
+          "sink-events/2": {
+            "peak": 148,
+            "sustained_windows": 0
+          },
+          "sink-events/3": {
+            "peak": 153,
+            "sustained_windows": 0
+          },
+          "sink-events/4": {
+            "peak": 152,
+            "sustained_windows": 0
+          },
+          "sink-events/5": {
+            "peak": 155,
+            "sustained_windows": 0
+          }
+        },
+        "peak_by_stage": {
+          "detector": 2411226,
+          "normalize": 67484,
+          "sink-alerts": 7,
+          "sink-events": 850
+        },
+        "silent_tail_sampled_s": 0,
+        "ticks": 1300
+      },
+      "rates": {
+        "acked_eps": 1514.1495417141687,
+        "processed_eps": 840.1462308479945,
+        "scheduled_eps": 1514.3197222222223,
+        "sent_eps": 1514.1495417141687
+      },
+      "readback": {
+        "partition_sha256": [
+          "fd90d40f129ec04cef6934d24a28deda2598a436189d58dc703c31449b464827",
+          "156c4531c3888cd98d1155c0d28a980b382a24440d5ef40949f92d84b687284c",
+          "e744d44e19a4982d7e4866c338b114baa92b025101dfe04a165592ad66453f63"
+        ],
+        "records": 5451551
+      },
+      "retention_ms": -1,
+      "saturation": [
+        "detector-0/0",
+        "detector-1/1",
+        "detector-2/2",
+        "detector-3/3",
+        "detector-4/4",
+        "detector-5/5"
+      ],
+      "scenario": "h6",
+      "sources": {
+        "COMISET-20220706-06-R00": {
+          "alerts": {
+            "before_final": 149,
+            "final": 149,
+            "id_sum": "6cc604db3dc353061491a6d076b9703705c6c66941203fd02631906d488854f6"
+          },
+          "campaigns_v2": {
+            "before_final": 0,
+            "final": 0,
+            "id_sum": null
+          },
+          "events": {
+            "before_final": 5253029,
+            "final": 5253029,
+            "id_sum": "d7d273cdcff3491e8c056ff914a9aecd8272bbd15775254725f4099020e9bf2a"
+          },
+          "raw": 5255470,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-sysmon/operational, 15)": 18,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 603,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 357,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 26)": 1463
+          },
+          "rejections": 2441
+        },
+        "SDWIN-200501225525": {
+          "alerts": {
+            "before_final": 742,
+            "final": 742,
+            "id_sum": "bfae3aca1a50cd02676c22ebd4c0e2cb20ff639061a722eeabe46e330f0e7845"
+          },
+          "campaigns_v2": {
+            "before_final": 4,
+            "final": 4,
+            "id_sum": "012381b8244e618fa9df27f466e68fda28e6441d217ec5a4a56c0ed8a6dbd2af"
+          },
+          "events": {
+            "before_final": 194829,
+            "final": 194829,
+            "id_sum": "9470012dea82ff1c35ee1964e6c5ea0965c90cc282362e57cdda149426228f1f"
+          },
+          "raw": 196081,
+          "reasons": {
+            "sin mapeador para (microsoft-windows-bits-client/operational, 306)": 1,
+            "sin mapeador para (microsoft-windows-powershell/operational, 12039)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40961)": 13,
+            "sin mapeador para (microsoft-windows-powershell/operational, 40962)": 11,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4100)": 45,
+            "sin mapeador para (microsoft-windows-powershell/operational, 4101)": 2,
+            "sin mapeador para (microsoft-windows-powershell/operational, 53504)": 16,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8193)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8194)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8195)": 3,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8196)": 46,
+            "sin mapeador para (microsoft-windows-powershell/operational, 8197)": 12,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 15)": 18,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 17)": 84,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 22)": 81,
+            "sin mapeador para (microsoft-windows-sysmon/operational, 4)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 21)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 22)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 23)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 24)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 32)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 40)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 41)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 42)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-localsessionmanager/operational, 54)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1136)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 1149)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 20523)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 258)": 2,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 261)": 1,
+            "sin mapeador para (microsoft-windows-terminalservices-remoteconnectionmanager/operational, 263)": 8,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2002)": 1,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2004)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2006)": 4,
+            "sin mapeador para (microsoft-windows-windows firewall with advanced security/firewall, 2010)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5857)": 36,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5858)": 49,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5859)": 1,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5860)": 3,
+            "sin mapeador para (microsoft-windows-wmi-activity/operational, 5861)": 1,
+            "sin mapeador para (security, 1100)": 1,
+            "sin mapeador para (security, 4608)": 1,
+            "sin mapeador para (security, 4610)": 1,
+            "sin mapeador para (security, 4611)": 14,
+            "sin mapeador para (security, 4614)": 2,
+            "sin mapeador para (security, 4616)": 1,
+            "sin mapeador para (security, 4622)": 10,
+            "sin mapeador para (security, 4648)": 15,
+            "sin mapeador para (security, 4657)": 36,
+            "sin mapeador para (security, 4660)": 15,
+            "sin mapeador para (security, 4661)": 37,
+            "sin mapeador para (security, 4662)": 7,
+            "sin mapeador para (security, 4664)": 4,
+            "sin mapeador para (security, 4674)": 55,
+            "sin mapeador para (security, 4696)": 1,
+            "sin mapeador para (security, 4697)": 23,
+            "sin mapeador para (security, 4702)": 14,
+            "sin mapeador para (security, 4768)": 14,
+            "sin mapeador para (security, 4769)": 28,
+            "sin mapeador para (security, 4776)": 1,
+            "sin mapeador para (security, 4798)": 25,
+            "sin mapeador para (security, 4799)": 24,
+            "sin mapeador para (security, 4826)": 1,
+            "sin mapeador para (security, 4902)": 1,
+            "sin mapeador para (security, 4944)": 1,
+            "sin mapeador para (security, 4946)": 4,
+            "sin mapeador para (security, 4948)": 4,
+            "sin mapeador para (security, 4953)": 3,
+            "sin mapeador para (security, 4956)": 1,
+            "sin mapeador para (security, 4957)": 27,
+            "sin mapeador para (security, 5024)": 1,
+            "sin mapeador para (security, 5033)": 1,
+            "sin mapeador para (security, 5058)": 12,
+            "sin mapeador para (security, 5059)": 3,
+            "sin mapeador para (security, 5061)": 12,
+            "sin mapeador para (security, 5140)": 42,
+            "sin mapeador para (security, 5142)": 4,
+            "sin mapeador para (security, 5157)": 40,
+            "sin mapeador para (security, 5379)": 26,
+            "sin mapeador para (security, 5441)": 57,
+            "sin mapeador para (security, 5442)": 4,
+            "sin mapeador para (security, 5444)": 7,
+            "sin mapeador para (security, 5446)": 40,
+            "sin mapeador para (security, 5448)": 3,
+            "sin mapeador para (security, 5449)": 3,
+            "sin mapeador para (security, 5450)": 8,
+            "sin mapeador para (security, 6416)": 5,
+            "sin mapeador para (system, 1)": 3,
+            "sin mapeador para (system, 10)": 3,
+            "sin mapeador para (system, 10016)": 3,
+            "sin mapeador para (system, 10148)": 1,
+            "sin mapeador para (system, 10149)": 1,
+            "sin mapeador para (system, 1074)": 1,
+            "sin mapeador para (system, 109)": 1,
+            "sin mapeador para (system, 11)": 4,
+            "sin mapeador para (system, 12)": 1,
+            "sin mapeador para (system, 13)": 1,
+            "sin mapeador para (system, 14)": 1,
+            "sin mapeador para (system, 1500)": 2,
+            "sin mapeador para (system, 153)": 1,
+            "sin mapeador para (system, 16)": 5,
+            "sin mapeador para (system, 16962)": 1,
+            "sin mapeador para (system, 172)": 1,
+            "sin mapeador para (system, 18)": 1,
+            "sin mapeador para (system, 20)": 2,
+            "sin mapeador para (system, 25)": 1,
+            "sin mapeador para (system, 27)": 1,
+            "sin mapeador para (system, 3)": 1,
+            "sin mapeador para (system, 32)": 1,
+            "sin mapeador para (system, 35)": 1,
+            "sin mapeador para (system, 37)": 1,
+            "sin mapeador para (system, 46)": 1,
+            "sin mapeador para (system, 50036)": 1,
+            "sin mapeador para (system, 50037)": 1,
+            "sin mapeador para (system, 50103)": 1,
+            "sin mapeador para (system, 50104)": 1,
+            "sin mapeador para (system, 50105)": 1,
+            "sin mapeador para (system, 50106)": 1,
+            "sin mapeador para (system, 51046)": 1,
+            "sin mapeador para (system, 51047)": 1,
+            "sin mapeador para (system, 51057)": 1,
+            "sin mapeador para (system, 55)": 2,
+            "sin mapeador para (system, 6)": 11,
+            "sin mapeador para (system, 6005)": 1,
+            "sin mapeador para (system, 6006)": 1,
+            "sin mapeador para (system, 6009)": 1,
+            "sin mapeador para (system, 6013)": 1,
+            "sin mapeador para (system, 6038)": 1,
+            "sin mapeador para (system, 7001)": 1,
+            "sin mapeador para (system, 7002)": 1,
+            "sin mapeador para (system, 7026)": 1,
+            "sin mapeador para (system, 7036)": 8,
+            "sin mapeador para (system, 7040)": 4,
+            "sin mapeador para (system, 7045)": 5,
+            "sin mapeador para (system, 8013)": 1,
+            "sin mapeador para (system, 98)": 3,
+            "sin mapeador para (windows powershell, 403)": 13
+          },
+          "rejections": 1252
+        }
+      },
+      "sql_ms": {
+        "p1_06_flujo": 18054,
+        "p1_08_emision": 24696,
+        "p2_02_flujo": 71119,
+        "p2_04_emision": 30797,
+        "p3_01_flujo": 63461,
+        "p3_03_emision": 18791
+      },
+      "status": "invalid-timing",
+      "storage": {
+        "free_kib": [
+          718509408,
+          708904920,
+          709002328
+        ],
+        "observed_kib": [
+          9113292,
+          3703072
+        ],
+        "redpanda": {
+          "bytes_per_input": 1540,
+          "kib": [
+            917932,
+            9113292,
+            9113292
+          ]
+        },
+        "requests": {
+          "redpanda": {
+            "size": "23Gi"
+          },
+          "warehouse": {
+            "size": "31Gi"
+          }
+        },
+        "warehouse": {
+          "bytes_per_input": 696,
+          "kib": [
+            2128,
+            1348180,
+            1169816
+          ]
+        }
+      },
+      "topics": {
+        "det.alerts": 891,
+        "det.campaigns": 4,
+        "det.p1_flujo": 6,
+        "det.p2_flujo": 56,
+        "det.p3_flujo": 61,
+        "dlq.detect": 0,
+        "dlq.normalize": 3693,
+        "norm.events": 5447858,
+        "raw.host.windows": 5451551
+      }
+    },
+    {
+      "calendar": {
+        "expected": {
+          "COMISET-20220706-06-R00": 5255470,
+          "COMISET-20220706-06-R01": 5255470,
+          "COMISET-20220706-06-R02": 5255470,
+          "COMISET-20220706-06-R03": 4591722,
+          "SDWIN-200501225525": 196081
+        },
+        "manifest_sha256": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+        "scenario": "copies",
+        "seconds": 3600,
+        "speed": 1
+      },
+      "code": "36c6e6c4218c941b92d6a1979fd174cff538cbc17ce3f5d6bad015b515af6592",
+      "digests": {
+        "disk.tsv": "3bdccdc9c55561cd8aadcd71937ea8055b4e964257a06400b03c2f43f38af037",
+        "emit.log": "c85437abcaa451a9a215f7cf7e6f57084ce94dd8e3fe3178512cbad4691d4371",
+        "node.tsv": "ef5f1005fa257c88c46ac7f719eb33d7fa119d61cd8bbdeed039ef7bdf0443c2"
+      },
+      "emit": {
+        "ack": {
+          "count": 20554213,
+          "max_ms": 608.691,
+          "p50_ms": 27.2,
+          "p95_ms": 98.972,
+          "p99_ms": 179.515
+        },
+        "backpressure": {
+          "count": 0
+        },
+        "blocked_ms": 0.0,
+        "counts": {
+          "COMISET-20220706-06-R00": 5255470,
+          "COMISET-20220706-06-R01": 5255470,
+          "COMISET-20220706-06-R02": 5255470,
+          "COMISET-20220706-06-R03": 4591722,
+          "SDWIN-200501225525": 196081
+        },
+        "duration_ns": 3600545149832,
+        "lines": {
+          "COMISET-20220706-06-R00": [
+            5255470,
+            "7f4bad5ec890fe395e37bb8cf8c6ca5cb15b3f7be3161f7e7606ada07d252b79"
+          ],
+          "COMISET-20220706-06-R01": [
+            5255470,
+            "7f4bad5ec890fe395e37bb8cf8c6ca5cb15b3f7be3161f7e7606ada07d252b79"
+          ],
+          "COMISET-20220706-06-R02": [
+            5255470,
+            "7f4bad5ec890fe395e37bb8cf8c6ca5cb15b3f7be3161f7e7606ada07d252b79"
+          ],
+          "COMISET-20220706-06-R03": [
+            4591722,
+            "bc465dbce77072433035c469972e3555a3a400482242ccb4801b7714fa5ad79c"
+          ],
+          "SDWIN-200501225525": [
+            196081,
+            "182ebab7e5ddbc325a441d0e37ed7b280163e9dafd6678190dc7f2b466df796f"
+          ]
+        },
+        "logical_sha256": "cd82a37ace239ac2fe1cca64296df7f9ae28fcf628a0d91f893670194cd53787",
+        "partitions": {
+          "0": 5234835,
+          "1": 9716467,
+          "2": 5602911
+        },
+        "pending": 0,
+        "scheduled_ns": 3600000000000,
+        "send_delay": {
+          "count": 20554213,
+          "max_ms": 814.190077,
+          "p50_ms": 44.47,
+          "p95_ms": 227.152,
+          "p99_ms": 364.156
+        },
+        "sends": 20554213,
+        "timing_valid": false
+      },
+      "id": "d02-copies",
+      "limits": {
+        "deadline": 18900,
+        "drain": 14400,
+        "transport": true
+      },
+      "node": {
+        "anonymous_peak_bytes": 3296714752,
+        "cores_mean": 0.781,
+        "cores_peak": 1.315,
+        "cpu_seconds": 3645.133,
+        "duration_s": 4666.82,
+        "memory_peak_bytes": 9236500480,
+        "ticks": 905
+      },
+      "rates": {
+        "acked_eps": 5708.639148979718,
+        "scheduled_eps": 5709.503611111111,
+        "sent_eps": 5708.639148979718
+      },
+      "readback": {
+        "elapsed_ns": 1055319116264,
+        "partition_sha256": [
+          "c752a1d106f9bdfdac6e6fa2d481d29d85d6ef290fca7cfc60aed5198eeef9d1",
+          "8169cc1876a0cb0f8f57a17e6bbf55f0d63c52766b7ee84e261b2cc06d42aa4e",
+          "949921601bc9cea0af457441331fc591f28a0d63f2ff0d5eb8649af469360df4"
+        ],
+        "records": 20554213
+      },
+      "scenario": "copies",
+      "status": "invalid-timing",
+      "storage": {
+        "observed_kib": [
+          11560960,
+          120692
+        ],
+        "redpanda": {
+          "bytes_per_input": 531,
+          "kib": [
+            917932,
+            11528192,
+            11528192
+          ]
+        },
+        "warehouse": {
+          "bytes_per_input": 7,
+          "kib": [
+            2176,
+            123380,
+            123380
+          ]
+        }
+      },
+      "transport": true
+    }
+  ],
+  "schema": 1
+}

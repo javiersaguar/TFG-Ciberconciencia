@@ -9,14 +9,23 @@ from confluent_kafka import Producer
 from eval.load.common import read, require, sha
 from eval.load.emit import Broker, Times, emit, prefetch
 from eval.load.timeline import SECOND, background, plan
+from tasks.profiles import MATRIX
 from tasks.common import BROKER
 from tasks.contract import BACKGROUND, RAW, READERS, Ledger, mark, marks
 
 
+class TimedProducer(Producer):
+    """El tiempo de transporte va fuera del documento y de la huella reproducible."""
+    def produce(self, *args, headers, **kwargs):
+        trace = dict(headers, sent_ns=str(time.monotonic_ns()).encode())
+        return super().produce(*args, headers=trace, **kwargs)
+
+
 class Sender(Broker):
-    def __init__(self):
+    def __init__(self, timed=False):
         self.address, self.topic = BROKER, RAW
-        self.producer = Producer({"bootstrap.servers": BROKER, "enable.idempotence": True,
+        factory = TimedProducer if timed else Producer
+        self.producer = factory({"bootstrap.servers": BROKER, "enable.idempotence": True,
                                   "compression.type": "snappy", "linger.ms": 5,
                                   "delivery.timeout.ms": 60000, "queue.buffering.max.kbytes": 65536})
         metadata = self.producer.list_topics(RAW, timeout=15)
@@ -37,6 +46,8 @@ def sample(directory, info):
 
 
 def calendar(directory, manifest, scenario):
+    if scenario in MATRIX:
+        return MATRIX[scenario].calendar(directory, manifest)
     if scenario == "pilot":
         events, _, expected = plan(directory, manifest, "mixed", 6, 13, 5202, 600, 10)
         return events, expected, 10, 1
@@ -51,15 +62,16 @@ def calendar(directory, manifest, scenario):
     return events, expected, 2100, 2
 
 
-def run(client, scenario):
+def run(client, scenario, transport=False):
     directory = Path("/windows")
     path = directory / "manifest.json"
     manifest_hash = sha(path)
     events, expected, seconds, speed = calendar(directory, read(path), scenario)
-    broker = Sender()
+    broker = Sender(scenario in MATRIX)
+    required = [] if transport else [*READERS, "observe"]
     for _ in range(180):
         ready = marks(client)
-        if all("ready-" + role in ready for role in [*READERS, "observe"]):
+        if all("ready-" + role in ready for role in required):
             break
         time.sleep(1)
     else:
@@ -72,5 +84,9 @@ def run(client, scenario):
     if scenario == "pilot":
         require(report["logical_sha256"] == "578d06844442ce208900b0af199db3c272ec889d3a1f4b5459e77621fb62ef46",
                 "Piloto distinto del de E5.2b")
-    mark(client, "done-emit", dict(report, lines=broker.lines.report()))
-    mark(client, "readback", broker.verify_log())
+    mark(client, "done-emit", dict(report, lines=broker.lines.report(), finished_ns=time.monotonic_ns()))
+    before = time.monotonic_ns()
+    verification = broker.verify_log()
+    if transport:
+        verification["elapsed_ns"] = time.monotonic_ns() - before
+    mark(client, "readback", verification)

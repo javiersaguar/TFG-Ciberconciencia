@@ -8,7 +8,9 @@ from pipeline.normalize.registry import normalize
 
 APT = "SDWIN-200501225525"
 BACKGROUND = "COMISET-20220706-06-R00"
-SOURCES = {APT: "otrf-security-datasets", BACKGROUND: "comiset-real"}
+SOURCES = {APT: "otrf-security-datasets",
+           **{f"COMISET-20220706-{hour:02}-R{replica:02}": "comiset-real"
+              for hour in (6, 7) for replica in range(4)}}
 DETECTORS = [f"detector-{i}" for i in range(6)]
 READERS = ["normalize", "sink-events", "sink-alerts", *DETECTORS]
 RAW = "raw.host.windows"
