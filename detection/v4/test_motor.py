@@ -1,8 +1,11 @@
 """Pruebas del normalizador y del motor de la v4 con reglas y registros escritos a mano."""
+import io
+
 import pytest
 from sigma.rule import SigmaRule
 from sigma.types import SigmaNumber, SigmaString
 
+from detection.v4 import xml_windows
 from detection.v4.motor import FILTROS, SENALES, Motor, alternativas, valor
 from detection.v4.normalizar import normalizar
 from detection.v4.registro import campos, de_sysmon
@@ -321,6 +324,27 @@ def test_winlogbeat():
     acceso = {**documento, "message": "Se inició sesión.", "winlog": {**documento["winlog"], "channel": "Security", "event_id": 4624,
               "keywords": ["Audit Success"], "event_data": {"LogonType": "3"}, "user_data": None}}
     assert salta(aplanar(acceso), dict(service="security"), s={"EventID": 4624, "LogonType": 3, "Keywords": "0x8020000000000000"})
+    orden = {**documento, "message": 'CommandInvocation(whoami): "whoami"\n\n\nContext:\n        Severity = Informational\n\n\nUser Data:',
+             "winlog": {**documento["winlog"], "channel": "Microsoft-Windows-PowerShell/Operational", "event_id": 4103, "event_data": {}}}
+    assert campos(aplanar(orden))["Payload"].startswith("CommandInvocation(whoami)")
+
+
+def test_xml_de_windows():
+    """Lo que exportan el Visor de eventos (ATLASv2) y wevtutil: con nombres, sin ellos y con datos de usuario."""
+    def evento(canal, numero, datos):
+        return (f"<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='prov'/><EventID Qualifiers='0'>{numero}"
+                "</EventID><Level>4</Level><Keywords>0x8020000000000000</Keywords><TimeCreated SystemTime='2022-07-19T23:04:24.270933100Z'/>"
+                f"<EventRecordID>7</EventRecordID><Channel>{canal}</Channel><Computer>pc</Computer></System>{datos}</Event>")
+    texto = "<Events>"+"".join((
+        evento("Security", 4688, "<EventData><Data Name='NewProcessName'>C:\\a.exe</Data><Data Name='CommandLine'/></EventData>"),
+        evento("Windows PowerShell", 400, "<EventData><Data>Available</Data><Data>HostName=ñ</Data></EventData>"),
+        evento("System", 104, "<UserData><LogFileCleared xmlns='x'><Channel>System</Channel><SubjectUserName>ana</SubjectUserName></LogFileCleared></UserData>"),
+    ))+"</Events>"
+    proceso, antiguo, borrado = xml_windows.eventos(io.BytesIO(texto.encode()))
+    assert salta(proceso, dict(category="process_creation"), s={"Image|endswith": r"\a.exe"})
+    assert normalizar(proceso, "prueba", 1)["time"] == 1658271864270 and proceso["CommandLine"] == ""
+    assert antiguo["Data"] == "Available\nHostName=ñ"
+    assert borrado["SubjectUserName"] == "ana" and borrado["Channel"] == "System" and borrado["RecordNumber"] == 7
 
 
 def test_las_alternativas_juntas_dan_lo_mismo_que_una_a_una():
