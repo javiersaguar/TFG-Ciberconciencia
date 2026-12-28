@@ -56,7 +56,7 @@ Por eso el plan empieza por las reglas y no por los modelos: es lo más barato y
 ### E0 · Base común
 
 - [ ] **E0.1** Etiquetar la v2 en los dos repositorios y crear un marcador que compare cualquier candidato con ella: acciones
-  alertadas, campañas, ruido y velocidad, en una orden.
+  alertadas, campañas, ruido y velocidad, en una orden. Ese marcador es también el juez de las reglas de E3.
 - [x] **E0.2** Reserva de Windows (26-12-2026). 120 capturas de Splunk Attack Data sorteadas por metadatos: 118 están en el disco
   externo, con su SHA-256 comprobado y sin abrir. El antivirus bloqueó las otras dos ([criterios y resultado](reserva-windows.md)). Para campañas completas haría falta una sesión nueva
   en el laboratorio propio.
@@ -164,7 +164,7 @@ Arreglarlo sube la detección y baja el ruido a la vez.
 - **La literatura va en la misma dirección.** Uetz et al. (2026) combinan nivel de la regla, acumulación, variedad, rareza y falta de
   periodicidad en ocho conjuntos: AUROC de 0,92 frente a 0,72 usando solo la gravedad. RapSheet y HOLMES encadenan alertas por el
   origen de los procesos. ProblemChild puntúa lo raro que es un hijo para su padre.
-- **Un modelo no va primero.** Puede sospechar de procesos sin alerta (E3, vía B), pero no explica por qué ni repite siempre igual.
+- **Un modelo no va primero.** Puede sospechar de procesos sin alerta (E3), pero no explica por qué ni repite siempre igual.
   Tampoco se empieza por redes de grafos: Bilot et al. (USENIX Security 2025) muestran que una red sencilla gana a ocho sistemas complejos
   en cinco de siete conjuntos.
 
@@ -270,9 +270,14 @@ Cada paso es una rama con su medida. Si no cumple su condición, se para y se cu
   tácticas y la rareza. Sube por el árbol de procesos solo desde alertas altas o críticas.
   - Se compara con ordenar solo por gravedad y con la variedad de F6. Si no las supera, no entra.
   - Ordena y agrupa. **No abre campañas ni cuenta en la medida estricta.**
+- [ ] **E1.10 Órdenes reescritas.** Va antes de E1.9. El motor compara también la orden sin comillas intercaladas ni espacios repetidos. Solo puede
+  añadir alertas.
+  - Medido el 28-12-2026, sin cargarlo: de las 122 reglas de proceso que saltan en ataques, el 51 % calla con alguna de cuatro reescrituras
+    sencillas. Con la orden limpia baja al 17 %, sin ninguna alerta nueva en los 18.638 procesos normales de COMISET.
+  - Falta medirlo en DEDALE y comprobar que cada programa acepta cada reescritura.
 - [ ] **E1.9 Medida final del bloque.** Todo congelado, una vez: APT29, APT3, COMISET parte de comprobación y DEDALE si se aprueba. La
   reserva de Splunk se abre en E7, con el resto de bloques terminados.
-  - *Propuesta del 28-12-2026:* guardar DEDALE para una sola prueba final, con las reglas y los modelos a la vez ([motivo](deteccion-mixta.md)).
+  - *Propuesta del 28-12-2026:* hacerla a la vez que E3.6, para abrir una sola vez los mismos datos ([motivo](e3-deteccion-mixta.md#qué-decide-javier)).
 
 #### ¿Sirve una versión más nueva de Sigma?
 
@@ -393,27 +398,35 @@ Pendiente de que Javier lo apruebe. Hoy son correctas las 13 de 51, pero hay dos
 
 Todo está ya descargado.
 
-### E3 · Detección mixta: modelo rápido y agente
+### E3 · Detección mixta: del hueco a la regla
 
-**[Plan paso a paso, pruebas y criterios propuestos](e3-deteccion-mixta.md)** · 28-12-2026. Pendiente de ejecución.
+**[Plan completo](e3-deteccion-mixta.md)** · 28-12-2026, pendiente de Javier.
 
-**Pregunta.** ¿Un modelo de baja latencia ve lo que las reglas no ven, ordena mejor lo ya detectado o ayuda a justificar una decisión?
+**Pregunta:** ¿puede un agente convertir un ataque que el motor no vio en una regla que vea otros ataques que nadie le enseñó, sin hacer ruido en
+una red que no conoce? Y, si puede, ¿lo hace mejor que un programa sin modelo?
 
-**Cambio aprobado por Javier el 26-12-2026.** A las alertas y campañas de FB.1 se añaden resúmenes de procesos sin alerta.
-Cada ficha recoge quién lanzó el proceso, qué hizo y qué registros lo demuestran hasta el instante de decisión.
-La [medición de E1.4](v4-reglas-propias.md) deja 38 de 51 acciones de APT29 con alerta, siete con señal y seis sin ninguna
-de las dos. Son datos de desarrollo. La vía B debe superar al contexto determinista con el mismo número de revisiones
-y no puede abrir campañas por sí sola.
+Un modelo rápido busca el hueco, un agente escribe la regla y el motor la examina y se la devuelve si falla. Lo que queda es una regla Sigma
+que aprueba Javier, no una opinión del modelo.
 
-| Vía | Entrada | Qué aporta | Qué no puede hacer |
-|---|---|---|---|
-| A · Clasificar | Alertas y campañas | Un orden alternativo con explicación | Borrar ni ocultar |
-| B · Sospechar | Resúmenes de proceso sin alerta | Una señal débil, rotulada como del modelo | Abrir campaña sola: hace falta una regla o un hecho del grafo |
-| C · Investigar | Incidentes dudosos | Un informe con citas a eventos | Cambiar datos |
+**Cambia lo aprobado el 26-12-2026.** El modelo sigue leyendo un resumen por proceso, pero ya no deja una señal propia. Con las 13 acciones de APT29
+que siguen sin alerta no se podía demostrar si acertaba. Las reglas se examinan con 83 huecos fabricados: se apaga una regla y se mira si la
+nueva ve los demás ataques.
 
-**Selección de candidatos.** Primero se miden las referencias sin modelo. Después se prueban los modelos abiertos que
-quepan en el equipo. Jev queda como referencia de pago opcional. Verificar las versiones, los requisitos, las licencias y
-el precio al preparar el ensayo. La tabla conserva las estimaciones iniciales del plan, no mediciones en Zenit.
+- [ ] **E3.0 Lista de huecos reales.** Las capturas de ataque que la v4 no ve, revisadas registro a registro.
+- [ ] **E3.1 Lo común.** Resumen de proceso, un solo punto de acceso a los modelos con las respuestas guardadas y casos inventados. El
+  protocolo queda fijado en el repositorio antes de medir.
+- [ ] **E3.2 Escribir y juzgar.** Una sola llamada, el juez por un lado y el juez por los dos, frente a un programa sin modelo. Ese programa ya ve
+  el **46 %** de los demás ataques sin hacer ruido en DEDALE, y copiar la orden, el 9 %.
+- [ ] **E3.3 Huecos reales.** Cuántos acaban en una regla que vale para la v4.
+- [ ] **E3.4 Buscar.** El modelo rápido frente a la rareza (E1.5) y el riesgo (E1.8), con el mismo número de revisiones.
+- [ ] **E3.5 ¿Modelo en marcha o reglas?** Qué parte de lo que ve el modelo cabe en reglas.
+- [ ] **E3.6 Prueba final,** una sola vez y a la vez que E1.9: la v2, la v4 y la v4 con las reglas nuevas.
+
+Se mide cobertura con intervalo, ruido, retraso (p50 y p95), coste y si repite la respuesta. **Opcional:** ordenar alertas, investigar un caso
+con citas y afinar un modelo.
+
+**Candidatos para buscar (E3.4).** Primero los abiertos, en el equipo. Jev queda como referencia de pago. Las versiones, las licencias y los
+precios se comprueban al preparar el ensayo. Para escribir (E3.2) se propone Qwen3-8B.
 
 | Modelo | Licencia | En la GPU de 8 GB | Medida publicada por sus autores | Papel |
 |---|---|---|---|---|
@@ -426,21 +439,6 @@ el precio al preparar el ensayo. La tabla conserva las estimaciones iniciales de
 Las medidas no son comparables entre filas, porque usan pruebas distintas, y ninguna es de seguridad. Instructor y Outlines no entran:
 dan forma a la respuesta de un modelo, pero no deciden. Rizzo Flow y Kev imitan la petición `/v1/systemone` de Jev, así que cambiar de
 modelo es cambiar una dirección.
-
-- [ ] **E3.0 Lo previo.** [Qué hay que cerrar antes de probarla](deteccion-mixta.md), propuesta del 28-12-2026, sin aprobar. Cambia los datos
-  con los que se decide E3.3: CAM-LDS y AttackMate son de Linux y la v4 solo lee Windows, así que propone DEDALE.
-- [ ] **E3.1** Protocolo y punto de acceso único en el servidor, con proveedor intercambiable y respuestas guardadas.
-- [ ] **E3.2 Vía A.** Reglas solas, variedad (F6), SecureBERT 2.0 afinado, Laya, Rizzo Flow y Jev. Con AIT Alert Data Set,
-  dejando fuera un escenario cada vez.
-- [ ] **E3.3 Vía B.** Los mismos modelos sobre los resúmenes. APT29 y APT3 son desarrollo. La validación independiente
-  requiere una sesión nueva o una evaluación conjunta congelada antes de E2.4. No abrir CAM-LDS 3 ni AttackMate desde E3.
-- [ ] **E3.4 Afinado.** Un modelo abierto pequeño con LoRA, que quepa en los 8 GB de la GPU. Solo si E3.3 demuestra que hay señal y
-  hay ejemplos suficientes. Hoy son unos pocos cientos de acciones: es fácil que memorice.
-- [ ] **E3.5 Vía C.** El agente frente a **una sola llamada** al mismo modelo. Si no la supera, sobra.
-- [ ] **E3.6 Manipulación.** Instrucciones escondidas en órdenes y nombres de fichero. Contar cuántas veces rebajan un incidente.
-
-Se mide calidad con intervalo, latencia p50 y p95, tiempo en cola, coste y repetibilidad. La [primera entrega](e3-deteccion-mixta.md#primer-bloque-de-implementación-cuando-se-decida-empezar)
-usa casos ficticios y ficheros versionados. Las pruebas largas quedan para cuando haya hardware disponible.
 
 ### E4 · Más ataques y sistemas
 
@@ -523,7 +521,7 @@ La demo de tres minutos de la defensa no crece: APT29 sigue siendo el caso princ
 | **30 abr** | **Se congela todo.** E7 | Tabla de decisiones |
 | 1 – 15 may | Anexos y cambios en la memoria | Memoria a la tutora |
 
-De febrero a mayo hay prácticas. Si falta tiempo se recorta en este orden: E4.4, E4.3, E3.4, E3.5, E5.5 y E4.2.
+De febrero a mayo hay prácticas. Si falta tiempo se recorta en este orden: E4.4, E4.3, E3.5, E3.4, E5.5 y E4.2.
 **No se recortan** E0, E1.0–E1.4, E1.7, E2 ni E5.1–E5.4.
 
 Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), HydraDB (FB.2), copiloto, ML-4 y Wazuh (B5).
@@ -535,11 +533,13 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ ~~E1.1.~~ ~~E1.2.~~ ~~E1.3.~~ ~~La misma vara para las reglas antiguas.~~ ~~E1.4.~~ ~~E1.6.~~ Hechos.
    Lo siguiente es **E1.7** (secuencias) o **E1.5** (rareza). La v4 ya aguanta en Kubernetes la carga de E5, en la rama `feat/e5-v4`.
 4. ~~Descargar DEDALE.~~ Hecho el 27-12-2026. Queda evtx-baseline (621 MB, Apache-2.0), el único que trae PowerShell y Security.
+   E3 lo necesita para juzgar el ruido en 17 de sus 83 huecos.
 5. **Corregir en la memoria** las reglas que pueden saltar y el origen del ruido de COMISET.
-6. **Instalaciones y descargas**, cada una en su paso: `kind`, `kubectl`, Helm, KEDA, Laya, Rizzo Flow y el
+6. **Instalaciones y descargas**, cada una en su paso: `kind`, `kubectl`, Helm, KEDA, Qwen3-8B, Laya, Rizzo Flow y el
    conjunto de macOS.
 7. **Clave de Jev**, solo si los modelos abiertos dejan señal que comparar. La crea Javier y vive solo en el servidor.
-8. **Detección mixta:** las cinco decisiones de [su plan](deteccion-mixta.md#qué-decide-javier). El primer paso que propone es **E0.1**, fijar la v4.
+8. **Detección mixta:** las seis decisiones de [su plan](e3-deteccion-mixta.md#qué-decide-javier). El primer paso es **E0.1**, fijar la v4 y construir el juez.
+9. **Revisión de enero.** Añadir a los 117 casos las 18 campañas nuevas de la v4, que nadie ha revisado. Hay que preparar antes ese segundo lote.
 
 ## Fuentes
 

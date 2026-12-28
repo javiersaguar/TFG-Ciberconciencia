@@ -2041,24 +2041,20 @@ ninguna antes del 05-02-2027, y no hacerlas no deja nada a medias. Si no se hace
 
 ### FB.1 — Detección híbrida: Jev y un agente detector 🧠
 
-**[Plan detallado de E3](e3-deteccion-mixta.md) · 28-12-2026.** Planificación completada. Quedan por fijar los
-criterios de E3.1 antes de ejecutar el ensayo. La v2 sigue como referencia del TFG y la v4 como candidata.
+**[Plan completo, E3](e3-deteccion-mixta.md) · 28-12-2026,** pendiente de Javier. La v2 sigue como referencia del TFG y la v4
+como candidata.
 
-**Pregunta.** Con diez casos por revisar, ¿se descubren acciones nuevas, se ordenan mejor las ya visibles o se
-explican mejor los casos dudosos? Tras [E1.4](v4-reglas-propias.md) hay 38 acciones de APT29 con alerta, 7 solo con
-señal y 6 sin ninguna de las dos sobre el registro exacto. Son datos de desarrollo. Recalcular el margen tras E1.7 y E1.8.
+**Idea.** Un modelo rápido busca lo que el motor no ve, un agente escribe una regla para verlo la próxima vez y el propio
+motor decide si vale. Lo que queda es una regla Sigma que aprueba Javier, no una opinión del modelo.
 
-- **A · Ordenar.** Comparar filas de alerta con severidad y variedad calculadas al corte. Medir aparte las campañas.
-- **B · Descubrir.** Resumir procesos sin alerta y medir acciones adicionales con evidencia exacta, descontando
-  las que salen de la cola de revisión. Una propuesta del modelo no abre campaña.
-- **C · Investigar.** Comparar un agente de lectura con una llamada al mismo modelo, el mismo presupuesto y citas verificadas.
+**Pregunta.** ¿Puede un agente convertir un ataque que el motor no vio en una regla que vea otros ataques que nadie le
+enseñó, sin hacer ruido en una red que no conoce? Y, si puede, ¿lo hace mejor que un programa sin modelo?
 
-La propuesta original incluía Jev y GPT-OSS-20B. [E3](plan-extras.md) empieza con referencias sencillas y modelos abiertos.
-La prueba de pago es opcional. El primer bloque usa ficheros, casos ficticios y un proveedor simulado.
+La propuesta original, con Jev y GPT-OSS-20B valorando alertas y campañas dudosas, queda como parte opcional.
 
 **Acceso por API (decisión de Javier, 25-12-2026).** El punto común previsto sirve al modelo rápido, al agente
-revisor, al copiloto (`frontend/docs/copiloto-rag.md`) y al redactor de correos (FC). E3 empieza sin servicio externo.
-En la próxima reunión se pregunta a la tutora si puede facilitar equipo para probar modelos locales.
+revisor, al copiloto (`frontend/docs/copiloto-rag.md`) y al redactor de correos (FC). E3 empieza con un modelo abierto en el
+equipo. En la próxima reunión se pregunta a la tutora si puede facilitar otro con más capacidad.
 
 - **Un solo punto de acceso en el servidor**, con el proveedor intercambiable, para poder pasar a un modelo local sin
   rehacer nada.
@@ -2072,19 +2068,12 @@ En la próxima reunión se pregunta a la tutora si puede facilitar equipo para p
 - **La memoria dice que solo se usa código abierto.** Al incorporar el primero, hay que limitar esa frase al núcleo.
 - **Un modelo no cuenta como segundo revisor humano** de las etiquetas de F7. Puede ser un contraste, declarado aparte.
 
-**Condiciones de E3.** Los modelos aportan sugerencias identificadas y reversibles. Se preservan las alertas,
-las campañas y la prioridad original. No hay una petición por evento. Si se estudia un factor adicional en el Pilar C,
-se prueba en una ordenación alternativa. El uso de un servicio cerrado como Jev sigue pendiente de consulta con la tutora.
+**Condiciones de E3.** El modelo propone; el motor y Javier deciden. Nunca borra ni oculta una alerta o una campaña, y ninguna
+regla entra sola. Se compara siempre con lo que se consigue sin modelos. El uso de un servicio cerrado como Jev sigue
+pendiente de consulta con la tutora. Los pasos, de E3.0 a E3.6, están en [plan-extras](plan-extras.md).
 
-- [ ] **E3.1** Fijar protocolo, entradas, herramientas, caché y prueba de equivalencia sin proveedor.
-- [ ] **E3.2** Comparar la vía A por escenario de AIT. Las etiquetas derivan de reglas y F6 ya utilizó estos datos.
-- [ ] **E3.3** Verificar primero qué procesos se pueden enlazar. Después comparar la vía B con E1 y coordinar las reservas con E2.
-- [ ] **E3.4** Evaluar afinado ligero solo si B aporta señal y hay datos independientes.
-- [ ] **E3.5** Comparar la vía C con una ficha determinista y una llamada única, midiendo también el coste.
-- [ ] **E3.6** Probar manipulación, abstención y fallos desde el primer prototipo. Publicar una decisión por vía y un anexo.
-
-**Si falta tiempo**, conservar el protocolo, las referencias de A, la viabilidad de B y las pruebas básicas de robustez.
-La reserva de Windows sigue sellada hasta E7.
+**Si falta tiempo,** se queda E3.2 con E3.3: escribir reglas y que el motor las juzgue. La reserva de Windows sigue sellada
+hasta E7.
 
 ### FB.2 — HydraDB frente a Neo4j
 
@@ -2102,7 +2091,7 @@ libre. Con unos 141.000 nodos, la escalabilidad tampoco es un problema. **Expect
 **Transparencia:** el contacto partió del CEO de HydraDB. Si la comparativa va a la memoria, se dice.
 
 ### ✅ DoD
-1. FB.1: protocolo previo, comparación con reglas solas y con un modelo abierto, y decisión argumentada.
+1. FB.1: protocolo previo, comparación con lo que se consigue sin modelos, y decisión argumentada.
 2. FB.2: tabla con los criterios fijados y decisión.
 
 ---
