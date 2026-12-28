@@ -184,7 +184,8 @@ Sysmon (1). Una secuencia avisa una vez por comienzo, así que el segundo regist
 - **Cambiar el nombre del fichero esquiva las tres secuencias.** Siguen al fichero por su nombre. Moverlo de carpeta sí lo ven.
 - **Un instalador descargado que registra un servicio hace saltar m1 y m2.** Es un falso positivo esperable en un equipo con usuarios que instalan programas.
 - **Un servicio que carga una biblioteca con `rundll32` lo ve d2, no m1.** El fichero que se sigue es el programa, no sus argumentos.
-- **Las secuencias necesitan los registros en orden.** Si un canal de Windows llega más tarde que otro, el paso se puede perder.
+- **Las secuencias necesitan los registros en orden.** Si un canal de Windows llega más tarde que otro, el paso se puede perder. Del mismo modo, el
+  registro que cita el aviso es el que llega antes: en la prueba de carga, 4 de las 2.123 alertas citan el gemelo de Security.
 
 ## Repetir el segundo bloque
 
