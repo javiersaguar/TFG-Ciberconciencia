@@ -1,0 +1,396 @@
+{
+  "reglas": {
+    "cargadas": 2871
+  },
+  "traduccion": {
+    "registros": 3648385,
+    "distintas": 0,
+    "ilegibles": 14,
+    "capturas": 209
+  },
+  "senales": {
+    "reglas": 224,
+    "guardadas": 13025,
+    "evidencias": 18318,
+    "entre_las_alertas": 0,
+    "avisan_y_no_deberian": {}
+  },
+  "acciones": {
+    "total": 51,
+    "v2": 13,
+    "v4": 38,
+    "con_senales": 45,
+    "perdidas": [
+      "1.B.2",
+      "4.A.2"
+    ],
+    "nuevas": {
+      "1.A.1": [
+        "Potential CommandLine Obfuscation Using Unicode Characters (medium)"
+      ],
+      "1.A.2": [
+        "Potential CommandLine Obfuscation Using Unicode Characters (medium)"
+      ],
+      "1.A.3": [
+        "Programa en carpeta escribible conecta a un puerto que no es web (medium)"
+      ],
+      "1.B.1": [
+        "Programa en carpeta escribible abre una consola (medium)"
+      ],
+      "2.A.1": [
+        "PowerShell busca documentos por su extensión (medium)"
+      ],
+      "2.A.4": [
+        "PowerShell comprime varias carpetas del usuario a la vez (medium)"
+      ],
+      "2.A.5": [
+        "Un intérprete deja un comprimido en el perfil o un fichero suelto en AppData (medium)"
+      ],
+      "3.A.1": [
+        "Programa con extensión .scr, .pif o .com escribe un fichero (medium)"
+      ],
+      "4.A.1": [
+        "Un intérprete deja un comprimido en el perfil o un fichero suelto en AppData (medium)"
+      ],
+      "5.A.1": [
+        "Un fichero recién llegado se instala como servicio (medium)"
+      ],
+      "7.A.2": [
+        "PowerShell Get Clipboard (medium)"
+      ],
+      "7.B.2": [
+        "Un intérprete deja un comprimido en el perfil o un fichero suelto en AppData (medium)"
+      ],
+      "8.A.2": [
+        "Potential Remote PowerShell Session Initiated (high)"
+      ],
+      "8.B.1": [
+        "Fichero copiado por la red a una carpeta temporal (medium)"
+      ],
+      "8.C.3": [
+        "Un servicio o una orden remota ejecuta un programa en carpeta escribible (medium)"
+      ],
+      "9.A.1": [
+        "Programa en una carpeta temporal del sistema deja allí otro fichero (medium)",
+        "Un intérprete deja un fichero en Windows\\Temp (medium)"
+      ],
+      "9.A.2": [
+        "Programa en una carpeta temporal del sistema deja allí otro fichero (medium)",
+        "Un intérprete deja un fichero en Windows\\Temp (medium)"
+      ],
+      "9.B.2": [
+        "PowerShell busca documentos por su extensión (medium)"
+      ],
+      "9.B.5": [
+        "Un intérprete deja un comprimido en el perfil o un fichero suelto en AppData (medium)"
+      ],
+      "9.C.1": [
+        "Herramienta que se copia, se ejecuta y se borra (medium)"
+      ],
+      "9.C.2": [
+        "Programa en carpeta escribible borra ficheros del usuario (medium)"
+      ],
+      "9.C.4": [
+        "Herramienta que se copia, se ejecuta y se borra (medium)"
+      ],
+      "11.A.1": [
+        "PowerShell ejecuta código guardado en un flujo alternativo (high)"
+      ],
+      "15.A.2": [
+        "WMI Event Subscription (medium)"
+      ],
+      "16.C.1": [
+        "Potential Remote PowerShell Session Initiated (high)"
+      ],
+      "17.B.2": [
+        "Un intérprete deja un fichero en Windows\\Temp (medium)"
+      ],
+      "20.B.2": [
+        "Potential Remote PowerShell Session Initiated (high)"
+      ]
+    },
+    "solo_senal": {
+      "1.B.2": [
+        "Non Interactive PowerShell Process Spawned (low)"
+      ],
+      "3.B.3": [
+        "Network Connection Initiated By PowerShell Process (low)"
+      ],
+      "4.A.2": [
+        "Non Interactive PowerShell Process Spawned (low)"
+      ],
+      "4.A.3": [
+        "PowerShell Decompress Commands (informational)"
+      ],
+      "11.A.13": [
+        "Network Connection Initiated By PowerShell Process (low)"
+      ],
+      "12.A.2": [
+        "File Creation Date Changed to Another Year (low)"
+      ],
+      "16.D.1": [
+        "Creation of an Executable by an Executable (low)"
+      ]
+    }
+  },
+  "campanas": {
+    "desaparece · M": 3,
+    "nueva · patrón esperado": 6,
+    "nueva · por revisar": 12,
+    "se mantiene · M": 8,
+    "se mantiene · R": 5,
+    "se mantiene · V": 53
+  },
+  "repetidas": {
+    "Potentially Suspicious AccessMask Requested From LSASS": 33,
+    "Programa en carpeta escribible conecta a un puerto que no es web": 409,
+    "Processes Accessing the Microphone and Webcam": 2,
+    "SysKey Registry Keys Access": 8
+  },
+  "dedale": {
+    "distintas": 0,
+    "horas_de_equipo": 600,
+    "con_procesos_nuevos": 600,
+    "registros": 18076926,
+    "alertas": 0,
+    "por_hora": 0.0,
+    "por_hora_con_procesos": 0.0,
+    "reglas": {},
+    "senales": {
+      "horas_de_equipo": 600,
+      "con_procesos_nuevos": 600,
+      "registros": 18076926,
+      "alertas": 5865,
+      "por_hora": 9.775,
+      "por_hora_con_procesos": 9.775,
+      "reglas": {
+        "Browser Started with Remote Debugging (medium)": 4023,
+        "User Logoff Event (informational)": 864,
+        "Uncommon Process Access Rights For Target Image (low)": 558,
+        "BITS Client BitsProxy DLL Loaded By Uncommon Process (low)": 303,
+        "Signed DLL Loaded With Missing PE Version Metadata (low)": 104,
+        "Scheduled Task Created - FileCreation (low)": 5,
+        "DMP/HDMP File Creation (low)": 4,
+        "Windows Service Terminated With Error (low)": 4
+      }
+    },
+    "del_guion": {},
+    "por_registro": {
+      "microsoft-windows-sysmon/operational 11": 5239392,
+      "microsoft-windows-sysmon/operational 26": 4472342,
+      "microsoft-windows-sysmon/operational 7": 4240740,
+      "microsoft-windows-sysmon/operational 10": 3014367,
+      "microsoft-windows-sysmon/operational 22": 676114,
+      "microsoft-windows-sysmon/operational 18": 129079,
+      "microsoft-windows-sysmon/operational 17": 92143,
+      "microsoft-windows-sysmon/operational 1": 73316,
+      "microsoft-windows-sysmon/operational 5": 72395,
+      "microsoft-windows-sysmon/operational 2": 28467,
+      "microsoft-windows-sysmon/operational 9": 20149,
+      "security 4624": 5687,
+      "security 4672": 5687,
+      "security 5379": 1431,
+      "system 8019": 1200,
+      "security 4634": 864,
+      "application 16384": 826,
+      "application 16394": 826,
+      "system 1500": 432,
+      "system 1501": 417,
+      "system 7040": 294,
+      "security 4799": 286,
+      "microsoft-windows-sysmon/operational 15": 264,
+      "application 10023": 108,
+      "microsoft-windows-sysmon/operational 255": 48,
+      "application 1001": 16,
+      "system 1014": 14,
+      "system 16": 11,
+      "application 1000": 5,
+      "system 7023": 4,
+      "microsoft-windows-sysmon/operational 8": 2
+    }
+  },
+  "solo_senales": {},
+  "ruido": {
+    "distintas": 0,
+    "horas_de_equipo": 1269,
+    "con_procesos_nuevos": 444,
+    "registros": 1224250,
+    "alertas": 79,
+    "por_hora": 0.062,
+    "por_hora_con_procesos": 0.178,
+    "reglas": {
+      "Wow6432Node CurrentVersion Autorun Keys Modification (medium)": 12,
+      "Read Contents From Stdin Via Cmd.EXE (medium)": 12,
+      "Suspicious Electron Application Child Processes (medium)": 12,
+      "BITS Transfer Job With Uncommon Or Suspicious Remote TLD (medium)": 8,
+      "Dynamic .NET Compilation Via Csc.EXE - Hunting (medium)": 7,
+      "New Root or CA or AuthRoot Certificate to Store (medium)": 6,
+      "System Disk And Volume Reconnaissance Via Wmic.EXE (medium)": 5,
+      "New RUN Key Pointing to Suspicious Folder (high)": 3,
+      "WMIC Loading Scripting Libraries (medium)": 2,
+      "Service Binary in User Controlled Folder (medium)": 2,
+      "WSF/JSE/JS/VBA/VBE File Execution Via Cscript/Wscript (medium)": 2,
+      "Rundll32 Internet Connection (medium)": 2,
+      "Suspicious SYSVOL Domain Group Policy Access (medium)": 1,
+      "New Firewall Rule Added Via Netsh.EXE (medium)": 1,
+      "Potentially Suspicious Rundll32 Activity (medium)": 1,
+      "Windows Binaries Write Suspicious Extensions (high)": 1,
+      "Programa en una carpeta temporal del sistema deja allí otro fichero (medium)": 1,
+      "Execution of Suspicious File Type Extension (medium)": 1
+    },
+    "senales": {
+      "horas_de_equipo": 1269,
+      "con_procesos_nuevos": 444,
+      "registros": 1224250,
+      "alertas": 21568,
+      "por_hora": 16.996,
+      "por_hora_con_procesos": 48.577,
+      "reglas": {
+        "Scheduled Task Created - Registry (low)": 21008,
+        "BITS Client BitsProxy DLL Loaded By Uncommon Process (low)": 212,
+        "DMP/HDMP File Creation (low)": 53,
+        "Amsi.DLL Load By Uncommon Process (low)": 49,
+        "Windows Firewall Settings Have Been Changed (low)": 35,
+        "Firewall Rule Modified In The Windows Firewall Exception List (low)": 30,
+        "New PowerShell Instance Created (informational)": 21,
+        "Potential Executable Run Itself As Sacrificial Process (low)": 21,
+        "WMI Module Loaded By Uncommon Process (low)": 20,
+        "CodeIntegrity - Unmet Signing Level Requirements By File Under Validation (low)": 18,
+        "Suspicious High IntegrityLevel Conhost Legacy Option (informational)": 16,
+        "LOLBIN Execution From Abnormal Drive (medium)": 16,
+        "Uncommon Network Connection Initiated By Certutil.EXE (high)": 13,
+        "SC.EXE Query Execution (low)": 12,
+        "Dynamic CSharp Compile Artefact (low)": 9,
+        "File Deletion Via Del (low)": 6,
+        "Suspicious Query of MachineGUID (low)": 6,
+        "System Information Discovery Via Wmic.EXE (low)": 5,
+        "Creation of an Executable by an Executable (low)": 4,
+        "Signed DLL Loaded With Missing PE Version Metadata (low)": 3,
+        "Windows Defender Malware Detection History Deletion (informational)": 2,
+        "Scheduled Task Created - FileCreation (low)": 2,
+        "Process Terminated Via Taskkill (low)": 2,
+        "Msiexec.EXE Initiated Network Connection Over HTTP (low)": 2,
+        "Non Interactive PowerShell Process Spawned (low)": 2,
+        "Windows Spooler Service Suspicious Binary Load (informational)": 1
+      }
+    },
+    "del_guion": {},
+    "por_registro": {
+      "microsoft-windows-sysmon/operational 10": 512185,
+      "microsoft-windows-sysmon/operational 7": 271482,
+      "microsoft-windows-sysmon/operational 12": 169929,
+      "microsoft-windows-sysmon/operational 11": 157365,
+      "microsoft-windows-sysmon/operational 13": 41987,
+      "microsoft-windows-sysmon/operational 1": 18638,
+      "microsoft-windows-sysmon/operational 18": 8511,
+      "microsoft-windows-wmi-activity/operational 5857": 4337,
+      "microsoft-windows-sysmon/operational 26": 3527,
+      "microsoft-windows-sysmon/operational 17": 2870,
+      "microsoft-windows-sysmon/operational 22": 2779,
+      "microsoft-windows-wmi-activity/operational 5860": 2660,
+      "microsoft-windows-codeintegrity/operational 3089": 2375,
+      "microsoft-windows-codeintegrity/operational 3033": 1951,
+      "microsoft-windows-sysmon/operational 3": 1398,
+      "microsoft-windows-taskscheduler/operational 140": 1311,
+      "microsoft-windows-wmi-activity/operational 5858": 1149,
+      "microsoft-windows-taskscheduler/operational 100": 1134,
+      "microsoft-windows-taskscheduler/operational 200": 1132,
+      "microsoft-windows-taskscheduler/operational 102": 1086,
+      "microsoft-windows-taskscheduler/operational 201": 1085,
+      "microsoft-windows-taskscheduler/operational 129": 978,
+      "microsoft-windows-codeintegrity/operational 3004": 426,
+      "microsoft-windows-taskscheduler/operational 114": 238,
+      "microsoft-windows-shell-core/operational 62171": 222,
+      "microsoft-windows-shell-core/operational 62170": 214,
+      "microsoft-windows-taskscheduler/operational 332": 158,
+      "microsoft-windows-taskscheduler/operational 107": 151,
+      "microsoft-windows-bits-client/operational 3": 117,
+      "microsoft-windows-bits-client/operational 59": 116,
+      "microsoft-windows-bits-client/operational 60": 116,
+      "microsoft-windows-bits-client/operational 16403": 114,
+      "microsoft-windows-bits-client/operational 4": 111,
+      "microsoft-windows-taskscheduler/operational 108": 101,
+      "microsoft-windows-taskscheduler/operational 119": 100,
+      "microsoft-windows-windows firewall with advanced security/firewall 2011": 80,
+      "microsoft-windows-sysmon/operational 5": 78,
+      "microsoft-windows-smbclient/connectivity 30824": 73,
+      "microsoft-windows-sysmon/operational 2": 62,
+      "microsoft-windows-taskscheduler/operational 118": 57,
+      "microsoft-windows-taskscheduler/operational 325": 50,
+      "microsoft-windows-sysmon/operational 15": 40,
+      "microsoft-windows-shell-core/operational 9707": 40,
+      "microsoft-windows-shell-core/operational 9708": 40,
+      "microsoft-windows-taskscheduler/operational 322": 39,
+      "microsoft-windows-smbclient/connectivity 30800": 38,
+      "microsoft-windows-taskscheduler/operational 110": 32,
+      "microsoft-windows-windows firewall with advanced security/firewall 2005": 30,
+      "microsoft-windows-wmi-activity/operational 5861": 30,
+      "microsoft-windows-windows firewall with advanced security/firewall 2010": 27,
+      "microsoft-windows-windows firewall with advanced security/firewall 2004": 26,
+      "microsoft-windows-windows firewall with advanced security/firewall 2033": 26,
+      "microsoft-windows-windows firewall with advanced security/firewall 2051": 26,
+      "microsoft-windows-taskscheduler/operational 203": 24,
+      "microsoft-windows-taskscheduler/operational 101": 24,
+      "microsoft-windows-smbclient/connectivity 30810": 24,
+      "microsoft-windows-shell-core/operational 9705": 23,
+      "microsoft-windows-shell-core/operational 9706": 23,
+      "microsoft-windows-smbclient/security 31018": 21,
+      "microsoft-windows-windows firewall with advanced security/firewall 2008": 20,
+      "microsoft-windows-bits-client/operational 203": 20,
+      "microsoft-windows-taskscheduler/operational 324": 17,
+      "microsoft-windows-bits-client/operational 310": 16,
+      "microsoft-windows-smbclient/connectivity 30812": 16,
+      "microsoft-windows-windows firewall with advanced security/firewall 2002": 15,
+      "microsoft-windows-taskscheduler/operational 153": 14,
+      "microsoft-windows-taskscheduler/operational 328": 13,
+      "microsoft-windows-windows defender/operational 5007": 12,
+      "microsoft-windows-shell-core/operational 28117": 12,
+      "microsoft-windows-shell-core/operational 28032": 12,
+      "microsoft-windows-bitlocker/bitlocker management 4122": 10,
+      "microsoft-windows-taskscheduler/operational 141": 9,
+      "microsoft-windows-taskscheduler/operational 106": 9,
+      "microsoft-windows-codeintegrity/operational 3085": 9,
+      "microsoft-windows-bits-client/operational 306": 9,
+      "microsoft-windows-sysmon/operational 6": 9,
+      "microsoft-windows-windows defender/operational 2001": 8,
+      "microsoft-windows-shell-core/operational 28125": 8,
+      "microsoft-windows-shell-core/operational 62144": 8,
+      "microsoft-windows-shell-core/operational 28115": 8,
+      "microsoft-windows-taskscheduler/operational 202": 7,
+      "microsoft-windows-taskscheduler/operational 103": 7,
+      "microsoft-windows-taskscheduler/operational 700": 7,
+      "microsoft-windows-taskscheduler/operational 400": 7,
+      "microsoft-windows-taskscheduler/operational 146": 7,
+      "microsoft-windows-bits-client/operational 5": 6,
+      "microsoft-windows-terminalservices-localsessionmanager/operational 32": 6,
+      "microsoft-windows-wmi-activity/operational 5859": 6,
+      "microsoft-windows-windows firewall with advanced security/firewall 2006": 6,
+      "microsoft-windows-windows defender/operational 1150": 6,
+      "microsoft-windows-windows defender/operational 1151": 6,
+      "microsoft-windows-sysmon/operational 8": 5,
+      "microsoft-windows-terminalservices-localsessionmanager/operational 54": 5,
+      "microsoft-windows-smbclient/connectivity 30811": 5,
+      "microsoft-windows-shell-core/operational 28018": 5,
+      "microsoft-windows-shell-core/operational 28019": 5,
+      "microsoft-windows-smbclient/connectivity 30813": 4,
+      "microsoft-windows-windows defender/operational 2000": 4,
+      "microsoft-windows-terminalservices-localsessionmanager/operational 41": 4,
+      "microsoft-windows-terminalservices-localsessionmanager/operational 42": 4,
+      "microsoft-windows-terminalservices-localsessionmanager/operational 21": 4,
+      "microsoft-windows-terminalservices-localsessionmanager/operational 22": 4,
+      "microsoft-windows-shell-core/operational 28017": 4,
+      "microsoft-windows-shell-core/operational 62164": 4,
+      "microsoft-windows-windows defender/operational 1000": 3,
+      "microsoft-windows-taskscheduler/operational 111": 3,
+      "microsoft-windows-shell-core/operational 9703": 3,
+      "microsoft-windows-shell-core/operational 9704": 3,
+      "microsoft-windows-taskscheduler/operational 329": 3,
+      "microsoft-windows-windows defender/operational 1013": 2,
+      "microsoft-windows-windows defender/operational 1001": 2,
+      "microsoft-windows-shell-core/operational 62408": 1,
+      "microsoft-windows-shell-core/operational 62409": 1,
+      "microsoft-windows-bits-client/operational 61": 1,
+      "microsoft-windows-taskscheduler/operational 402": 1
+    }
+  }
+}
