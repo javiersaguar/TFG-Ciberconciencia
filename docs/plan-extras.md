@@ -56,7 +56,7 @@ Por eso el plan empieza por las reglas y no por los modelos: es lo más barato y
 ### E0 · Base común
 
 - [ ] **E0.1** Etiquetar la v2 en los dos repositorios y crear un marcador que compare cualquier candidato con ella: acciones
-  alertadas, campañas, ruido y velocidad, en una orden. Ese marcador es también el juez de las reglas de E3.
+  alertadas, campañas, ruido y velocidad, en una orden. Ese marcador es también el banco de pruebas de E3.
 - [x] **E0.2** Reserva de Windows (26-12-2026). 120 capturas de Splunk Attack Data sorteadas por metadatos: 118 están en el disco
   externo, con su SHA-256 comprobado y sin abrir. El antivirus bloqueó las otras dos ([criterios y resultado](reserva-windows.md)). Para campañas completas haría falta una sesión nueva
   en el laboratorio propio.
@@ -398,47 +398,38 @@ Pendiente de que Javier lo apruebe. Hoy son correctas las 13 de 51, pero hay dos
 
 Todo está ya descargado.
 
-### E3 · Detección mixta: del hueco a la regla
+### E3 · Detección mixta: dos modelos junto al motor
 
 **[Plan completo](e3-deteccion-mixta.md)** · 28-12-2026, pendiente de Javier.
 
-**Pregunta:** ¿puede un agente convertir un ataque que el motor no vio en una regla que vea otros ataques que nadie le enseñó, sin hacer ruido en
-una red que no conoce? Y, si puede, ¿lo hace mejor que un programa sin modelo?
+**Pregunta:** ¿cuántos ataques que el motor no ve recuperan dos modelos encendidos a su lado, con cuánto ruido, y cuántos más que un programa sin
+modelo?
 
-Un modelo rápido busca el hueco, un agente escribe la regla y el motor la examina y se la devuelve si falla. Lo que queda es una regla Sigma
-que aprueba Javier, no una opinión del modelo.
+Un modelo rápido, el **vigía**, lee una ficha de cada proceso que hace algo nuevo. Uno grande, el **analista**, investiga lo que le pasa el
+vigía: dice si es un ataque, con qué registros lo prueba y qué medida tomaría. Decide una persona. Los modelos solo suman: nunca cierran ni
+ocultan una alerta del motor.
 
-**Cambia lo aprobado el 26-12-2026.** El modelo sigue leyendo un resumen por proceso, pero ya no deja una señal propia. Con las 13 acciones de APT29
-que siguen sin alerta no se podía demostrar si acertaba. Las reglas se examinan con 83 huecos fabricados: se apaga una regla y se mira si la
-nueva ve los demás ataques.
+**Es viable, y lo difícil es el ruido.** Medido sin modelos: 3,7 fichas por equipo y hora en COMISET y 39 en DEDALE. Al vigía le llegaría la
+ficha de 12 de las 13 acciones de APT29 sin alerta y la de entre el 74 % y el 83 % de los ataques de prueba, en los que se apagan las reglas que
+los veían. Pero de las fichas normales solo puede acabar en aviso una de cada 61 en COMISET y una de cada 652 en DEDALE.
 
 - [ ] **E3.0 Lista de huecos reales.** Las capturas de ataque que la v4 no ve, revisadas registro a registro.
-- [ ] **E3.1 Lo común.** Resumen de proceso, un solo punto de acceso a los modelos con las respuestas guardadas y casos inventados. El
-  protocolo queda fijado en el repositorio antes de medir.
-- [ ] **E3.2 Escribir y juzgar.** Una sola llamada, el juez por un lado y el juez por los dos, frente a un programa sin modelo. Ese programa ya ve
-  el **46 %** de los demás ataques sin hacer ruido en DEDALE, y copiar la orden, el 9 %.
-- [ ] **E3.3 Huecos reales.** Cuántos acaban en una regla que vale para la v4.
-- [ ] **E3.4 Buscar.** El modelo rápido frente a la rareza (E1.5) y el riesgo (E1.8), con el mismo número de revisiones.
-- [ ] **E3.5 ¿Modelo en marcha o reglas?** Qué parte de lo que ve el modelo cabe en reglas.
-- [ ] **E3.6 Prueba final,** una sola vez y a la vez que E1.9: la v2, la v4 y la v4 con las reglas nuevas.
+- [ ] **E3.1 Lo común.** La ficha, el filtro de lo nuevo, un solo punto de acceso a los modelos con las respuestas guardadas y casos inventados.
+  El protocolo queda fijado en el repositorio antes de medir.
+- [ ] **E3.2 El vigía.** El modelo rápido frente a la rareza (E1.5), con el mismo número de casos.
+- [ ] **E3.3 El analista.** El modelo grande investiga, cita sus pruebas y propone una medida de una lista cerrada. No se ejecuta nada.
+- [ ] **E3.4 En directo.** APT29 a su velocidad real: retraso, cola, fallos y portal.
+- [ ] **E3.5 [Del hueco a la regla](e3-del-hueco-a-la-regla.md).** Un agente convierte en una regla Sigma lo que encuentran los modelos, y el
+  motor la juzga. Un programa sin modelo ya ve el **46 %** de los demás ataques sin hacer ruido en DEDALE, y copiar la orden, el 9 %.
+- [ ] **E3.6 Prueba final,** una sola vez y a la vez que E1.9: la v2, la v4, la v4 con los modelos y la v4 con las reglas nuevas.
 
-Se mide cobertura con intervalo, ruido, retraso (p50 y p95), coste y si repite la respuesta. **Opcional:** ordenar alertas, investigar un caso
-con citas y afinar un modelo.
+Se miden los ataques recuperados con su intervalo, el ruido, el retraso (p50 y p95), el coste, las respuestas válidas y si se repiten.
+**Opcional:** ordenar las alertas de otro motor y afinar el vigía.
 
-**Candidatos para buscar (E3.4).** Primero los abiertos, en el equipo. Jev queda como referencia de pago. Las versiones, las licencias y los
-precios se comprueban al preparar el ensayo. Para escribir (E3.2) se propone Qwen3-8B.
-
-| Modelo | Licencia | En la GPU de 8 GB | Medida publicada por sus autores | Papel |
-|---|---|---|---|---|
-| [Laya](https://github.com/NandhaKishorM/laya) | Apache-2.0 | Sí: 421 M de parámetros, 39,5 ms en una T4 | 73,7 % frente a 74,7 % de Jev 1.14, tras aprender de 1.200 ejemplos y con el lector de 4B | **Primero.** Sabe abstenerse y se ajusta con pocos ejemplos |
-| [Rizzo Flow 4B](https://github.com/Rizzo-AI-Academy/rizzo-flow) | Apache-2.0 | Sí: 5,6 GiB | 64,8 % frente a 72,7 % de Jev 1.13 | **Segundo.** Misma interfaz que Jev. Hay que calibrarlo |
-| [Kev 0.8B](https://github.com/jaredpalmer/kev) | Apache-2.0 | Sí: 4 GB | Índice 23,3 frente a 54,0 de Jev | Barato para afinar; flojo sin afinar |
-| Kev 4B | Apache-2.0 | Sin comprobar: sus autores citan una L40S | Índice 38,0 | Solo si cabe |
-| [Jev 1.16](https://docs.typesafe.ai/models) | Servicio de pago | No aplica | — | Referencia |
-
-Las medidas no son comparables entre filas, porque usan pruebas distintas, y ninguna es de seguridad. Instructor y Outlines no entran:
-dan forma a la respuesta de un modelo, pero no deciden. Rizzo Flow y Kev imitan la petición `/v1/systemone` de Jev, así que cambiar de
-modelo es cambiar una dirección.
+**Candidatos.** Para el vigía, primero un modelo abierto en el equipo, H2O Lightning 4B; Jev queda como referencia de pago
+([tabla](e3-deteccion-mixta.md#el-vigía)). Para el analista, GPT-OSS-20B por API. Cambia el orden del 26-12-2026. En
+[SO-Arena](https://arxiv.org/abs/2611.15777), que los prueba con las mismas preguntas, Laya saca 30,9 puntos y cambia de respuesta al reordenar
+las opciones. Kev 4B saca 46,1, y Rizzo Flow no aparece. Instructor y Outlines no entran: dan forma a la respuesta de un modelo, pero no deciden.
 
 ### E4 · Más ataques y sistemas
 
@@ -521,7 +512,7 @@ La demo de tres minutos de la defensa no crece: APT29 sigue siendo el caso princ
 | **30 abr** | **Se congela todo.** E7 | Tabla de decisiones |
 | 1 – 15 may | Anexos y cambios en la memoria | Memoria a la tutora |
 
-De febrero a mayo hay prácticas. Si falta tiempo se recorta en este orden: E4.4, E4.3, E3.5, E3.4, E5.5 y E4.2.
+De febrero a mayo hay prácticas. Si falta tiempo se recorta en este orden: E4.4, E4.3, E3.5, E5.5, E4.2 y E3.4.
 **No se recortan** E0, E1.0–E1.4, E1.7, E2 ni E5.1–E5.4.
 
 Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), HydraDB (FB.2), copiloto, ML-4 y Wazuh (B5).
@@ -533,12 +524,14 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ ~~E1.1.~~ ~~E1.2.~~ ~~E1.3.~~ ~~La misma vara para las reglas antiguas.~~ ~~E1.4.~~ ~~E1.6.~~ Hechos.
    Lo siguiente es **E1.7** (secuencias) o **E1.5** (rareza). La v4 ya aguanta en Kubernetes la carga de E5, en la rama `feat/e5-v4`.
 4. ~~Descargar DEDALE.~~ Hecho el 27-12-2026. Queda evtx-baseline (621 MB, Apache-2.0), el único que trae PowerShell y Security.
-   E3 lo necesita para juzgar el ruido en 17 de sus 83 huecos.
+   E3 lo necesita para vigilar PowerShell: sin él, su ruido no se puede medir.
 5. **Corregir en la memoria** las reglas que pueden saltar y el origen del ruido de COMISET.
-6. **Instalaciones y descargas**, cada una en su paso: `kind`, `kubectl`, Helm, KEDA, Qwen3-8B, Laya, Rizzo Flow y el
+6. **Instalaciones y descargas**, cada una en su paso: `kind`, `kubectl`, Helm, KEDA, H2O Lightning 4B, Qwen3-8B y el
    conjunto de macOS.
-7. **Clave de Jev**, solo si los modelos abiertos dejan señal que comparar. La crea Javier y vive solo en el servidor.
-8. **Detección mixta:** las seis decisiones de [su plan](e3-deteccion-mixta.md#qué-decide-javier). El primer paso es **E0.1**, fijar la v4 y construir el juez.
+7. **Claves de API.** La de GPT-OSS-20B, para el analista. La de Jev, solo para comparar y si la tutora lo ve bien. Las crea Javier y viven
+   solo en el servidor.
+8. **Detección mixta:** las siete decisiones de [su plan](e3-deteccion-mixta.md#qué-decide-javier). El primer paso es **E0.1**, fijar la v4 y
+   construir el banco de pruebas.
 9. **Revisión de enero.** Añadir a los 117 casos las 18 campañas nuevas de la v4, que nadie ha revisado. Hay que preparar antes ese segundo lote.
 
 ## Fuentes
