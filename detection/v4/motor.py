@@ -272,7 +272,7 @@ class Regla:
             partes = (campo,) if original else ruta(canal, numero, campo)
             self.lee.add(partes)
             return partes
-        self.sigma, self.fuente, self.summary = sigma, fuente, rule_summary(sigma)
+        self.sigma, self.fuente, self.summary, self.fichero = sigma, fuente, rule_summary(sigma), fichero
         self.id, self.menos = self.summary["rule_id"], fuente.get("menos", ())
         self.senal, self.evidencia = es_senal(sigma), es_evidencia(sigma, fichero)
         self.si = [(donde(k), {x.lower() for x in v}) for k, v in fuente["si"].items()]

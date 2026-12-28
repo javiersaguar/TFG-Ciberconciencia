@@ -1,0 +1,340 @@
+{
+ "etiqueta": "v4.0",
+ "medidas": {
+  "acciones": {
+   "total": 51,
+   "v2": 13,
+   "v4": 38,
+   "con_senales": 45,
+   "perdidas": [
+    "1.B.2",
+    "4.A.2"
+   ],
+   "nuevas": {
+    "1.A.1": [
+     "Potential CommandLine Obfuscation Using Unicode Characters (medium)"
+    ],
+    "1.A.2": [
+     "Potential CommandLine Obfuscation Using Unicode Characters (medium)"
+    ],
+    "1.A.3": [
+     "Programa en carpeta escribible conecta a un puerto que no es web (medium)"
+    ],
+    "1.B.1": [
+     "Programa en carpeta escribible abre una consola (medium)"
+    ],
+    "2.A.1": [
+     "PowerShell busca documentos por su extensión (medium)"
+    ],
+    "2.A.4": [
+     "PowerShell comprime varias carpetas del usuario a la vez (medium)"
+    ],
+    "2.A.5": [
+     "Un intérprete deja un comprimido en el perfil o un fichero suelto en AppData (medium)"
+    ],
+    "3.A.1": [
+     "Programa con extensión .scr, .pif o .com escribe un fichero (medium)"
+    ],
+    "4.A.1": [
+     "Un intérprete deja un comprimido en el perfil o un fichero suelto en AppData (medium)"
+    ],
+    "5.A.1": [
+     "Un fichero recién llegado se instala como servicio (medium)"
+    ],
+    "7.A.2": [
+     "PowerShell Get Clipboard (medium)"
+    ],
+    "7.B.2": [
+     "Un intérprete deja un comprimido en el perfil o un fichero suelto en AppData (medium)"
+    ],
+    "8.A.2": [
+     "Potential Remote PowerShell Session Initiated (high)"
+    ],
+    "8.B.1": [
+     "Fichero copiado por la red a una carpeta temporal (medium)"
+    ],
+    "8.C.3": [
+     "Un servicio o una orden remota ejecuta un programa en carpeta escribible (medium)"
+    ],
+    "9.A.1": [
+     "Programa en una carpeta temporal del sistema deja allí otro fichero (medium)",
+     "Un intérprete deja un fichero en Windows\\Temp (medium)"
+    ],
+    "9.A.2": [
+     "Programa en una carpeta temporal del sistema deja allí otro fichero (medium)",
+     "Un intérprete deja un fichero en Windows\\Temp (medium)"
+    ],
+    "9.B.2": [
+     "PowerShell busca documentos por su extensión (medium)"
+    ],
+    "9.B.5": [
+     "Un intérprete deja un comprimido en el perfil o un fichero suelto en AppData (medium)"
+    ],
+    "9.C.1": [
+     "Herramienta que se copia, se ejecuta y se borra (medium)"
+    ],
+    "9.C.2": [
+     "Programa en carpeta escribible borra ficheros del usuario (medium)"
+    ],
+    "9.C.4": [
+     "Herramienta que se copia, se ejecuta y se borra (medium)"
+    ],
+    "11.A.1": [
+     "PowerShell ejecuta código guardado en un flujo alternativo (high)"
+    ],
+    "15.A.2": [
+     "WMI Event Subscription (medium)"
+    ],
+    "16.C.1": [
+     "Potential Remote PowerShell Session Initiated (high)"
+    ],
+    "17.B.2": [
+     "Un intérprete deja un fichero en Windows\\Temp (medium)"
+    ],
+    "20.B.2": [
+     "Potential Remote PowerShell Session Initiated (high)"
+    ]
+   },
+   "solo_senal": {
+    "1.B.2": [
+     "Non Interactive PowerShell Process Spawned (low)"
+    ],
+    "3.B.3": [
+     "Network Connection Initiated By PowerShell Process (low)"
+    ],
+    "4.A.2": [
+     "Non Interactive PowerShell Process Spawned (low)"
+    ],
+    "4.A.3": [
+     "PowerShell Decompress Commands (informational)"
+    ],
+    "11.A.13": [
+     "Network Connection Initiated By PowerShell Process (low)"
+    ],
+    "12.A.2": [
+     "File Creation Date Changed to Another Year (low)"
+    ],
+    "16.D.1": [
+     "Creation of an Executable by an Executable (low)"
+    ]
+   }
+  },
+  "capturas": {
+   "total": 110,
+   "con_alerta": 104
+  },
+  "campanas": {
+   "correctas": 53,
+   "perdidas": [],
+   "nuevas": 18,
+   "en_lo_normal": 0
+  },
+  "ruido": {
+   "ruido": {
+    "por_hora": 0.062,
+    "reglas": {
+     "Wow6432Node CurrentVersion Autorun Keys Modification (medium)": 12,
+     "Read Contents From Stdin Via Cmd.EXE (medium)": 12,
+     "Suspicious Electron Application Child Processes (medium)": 12,
+     "BITS Transfer Job With Uncommon Or Suspicious Remote TLD (medium)": 8,
+     "Dynamic .NET Compilation Via Csc.EXE - Hunting (medium)": 7,
+     "New Root or CA or AuthRoot Certificate to Store (medium)": 6,
+     "System Disk And Volume Reconnaissance Via Wmic.EXE (medium)": 5,
+     "New RUN Key Pointing to Suspicious Folder (high)": 3,
+     "WMIC Loading Scripting Libraries (medium)": 2,
+     "Service Binary in User Controlled Folder (medium)": 2,
+     "WSF/JSE/JS/VBA/VBE File Execution Via Cscript/Wscript (medium)": 2,
+     "Rundll32 Internet Connection (medium)": 2,
+     "Suspicious SYSVOL Domain Group Policy Access (medium)": 1,
+     "New Firewall Rule Added Via Netsh.EXE (medium)": 1,
+     "Potentially Suspicious Rundll32 Activity (medium)": 1,
+     "Windows Binaries Write Suspicious Extensions (high)": 1,
+     "Programa en una carpeta temporal del sistema deja allí otro fichero (medium)": 1,
+     "Execution of Suspicious File Type Extension (medium)": 1
+    },
+    "pasan": []
+   },
+   "dedale": {
+    "por_hora": 0.0,
+    "reglas": {},
+    "pasan": []
+   }
+  }
+ },
+ "codigo": {
+  "detection/evaluator.py": "dbfeb95bc8d138ba6db00657c43c39ef9463f3f2fe18e10856e39382fd9f00e3",
+  "detection/loader.py": "d3abbfad08bcfbc10eecfa5df38b8da033dc7f5393cc172130e2a1d723847b0d",
+  "detection/v4/campos.yml": "052aa006cbde50988f52c29d905caba576d0bef6549ae72fcb6d79e1c56796cb",
+  "detection/v4/correlacion.py": "cbca37b2d47cde55b30a2ba199e0f993fbe10db359e2781afa48d3a08c0bf677",
+  "detection/v4/lote.py": "49d3c93c4fcf7d7b19cc7326d0758ddea60f7eb1ac688839c624f95da701b47a",
+  "detection/v4/motor.py": "705313115fc6d7c4e2165d46bc6ae32489469d1f935edfafebcdc35f1704c491",
+  "detection/v4/normalizar.py": "7d59fda317992447cc9f598e9803f5d0e519a4a916a9c9da88274992d48fee96",
+  "detection/v4/registro.py": "be16047fe4881da85c0e33e51a224d20c8d2ebffd59b41fa4da425951ce483af",
+  "detection/v4/tabla.py": "051ba2ebdf90b193a903694194686136d779c227a45f13a69121a8c77d16303a",
+  "detection/v4/winlogbeat.py": "cf3b123aea35bef41d096558f715dae2186efacc8415b61003d1ad695d4cdfe6",
+  "eval/v4/medir.py": "610c08f9d7aa223b65f2e079b4ded2294a1b195fe4aa16a4cdf0dc02b8a85ce2",
+  "infra/flink/jobs/v2/p1_06_flujo.sql": "0f617d5964a22e2b67168d5a50decc3a4171346be150f2fac7d83740c72339da",
+  "infra/flink/jobs/v2/p1_08_emision.sql": "188d876db0ba2e780ac0f7abf9c77e21073c69b99e7189c61d74ee1cb254d5c2",
+  "infra/flink/jobs/v2/p1_comun.sql": "01cf4bfb666eb74a91e487cc64ea32801a266b4acb8a9d83d3c43faf6f7cbd13",
+  "infra/flink/jobs/v2/p2_02_flujo.sql": "4394edafce038e016756aff09aa1510b8e9f2063b8893f629c94fe1f1ad885ed",
+  "infra/flink/jobs/v2/p2_04_emision.sql": "3f56e927e771f21dbfed0c6bf811c4337285cbd0f4857a085c0b3814e6d72e8e",
+  "infra/flink/jobs/v2/p2_comun.sql": "2f9c01ddf37ef604880e334f65713c2d5043800aa2f278c2a6bf67a7161c93d6",
+  "infra/flink/jobs/v2/p3_01_flujo.sql": "ab38590db530afd3efb00229cea86e367910d3c306cf058e72e3c25fa0065f7d",
+  "infra/flink/jobs/v2/p3_03_emision.sql": "bde2fe7af46e212814a1fc6e2321c468f4785b71831a16ea674d2fcb11e8deb8",
+  "infra/flink/jobs/v2/p3_comun.sql": "df04ae3b3346bf51622a6aa9a65c8b331db2d648e44d869f2cdddc3ff78b49a0",
+  "pipeline/jobs/detect_job.py": "197609ff1af3e513744f03e164a40c52bad90baae276956334c8c882aae333aa",
+  "pipeline/normalize/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "pipeline/normalize/comiset.py": "58ad0178f865318b9fb6c69fd24a6231f1c5b582cd3d9d1d0fd441daa423f5a5",
+  "pipeline/normalize/coverage.py": "3f30b51438e536db8a7b65945384bb7842b6e4456308d588abfa614d236e7ea0",
+  "pipeline/normalize/fa_consumer.py": "768f4b9e062de8c8e1538026b7ddd6e07c5bd9606a8354fff559d3b34a35101d",
+  "pipeline/normalize/fa_job.py": "2e717acc13e7545e8026b4084eb31f91dc9e560a187531e5e993e55568b6cfe4",
+  "pipeline/normalize/fa_registry.py": "9acf2383f1bfe35618d3feaf3e7f04946eb4c7c85e04e7774353084ccda7b3f1",
+  "pipeline/normalize/ocsf_common.py": "af874309e129fcf2060fc2db5c7ca8444931c8f2a8d53ec05562c07eff042eb9",
+  "pipeline/normalize/powershell.py": "d7f634a8bd95a3675f23dc95695fb3efd1e662babaec87da1d8e83f682380b53",
+  "pipeline/normalize/registry.py": "2fd3184fd3becb72adbf2051cf21882f1c9965f4949262f65de91a0c7e61a20c",
+  "pipeline/normalize/sysmon.py": "7dd6787684cee7d6556f3c9fef1c7ba14028ea1446ce1e4471ec0d205ed6feee",
+  "pipeline/normalize/vm_lab.py": "56166d18687e51f4d6b1401a133215b9ca7f4743bfbf1cbbc3a801c206e47ce4",
+  "pipeline/normalize/winsecurity.py": "32a5019ec6ddf0421728324f92a9ac1540d2f3374f19b1d206e8d62e3bfcf840",
+  "pipeline/normalize/zeek.py": "3b3a9e27fa36d4339d6fc6e3ff90f814f6e7e551c7bb8502f495a64674d79e9f"
+ },
+ "ficheros": {
+  "alerts.jsonl": "2e708be931bc514b493f1b2a0a536322bc7aaa31293aa9053154d458bc8d338b",
+  "batch.json": "929fff8c5837784f67b443f931474d04d193a8d2f65e804a6781e187d1d67226",
+  "campaigns.jsonl": "a2c8cdc9e8bf67948cacb9066e69c1fbfde885d0c8bdfe4adf2a440cf5da18b1",
+  "campanas.csv": "34bc2f70bfa78502658ad30448a6fa5b0d27b2d571aca1d73c492c6189e13478",
+  "dedale.json": "1ba3dec6bad1869d63c619f40c6e9ddedb25dd8e102acc7ea977d98e9fbab923",
+  "eventos/ATOMIC-cmd_dumping_ntds_dit_file_volume_shadow_.jsonl.gz": "2542799228eb6ac9756729657a36fc8f4459ab721c1ebe0d9634b6bac4688028",
+  "eventos/ATOMIC-covenant_com_wsman_automation.jsonl.gz": "17b97872cbec41db53da993d1ebb65c9941b395c294298fbabb8007a18649080",
+  "eventos/ATOMIC-covenant_dcom_executeexcel4macro_blocked.jsonl.gz": "a342f8c5319f4eac677ad1cb919a6599d1be8a66b0d8b7b50d6cc69bd76f977d",
+  "eventos/ATOMIC-covenant_psremoting_grunt.jsonl.gz": "73414763fae92b7fe564ea6fa4938cae03d8dd1ec7691fb1cb236531c0fcf5f9",
+  "eventos/ATOMIC-empire_mimikatz_lsadump_inject_protected.jsonl.gz": "06c58476dcdc89c229be61ed92bafcae64818c050cec378d349c76e1d13898af",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221116-h21.jsonl.gz": "73ef0bd9cfde38593c6702fc83b443c9d0d33a502f063d83956c272ce1418b54",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221116-h22.jsonl.gz": "f03f3b14cdefd5a7acd23a27d59a80cb97c49c479d12a400c097d00012791faf",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221116-h23.jsonl.gz": "7cb674f2220c0c933833096bdbab268f830c332d56516d0d649fac96a71d9d8b",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221117-h09.jsonl.gz": "1b73ef762d5a56b556684e809e2020811effa4f0d387ff102422238e7ea2831d",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221117-h10.jsonl.gz": "3a317631463f8b1c60c327a7546b4f778e06b738e1c0e64223e0ba9da51208c8",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221118-h07.jsonl.gz": "fc64daeae80867bb39035921c03a78c0811605b51ee8d4c5a13629379b3b3a19",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221118-h12.jsonl.gz": "e648602e70d9085005d6fc6adb1cecfa375533caac477b111d20bdea586afd13",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221119-h12.jsonl.gz": "77055fe712caa7ba628111117bb3906622a1106c1161ebc27614c6f9fe146d92",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221119-h19.jsonl.gz": "90dc8e9291706e7f3d0d740f77a4ba9d7f5465e0b758992a7acee09652ae7900",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221119-h20.jsonl.gz": "c0bcaa940530f19e8764b924918d5357e24fcac5c68ed786d2388ca4d78d79d6",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221120-h00.jsonl.gz": "fc235ccd3df1d0bfd7f39736fc06c1047e4fa280aac72556cde9867df6ca90bc",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221120-h12.jsonl.gz": "63a4bf628d6fe563e839d53d3b8cb6b68570e538e3b936514a18594368b5ffab",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221121-h02.jsonl.gz": "b72b259d4a7185ad2f24ecc5b848d8df013dc1f764756f259814c3fa52131bde",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221121-h23.jsonl.gz": "d7d73e7c7aace59aec3183024ebf192a01b3c8c1aa95d69aab6cc0bd395c67ed",
+  "eventos/COMISET-LAB-host-b1febcd4288c-20221125-h00.jsonl.gz": "517ae4b1ea67a7b36ca40b1b2c9f6990aac7e47b62b9fb04441dd5b4c3094f03",
+  "eventos/COMISET-REAL-v2-host-03a5121cc556-20220627-h13.jsonl.gz": "4da82ff07dcce49bf263d11377a6174f2f2c3653a2e4524b7dcd5711c53770ab",
+  "eventos/COMISET-REAL-v2-host-0cb16d879e17-20220628-h19.jsonl.gz": "b19cc9d7c5116c4e4be389339f19b69ab55a9d0c799f53c976e50fdd86fa5823",
+  "eventos/COMISET-REAL-v2-host-21abbb08de57-20220627-h13.jsonl.gz": "4adf905c359d7bee2e06f4fa9eb1f01dfa56905d528b62e8e03549a3bdb768bd",
+  "eventos/COMISET-REAL-v2-host-21abbb08de57-20220701-h14.jsonl.gz": "3707f0484680aa29a9133febeb47fd59503deb1154361fae1080e916e5cddf73",
+  "eventos/COMISET-REAL-v2-host-2663c26d7dff-20220627-h13.jsonl.gz": "742731280caf952c3d2b5938b1ab9d2e67120d01820538825226258e8dc36779",
+  "eventos/COMISET-REAL-v2-host-2983e961efca-20220627-h13.jsonl.gz": "608ac391ce257d5b42fbc9560f0bab16cea8640602066d2fe149b1261efd9e14",
+  "eventos/COMISET-REAL-v2-host-2983e961efca-20220701-h05.jsonl.gz": "4a245374181d2e87c08574176cd787ba6a5bbcc55122b3232cbc022220d95064",
+  "eventos/COMISET-REAL-v2-host-b8a5744ab13b-20220707-h12.jsonl.gz": "0c4e3ae08a6705f6ea4deabb50c9c7e414cece1085e3b293886c75b45b003d5b",
+  "eventos/COMISET-REAL-v2-host-c836c0609374-20220627-h13.jsonl.gz": "47dadc520b6ea5deeb277c2394f88ce6e61530edd332ae5d7e4bb354f45fac3c",
+  "eventos/COMISET-REAL-v2-host-f9495b7ed782-20220627-h07.jsonl.gz": "efd9b5e063914340433e7e97d78b0198ac16e71a5b4300170ab17764d3fc0991",
+  "eventos/COMISET-REAL-v2-host-fed53e099f40-20220705-h15.jsonl.gz": "6b0e9d83957ca1afdce3cfeef9aeb3e0465c99135b2394962980d05a464863b8",
+  "eventos/COMISET-REAL-v2-host-fed53e099f40-20220705-h16.jsonl.gz": "d9b480b183b47e28ec02bc64eba2010c921de07a0e4667f8818186697b76c356",
+  "eventos/COMISET-REAL-v2-host-fed53e099f40-20220705-h17.jsonl.gz": "4aadc0a184b478282a934026ec6a1b4a94e68041dc6f7210436512c2a7d03f57",
+  "eventos/COMISET-REAL-v2-host-fed53e099f40-20220705-h18.jsonl.gz": "0f26bd57b19222ae1e46d4c238e5f86b34612df8c2708a07971a91f6ac9a034b",
+  "eventos/LSASS_campaign_01.jsonl.gz": "d1a624a6a2f8e36893553b869b2ff4e387d9f5c0bc8c29147ae36718916f05bc",
+  "eventos/LSASS_campaign_02.jsonl.gz": "38cc50dc1c692759d0a377fd5be5727d44f12bcfb2c72bcb5123ffa8a8d3f651",
+  "eventos/LSASS_campaign_03.jsonl.gz": "b43a1cf9a8570a958fb2975a1dbf004033de1ace1cb076ae69dbbe369d3fb2c4",
+  "eventos/LSASS_campaign_04.jsonl.gz": "a192010d9aea5fbf4b133253f8a0af250c324a7daa822cbbf9cfb4298898c8ee",
+  "eventos/LSASS_campaign_05.jsonl.gz": "787deeb55a8173f1c0b785720599415a5ab5bb9d1590bb172f8fcad0f085b7ba",
+  "eventos/LSASS_campaign_06.jsonl.gz": "37db99901db3995de88a92cb16bc2071812e3ccfecaaae0c15c95ed93f1a7005",
+  "eventos/LSASS_campaign_07.jsonl.gz": "a02b8251b0f08552035a7c56ce10d005a923c6dbfb2caa4ab5f4728e5c95347c",
+  "eventos/SDWIN-190301125905.jsonl.gz": "02bd481733b1a6b2b829ce25f448b025ac6aa952b7b83edf910b2d29bf1d5ddd",
+  "eventos/SDWIN-190301174830.jsonl.gz": "58e687db3c55850983246e1718c782ab9e776e131f2d4c29035c03f9470fff56",
+  "eventos/SDWIN-190319020147.jsonl.gz": "d5d46ee3a8b2389310688201af752fd9cf489bb31a64a804fe8834fdd7dc5e34",
+  "eventos/SDWIN-190319020729.jsonl.gz": "d09e83758ddfe24d35c975e1c7532ad95dac1b264d9795ceb8f90ee96fb9fb55",
+  "eventos/SDWIN-190319021158.jsonl.gz": "52c463cc41ca2b5a329fff4fcb227bbcb519940dce0a4477aa334f18a3e73ead",
+  "eventos/SDWIN-190319023812.jsonl.gz": "2f71432fa139bbd9812461d0d09cbd662daea15a85a05649d2427527741d784f",
+  "eventos/SDWIN-190319024742.jsonl.gz": "acb3d0b5fc93d2df90862e392e49f024ae9674a73a6c25cedfdd536cb8688244",
+  "eventos/SDWIN-190319131123.jsonl.gz": "3a273c6fe635fc0f465ee26392f5ff821162cc070f8e92d949316afab00ca927",
+  "eventos/SDWIN-190319145126.jsonl.gz": "ce97f985cf80e214bcf845ddfebf1998eb65bc7e62653367f33959b9c25a5f63",
+  "eventos/SDWIN-190403133337.jsonl.gz": "3dbabb433c700f978033deba8926d8e7216c6c86379538e5b5ed7d8df8f9627c",
+  "eventos/SDWIN-190518182022.jsonl.gz": "8a649413f0a0a1d7963a047a29a4c8b83b7a8ccfab9b919c2e9f58467f9b8eb9",
+  "eventos/SDWIN-190518184306.jsonl.gz": "38e0cc2e3b5cc3c1a211569bdfb94e498e96325bb21830afd04f216de5315988",
+  "eventos/SDWIN-190518200432.jsonl.gz": "8d6f93b6976f19f420dc15331407f0ed6edb84c43a215df1971e2f22d8fdfaf8",
+  "eventos/SDWIN-190518201207.jsonl.gz": "8a5bfb2fc96a8e7b07072aff27d5a907f62c86841809d9fc25c21e47e2a58cef",
+  "eventos/SDWIN-190518202151.jsonl.gz": "b66d06caf84d2a01bbbb9011e2a2c99cb6b7ba952abd1e5f5c6465136fe0d119",
+  "eventos/SDWIN-190518210125.jsonl.gz": "accd07fdfa984b53532834e8fa14b4b7404e3c165432c20d30ef3f79485e6611",
+  "eventos/SDWIN-190518210652.jsonl.gz": "0621ecb41a34b87d5cb0549f438666a046adaed075fff589fe39731f486f24f1",
+  "eventos/SDWIN-190518211052.jsonl.gz": "33289de83c6c4ce020909adbee369ad71e5d0e3accb2b6dfa47e3c0ce5d642a0",
+  "eventos/SDWIN-190518211456.jsonl.gz": "832d564c3530def9ef81c0ef36b609bcd0378c68a4721667a351b44ad5b1d869",
+  "eventos/SDWIN-190518213907.jsonl.gz": "70d9caadfe13296b673dec0edfe13d481a6018deb26a6de243c19b3acff7bc85",
+  "eventos/SDWIN-190518221344.jsonl.gz": "4768409dd9d6e7505365a2672c5c209c2983d9d4b36015cb109393b9c5993b31",
+  "eventos/SDWIN-190518224039.jsonl.gz": "be3f7158e21e458b574f1ff17e24b2221a7ac97be720cdf008b3d3ff0c791fb8",
+  "eventos/SDWIN-190518230752.jsonl.gz": "f40d9f5de45e6b9ada73bd4e1454819831d3d467231e017acc76a07a1f266c15",
+  "eventos/SDWIN-190518235535.jsonl.gz": "8471d5852133de5d4769be578dd073834c00e1ebbde810adae77852465abd0fa",
+  "eventos/SDWIN-190519005224.jsonl.gz": "763747fdb58354d42b8f1235276720aa15491c35d8b8ce03371d258304b46e47",
+  "eventos/SDWIN-190625103712.jsonl.gz": "a5336970751328011fbef87f48fa32b7835a440b250c0b4c8fd9224455820a73",
+  "eventos/SDWIN-190625133822.jsonl.gz": "a751739d9f967cff9a8b718fd52eda972cbaea2a53a2c1a5e8367cdf3dca3b7f",
+  "eventos/SDWIN-191027055035.jsonl.gz": "28a9d7376f481f3ee24e37c33e330792f56d56f58a12579f38d023e546c2b2f5",
+  "eventos/SDWIN-191027223020.jsonl.gz": "5d57b3e56e5f26f51a8144c4e054cfafa0112a8f238352238a7a1891ad6e70c0",
+  "eventos/SDWIN-191225045202.jsonl.gz": "15fa6cfad334bbe67a9d60f9c89903301bf225705c8c81e5b5ca57ad7b53814f",
+  "eventos/SDWIN-200501225525.jsonl.gz": "aa9873325e1bcedab3097153cc35e1e7dd07fbc3a6c56e80ab84a4615358dbde",
+  "eventos/SDWIN-200502035409.jsonl.gz": "5d870be5623f46960b51534ff50ac2537b1074b50f01f16e4dba310313d86354",
+  "eventos/SDWIN-200609225055.jsonl.gz": "8e41900ba14f28e685ffefead9c87b6b04bcaca1fbabfa3d6570a9596196858f",
+  "eventos/SDWIN-200721232741.jsonl.gz": "8598b886a0257193d43447b71295fc78c3de6702d0292c3c56b60851dcf4240f",
+  "eventos/SDWIN-200722001847.jsonl.gz": "2e8384bc29d3bbc08667bc97c497391adc4abdca7f33362b11200a344a68a233",
+  "eventos/SDWIN-200724174200.jsonl.gz": "c9898a9aa711573e9ada8105295a0b8d84b1abee7303d76c7a6c7c6e36eab9e2",
+  "eventos/SDWIN-200805020926.jsonl.gz": "d6d5817352c68a86bbbbfd0f3399202b0024ec61101586adc1bb712e93f290d9",
+  "eventos/SDWIN-200805034820.jsonl.gz": "e760a0c8c63ca12c1c167e485a851928f68821f372707a5cd616d05674922010",
+  "eventos/SDWIN-200806012009.jsonl.gz": "18cee2605f62af21e311f238da37f9fdde716123513593f334cd3a5395a04173",
+  "eventos/SDWIN-200806015757.jsonl.gz": "344f76f4ea9fa113a749da349a11c7b54317078bb0b79a1075fe730f7b060527",
+  "eventos/SDWIN-200806022635.jsonl.gz": "c4de0da293fc8a989d9a23770d95070649e7c396c8b929070041aadbfd9e4358",
+  "eventos/SDWIN-200806030120.jsonl.gz": "d157f8e2529d8bf23b53a06f49f281217fab25eb1f8112f2817f81fbaf1a97d8",
+  "eventos/SDWIN-200806031938.jsonl.gz": "80c2a6ebf4a1766b1989a79ab7951477196f8cdf0e3227e465c2af11fe3d2f7c",
+  "eventos/SDWIN-200806035621.jsonl.gz": "627d5a74190aa67d49e4925c9c8882a49b06a3988e13df49c3b2898c2b017405",
+  "eventos/SDWIN-200806115603.jsonl.gz": "ebd3be01b2edb217e000e7a5c1dc5ef3e5f8e10846884cfb569fa2564fa123e5",
+  "eventos/SDWIN-200806130039.jsonl.gz": "2a8deeb1cdfc6afab11b2fe0a99e7534d9bef201d22af9b1c1ec53e1ff444364",
+  "eventos/SDWIN-200807103913.jsonl.gz": "59dfd80e3843ddfb9de92bcf5dca4c50d3db55e534ccb0fee04ce797c7ee4b42",
+  "eventos/SDWIN-200904032946.jsonl.gz": "384d43ec60af3f641ab77668d73edc867790790e3a13e3041da1131c450d33eb",
+  "eventos/SDWIN-200914080546.jsonl.gz": "d30d7d0d2ce2b34ed64a4ea5bd7c25301fb3caad5601b2b2c5f224d5d236b09c",
+  "eventos/SDWIN-200916232559.jsonl.gz": "b7b19e38708f6b79c2ba256d05ecb810b0830fe85ee1b1b58f091a6b551e4b9d",
+  "eventos/SDWIN-200917174542.jsonl.gz": "68dfb0b0370f46f48b1cb6b5b6f96b5350b0c41fa9412ce25319e5796734752b",
+  "eventos/SDWIN-200918145959.jsonl.gz": "05976d407424ab3c3b8650fbd13b0bb43c1fa08e7270bbaedfe7f040252444b4",
+  "eventos/SDWIN-200921001437.jsonl.gz": "80c37df3bcbaab5dbbcfd248ce6b19f424dc8ff4009d8a3d7e6e72754f7c4b9c",
+  "eventos/SDWIN-200921175806.jsonl.gz": "565a99e18e97660082d71fe5e943dea786387821d57fc39de41ed4246f59df43",
+  "eventos/SDWIN-200921230246.jsonl.gz": "1e62d22443a4c39433b166a074f2021aeb371c1f240443fc99c04c5b186acd48",
+  "eventos/SDWIN-200922042230.jsonl.gz": "45b6a43e52eff82d4ad7084b3fe0f3b45ab8703cabd09082645f4764cf7329f6",
+  "eventos/SDWIN-201009173318.jsonl.gz": "20a17d13170b2742b10cceb2950a102e62be055e22380d4a2c0cf2e4f620edd7",
+  "eventos/SDWIN-201009183000.jsonl.gz": "bc76e499fa01c96386c25a00916976a1d851111b7ec288e7a316f8b73c20bc57",
+  "eventos/SDWIN-201012183248.jsonl.gz": "c33a6e75999cfe8b892a325de730a16386f30515092c6d83a7f1b18b55b63b1c",
+  "eventos/SDWIN-201017061100.jsonl.gz": "4ab83c11304445e06d09574985ee38ecaae4151d7957c3f1ee38e79b2cd01858",
+  "eventos/SDWIN-201019033054.jsonl.gz": "6f7657791887e7caa7edcfb1ff284ddd8f3ec040e36ec678db07b62e5eed3cc2",
+  "eventos/SDWIN-201019232515.jsonl.gz": "4c16803c909ec34f47952a903d61a0c26320d8bc6815ec5898b501a26ba566d8",
+  "eventos/SDWIN-201022002145.jsonl.gz": "7ce8ab12103c4bf0f4781425a601a04581a0a028af732188a627f72575cfc13b",
+  "eventos/SDWIN-201022013121.jsonl.gz": "e914286c713342a369462e95fb7e07beb467d7cb8717b3f70ff1c42314289ff8",
+  "eventos/SDWIN-201022015432.jsonl.gz": "2e29489a3d10f9f0b5c7fee4d1a6f9b164efa0660114149d51181b2295317c4f",
+  "eventos/SDWIN-201022022144.jsonl.gz": "690def4ddc9341c76129e25efbd1e6d747185068c29a8ff4bc4b6e56a13f06fe",
+  "eventos/SDWIN-201022035214.jsonl.gz": "38cea9fa241088e99fd90776aa371f6d30607bc63dc9cb8b82d92f1f8dbea8aa",
+  "eventos/SDWIN-201022042947.jsonl.gz": "5b9c98968f7093102075c69e983f5259d1a5d21eae8ddc18d033a35b748d9a42",
+  "eventos/SDWIN-201023020513.jsonl.gz": "1f68ab514938fd4d4d289be99f0d13170410fec93c23bfa3e95448fdc3a2e4bc",
+  "eventos/SDWIN-201023023651.jsonl.gz": "024fd175ba7b346cd809417b6c60b2f495f24312b76deda25288846437841d49",
+  "eventos/SDWIN-201029202324.jsonl.gz": "59192dc9dabde74620c4852242d39514f5eb4498f1063d6220abd9b393c56f84",
+  "eventos/SDWIN-201219070027.jsonl.gz": "11f763249523d42755fd605fbb1a44c1b48becc4d799f1f5291dfd127d832614",
+  "eventos/SDWIN-201219075059.jsonl.gz": "782bac23de895808ed1695baa32f1ce3f93440d96be94fafceb83cd4e27d7c42",
+  "eventos/SDWIN-210314014019.jsonl.gz": "ab89ae31d755dac569a158170a16d8811c79f3fde92fb9867c9f580b8681b495",
+  "eventos/SDWIN-210427020247.jsonl.gz": "6273e34b65244b016714a9c88e4b4f924c36786021cf8905f9f2c9ffd1a58eda",
+  "eventos/SDWIN-220630130349.jsonl.gz": "a1b27c72992a5d2183a4baa7acb4f26a8ee3644e678dad1ff0df7b69d9764a7b",
+  "eventos/SDWIN-220703123711.jsonl.gz": "7a8ef59a66711a9f05f7d9de75b5a81196fea101aac5bd0b0ea62a994b2df276",
+  "eventos/SDWIN-220705170038.jsonl.gz": "82c1bb9e6577833ac4a903f5a572cdefb8151857fa1bc95b324fcf899bd8374b",
+  "eventos/SDWIN-220708104215.jsonl.gz": "a23b0a9f222be2b211e54260cd5a284495b9e147de81ca3c2b1acfe9dd1bfbe2",
+  "eventos/SDWIN-220708104300.jsonl.gz": "2fac94ad8c126875f500566eac28bcf4af1312f7b47fd4b1e04512dfc88b35fd",
+  "eventos/SDWIN-220803205800.jsonl.gz": "4839520d2c0c741d9783579183e1715c868b531dffb2e2b5836ee28da3ef82bc",
+  "eventos/SDWIN-230718151900.jsonl.gz": "548e2fdec546af5c8ee0c008b8c797482536bba626a9ea3a95f133be482cd983",
+  "eventos/SDWIN-230720004300.jsonl.gz": "8c30cb9bc6653fd7aee9973dcd94ae1a6036748c544e45deb5edd7396a149907",
+  "eventos/VM-TFGCIBER-20260730-ataque.jsonl.gz": "81f733a71a5de69f42fac328ac935d552238e056b760e2b3ca590ad1d0b72181",
+  "eventos/VM-TFGCIBER-20260730-base.jsonl.gz": "5ebe71d1d69ac06955771b210bb95ca72e3b44ef020c700846084eebc62f2492",
+  "evidencias.jsonl": "d689f041a6518b3223c51ca69ae2067f74bd2961bf80af0731cd15c878faaa2b",
+  "origen.jsonl": "7fa5d19ce38ccda7e06277f6d6ddcb779b724f89f784eefe0658f0a974a84195",
+  "procesos.npz": "9d8ff47cda68ecb8ee424ba21e0fdaf211cddb2fde8c925730923e58634fb107",
+  "reglas.json": "c6cf7ddbce0f1a3384f506bda2972c4efdf62f5644774154efe19ae659e22d19",
+  "ruido.json": "40eac0407911d26dccb7cc69a8e5298b8d75146d5bcd11382d4ab1edad587dd6",
+  "senales.jsonl": "d6c9964a6ac2ea4147b499e7a09e9296357c7cda60256b8bb404ec8d0bc1b8ab",
+  "v2.json": "c7022037542cae0b8174ee295332b9c1592a265df345ae4a5000ba645d785209"
+ }
+}

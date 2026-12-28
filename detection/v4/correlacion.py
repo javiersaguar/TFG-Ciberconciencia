@@ -22,10 +22,11 @@ DESEMPATE = {"p1": "cred DESC", "p2": "tipo, origen", "p3": "rango"}
 RANGO = "etapa, CASE etapa WHEN 'escalada' THEN 1 WHEN 'descubrimiento' THEN 2 ELSE 3 END AS rango"
 
 
-def sql(paso):
-    """(definiciones comunes, trabajo) de un paso."""
+def sql(paso, temas=True):
+    """(definiciones comunes, trabajo) de un paso. Sin `temas`, lee y escribe en los de la v2: es para los Flink efímeros de la evaluación."""
     comun = (V2/f"{paso[:2]}_comun.sql").read_text(encoding="utf-8")
-    comun = re.sub(r"'topic' = '(.+?)'", lambda m: f"'topic' = '{EVIDENCIAS if m[1] == 'det.alerts' else m[1]+'.v4'}'", comun)
+    if temas:
+        comun = re.sub(r"'topic' = '(.+?)'", lambda m: f"'topic' = '{EVIDENCIAS if m[1] == 'det.alerts' else m[1]+'.v4'}'", comun)
     # Flink lee por defecto lo que está a medio publicar.
     comun = re.sub(r"'properties.group.id' = '(.+?)'",
                    r"'properties.group.id' = '\1-v4', 'properties.isolation.level' = 'read_committed'", comun)

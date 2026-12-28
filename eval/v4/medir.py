@@ -57,6 +57,7 @@ CORTE = "20220708"   # Las fechas posteriores son la parte de comprobación
 SALIDA = Path("eval/resultados/v4")
 DE_LA_V2 = [Path("data/sigma/rules/windows", c) for c in DEFAULT_RULE_DIRS]
 LINEA_BASE = "VM-TFGCIBER-20260730-base"
+TIPO = re.compile(rb'"event_id"\s*:\s*"?(\d+)')   # El tipo de un registro de DEDALE, sin abrirlo entero
 LIMITE = .01   # Alertas de una regla por equipo y hora. Está en docs/v4-registros.md
 
 
@@ -147,8 +148,8 @@ def huella(alertas):
     return {(a["device"]["hostname"].lower(), a["time"], a["source_event"]["event_id"], a["rule_id"]) for a in alertas}
 
 
-def campanas(carpeta):
-    verdad, antes = de_la_v2()
+def campanas(carpeta, v2=None):
+    verdad, antes = v2 or de_la_v2()
     medidas = json.loads((carpeta/"batch.json").read_text())["leídos"].keys()
     alertas = {a["alert_id"]: a for a in leer(carpeta/"evidencias.jsonl")}
     ahora = []
@@ -177,8 +178,9 @@ def campanas(carpeta):
 # Ruido ---------------------------------------------------------------------------------------------------------
 
 def iniciar(carpetas):
-    global traducidas, originales
+    global traducidas, originales, pedidos
     traducidas, originales = Motor(carpetas), Motor(carpetas, original=True)
+    pedidos = {evento for motor in (traducidas, originales) for _, evento in motor.por_fuente}
 
 
 def de_comiset(fichero):
@@ -188,9 +190,10 @@ def de_comiset(fichero):
 
 
 def de_dedale(nombre):
+    """Son 18 millones de registros. Los de un tipo que no mira ninguna regla cuentan, pero no se abren: salen como None."""
     with zipfile.ZipFile(DEDALE) as z, z.open(nombre) as comprimido, bz2.open(comprimido) as f:
-        for linea in f:
-            yield aplanar(json.loads(linea))
+        for linea in f:   # Con una regla que mira todo el canal, su tipo es None
+            yield aplanar(json.loads(linea)) if None in pedidos or int(TIPO.search(linea)[1]) in pedidos else None
 
 
 def hora(entrada):
@@ -198,6 +201,8 @@ def hora(entrada):
     cuenta, tipos, programas, repetida = Counter(), Counter(), Counter(), Repetidas()
     equipos, n, distintas, pasos = set(), 0, 0, []
     for n, crudo in enumerate(lector(fichero), 1):
+        if crudo is None:
+            continue
         referencia = {r.id for r, _ in originales.detectar_original(crudo)}
         try:
             ocsf = normalizar(crudo, lector.__name__, n)
@@ -237,15 +242,17 @@ def ids_v2():
     return {str(r.id) for r in load_rules([str(c) for c in DE_LA_V2])[0]}
 
 
-def ruido(orden, carpetas=CARPETAS):
-    """Cuántas veces salta cada regla. No depende de cuáles avisan: eso se decide después, sin releer los datos."""
+def ruido(orden, carpetas=CARPETAS, procesos=20):
+    """Cuántas veces salta cada regla. No depende de cuáles avisan: eso se decide después, sin releer los datos.
+
+    Las horas de equipo de DEDALE y la cuenta por tipo solo valen con todas las reglas: con unas pocas no se abre todo."""
     if orden == "dedale":
         with zipfile.ZipFile(DEDALE) as z:
             entradas = [(de_dedale, n) for n in sorted(z.namelist()) if HORAS_DEDALE.search(Path(n).name)]
     else:
         entradas = [(de_comiset, f) for f in sorted((COMISET/"ajuste").rglob("*.jsonl.gz"))]
     iniciar(carpetas)   # Los procesos heredan las reglas ya compiladas
-    with mp.get_context("fork").Pool(20) as grupo:
+    with mp.get_context("fork").Pool(procesos) as grupo:
         partes = grupo.map(hora, entradas, chunksize=1 if orden == "dedale" else 4)
     registros, distintas, equipos = (sum(p[i] for p in partes) for i in (0, 1, 5))
     por_id, tipos, programas = (sum((p[i] for p in partes), Counter()) for i in (2, 3, 4))

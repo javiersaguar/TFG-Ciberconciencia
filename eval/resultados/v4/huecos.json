@@ -1,0 +1,1831 @@
+[
+ {
+  "hueco": 1,
+  "reglas": {
+   "5d305a0a-f8ee-433f-9b5f-e72de7768271": "Programa en carpeta escribible conecta a un puerto que no es web"
+  },
+  "ademas": [
+   "bef0bc5a-b9ae-425d-85c6-7b2d705980c6",
+   "c539afac-c12a-46ed-b1bd-5a5567c9f045",
+   "e54979bd-c5f9-4d6c-967b-a04b19ac4c74"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 3",
+  "copiando": 0.133,
+  "propias": "todas",
+  "capturas": {
+   "ATOMIC-covenant_com_wsman_automation": "mismo proceso",
+   "LSASS_campaign_02": "mismo proceso",
+   "LSASS_campaign_03": "mismo proceso",
+   "LSASS_campaign_04": "mismo proceso",
+   "LSASS_campaign_05": "mismo proceso",
+   "LSASS_campaign_06": "mismo proceso",
+   "LSASS_campaign_07": "mismo proceso",
+   "SDWIN-190319145126": "mismo proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-200724174200": "otro proceso",
+   "SDWIN-200805020926": "otro proceso",
+   "SDWIN-200806012009": "nada",
+   "SDWIN-200806022635": "nada",
+   "SDWIN-200806030120": "otro proceso",
+   "SDWIN-200806031938": "otro proceso",
+   "SDWIN-200806035621": "otro proceso",
+   "SDWIN-200806115603": "mismo proceso",
+   "SDWIN-200806130039": "mismo proceso",
+   "SDWIN-200917174542": "otro proceso",
+   "SDWIN-200918145959": "otro proceso",
+   "SDWIN-201009183000": "otro proceso",
+   "SDWIN-201022042947": "mismo proceso",
+   "SDWIN-201029202324": "mismo proceso",
+   "SDWIN-220630130349": "otro proceso",
+   "SDWIN-220703123711": "otro proceso",
+   "SDWIN-220705170038": "otro proceso",
+   "SDWIN-220708104215": "mismo proceso",
+   "SDWIN-220708104300": "mismo proceso",
+   "SDWIN-220803205800": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 2,
+  "reglas": {
+   "d7326048-328b-4d5e-98af-86e84b17c765": "Uncommon PowerShell Hosts"
+  },
+  "ademas": [],
+  "tipo": "windows powershell 400",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "ATOMIC-covenant_com_wsman_automation": "sin proceso",
+   "ATOMIC-covenant_psremoting_grunt": "sin proceso",
+   "LSASS_campaign_03": "sin proceso",
+   "LSASS_campaign_04": "sin proceso",
+   "SDWIN-190319023812": "sin proceso",
+   "SDWIN-190319131123": "sin proceso",
+   "SDWIN-190403133337": "sin proceso",
+   "SDWIN-190518184306": "sin proceso",
+   "SDWIN-190518200432": "sin proceso",
+   "SDWIN-190518211456": "sin proceso",
+   "SDWIN-190518213907": "sin proceso",
+   "SDWIN-190518221344": "sin proceso",
+   "SDWIN-190519005224": "sin proceso",
+   "SDWIN-200501225525": "sin proceso",
+   "SDWIN-200806030120": "sin proceso",
+   "SDWIN-200806115603": "sin proceso",
+   "SDWIN-200918145959": "sin proceso",
+   "SDWIN-200921001437": "sin proceso",
+   "SDWIN-200921175806": "sin proceso",
+   "SDWIN-201009173318": "sin proceso",
+   "SDWIN-201009183000": "sin proceso",
+   "SDWIN-201022042947": "sin proceso",
+   "SDWIN-220708104215": "sin proceso",
+   "SDWIN-220708104300": "sin proceso",
+   "SDWIN-220803205800": "sin proceso"
+  }
+ },
+ {
+  "hueco": 3,
+  "reglas": {
+   "39e9cfe0-3c3c-4a12-8ce6-7d26506b4ce0": "Programa en carpeta escribible abre una consola"
+  },
+  "ademas": [
+   "06d71506-7beb-4f22-8888-e2e5e2ca7fd8",
+   "178e615d-e666-498b-9630-9ed363038101",
+   "4f154fb6-27d1-4813-a759-78b93e0b9c48",
+   "61065c72-5d7d-44ef-bf41-6a36684b545f",
+   "79f4ede3-402e-41c8-bc3e-ebbf5f162581",
+   "a642964e-bead-4bed-8910-1bb4d63e3b4d",
+   "c260b6db-48ba-4b4a-a76f-2f67644e99d2",
+   "fb843269-508c-4b76-8b8d-88679db22ce7",
+   "fdb62a13-9a81-4e5c-a38f-ea93a16f6d7c"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 1",
+  "copiando": 0.15,
+  "propias": "todas",
+  "capturas": {
+   "ATOMIC-covenant_dcom_executeexcel4macro_blocked": "nada",
+   "LSASS_campaign_01": "otro proceso",
+   "LSASS_campaign_02": "otro proceso",
+   "LSASS_campaign_03": "otro proceso",
+   "LSASS_campaign_04": "otro proceso",
+   "LSASS_campaign_05": "otro proceso",
+   "LSASS_campaign_06": "otro proceso",
+   "LSASS_campaign_07": "otro proceso",
+   "SDWIN-191027223020": "otro proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-200805034820": "nada",
+   "SDWIN-200916232559": "nada",
+   "SDWIN-200917174542": "otro proceso",
+   "SDWIN-200918145959": "otro proceso",
+   "SDWIN-200921230246": "otro proceso",
+   "SDWIN-201009173318": "otro proceso",
+   "SDWIN-201012183248": "otro proceso",
+   "SDWIN-220703123711": "otro proceso",
+   "SDWIN-220705170038": "otro proceso",
+   "SDWIN-220708104215": "otro proceso",
+   "SDWIN-220708104300": "otro proceso",
+   "SDWIN-220803205800": "otro proceso",
+   "SDWIN-230720004300": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 4,
+  "reglas": {
+   "4a1b6da0-d94f-4fc3-98fc-2d9cb9e5ee76": "Potentially Suspicious AccessMask Requested From LSASS"
+  },
+  "ademas": [
+   "962fe167-e48d-4fd6-9974-11e5b9a5d6d1"
+  ],
+  "tipo": "security 4656",
+  "copiando": 0.339,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_01": "mismo proceso",
+   "LSASS_campaign_03": "mismo proceso",
+   "LSASS_campaign_04": "mismo proceso",
+   "SDWIN-190319023812": "otro proceso",
+   "SDWIN-190319131123": "mismo proceso",
+   "SDWIN-190518184306": "otro proceso",
+   "SDWIN-190518202151": "mismo proceso",
+   "SDWIN-190518210125": "otro proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-200609225055": "otro proceso",
+   "SDWIN-200806031938": "otro proceso",
+   "SDWIN-200806115603": "mismo proceso",
+   "SDWIN-200807103913": "mismo proceso",
+   "SDWIN-200921175806": "otro proceso",
+   "SDWIN-200922042230": "mismo proceso",
+   "SDWIN-201009173318": "otro proceso",
+   "SDWIN-201018195009": "otro proceso",
+   "SDWIN-201018225619": "otro proceso",
+   "SDWIN-220630130349": "otro proceso"
+  }
+ },
+ {
+  "hueco": 5,
+  "reglas": {
+   "64e8e417-c19a-475a-8d19-98ea705394cc": "Alternate PowerShell Hosts - PowerShell Module"
+  },
+  "ademas": [
+   "7d0d0329-0ef1-4e84-a9f5-49500f9d7c6c",
+   "8d31a8ce-46b5-4dd6-bdc3-680931f1db86"
+  ],
+  "tipo": "microsoft-windows-powershell/operational 4103",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_03": "sin proceso",
+   "LSASS_campaign_04": "sin proceso",
+   "SDWIN-190319023812": "mismo proceso",
+   "SDWIN-190319131123": "otro proceso",
+   "SDWIN-190403133337": "otro proceso",
+   "SDWIN-190518184306": "otro proceso",
+   "SDWIN-190518200432": "mismo proceso",
+   "SDWIN-190518221344": "mismo proceso",
+   "SDWIN-190519005224": "otro proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-200806030120": "mismo proceso",
+   "SDWIN-200918145959": "otro proceso",
+   "SDWIN-200921001437": "otro proceso",
+   "SDWIN-200921175806": "otro proceso",
+   "SDWIN-201009173318": "mismo proceso",
+   "SDWIN-201022042947": "mismo proceso",
+   "SDWIN-220708104215": "sin proceso",
+   "SDWIN-220708104300": "sin proceso",
+   "SDWIN-220803205800": "sin proceso"
+  }
+ },
+ {
+  "hueco": 6,
+  "reglas": {
+   "1027d292-dd87-4a1a-8701-2abe04d7783c": "PSScriptPolicyTest Creation By Uncommon Process"
+  },
+  "ademas": [
+   "b8fd0e93-ff58-4cbd-8f48-1c114e342e62"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 11",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "ATOMIC-covenant_com_wsman_automation": "mismo proceso",
+   "LSASS_campaign_04": "mismo proceso",
+   "SDWIN-190319023812": "mismo proceso",
+   "SDWIN-190403133337": "mismo proceso",
+   "SDWIN-190518184306": "mismo proceso",
+   "SDWIN-190518200432": "mismo proceso",
+   "SDWIN-190518213907": "mismo proceso",
+   "SDWIN-190518221344": "mismo proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-200806030120": "mismo proceso",
+   "SDWIN-200806115603": "mismo proceso",
+   "SDWIN-200921175806": "otro proceso",
+   "SDWIN-201009173318": "mismo proceso",
+   "SDWIN-201022042947": "mismo proceso",
+   "SDWIN-220708104215": "mismo proceso",
+   "SDWIN-220708104300": "mismo proceso",
+   "SDWIN-220803205800": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 7,
+  "reglas": {
+   "ad1f4bb9-8dfb-4765-adb6-2a7cfb6c0f94": "Suspicious WSMAN Provider Image Loads"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 7",
+  "copiando": 0.192,
+  "propias": "ninguna",
+  "capturas": {
+   "ATOMIC-covenant_com_wsman_automation": "mismo proceso",
+   "ATOMIC-covenant_psremoting_grunt": "mismo proceso",
+   "SDWIN-190319023812": "mismo proceso",
+   "SDWIN-190518184306": "mismo proceso",
+   "SDWIN-190518200432": "mismo proceso",
+   "SDWIN-190518211456": "mismo proceso",
+   "SDWIN-190518213907": "mismo proceso",
+   "SDWIN-190518221344": "mismo proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-200806030120": "mismo proceso",
+   "SDWIN-200806115603": "mismo proceso",
+   "SDWIN-201009173318": "mismo proceso",
+   "SDWIN-201022042947": "mismo proceso",
+   "SDWIN-220708104215": "mismo proceso",
+   "SDWIN-220708104300": "mismo proceso",
+   "SDWIN-220803205800": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 8,
+  "reglas": {
+   "ae7fbf8e-f3cb-49fd-8db4-5f3bed522c71": "Suspicious PowerShell Invocations - Specific",
+   "e0d6c087-2d1c-47fd-8799-3904103c5a98": "AMSI Bypass Pattern Assembly GetType"
+  },
+  "ademas": [
+   "9f22ccd5-a435-453b-af96-bf99cbb594d4"
+  ],
+  "tipo": "microsoft-windows-powershell/operational 4104",
+  "copiando": 0.176,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190319023812": "otro proceso",
+   "SDWIN-190518182022": "mismo proceso",
+   "SDWIN-190518184306": "mismo proceso",
+   "SDWIN-190518200432": "mismo proceso",
+   "SDWIN-190518210125": "mismo proceso",
+   "SDWIN-190518210652": "mismo proceso",
+   "SDWIN-190518211052": "mismo proceso",
+   "SDWIN-190518211456": "mismo proceso",
+   "SDWIN-190518213907": "mismo proceso",
+   "SDWIN-200721232741": "mismo proceso",
+   "SDWIN-200904032946": "mismo proceso",
+   "SDWIN-200921001437": "mismo proceso",
+   "SDWIN-200921175806": "mismo proceso",
+   "SDWIN-230720004300": "sin proceso"
+  }
+ },
+ {
+  "hueco": 9,
+  "reglas": {
+   "df9a0e0e-fedb-4d6c-8668-d765dfc92aa7": "Suspicious Non PowerShell WSMAN COM Provider"
+  },
+  "ademas": [],
+  "tipo": "windows powershell 600",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "ATOMIC-covenant_com_wsman_automation": "sin proceso",
+   "LSASS_campaign_03": "sin proceso",
+   "LSASS_campaign_04": "sin proceso",
+   "SDWIN-190319023812": "sin proceso",
+   "SDWIN-190518184306": "sin proceso",
+   "SDWIN-190518200432": "sin proceso",
+   "SDWIN-190518213907": "sin proceso",
+   "SDWIN-200806115603": "sin proceso",
+   "SDWIN-200921175806": "sin proceso",
+   "SDWIN-201009183000": "sin proceso",
+   "SDWIN-220708104215": "sin proceso",
+   "SDWIN-220708104300": "sin proceso",
+   "SDWIN-220803205800": "sin proceso"
+  }
+ },
+ {
+  "hueco": 10,
+  "reglas": {
+   "5ef9853e-4d0e-4a70-846f-a9ca37d876da": "Potential Credential Dumping Activity Via LSASS"
+  },
+  "ademas": [
+   "0f920ebe-7aea-4c54-b202-9aa0c609cfe5",
+   "9bd012ee-0dff-44d7-84a0-aa698cfd87a3",
+   "9f5c1d59-33be-4e60-bcab-85d2f566effd",
+   "a49fa4d5-11db-418c-8473-1e014a8dd462",
+   "fa34b441-961a-42fa-a100-ecc28c886725"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 10",
+  "copiando": 0.128,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_02": "mismo proceso",
+   "LSASS_campaign_04": "mismo proceso",
+   "LSASS_campaign_05": "mismo proceso",
+   "LSASS_campaign_06": "mismo proceso",
+   "SDWIN-190319023812": "otro proceso",
+   "SDWIN-190319131123": "otro proceso",
+   "SDWIN-190518184306": "otro proceso",
+   "SDWIN-191027055035": "mismo proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-200807103913": "mismo proceso",
+   "SDWIN-200921175806": "otro proceso",
+   "SDWIN-201018195009": "mismo proceso",
+   "SDWIN-201018225619": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 11,
+  "reglas": {
+   "fb843269-508c-4b76-8b8d-88679db22ce7": "Suspicious Execution of Powershell with Base64"
+  },
+  "ademas": [
+   "2617e7ed-adb7-40ba-b0f3-8f9945fe6c09",
+   "3268b746-88d8-4cd3-bffc-30077d02c787",
+   "36210e0d-5b19-485d-a087-c096088885f0",
+   "39e9cfe0-3c3c-4a12-8ce6-7d26506b4ce0",
+   "5cc2cda8-f261-4d88-a2de-e9e193c86716",
+   "61065c72-5d7d-44ef-bf41-6a36684b545f",
+   "692f0bec-83ba-4d04-af7e-e884a96059b6",
+   "6f0947a4-1c5e-4e0d-8ac7-53159b8f23ca",
+   "734f8d9b-42b8-41b2-bcf5-abaf49d5a3c8",
+   "754ed792-634f-40ae-b3bc-e0448d33f695",
+   "79f4ede3-402e-41c8-bc3e-ebbf5f162581",
+   "7f741dcf-fc22-4759-87b4-9ae8376676a2",
+   "95eadcb2-92e4-4ed1-9031-92547773a6db",
+   "c86133ad-4725-4bd0-8170-210788e0a7ba",
+   "d21374ff-f574-44a7-9998-4a8c8bf33d7d",
+   "f26c6093-6f14-4b12-800f-0fcb46f5ffd0",
+   "fdb62a13-9a81-4e5c-a38f-ea93a16f6d7c"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190319023812": "otro proceso",
+   "SDWIN-190518182022": "mismo proceso",
+   "SDWIN-190518184306": "mismo proceso",
+   "SDWIN-190518210125": "mismo proceso",
+   "SDWIN-190518210652": "mismo proceso",
+   "SDWIN-190518211052": "mismo proceso",
+   "SDWIN-190518211456": "mismo proceso",
+   "SDWIN-190518213907": "mismo proceso",
+   "SDWIN-200501225525": "otro proceso",
+   "SDWIN-200721232741": "mismo proceso",
+   "SDWIN-200904032946": "mismo proceso",
+   "SDWIN-200921001437": "mismo proceso",
+   "SDWIN-230720004300": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 12,
+  "reglas": {
+   "58cb02d5-78ce-4692-b3e1-dce850aae41a": "Alternate PowerShell Hosts Pipe"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 17",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "ATOMIC-covenant_com_wsman_automation": "mismo proceso",
+   "LSASS_campaign_04": "mismo proceso",
+   "SDWIN-190403133337": "mismo proceso",
+   "SDWIN-190518184306": "mismo proceso",
+   "SDWIN-190518200432": "mismo proceso",
+   "SDWIN-190518213907": "mismo proceso",
+   "SDWIN-190518221344": "mismo proceso",
+   "SDWIN-200806115603": "mismo proceso",
+   "SDWIN-220708104215": "mismo proceso",
+   "SDWIN-220708104300": "mismo proceso",
+   "SDWIN-220803205800": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 13,
+  "reglas": {
+   "250ae82f-736e-4844-a68b-0b5e8cc887da": "Potential Shellcode Injection"
+  },
+  "ademas": [
+   "0f920ebe-7aea-4c54-b202-9aa0c609cfe5",
+   "166e9c50-8cd9-44af-815d-d1f0c0e90dde",
+   "9bd012ee-0dff-44d7-84a0-aa698cfd87a3",
+   "a18dd26b-6450-46de-8c91-9659150cf088",
+   "aa35a627-33fb-4d04-a165-d33b4afca3e8",
+   "d0d2f720-d14f-448d-8242-51ff396a334e"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 10",
+  "copiando": 0.018,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_01": "mismo proceso",
+   "LSASS_campaign_03": "mismo proceso",
+   "LSASS_campaign_04": "mismo proceso",
+   "LSASS_campaign_05": "mismo proceso",
+   "SDWIN-190518200432": "mismo proceso",
+   "SDWIN-190518221344": "mismo proceso",
+   "SDWIN-191225045202": "mismo proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-200806115603": "mismo proceso",
+   "SDWIN-200921230246": "mismo proceso",
+   "SDWIN-200922042230": "otro proceso"
+  }
+ },
+ {
+  "hueco": 14,
+  "reglas": {
+   "c86133ad-4725-4bd0-8170-210788e0a7ba": "Net WebClient Casing Anomalies"
+  },
+  "ademas": [
+   "2617e7ed-adb7-40ba-b0f3-8f9945fe6c09",
+   "36210e0d-5b19-485d-a087-c096088885f0",
+   "5cc2cda8-f261-4d88-a2de-e9e193c86716",
+   "61065c72-5d7d-44ef-bf41-6a36684b545f",
+   "692f0bec-83ba-4d04-af7e-e884a96059b6",
+   "6f0947a4-1c5e-4e0d-8ac7-53159b8f23ca",
+   "734f8d9b-42b8-41b2-bcf5-abaf49d5a3c8",
+   "754ed792-634f-40ae-b3bc-e0448d33f695",
+   "79f4ede3-402e-41c8-bc3e-ebbf5f162581",
+   "95eadcb2-92e4-4ed1-9031-92547773a6db",
+   "d21374ff-f574-44a7-9998-4a8c8bf33d7d",
+   "fb843269-508c-4b76-8b8d-88679db22ce7"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190319023812": "otro proceso",
+   "SDWIN-190518182022": "mismo proceso",
+   "SDWIN-190518184306": "mismo proceso",
+   "SDWIN-190518210125": "mismo proceso",
+   "SDWIN-190518210652": "mismo proceso",
+   "SDWIN-190518211052": "mismo proceso",
+   "SDWIN-190518211456": "mismo proceso",
+   "SDWIN-190518213907": "mismo proceso",
+   "SDWIN-200721232741": "mismo proceso",
+   "SDWIN-200904032946": "mismo proceso",
+   "SDWIN-200921001437": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 15,
+  "reglas": {
+   "7d0d0329-0ef1-4e84-a9f5-49500f9d7c6c": "Malicious PowerShell Commandlets - PoshModule"
+  },
+  "ademas": [
+   "64e8e417-c19a-475a-8d19-98ea705394cc",
+   "8d31a8ce-46b5-4dd6-bdc3-680931f1db86"
+  ],
+  "tipo": "microsoft-windows-powershell/operational 4103",
+  "copiando": 0.289,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_03": "sin proceso",
+   "LSASS_campaign_04": "sin proceso",
+   "SDWIN-190301125905": "otro proceso",
+   "SDWIN-190518210652": "otro proceso",
+   "SDWIN-190518221344": "mismo proceso",
+   "SDWIN-190518224039": "otro proceso",
+   "SDWIN-190519005224": "otro proceso",
+   "SDWIN-220708104215": "sin proceso",
+   "SDWIN-220708104300": "sin proceso",
+   "SDWIN-220803205800": "sin proceso"
+  }
+ },
+ {
+  "hueco": 16,
+  "reglas": {
+   "79f4ede3-402e-41c8-bc3e-ebbf5f162581": "HackTool - Empire PowerShell Launch Parameters"
+  },
+  "ademas": [
+   "2617e7ed-adb7-40ba-b0f3-8f9945fe6c09",
+   "3268b746-88d8-4cd3-bffc-30077d02c787",
+   "39e9cfe0-3c3c-4a12-8ce6-7d26506b4ce0",
+   "5a6b7c8d-9e0f-1a2b-3c4d-5e6f7a8b9c0d",
+   "5cc2cda8-f261-4d88-a2de-e9e193c86716",
+   "61065c72-5d7d-44ef-bf41-6a36684b545f",
+   "692f0bec-83ba-4d04-af7e-e884a96059b6",
+   "6f0947a4-1c5e-4e0d-8ac7-53159b8f23ca",
+   "734f8d9b-42b8-41b2-bcf5-abaf49d5a3c8",
+   "754ed792-634f-40ae-b3bc-e0448d33f695",
+   "7f741dcf-fc22-4759-87b4-9ae8376676a2",
+   "95eadcb2-92e4-4ed1-9031-92547773a6db",
+   "c86133ad-4725-4bd0-8170-210788e0a7ba",
+   "d21374ff-f574-44a7-9998-4a8c8bf33d7d",
+   "d522eca2-2973-4391-a3e0-ef0374321dae",
+   "fb843269-508c-4b76-8b8d-88679db22ce7",
+   "fdb62a13-9a81-4e5c-a38f-ea93a16f6d7c"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190518182022": "mismo proceso",
+   "SDWIN-190518210125": "mismo proceso",
+   "SDWIN-190518210652": "mismo proceso",
+   "SDWIN-190518211052": "mismo proceso",
+   "SDWIN-190518211456": "mismo proceso",
+   "SDWIN-190518213907": "mismo proceso",
+   "SDWIN-200721232741": "mismo proceso",
+   "SDWIN-200904032946": "mismo proceso",
+   "SDWIN-200921001437": "mismo proceso",
+   "SDWIN-230720004300": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 17,
+  "reglas": {
+   "1e33157c-53b1-41ad-bbcc-780b80b58288": "WSF/JSE/JS/VBA/VBE File Execution Via Cscript/Wscript"
+  },
+  "ademas": [
+   "2617e7ed-adb7-40ba-b0f3-8f9945fe6c09",
+   "575dce0c-8139-4e30-9295-1ee75969f7fe"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 1",
+  "copiando": 0.25,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_01": "mismo proceso",
+   "LSASS_campaign_02": "mismo proceso",
+   "LSASS_campaign_03": "mismo proceso",
+   "LSASS_campaign_05": "mismo proceso",
+   "SDWIN-190319023812": "otro proceso",
+   "SDWIN-190518182022": "otro proceso",
+   "SDWIN-201219070027": "otro proceso",
+   "SDWIN-201219075059": "nada",
+   "SDWIN-210314014019": "otro proceso"
+  }
+ },
+ {
+  "hueco": 18,
+  "reglas": {
+   "962fe167-e48d-4fd6-9974-11e5b9a5d6d1": "LSASS Access From Non System Account"
+  },
+  "ademas": [
+   "4a1b6da0-d94f-4fc3-98fc-2d9cb9e5ee76"
+  ],
+  "tipo": "security 4656",
+  "copiando": 0.278,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_04": "mismo proceso",
+   "SDWIN-190319131123": "mismo proceso",
+   "SDWIN-190518202151": "mismo proceso",
+   "SDWIN-191027055035": "otro proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-200806115603": "mismo proceso",
+   "SDWIN-200807103913": "mismo proceso",
+   "SDWIN-200922042230": "mismo proceso",
+   "SDWIN-201018195009": "otro proceso"
+  }
+ },
+ {
+  "hueco": 19,
+  "reglas": {
+   "fd877b94-9bb5-4191-bb25-d79cbd93c167": "Dumping of Sensitive Hives Via Reg.EXE"
+  },
+  "ademas": [
+   "7c0dcd3d-acf8-4f71-9570-f448b0034f94"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 1",
+  "copiando": 0.357,
+  "propias": "ninguna",
+  "capturas": {
+   "ATOMIC-cmd_dumping_ntds_dit_file_volume_shadow_": "otro proceso",
+   "LSASS_campaign_01": "otro proceso",
+   "LSASS_campaign_02": "otro proceso",
+   "LSASS_campaign_03": "otro proceso",
+   "LSASS_campaign_05": "otro proceso",
+   "SDWIN-190319023812": "otro proceso",
+   "SDWIN-190625133822": "nada",
+   "SDWIN-201019033054": "otro proceso"
+  }
+ },
+ {
+  "hueco": 20,
+  "reglas": {
+   "bd8b828d-0dca-48e1-8a63-8a58ecf2644f": "Group Membership Reconnaissance Via Whoami.EXE"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 1",
+  "copiando": 0.75,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_01": "otro proceso",
+   "LSASS_campaign_02": "otro proceso",
+   "LSASS_campaign_03": "otro proceso",
+   "LSASS_campaign_04": "otro proceso",
+   "LSASS_campaign_05": "otro proceso",
+   "LSASS_campaign_06": "otro proceso",
+   "LSASS_campaign_07": "otro proceso",
+   "SDWIN-200904032946": "otro proceso"
+  }
+ },
+ {
+  "hueco": 21,
+  "reglas": {
+   "025bd229-fd1f-4fdb-97ab-20006e1a5368": "Unusual File Download from Direct IP Address",
+   "693a44e9-7f26-4cb6-b787-214867672d3a": "Sysmon File Executable Creation Detected",
+   "b69888d4-380c-45ce-9cf9-d9ce46e67821": "Hidden Executable In NTFS Alternate Data Stream"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 15",
+  "copiando": 0.429,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_01": "mismo proceso",
+   "LSASS_campaign_02": "mismo proceso",
+   "LSASS_campaign_03": "mismo proceso",
+   "LSASS_campaign_04": "otro proceso",
+   "LSASS_campaign_05": "mismo proceso",
+   "LSASS_campaign_06": "mismo proceso",
+   "LSASS_campaign_07": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 22,
+  "reglas": {
+   "7f4c43f9-b1a5-4c7d-b24a-b41bf3a3ebf2": "Registry Tampering by Potentially Suspicious Processes"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 13",
+  "copiando": 0.429,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_01": "mismo proceso",
+   "LSASS_campaign_02": "mismo proceso",
+   "LSASS_campaign_03": "mismo proceso",
+   "LSASS_campaign_05": "mismo proceso",
+   "SDWIN-201022022144": "mismo proceso",
+   "SDWIN-201022025808": "mismo proceso",
+   "SDWIN-201022035214": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 23,
+  "reglas": {
+   "2617e7ed-adb7-40ba-b0f3-8f9945fe6c09": "Suspicious SYSTEM User Process Creation"
+  },
+  "ademas": [
+   "1e33157c-53b1-41ad-bbcc-780b80b58288",
+   "5a6b7c8d-9e0f-1a2b-3c4d-5e6f7a8b9c0d",
+   "61065c72-5d7d-44ef-bf41-6a36684b545f",
+   "646ea171-dded-4578-8a4d-65e9822892e3",
+   "692f0bec-83ba-4d04-af7e-e884a96059b6",
+   "79f4ede3-402e-41c8-bc3e-ebbf5f162581",
+   "c86133ad-4725-4bd0-8170-210788e0a7ba",
+   "d522eca2-2973-4391-a3e0-ef0374321dae",
+   "e593cf51-88db-4ee1-b920-37e89012a3c9",
+   "fb843269-508c-4b76-8b8d-88679db22ce7",
+   "ffa6861c-4461-4f59-8a41-578c39f3f23e"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 1",
+  "copiando": 0.143,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_03": "mismo proceso",
+   "SDWIN-190518184306": "mismo proceso",
+   "SDWIN-190518210125": "otro proceso",
+   "SDWIN-190518210652": "otro proceso",
+   "SDWIN-201219070027": "otro proceso",
+   "SDWIN-201219075059": "nada",
+   "SDWIN-210314014019": "otro proceso"
+  }
+ },
+ {
+  "hueco": 24,
+  "reglas": {
+   "06d71506-7beb-4f22-8888-e2e5e2ca7fd8": "Mimikatz Use"
+  },
+  "ademas": [
+   "39e9cfe0-3c3c-4a12-8ce6-7d26506b4ce0",
+   "4f154fb6-27d1-4813-a759-78b93e0b9c48",
+   "a642964e-bead-4bed-8910-1bb4d63e3b4d"
+  ],
+  "tipo": "microsoft-windows-powershell/operational 4103",
+  "copiando": 0.714,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190301174830": "otro proceso",
+   "SDWIN-190319131123": "mismo proceso",
+   "SDWIN-190518230752": "otro proceso",
+   "SDWIN-190518235535": "mismo proceso",
+   "SDWIN-190625103712": "mismo proceso",
+   "SDWIN-200807103913": "mismo proceso",
+   "SDWIN-200916232559": "nada"
+  }
+ },
+ {
+  "hueco": 25,
+  "reglas": {
+   "e4b6d2a7-d8a4-4f19-acbd-943c16d90647": "Potentially Suspicious PowerShell Child Processes"
+  },
+  "ademas": [
+   "1228c958-e64e-4e71-92ad-7d429f4138ba",
+   "2dd2c217-bf68-437a-b57c-fe9fd01d5de8",
+   "3a6586ad-127a-4d3b-a677-1e6eacdf8fde",
+   "646ea171-dded-4578-8a4d-65e9822892e3",
+   "7a02e22e-b885-4404-b38b-1ddc7e65258a",
+   "867356ee-9352-41c9-a8f2-1be690d78216",
+   "89ca78fd-b37c-4310-b3d3-81a023f83936",
+   "ab37a6ec-6068-432b-a64e-2c7bf95b1d22",
+   "cea72823-df4d-4567-950c-0b579eaf0846",
+   "cf879ffb-793a-4753-9a14-bc8f37cc90df",
+   "e32d4572-9826-4738-b651-95fa63747e8a",
+   "e593cf51-88db-4ee1-b920-37e89012a3c9",
+   "f2c64357-b1d2-41b7-849f-34d2682c0fad",
+   "ffa6861c-4461-4f59-8a41-578c39f3f23e"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.067,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190319024742": "nada",
+   "SDWIN-200721232741": "mismo proceso",
+   "SDWIN-200921175806": "otro proceso",
+   "SDWIN-201018195009": "mismo proceso",
+   "SDWIN-201022002145": "mismo proceso",
+   "SDWIN-201022035214": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 26,
+  "reglas": {
+   "7047d730-036f-4f40-b9d8-1c63e36d5e62": "Potential Binary Or Script Dropper Via PowerShell"
+  },
+  "ademas": [
+   "28208707-fe31-437f-9a7f-4b1108b94d2e",
+   "2aa0a6b4-a865-495b-ab51-c28249537b75",
+   "8fbf3271-1ef6-4e94-8210-03c2317947f6",
+   "df6ecb8b-7822-4f4b-b412-08f524b4576c"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 11",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190403133337": "otro proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-201019232515": "otro proceso",
+   "SDWIN-201022002145": "otro proceso",
+   "SDWIN-201022035214": "otro proceso",
+   "SDWIN-201023020513": "otro proceso"
+  }
+ },
+ {
+  "hueco": 27,
+  "reglas": {
+   "a5a2d357-1ab8-4675-a967-ef9990a59391": "LSASS Process Memory Dump Files"
+  },
+  "ademas": [
+   "69ca12af-119d-44ed-b50f-a47af0ebc364"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 11",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_02": "mismo proceso",
+   "LSASS_campaign_04": "mismo proceso",
+   "LSASS_campaign_07": "mismo proceso",
+   "SDWIN-191027055035": "mismo proceso",
+   "SDWIN-201018195009": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 28,
+  "reglas": {
+   "9bd012ee-0dff-44d7-84a0-aa698cfd87a3": "LSASS Memory Access by Tool With Dump Keyword In Name"
+  },
+  "ademas": [
+   "250ae82f-736e-4844-a68b-0b5e8cc887da",
+   "5ef9853e-4d0e-4a70-846f-a9ca37d876da",
+   "9f5c1d59-33be-4e60-bcab-85d2f566effd",
+   "fa34b441-961a-42fa-a100-ecc28c886725"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 10",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_02": "mismo proceso",
+   "LSASS_campaign_05": "otro proceso",
+   "LSASS_campaign_06": "mismo proceso",
+   "LSASS_campaign_07": "mismo proceso",
+   "SDWIN-201018225619": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 29,
+  "reglas": {
+   "89819aa4-bbd6-46bc-88ec-c7f7fe30efa6": "Malicious PowerShell Commandlets - ScriptBlock"
+  },
+  "ademas": [
+   "1139d2e2-84b1-4226-b445-354492eba8ba",
+   "19d65a1c-8540-4140-8062-8eb00db0bba5",
+   "1c563233-030e-4a07-af8c-ee0490a66d3a",
+   "1f49f2ab-26bc-48b3-96cc-dcffbc93eadf",
+   "34f90d3c-c297-49e9-b26d-911b05a4866c",
+   "84c174ab-d3ef-481f-9c86-a50d0b8e3edb",
+   "9f22ccd5-a435-453b-af96-bf99cbb594d4",
+   "d4a11f63-2390-411c-9adf-d791fd152830",
+   "ddcd88cb-7f62-4ce5-86f9-1704190feb0a",
+   "f62176f3-8128-4faa-bf6c-83261322e5eb"
+  ],
+  "tipo": "microsoft-windows-powershell/operational 4104",
+  "copiando": 0.6,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_04": "sin proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-220708104215": "sin proceso",
+   "SDWIN-220708104300": "sin proceso",
+   "SDWIN-220803205800": "sin proceso"
+  }
+ },
+ {
+  "hueco": 30,
+  "reglas": {
+   "0b7889b4-5577-4521-a60a-3376ee7f9f7b": "WMI Persistence"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-wmi-activity/operational 5859",
+  "copiando": 0.6,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190319023812": "sin proceso",
+   "SDWIN-190518184306": "sin proceso",
+   "SDWIN-200501225525": "sin proceso",
+   "SDWIN-200724174200": "sin proceso",
+   "SDWIN-200921175806": "sin proceso"
+  }
+ },
+ {
+  "hueco": 31,
+  "reglas": {
+   "1081133a-3000-4d08-a323-26e14dc64adf": "Un intérprete deja un fichero en Windows\\Temp"
+  },
+  "ademas": [
+   "11b1ed55-154d-4e82-8ad7-83739298f720",
+   "e9889a1d-a009-4768-8b35-94c96a8da92b"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 11",
+  "copiando": 0.0,
+  "propias": "todas",
+  "capturas": {
+   "ATOMIC-cmd_dumping_ntds_dit_file_volume_shadow_": "otro proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-230718151900": "otro proceso",
+   "SDWIN-230720004300": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 32,
+  "reglas": {
+   "e32d4572-9826-4738-b651-95fa63747e8a": "Base64 Encoded PowerShell Command Detected"
+  },
+  "ademas": [
+   "3a6586ad-127a-4d3b-a677-1e6eacdf8fde",
+   "5cc2cda8-f261-4d88-a2de-e9e193c86716",
+   "734f8d9b-42b8-41b2-bcf5-abaf49d5a3c8",
+   "7a02e22e-b885-4404-b38b-1ddc7e65258a",
+   "89ca78fd-b37c-4310-b3d3-81a023f83936",
+   "98767d61-b2e8-4d71-b661-e36783ee24c1",
+   "c260b6db-48ba-4b4a-a76f-2f67644e99d2",
+   "d75d6b6b-adb9-48f7-824b-ac2e786efe1f",
+   "d7bcd677-645d-4691-a8d4-7a5602b780d1",
+   "e4b6d2a7-d8a4-4f19-acbd-943c16d90647",
+   "f2c64357-b1d2-41b7-849f-34d2682c0fad"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "ATOMIC-covenant_psremoting_grunt": "otro proceso",
+   "SDWIN-190319024742": "nada",
+   "SDWIN-200501225525": "otro proceso",
+   "SDWIN-200921175806": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 33,
+  "reglas": {
+   "b5de0c9a-6f19-43e0-af4e-55ad01f550af": "Unsigned DLL Loaded by Windows Utility"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 7",
+  "copiando": 0.167,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_01": "mismo proceso",
+   "LSASS_campaign_03": "mismo proceso",
+   "SDWIN-191027223020": "mismo proceso",
+   "SDWIN-201022013121": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 34,
+  "reglas": {
+   "1cf465a1-2609-4c15-9b66-c32dbe4bfd67": "Legitimate Application Writing Files In Uncommon Location"
+  },
+  "ademas": [
+   "4e87b8e2-2ee9-4b2a-a715-4727d297ece0"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 11",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_01": "otro proceso",
+   "SDWIN-201019002900": "mismo proceso",
+   "SDWIN-201022002145": "mismo proceso",
+   "SDWIN-201022022144": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 35,
+  "reglas": {
+   "ffa6861c-4461-4f59-8a41-578c39f3f23e": "LSASS Dump Keyword In CommandLine"
+  },
+  "ademas": [
+   "2617e7ed-adb7-40ba-b0f3-8f9945fe6c09",
+   "2e65275c-8288-4ab4-aeb7-6274f58b6b20",
+   "5afee48e-67dd-4e03-a783-f74259dcf998",
+   "646ea171-dded-4578-8a4d-65e9822892e3",
+   "cf879ffb-793a-4753-9a14-bc8f37cc90df",
+   "e4b6d2a7-d8a4-4f19-acbd-943c16d90647",
+   "e593cf51-88db-4ee1-b920-37e89012a3c9"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 1",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_02": "mismo proceso",
+   "LSASS_campaign_03": "mismo proceso",
+   "LSASS_campaign_07": "mismo proceso",
+   "SDWIN-201018195009": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 36,
+  "reglas": {
+   "d3c3861d-c504-4c77-ba55-224ba82d0118": "New Network Trace Capture Started Via Netsh.EXE",
+   "e9d4ab66-a532-4ef7-a502-66a9e4a34f5d": "NTLMv1 Logon Between Client and Server"
+  },
+  "ademas": [],
+  "tipo": "security 4688",
+  "copiando": 0.5,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190319023812": "otro proceso",
+   "SDWIN-190518184306": "otro proceso",
+   "SDWIN-200501225525": "otro proceso",
+   "SDWIN-200921175806": "otro proceso"
+  }
+ },
+ {
+  "hueco": 37,
+  "reglas": {
+   "b8fd0e93-ff58-4cbd-8f48-1c114e342e62": "Windows Binaries Write Suspicious Extensions"
+  },
+  "ademas": [
+   "1027d292-dd87-4a1a-8701-2abe04d7783c"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 11",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190403133337": "mismo proceso",
+   "SDWIN-201009183000": "otro proceso",
+   "SDWIN-220708104300": "otro proceso",
+   "SDWIN-220803205800": "otro proceso"
+  }
+ },
+ {
+  "hueco": 38,
+  "reglas": {
+   "acf2807c-805b-4042-aab9-f86b6ba9cb2b": "Dynamic .NET Compilation Via Csc.EXE - Hunting",
+   "dcaa3f04-70c3-427a-80b4-b870d73c94c4": "Dynamic .NET Compilation Via Csc.EXE"
+  },
+  "ademas": [],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190518213907": "otro proceso",
+   "SDWIN-200501225525": "otro proceso",
+   "SDWIN-200921175806": "otro proceso",
+   "SDWIN-200922042230": "otro proceso"
+  }
+ },
+ {
+  "hueco": 39,
+  "reglas": {
+   "a642964e-bead-4bed-8910-1bb4d63e3b4d": "HackTool - Mimikatz Execution"
+  },
+  "ademas": [
+   "06d71506-7beb-4f22-8888-e2e5e2ca7fd8",
+   "39e9cfe0-3c3c-4a12-8ce6-7d26506b4ce0",
+   "4f154fb6-27d1-4813-a759-78b93e0b9c48"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "ATOMIC-cmd_process_herpaderping_mimiexplorer": "otro proceso",
+   "SDWIN-200916232559": "nada",
+   "SDWIN-201026235835": "otro proceso"
+  }
+ },
+ {
+  "hueco": 40,
+  "reglas": {
+   "c260b6db-48ba-4b4a-a76f-2f67644e99d2": "HackTool - Covenant PowerShell Launcher"
+  },
+  "ademas": [
+   "39e9cfe0-3c3c-4a12-8ce6-7d26506b4ce0",
+   "5cc2cda8-f261-4d88-a2de-e9e193c86716",
+   "734f8d9b-42b8-41b2-bcf5-abaf49d5a3c8",
+   "d042284c-a296-4988-9be5-f424fadcc28c",
+   "d21374ff-f574-44a7-9998-4a8c8bf33d7d",
+   "d7bcd677-645d-4691-a8d4-7a5602b780d1",
+   "e32d4572-9826-4738-b651-95fa63747e8a"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 1",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "ATOMIC-covenant_psremoting_grunt": "otro proceso",
+   "SDWIN-191027223020": "mismo proceso",
+   "SDWIN-200806035621": "otro proceso"
+  }
+ },
+ {
+  "hueco": 41,
+  "reglas": {
+   "c7da8edc-49ae-45a2-9e61-9fd860e4e73d": "PUA - Sysinternals Tools Execution - Registry"
+  },
+  "ademas": [
+   "f50f3c09-557d-492d-81db-9064a8d4e211"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 13",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_02": "mismo proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-201019033054": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 42,
+  "reglas": {
+   "e593cf51-88db-4ee1-b920-37e89012a3c9": "Potentially Suspicious Rundll32 Activity"
+  },
+  "ademas": [
+   "2617e7ed-adb7-40ba-b0f3-8f9945fe6c09",
+   "646ea171-dded-4578-8a4d-65e9822892e3",
+   "cf879ffb-793a-4753-9a14-bc8f37cc90df",
+   "e4b6d2a7-d8a4-4f19-acbd-943c16d90647",
+   "ffa6861c-4461-4f59-8a41-578c39f3f23e"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_03": "mismo proceso",
+   "SDWIN-201018195009": "mismo proceso",
+   "SDWIN-201022013121": "otro proceso"
+  }
+ },
+ {
+  "hueco": 43,
+  "reglas": {
+   "9f5c1d59-33be-4e60-bcab-85d2f566effd": "Suspicious Process Access to LSASS with Dbgcore/Dbghelp DLLs"
+  },
+  "ademas": [
+   "5ef9853e-4d0e-4a70-846f-a9ca37d876da",
+   "9bd012ee-0dff-44d7-84a0-aa698cfd87a3",
+   "fa34b441-961a-42fa-a100-ecc28c886725"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 10",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_04": "mismo proceso",
+   "LSASS_campaign_06": "mismo proceso",
+   "SDWIN-201018225619": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 44,
+  "reglas": {
+   "9f22ccd5-a435-453b-af96-bf99cbb594d4": "WinAPI Function Calls Via PowerShell Scripts"
+  },
+  "ademas": [
+   "19d65a1c-8540-4140-8062-8eb00db0bba5",
+   "1f49f2ab-26bc-48b3-96cc-dcffbc93eadf",
+   "84c174ab-d3ef-481f-9c86-a50d0b8e3edb",
+   "89819aa4-bbd6-46bc-88ec-c7f7fe30efa6",
+   "ae7fbf8e-f3cb-49fd-8db4-5f3bed522c71",
+   "e0d6c087-2d1c-47fd-8799-3904103c5a98",
+   "f62176f3-8128-4faa-bf6c-83261322e5eb"
+  ],
+  "tipo": "microsoft-windows-powershell/operational 4104",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_04": "sin proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-200921175806": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 45,
+  "reglas": {
+   "20f0ee37-5942-4e45-b7d5-c5b5db9df5cd": "CurrentVersion Autorun Keys Modification"
+  },
+  "ademas": [
+   "8d85cf08-bf97-4260-ba49-986a2a65129c"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 13",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190319023812": "otro proceso",
+   "SDWIN-200722001847": "nada",
+   "SDWIN-200921175806": "otro proceso"
+  }
+ },
+ {
+  "hueco": 46,
+  "reglas": {
+   "3a6586ad-127a-4d3b-a677-1e6eacdf8fde": "Windows Shell/Scripting Processes Spawning Suspicious Programs"
+  },
+  "ademas": [
+   "1228c958-e64e-4e71-92ad-7d429f4138ba",
+   "7a02e22e-b885-4404-b38b-1ddc7e65258a",
+   "89ca78fd-b37c-4310-b3d3-81a023f83936",
+   "cea72823-df4d-4567-950c-0b579eaf0846",
+   "e32d4572-9826-4738-b651-95fa63747e8a",
+   "e4b6d2a7-d8a4-4f19-acbd-943c16d90647",
+   "f2c64357-b1d2-41b7-849f-34d2682c0fad"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.333,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190319024742": "nada",
+   "SDWIN-200921175806": "otro proceso",
+   "SDWIN-201022035214": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 47,
+  "reglas": {
+   "f2c64357-b1d2-41b7-849f-34d2682c0fad": "Suspicious Command Patterns In Scheduled Task Creation"
+  },
+  "ademas": [
+   "3a6586ad-127a-4d3b-a677-1e6eacdf8fde",
+   "7a02e22e-b885-4404-b38b-1ddc7e65258a",
+   "89ca78fd-b37c-4310-b3d3-81a023f83936",
+   "e32d4572-9826-4738-b651-95fa63747e8a",
+   "e4b6d2a7-d8a4-4f19-acbd-943c16d90647"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190319024742": "nada",
+   "SDWIN-200921175806": "otro proceso",
+   "SDWIN-201219070027": "otro proceso"
+  }
+ },
+ {
+  "hueco": 48,
+  "reglas": {
+   "85b88e05-dadc-430b-8a9e-53ff1cd30aae": "Potentially Suspicious Desktop Background Change Via Registry"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 13",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190518184306": "otro proceso",
+   "SDWIN-190518211052": "otro proceso",
+   "SDWIN-201009183000": "otro proceso"
+  }
+ },
+ {
+  "hueco": 49,
+  "reglas": {
+   "5a6b7c8d-9e0f-1a2b-3c4d-5e6f7a8b9c0d": "Cmd Launched with Hidden Start Flags to Suspicious Targets"
+  },
+  "ademas": [
+   "2617e7ed-adb7-40ba-b0f3-8f9945fe6c09",
+   "61065c72-5d7d-44ef-bf41-6a36684b545f",
+   "79f4ede3-402e-41c8-bc3e-ebbf5f162581",
+   "d522eca2-2973-4391-a3e0-ef0374321dae"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190518210125": "otro proceso",
+   "SDWIN-190518210652": "otro proceso",
+   "SDWIN-190518211052": "otro proceso"
+  }
+ },
+ {
+  "hueco": 50,
+  "reglas": {
+   "4a5f5a5e-ac01-474b-9b4e-d61298c9df1d": "PowerShell as a Service in Registry",
+   "d522eca2-2973-4391-a3e0-ef0374321dae": "Abused Debug Privilege by Arbitrary Parent Processes"
+  },
+  "ademas": [
+   "2617e7ed-adb7-40ba-b0f3-8f9945fe6c09",
+   "5a6b7c8d-9e0f-1a2b-3c4d-5e6f7a8b9c0d",
+   "61065c72-5d7d-44ef-bf41-6a36684b545f",
+   "61a7697c-cb79-42a8-a2ff-5f0cdfae0130",
+   "754ed792-634f-40ae-b3bc-e0448d33f695",
+   "79f4ede3-402e-41c8-bc3e-ebbf5f162581"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 13",
+  "copiando": 0.167,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190518210125": "otro proceso",
+   "SDWIN-190518210652": "otro proceso",
+   "SDWIN-201021204544": "otro proceso"
+  }
+ },
+ {
+  "hueco": 51,
+  "reglas": {
+   "7efe2703-75e3-419c-b029-f8beca2a5a75": "Fichero copiado por la red a una carpeta temporal"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 11",
+  "copiando": 0.0,
+  "propias": "todas",
+  "capturas": {
+   "SDWIN-190518213907": "otro proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-200806015757": "otro proceso"
+  }
+ },
+ {
+  "hueco": 52,
+  "reglas": {
+   "166e9c50-8cd9-44af-815d-d1f0c0e90dde": "Suspicious Svchost Process Access"
+  },
+  "ademas": [
+   "250ae82f-736e-4844-a68b-0b5e8cc887da"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 10",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-191225045202": "mismo proceso",
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-200806115603": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 53,
+  "reglas": {
+   "754ed792-634f-40ae-b3bc-e0448d33f695": "Suspicious PowerShell Parent Process"
+  },
+  "ademas": [
+   "03cc0c25-389f-4bf8-b48d-11878079f1ca",
+   "6f0947a4-1c5e-4e0d-8ac7-53159b8f23ca",
+   "79f4ede3-402e-41c8-bc3e-ebbf5f162581",
+   "c86133ad-4725-4bd0-8170-210788e0a7ba",
+   "d522eca2-2973-4391-a3e0-ef0374321dae",
+   "fb843269-508c-4b76-8b8d-88679db22ce7"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-200721232741": "mismo proceso",
+   "SDWIN-201021204544": "otro proceso",
+   "SDWIN-201022025808": "otro proceso"
+  }
+ },
+ {
+  "hueco": 54,
+  "reglas": {
+   "75bf09fa-1dd7-4d18-9af9-dd9e492562eb": "ADSI-Cache File Creation By Uncommon Tool"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 11",
+  "copiando": 0.333,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-200806130039": "mismo proceso",
+   "SDWIN-201022042947": "mismo proceso",
+   "SDWIN-201029202324": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 55,
+  "reglas": {
+   "d7bcd677-645d-4691-a8d4-7a5602b780d1": "Potential PowerShell Command Line Obfuscation",
+   "ddcd88cb-7f62-4ce5-86f9-1704190feb0a": "Potential In-Memory Execution Using Reflection.Assembly"
+  },
+  "ademas": [
+   "19d65a1c-8540-4140-8062-8eb00db0bba5",
+   "1c563233-030e-4a07-af8c-ee0490a66d3a",
+   "1f49f2ab-26bc-48b3-96cc-dcffbc93eadf",
+   "34f90d3c-c297-49e9-b26d-911b05a4866c",
+   "5cc2cda8-f261-4d88-a2de-e9e193c86716",
+   "734f8d9b-42b8-41b2-bcf5-abaf49d5a3c8",
+   "89819aa4-bbd6-46bc-88ec-c7f7fe30efa6",
+   "98767d61-b2e8-4d71-b661-e36783ee24c1",
+   "c260b6db-48ba-4b4a-a76f-2f67644e99d2",
+   "d4a11f63-2390-411c-9adf-d791fd152830",
+   "d75d6b6b-adb9-48f7-824b-ac2e786efe1f",
+   "e32d4572-9826-4738-b651-95fa63747e8a"
+  ],
+  "tipo": "microsoft-windows-powershell/operational 4104",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "ATOMIC-covenant_psremoting_grunt": "otro proceso",
+   "SDWIN-200501225525": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 56,
+  "reglas": {
+   "15619216-e993-4721-b590-4c520615a67d": "Potential Meterpreter/CobaltStrike Activity",
+   "277dc340-0540-42e7-8efb-5ff460045e07": "Service Binary in User Controlled Folder",
+   "5e993621-67d4-488a-b9ae-b420d08b96cb": "Service Installation in Suspicious Folder",
+   "843544a7-56e0-4dcc-a44f-5cc266dd97d6": "Meterpreter or Cobalt Strike Getsystem Service Installation - System",
+   "8fd595a6-64d9-4692-8f3d-0bca974be515": "Servicio nuevo con el programa en una carpeta escribible",
+   "a07f0359-4c90-4dc4-a681-8ffea40b4f47": "Service Binary in Suspicious Folder",
+   "ecbc5e16-58e0-4521-9c60-eb9a7ea4ad34": "Meterpreter or Cobalt Strike Getsystem Service Installation - Security"
+  },
+  "ademas": [],
+  "tipo": "system 7045",
+  "copiando": 0.0,
+  "propias": "alguna",
+  "capturas": {
+   "LSASS_campaign_01": "mismo proceso",
+   "LSASS_campaign_03": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 57,
+  "reglas": {
+   "65236ec7-ace0-4f0c-82fd-737b04fd4dcb": "EVTX Created In Uncommon Location"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 11",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_01": "otro proceso",
+   "SDWIN-220705170038": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 58,
+  "reglas": {
+   "8fbf3271-1ef6-4e94-8210-03c2317947f6": "Cred Dump Tools Dropped Files"
+  },
+  "ademas": [
+   "7047d730-036f-4f40-b9d8-1c63e36d5e62"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 11",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_02": "mismo proceso",
+   "SDWIN-200501225525": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 59,
+  "reglas": {
+   "646ea171-dded-4578-8a4d-65e9822892e3": "Process Memory Dump Via Comsvcs.DLL",
+   "a49fa4d5-11db-418c-8473-1e014a8dd462": "Lsass Memory Dump via Comsvcs DLL"
+  },
+  "ademas": [
+   "2617e7ed-adb7-40ba-b0f3-8f9945fe6c09",
+   "5ef9853e-4d0e-4a70-846f-a9ca37d876da",
+   "cf879ffb-793a-4753-9a14-bc8f37cc90df",
+   "e4b6d2a7-d8a4-4f19-acbd-943c16d90647",
+   "e593cf51-88db-4ee1-b920-37e89012a3c9",
+   "ffa6861c-4461-4f59-8a41-578c39f3f23e"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 10",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_03": "mismo proceso",
+   "SDWIN-201018195009": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 60,
+  "reglas": {
+   "f62176f3-8128-4faa-bf6c-83261322e5eb": "Malicious PowerShell Keywords"
+  },
+  "ademas": [
+   "19d65a1c-8540-4140-8062-8eb00db0bba5",
+   "1f49f2ab-26bc-48b3-96cc-dcffbc93eadf",
+   "84c174ab-d3ef-481f-9c86-a50d0b8e3edb",
+   "89819aa4-bbd6-46bc-88ec-c7f7fe30efa6",
+   "9f22ccd5-a435-453b-af96-bf99cbb594d4"
+  ],
+  "tipo": "microsoft-windows-powershell/operational 4104",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_04": "sin proceso",
+   "SDWIN-200501225525": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 61,
+  "reglas": {
+   "e9889a1d-a009-4768-8b35-94c96a8da92b": "Programa en una carpeta temporal del sistema deja allí otro fichero"
+  },
+  "ademas": [
+   "1081133a-3000-4d08-a323-26e14dc64adf",
+   "93d94efc-d7ad-4161-ad7d-1638c4f908d8"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 11",
+  "copiando": 0.0,
+  "propias": "todas",
+  "capturas": {
+   "LSASS_campaign_06": "mismo proceso",
+   "SDWIN-200501225525": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 62,
+  "reglas": {
+   "24e3e58a-646b-4b50-adef-02ef935b9fc8": "Hacktool Execution - Imphash",
+   "2704ab9e-afe2-4854-a3b1-0c0706d03578": "HackTool - Dumpert Process Dumper Execution",
+   "93d94efc-d7ad-4161-ad7d-1638c4f908d8": "HackTool - Dumpert Process Dumper Default File"
+  },
+  "ademas": [
+   "e9889a1d-a009-4768-8b35-94c96a8da92b"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 1",
+  "copiando": 0.333,
+  "propias": "ninguna",
+  "capturas": {
+   "LSASS_campaign_06": "mismo proceso",
+   "SDWIN-201018225619": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 63,
+  "reglas": {
+   "d95de845-b83c-4a9a-8a6a-4fc802ebf6c0": "Suspicious Group And Account Reconnaissance Activity Using Net.EXE"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 1",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190319020147": "nada",
+   "SDWIN-190518201207": "otro proceso"
+  }
+ },
+ {
+  "hueco": 64,
+  "reglas": {
+   "36210e0d-5b19-485d-a087-c096088885f0": "Suspicious PowerShell Parameter Substring"
+  },
+  "ademas": [
+   "87e3c4e8-a6a8-4ad9-bb4f-46e7ff99a180",
+   "c86133ad-4725-4bd0-8170-210788e0a7ba",
+   "fb843269-508c-4b76-8b8d-88679db22ce7"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190319023812": "otro proceso",
+   "SDWIN-200501225525": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 65,
+  "reglas": {
+   "8d85cf08-bf97-4260-ba49-986a2a65129c": "Suspicious PowerShell In Registry Run Keys"
+  },
+  "ademas": [
+   "20f0ee37-5942-4e45-b7d5-c5b5db9df5cd"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 13",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190319023812": "otro proceso",
+   "SDWIN-200722001847": "nada"
+  }
+ },
+ {
+  "hueco": 66,
+  "reglas": {
+   "6b98b92b-4f00-4f62-b4fe-4d1920215771": "Potential DLL Sideloading Of Non-Existent DLLs From System Folders",
+   "df6ecb8b-7822-4f4b-b412-08f524b4576c": "Creation Of Non-Existent System DLL"
+  },
+  "ademas": [
+   "614a7e17-5643-4d89-b6fe-f9df1a79641c",
+   "7047d730-036f-4f40-b9d8-1c63e36d5e62",
+   "7707a579-e0d8-4886-a853-ce47e4575aaa"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 11",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190403133337": "mismo proceso",
+   "SDWIN-201009173318": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 67,
+  "reglas": {
+   "0f06a3a5-6a09-413f-8743-e6cf35561297": "WMI Event Subscription",
+   "fe21810c-2a8c-478f-8dd3-5a287fb2a0e0": "Suspicious Scripting in a WMI Consumer"
+  },
+  "ademas": [
+   "83844185-1c5b-45bc-bcf3-b5bf3084ca5b"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 20",
+  "copiando": 0.5,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190518184306": "sin proceso",
+   "SDWIN-200724174200": "sin proceso"
+  }
+ },
+ {
+  "hueco": 68,
+  "reglas": {
+   "bbb80e91-5746-4fbe-8898-122e2cafdbf4": "Suspicious PowerShell Invocations - Generic - PowerShell Module"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-powershell/operational 4103",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190518184306": "mismo proceso",
+   "SDWIN-200904032946": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 69,
+  "reglas": {
+   "35ba1d85-724d-42a3-889f-2e2362bcaf23": "AD Privileged Users or Groups Reconnaissance"
+  },
+  "ademas": [],
+  "tipo": "security 4661",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190518201207": "otro proceso",
+   "SDWIN-230720004300": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 70,
+  "reglas": {
+   "1d61f71d-59d2-479e-9562-4ff5f4ead16b": "Suspicious Service Installation",
+   "2a926e6a-4b81-4011-8a96-e36cc8c04302": "PowerShell Scripts Installed as Services - Security",
+   "5a105d34-05fc-401e-8553-272b45c1522d": "CobaltStrike Service Installations - System",
+   "61a7697c-cb79-42a8-a2ff-5f0cdfae0130": "Potential CobaltStrike Service Installations - Registry",
+   "70f00d10-60b2-4f34-b9a0-dc3df3fe762a": "Suspicious Service Installation Script",
+   "a2e5019d-a658-4c6a-92bf-7197b54e2cae": "PowerShell Scripts Installed as Services",
+   "d7a95147-145f-4678-b85d-d1ff4a3bb3f6": "CobaltStrike Service Installations - Security"
+  },
+  "ademas": [
+   "4a5f5a5e-ac01-474b-9b4e-d61298c9df1d"
+  ],
+  "tipo": "system 7045",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-190518210125": "otro proceso",
+   "SDWIN-190518210652": "otro proceso"
+  }
+ },
+ {
+  "hueco": 71,
+  "reglas": {
+   "46dd5308-4572-4d12-aa43-8938f0184d4f": "Bypass UAC Using DelegateExecute",
+   "96f697b0-b499-4e5d-9908-a67bec11cdb6": "Removal of Potential COM Hijacking Registry Keys"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 13",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-200501225525": "otro proceso",
+   "SDWIN-200904032946": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 72,
+  "reglas": {
+   "d223b46b-5621-4037-88fe-fda32eead684": "New Root or CA or AuthRoot Certificate to Store"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 13",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-200501225525": "otro proceso",
+   "SDWIN-201009183000": "otro proceso"
+  }
+ },
+ {
+  "hueco": 73,
+  "reglas": {
+   "42c575ea-e41e-41f1-b248-8093c3e82a28": "PsExec Service Installation",
+   "52d8b0c6-53d6-439a-9e41-52ad442ad9ad": "First Time Seen Remote Named Pipe",
+   "5c3d00d7-88d9-4d3b-8580-a92fabd096c4": "Un fichero recién llegado arranca como servicio",
+   "730fc21b-eaff-474b-ad23-90fd265d4988": "Psexec Execution",
+   "c0849da1-4c41-4f22-ba5e-a1ee857b3ff8": "Un fichero recién llegado se instala como servicio",
+   "fdfcbd78-48f1-4a4b-90ac-d82241e368c5": "PsExec Service Execution"
+  },
+  "ademas": [
+   "ea011323-7045-460b-b2d7-0f7442ea6b38"
+  ],
+  "tipo": "security 5145",
+  "copiando": 0.833,
+  "propias": "alguna",
+  "capturas": {
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-201019033054": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 74,
+  "reglas": {
+   "2aa0a6b4-a865-495b-ab51-c28249537b75": "Startup Folder File Write"
+  },
+  "ademas": [
+   "28208707-fe31-437f-9a7f-4b1108b94d2e",
+   "7047d730-036f-4f40-b9d8-1c63e36d5e62",
+   "92fa78e7-4d39-45f1-91a3-8b23f3f1088d"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 11",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-201022035214": "otro proceso"
+  }
+ },
+ {
+  "hueco": 75,
+  "reglas": {
+   "bef0bc5a-b9ae-425d-85c6-7b2d705980c6": "Python Initiated Connection"
+  },
+  "ademas": [
+   "5d305a0a-f8ee-433f-9b5f-e72de7768271"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 3",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-200501225525": "mismo proceso",
+   "SDWIN-210314014019": "otro proceso"
+  }
+ },
+ {
+  "hueco": 76,
+  "reglas": {
+   "fdb62a13-9a81-4e5c-a38f-ea93a16f6d7c": "PowerShell Base64 Encoded FromBase64String Cmdlet"
+  },
+  "ademas": [
+   "39e9cfe0-3c3c-4a12-8ce6-7d26506b4ce0",
+   "79f4ede3-402e-41c8-bc3e-ebbf5f162581",
+   "f26c6093-6f14-4b12-800f-0fcb46f5ffd0",
+   "fb843269-508c-4b76-8b8d-88679db22ce7"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-200501225525": "otro proceso",
+   "SDWIN-230720004300": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 77,
+  "reglas": {
+   "7773b877-5abb-4a3e-b9c9-fd0369b59b00": "WMIC Remote Command Execution"
+  },
+  "ademas": [
+   "526be59f-a573-4eea-b5f7-f0973207634d"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 1",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-200914080546": "otro proceso",
+   "SDWIN-201009173318": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 78,
+  "reglas": {
+   "7a02e22e-b885-4404-b38b-1ddc7e65258a": "Suspicious Schtasks Schedule Type With High Privileges",
+   "89ca78fd-b37c-4310-b3d3-81a023f83936": "Schtasks Creation Or Modification With SYSTEM Privileges"
+  },
+  "ademas": [
+   "3a6586ad-127a-4d3b-a677-1e6eacdf8fde",
+   "e32d4572-9826-4738-b651-95fa63747e8a",
+   "e4b6d2a7-d8a4-4f19-acbd-943c16d90647",
+   "f2c64357-b1d2-41b7-849f-34d2682c0fad"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-200921175806": "otro proceso",
+   "SDWIN-201219070027": "otro proceso"
+  }
+ },
+ {
+  "hueco": 79,
+  "reglas": {
+   "d0d2f720-d14f-448d-8242-51ff396a334e": "HackTool - Generic Process Access"
+  },
+  "ademas": [
+   "250ae82f-736e-4844-a68b-0b5e8cc887da"
+  ],
+  "tipo": "microsoft-windows-sysmon/operational 10",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-200921230246": "mismo proceso",
+   "SDWIN-201023031210": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 80,
+  "reglas": {
+   "06ce37c2-61ab-4f05-9ff5-b1a96d18ae32": "WMIC Loading Scripting Libraries"
+  },
+  "ademas": [],
+  "tipo": "microsoft-windows-sysmon/operational 7",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-201009173318": "mismo proceso",
+   "SDWIN-201017061100": "mismo proceso"
+  }
+ },
+ {
+  "hueco": 81,
+  "reglas": {
+   "cd5cfd80-aa5f-44c0-9c20-108c4ae12e3c": "New Firewall Rule Added Via Netsh.EXE"
+  },
+  "ademas": [],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-201021001911": "otro proceso",
+   "SDWIN-201029001615": "otro proceso"
+  }
+ },
+ {
+  "hueco": 82,
+  "reglas": {
+   "03cc0c25-389f-4bf8-b48d-11878079f1ca": "Suspicious MSHTA Child Process"
+  },
+  "ademas": [
+   "754ed792-634f-40ae-b3bc-e0448d33f695"
+  ],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-201022025808": "otro proceso",
+   "SDWIN-201022035214": "otro proceso"
+  }
+ },
+ {
+  "hueco": 83,
+  "reglas": {
+   "ff23ffbc-3378-435e-992f-0624dcf93ab4": "HackTool - PurpleSharp Execution"
+  },
+  "ademas": [],
+  "tipo": "security 4688",
+  "copiando": 0.0,
+  "propias": "ninguna",
+  "capturas": {
+   "SDWIN-201022042947": "mismo proceso",
+   "SDWIN-201023031210": "mismo proceso"
+  }
+ }
+]
