@@ -395,22 +395,25 @@ Todo está ya descargado.
 
 ### E3 · Detección mixta: modelo rápido y agente
 
-**Pregunta:** ¿un modelo de baja latencia ve lo que las reglas no ven, o solo ordena mejor?
+**[Plan paso a paso, pruebas y criterios propuestos](e3-deteccion-mixta.md)** · 28-12-2026. Pendiente de ejecución.
 
-**Cambio aprobado por Javier el 26-12-2026.** FB.1 fijaba «solo sobre alertas, nunca sobre eventos». Así el modelo no puede recuperar
-ninguna de las 36 acciones perdidas, porque nunca fueron alerta. Se añade una segunda entrada: **resúmenes de proceso**, un
-texto por proceso con quién lo lanzó, su orden, sus ficheros, sus conexiones y su PowerShell. Son unos 1.030 en los dos días de
-APT29, frente a 780.308 eventos. A 0,2 s por petición serían unos 3,5 minutos en serie. **Sigue sin poder abrir una campaña sola.**
+**Pregunta.** ¿Un modelo de baja latencia ve lo que las reglas no ven, ordena mejor lo ya detectado o ayuda a justificar una decisión?
+
+**Cambio aprobado por Javier el 26-12-2026.** A las alertas y campañas de FB.1 se añaden resúmenes de procesos sin alerta.
+Cada ficha recoge quién lanzó el proceso, qué hizo y qué registros lo demuestran hasta el instante de decisión.
+La [medición de E1.4](v4-reglas-propias.md) deja 38 de 51 acciones de APT29 con alerta, siete con señal y seis sin ninguna
+de las dos. Son datos de desarrollo. La vía B debe superar al contexto determinista con el mismo número de revisiones
+y no puede abrir campañas por sí sola.
 
 | Vía | Entrada | Qué aporta | Qué no puede hacer |
 |---|---|---|---|
-| A · Clasificar | Alertas y campañas | Un factor más en la prioridad | Borrar ni ocultar |
+| A · Clasificar | Alertas y campañas | Un orden alternativo con explicación | Borrar ni ocultar |
 | B · Sospechar | Resúmenes de proceso sin alerta | Una señal débil, rotulada como del modelo | Abrir campaña sola: hace falta una regla o un hecho del grafo |
 | C · Investigar | Incidentes dudosos | Un informe con citas a eventos | Cambiar datos |
 
-**Qué modelos se prueban.** Primero los abiertos, en el equipo: no cuestan, repiten la respuesta y no envían datos fuera. Jev queda como
-referencia de pago. No tiene nivel gratuito: ni su web lo ofrece ni entra en el crédito gratuito de Vercel AI Gateway. Cuesta 0,042
-dólares por millón de tokens de entrada, así que los 1.030 resúmenes, a unos 1.000 tokens cada uno, serían unos 4 céntimos.
+**Selección de candidatos.** Primero se miden las referencias sin modelo. Después se prueban los modelos abiertos que
+quepan en el equipo. Jev queda como referencia de pago opcional. Verificar las versiones, los requisitos, las licencias y
+el precio al preparar el ensayo. La tabla conserva las estimaciones iniciales del plan, no mediciones en Zenit.
 
 | Modelo | Licencia | En la GPU de 8 GB | Medida publicada por sus autores | Papel |
 |---|---|---|---|---|
@@ -429,14 +432,15 @@ modelo es cambiar una dirección.
 - [ ] **E3.1** Protocolo y punto de acceso único en el servidor, con proveedor intercambiable y respuestas guardadas.
 - [ ] **E3.2 Vía A.** Reglas solas, variedad (F6), SecureBERT 2.0 afinado, Laya, Rizzo Flow y Jev. Con AIT Alert Data Set,
   dejando fuera un escenario cada vez.
-- [ ] **E3.3 Vía B.** Los mismos modelos sobre los resúmenes. Se decide en capturas recientes (CAM-LDS, AttackMate, laboratorio):
-  APT29 y APT3 son públicos desde hace años y un modelo puede conocerlos de su entrenamiento.
+- [ ] **E3.3 Vía B.** Los mismos modelos sobre los resúmenes. APT29 y APT3 son desarrollo. La validación independiente
+  requiere una sesión nueva o una evaluación conjunta congelada antes de E2.4. No abrir CAM-LDS 3 ni AttackMate desde E3.
 - [ ] **E3.4 Afinado.** Un modelo abierto pequeño con LoRA, que quepa en los 8 GB de la GPU. Solo si E3.3 demuestra que hay señal y
   hay ejemplos suficientes. Hoy son unos pocos cientos de acciones: es fácil que memorice.
 - [ ] **E3.5 Vía C.** El agente frente a **una sola llamada** al mismo modelo. Si no la supera, sobra.
 - [ ] **E3.6 Manipulación.** Instrucciones escondidas en órdenes y nombres de fichero. Contar cuántas veces rebajan un incidente.
 
-Se mide calidad con intervalo, latencia p50 y p95, coste y si repite la respuesta.
+Se mide calidad con intervalo, latencia p50 y p95, tiempo en cola, coste y repetibilidad. La [primera entrega](e3-deteccion-mixta.md#primer-bloque-de-implementación-cuando-se-decida-empezar)
+usa casos ficticios y ficheros versionados. Las pruebas largas quedan para cuando haya hardware disponible.
 
 ### E4 · Más ataques y sistemas
 
