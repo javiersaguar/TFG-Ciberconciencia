@@ -1,0 +1,9 @@
+**
+!data/e5v4/sigma/**
+!detection/**
+!pipeline/**
+!eval/load/*.py
+!infra/clickhouse/init/**
+!infra/flink/jobs/v2/**
+**/__pycache__
+**/*.pyc

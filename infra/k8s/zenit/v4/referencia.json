@@ -1,0 +1,16 @@
+{
+ "reglas": 2871,
+ "secuencias": [
+  "5c3d00d7-88d9-4d3b-8580-a92fabd096c4",
+  "8fff8bcf-63f1-4a17-b574-9c7b4d0f842b",
+  "c0849da1-4c41-4f22-ba5e-a1ee857b3ff8"
+ ],
+ "registros": 196081,
+ "eventos": 196066,
+ "alertas": 2123,
+ "senales": 1700,
+ "campanas": 5,
+ "huella_alertas": "db60e2b38833ba318c4f74f0727ca017a443ab87b181e223bebd8e82cec3d37b",
+ "huella_senales": "1e8a7d48fbdd031e7d64e8432aae190e2dd10ec15db751a60f300c15a70f8dad",
+ "huella_campanas": "4e1f7ba6059c00d944a39cc9862517aa19d5f693578a73dd46ffd23ecaa4cefb"
+}

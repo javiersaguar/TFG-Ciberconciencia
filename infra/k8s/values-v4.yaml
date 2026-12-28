@@ -1,0 +1,7 @@
+# Con load.enabled, la parte común despliega solo Redpanda, ClickHouse y Flink.
+load:
+  enabled: true
+v4:
+  image: zenit-e5/v4:v1
+  perfil: adjust
+  procesos: 3

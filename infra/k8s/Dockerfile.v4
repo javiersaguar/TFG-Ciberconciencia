@@ -1,0 +1,10 @@
+FROM zenit-e5/load:v1
+USER root
+COPY data/e5v4/sigma/ data/sigma-7e5653f/
+COPY detection/ detection/
+COPY pipeline/ pipeline/
+COPY eval/load/ eval/load/
+COPY infra/clickhouse/init/ infra/clickhouse/init/
+COPY infra/flink/jobs/v2/ infra/flink/jobs/v2/
+RUN python -c "from detection.v4.lote import CARPETAS; from detection.v4.motor import Motor; print(len(Motor(CARPETAS).reglas), 'reglas')"
+USER 1000

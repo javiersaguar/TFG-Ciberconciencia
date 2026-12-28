@@ -1,0 +1,98 @@
+{{- /* La v4 como servicio y los trabajos que la prueban. Solo se genera desde infra/k8s/v4.sh. */ -}}
+{{- if .Values.v4 }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ensayo
+data:
+{{ (.Files.Glob "v4/*").AsConfig | indent 2 }}
+{{- /* Un proceso por partición de la entrada como mucho. El nombre fijo de cada uno cierra lo que dejó a medias al caer. */}}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: servicio
+spec:
+  replicas: 0
+  serviceName: servicio
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels: {app: servicio}
+  template:
+    metadata:
+      labels: {app: servicio}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: servicio
+          image: {{ .Values.v4.image | quote }}
+          imagePullPolicy: Never
+          args: [detection.v4.servicio, $(NOMBRE), --brokers, "redpanda:29092"]
+          env:
+            - name: NOMBRE
+              valueFrom:
+                fieldRef: {fieldPath: metadata.name}
+          resources:
+            requests: {cpu: 200m, memory: 256Mi}
+            limits: {cpu: "2", memory: 2Gi}
+{{- range $nombre, $que := dict "avisos" (list "alertas" "senales") "eventos" (list "eventos") "campanas" (list "campanas") }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $nombre }}
+spec:
+  replicas: 0
+  selector:
+    matchLabels: {app: {{ $nombre }}}
+  template:
+    metadata:
+      labels: {app: {{ $nombre }}}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: {{ $nombre }}
+          image: {{ $.Values.v4.image | quote }}
+          imagePullPolicy: Never
+          args: {{ concat (list "detection.v4.guardar") $que (list "--brokers" "redpanda:29092" "--ch-host" "warehouse") | toJson }}
+          resources:
+            requests: {cpu: 200m, memory: 256Mi}
+            limits: {cpu: "2", memory: 2Gi}
+{{- end }}
+{{- range $orden, $mas := dict "preparar" list "observar" list "emitir" (list .Values.v4.perfil (toString .Values.v4.procesos)) "comprobar" (list .Values.v4.perfil) }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $orden }}
+spec:
+  suspend: true
+  backoffLimit: 0
+  template:
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      restartPolicy: Never
+      containers:
+        - name: {{ $orden }}
+          image: {{ $.Values.v4.image | quote }}
+          imagePullPolicy: Never
+          args: {{ concat (list "ensayo.ensayo" $orden) $mas | toJson }}
+          resources:
+            requests: {cpu: 200m, memory: 256Mi}
+            limits: {cpu: "2", memory: 4Gi}
+          volumeMounts:
+            - {name: tasks, mountPath: /app/tasks, readOnly: true}
+            - {name: ensayo, mountPath: /app/ensayo, readOnly: true}
+            - {name: windows, mountPath: /windows, readOnly: true}
+      volumes:
+        - name: tasks
+          configMap: {name: tasks}
+        - name: ensayo
+          configMap: {name: ensayo}
+        - name: windows
+          hostPath: {path: /zenit-input, type: Directory}
+{{- end }}
+{{- end }}
