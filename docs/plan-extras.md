@@ -272,6 +272,7 @@ Cada paso es una rama con su medida. Si no cumple su condición, se para y se cu
   - Ordena y agrupa. **No abre campañas ni cuenta en la medida estricta.**
 - [ ] **E1.9 Medida final del bloque.** Todo congelado, una vez: APT29, APT3, COMISET parte de comprobación y DEDALE si se aprueba. La
   reserva de Splunk se abre en E7, con el resto de bloques terminados.
+  - *Propuesta del 28-12-2026:* guardar DEDALE para un solo examen, con las reglas y los modelos a la vez ([motivo](deteccion-mixta.md)).
 
 #### ¿Sirve una versión más nueva de Sigma?
 
@@ -395,6 +396,9 @@ Todo está ya descargado.
 ### E3 · Detección mixta: modelo rápido y agente
 
 **Pregunta:** ¿un modelo de baja latencia ve lo que las reglas no ven, o solo ordena mejor?
+
+**Qué hay que cerrar antes de probarla:** [detección mixta](deteccion-mixta.md), propuesta del 28-12-2026, sin aprobar. Cambia el examen de E3.3:
+CAM-LDS y AttackMate son de Linux y la v4 solo lee Windows, así que propone DEDALE.
 
 **Cambio aprobado por Javier el 26-12-2026.** FB.1 fijaba «solo sobre alertas, nunca sobre eventos». Así el modelo no puede recuperar
 ninguna de las 36 acciones perdidas, porque nunca fueron alerta. Se añade una segunda entrada: **resúmenes de proceso**, un
@@ -526,12 +530,13 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 1. ~~La vía B del modelo.~~ Aprobada el 26-12-2026.
 2. ~~La reserva de Windows.~~ Descargada y sellada el 26-12-2026. Queda decidir si se hace otra sesión de laboratorio para campañas.
 3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ ~~E1.1.~~ ~~E1.2.~~ ~~E1.3.~~ ~~La misma vara para las reglas antiguas.~~ ~~E1.4.~~ ~~E1.6.~~ Hechos.
-   Lo siguiente es **E1.7** (secuencias) o **E1.5** (rareza). La v4 está preparada para repetir la prueba de carga de E5, en la rama `feat/e5-v4`.
+   Lo siguiente es **E1.7** (secuencias) o **E1.5** (rareza). La v4 ya aguanta en Kubernetes la carga de E5, en la rama `feat/e5-v4`.
 4. ~~Descargar DEDALE.~~ Hecho el 27-12-2026. Queda evtx-baseline (621 MB, Apache-2.0), el único que trae PowerShell y Security.
 5. **Corregir en la memoria** las reglas que pueden saltar y el origen del ruido de COMISET.
 6. **Instalaciones y descargas**, cada una en su paso: `kind`, `kubectl`, Helm, KEDA, Laya, Rizzo Flow y el
    conjunto de macOS.
 7. **Clave de Jev**, solo si los modelos abiertos dejan señal que comparar. La crea Javier y vive solo en el servidor.
+8. **Detección mixta:** las cinco decisiones de [su plan](deteccion-mixta.md#qué-decide-javier). El primer paso que propone es **E0.1**, fijar la v4.
 
 ## Fuentes
 
