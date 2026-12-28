@@ -1,6 +1,6 @@
 # E3 · Detección mixta: dos modelos junto al motor
 
-**Plan del 28-12-2026.** Javier ha confirmado el orden y los modelos; quedan [cinco decisiones](#qué-decide-javier). No se ha descargado ningún
+**Plan del 28-12-2026.** Javier ha confirmado el orden y los modelos; quedan [cuatro decisiones](#qué-decide-javier). No se ha descargado ningún
 modelo, ni creado ninguna clave, ni enviado ningún dato. La línea principal es la idea de Javier: un modelo rápido vigila lo que el motor no
 marca y uno grande investiga lo sospechoso. [Del hueco a la regla](e3-del-hueco-a-la-regla.md) la completa, como trabajo extra: convierte en
 reglas lo que esos modelos encuentren. Qué datos y modelos se comparan, cuánto cuestan y qué equipo hace falta está en [datos, modelos y
@@ -94,7 +94,8 @@ ninguna alerta, lo repita en otra red y se pueda reproducir. La búsqueda no es 
 - **Mirar solo el arranque no basta.** Se quedan fuera 10 de las 51 acciones de APT29. Con las conexiones, los ficheros y el registro solo faltan
   dos. Añadir todo lo demás no recupera ninguna.
 - **PowerShell necesita ficha propia.** Muchos de sus registros no dicen qué proceso los escribió. Con ella, los ataques de prueba que llegan al
-  vigía pasan del 74–83 % al **91–99 %**. Pero ninguna de las dos redes trae PowerShell normal, así que su ruido no se puede medir sin más datos.
+  vigía pasan del 74–83 % al **91–99 %**. Pero ninguna de las dos redes trae PowerShell normal, y los tres conjuntos descargados después apenas
+  añaden unos 140 guiones: su ruido solo se podrá medir con una sesión propia.
 - **Se puede afinar sin modelos.** En DEDALE, tres de cada cuatro palabras nuevas parecen nombres al azar, casi todos de ficheros temporales del
   navegador. Se cambian por «nombre al azar»: el modelo lo ve, pero no se le pregunta otra vez por cada uno.
 - **Nada que delate la respuesta:** ni el título de la regla, ni la técnica, ni el nombre de la captura, del equipo o del usuario, ni campos que
@@ -215,10 +216,10 @@ la persona lo aprueba en el simulador. Con las respuestas guardadas funciona sin
    propuestos: 15 y 10 dólares.
 4. **¿Una sola prueba final para E1 y E3?** Recomendado: sí. Usa DEDALE, semanas 3 y 4, la única campaña larga de Windows sin abrir. Solo se
    puede abrir una vez y no trae PowerShell.
-5. **¿Se descargan SOCBED** (78 MB) **y evtx-baseline** (621 MB)? Recomendado: sí, los dos. Sin ellos no se puede medir el ruido de PowerShell.
-   ATLASv2 (12 GB), con personas trabajando de verdad, después ([comparación](e3-datos-y-modelos.md#qué-datos-nos-sirven)).
+5. ~~Las descargas.~~ Hechas el 28-12-2026: SOCBED, evtx-baseline y ATLASv2 ([qué traen](datos-en-disco.md#los-tres-conjuntos-del-28-12-2026)).
 6. **¿Se espera al 5 de febrero** para usar modelos (riesgo R15 del [ROADMAP](ROADMAP.md))? Recomendado: sí. Lo anterior no los necesita.
-7. **¿Otra sesión de laboratorio en Windows?** Recomendado: después del MVP. Sería un ataque que ningún modelo conoce, y con PowerShell.
+7. **¿Otra sesión de laboratorio en Windows?** Recomendado: después del MVP, y ahora con más motivo. Daría un ataque que ningún modelo conoce y,
+   con unas horas de administración normal, el ruido de PowerShell que no trae ningún conjunto descargado.
 
 ## Fuentes
 

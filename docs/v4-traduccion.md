@@ -83,7 +83,8 @@ COMISET REAL, parte de ajuste: 1.269 horas de equipo y 1.224.250 registros, los 
 ## Qué falta
 
 - **Conectarla al sistema en marcha.** Hoy la v4 lee ficheros. El consumidor de Redpanda, el portal y la demo siguen con la v2.
-- **Medir el ruido de Security y PowerShell** con otro conjunto de actividad normal: evtx-baseline, sin descargar. DEDALE no trae esos registros.
+- **Medir el ruido de Security y PowerShell** con otro conjunto de actividad normal: evtx-baseline, descargado
+  el 28-12-2026, da el de Security y casi nada del de PowerShell. DEDALE no trae esos registros.
 - **Revisar a mano las 12 campañas nuevas.** Están en `eval/resultados/v4/e1.1-campanas.csv`.
 - ~~Más fuentes.~~ Hecho en E1.2 (PowerShell) y E1.3 (Sysmon 15, 17, 19 a 22 y 26).
 

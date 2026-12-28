@@ -109,7 +109,8 @@ Es cobertura sobre el papel: que haya una regla no quiere decir que detecte la t
 ## Qué queda
 
 - **Medir el ruido de PowerShell y Security.** evtx-baseline ocupa solo 621 MB, pero SigmaHQ ya prueba contra él todas sus reglas en cada cambio.
-  Sirve para las reglas propias y para lo demás da una cifra optimista. *Corregido al preparar E1.3:* aquí se decía que el que hacía falta era
+  Sirve para las reglas propias y para lo demás da una cifra optimista. Descargado el
+  28-12-2026: de PowerShell apenas trae 139 guiones. *Corregido al preparar E1.3:* aquí se decía que el que hacía falta era
   DEDALE, pero no trae PowerShell ni los accesos a objetos de Security.
 - ~~**E1.3:** los mapeadores que faltan.~~ Hecho, en [v4-registros.md](v4-registros.md).
 - **P3 no lee todavía el código recuperado.** Se ha dejado igual para no mezclar dos cambios.

@@ -201,7 +201,8 @@ base propia, que es poco. Se miraron dos conjuntos públicos:
 
 - [evtx-baseline](https://github.com/NextronSystems/evtx-baseline) (Apache-2.0, 621 MB): registros de Windows 7, 10, 11 y Server 2022 con
   software normal, recogidos con Sysmon, PowerShell y Security activados. SigmaHQ prueba contra él todas sus reglas en cada cambio, así que
-  para ellas la cifra saldría optimista. Para las propias sí es una prueba. **Es el único que cubre PowerShell y Security, y falta el visto bueno.**
+  para ellas la cifra saldría optimista. Para las propias sí es una prueba.
+  **Descargado el 28-12-2026.** Cubre Security y Sysmon; de PowerShell solo trae 139 guiones ([qué trae](datos-en-disco.md#los-tres-conjuntos-del-28-12-2026)).
 - **Descargado el 27-12-2026:** [DEDALE](https://dedale.inria.fr) (ESORICS 2025, redistribución libre citándolo): 28 días, 55 máquinas y unos 20 días sin ataque. Incluye
   una campaña completa de 8 días etiquetada, con correo, PowerShell, movimiento lateral y exfiltración. **Sería la segunda campaña con la que
   medir**, que hoy no tenemos. En F6 ya usamos sus alertas, así que valida, pero no es reserva. *Corregido:* no trae PowerShell ni accesos a
@@ -525,14 +526,14 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 2. ~~La reserva de Windows.~~ Descargada y sellada el 26-12-2026. Queda decidir si se hace otra sesión de laboratorio para campañas.
 3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ ~~E1.1.~~ ~~E1.2.~~ ~~E1.3.~~ ~~La misma vara para las reglas antiguas.~~ ~~E1.4.~~ ~~E1.6.~~ Hechos.
    Lo siguiente es **E1.7** (secuencias) o **E1.5** (rareza). La v4 ya aguanta en Kubernetes la carga de E5, en la rama `feat/e5-v4`.
-4. ~~Descargar DEDALE.~~ Hecho el 27-12-2026. Quedan evtx-baseline (621 MB, Apache-2.0) y
-   SOCBED (78 MB, MIT). E3 los necesita para vigilar PowerShell: sin ellos, su ruido no se puede medir.
+4. ~~Descargar DEDALE.~~ Hecho el 27-12-2026. ~~evtx-baseline, SOCBED y ATLASv2.~~ Hecho el 28-12-2026. Casi no traen
+   PowerShell normal: para medir ese ruido hace falta una sesión propia.
 5. **Corregir en la memoria** las reglas que pueden saltar y el origen del ruido de COMISET.
 6. **Instalaciones y descargas**, cada una en su paso: `kind`, `kubectl`, Helm, KEDA, H2O Lightning 4B, Qwen3-8B y el
    conjunto de macOS.
 7. **Claves de API.** OpenRouter y Groq, las de TrazIA-3D, para el analista. La de Jev, para comparar: la paga Javier, con un
    tope de 10 dólares. Las pone él y viven solo en el servidor.
-8. **Detección mixta:** las cinco decisiones que quedan de [su plan](e3-deteccion-mixta.md#qué-decide-javier). El primer paso es **E0.1**, fijar la v4 y
+8. **Detección mixta:** las cuatro decisiones que quedan de [su plan](e3-deteccion-mixta.md#qué-decide-javier). El primer paso es **E0.1**, fijar la v4 y
    construir el banco de pruebas.
 9. **Revisión de enero.** Añadir a los 117 casos las 18 campañas nuevas de la v4, que nadie ha revisado. Hay que preparar antes ese segundo lote.
 

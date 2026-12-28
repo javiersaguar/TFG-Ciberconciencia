@@ -139,7 +139,8 @@ por el puerto 80 y no se sabe qué hacen. Sigue siendo evidencia para los patron
 ## Lo que hay que saber de la cifra
 
 - **491 de las 2.636 reglas que avisan miran registros que ni COMISET ni DEDALE traen,** dos de cada tres de PowerShell o Security. Su ruido está
-  sin medir, y una de ellas da 7.A.2. Para medirlo hace falta evtx-baseline (621 MB), pendiente del visto bueno.
+  sin medir, y una de ellas da 7.A.2. evtx-baseline, descargado el 28-12-2026, permite medir el de Security. El de
+  PowerShell necesita una sesión propia.
 - **El límite es más exigente en DEDALE.** Son 600 horas de equipo frente a 1.269, así que basta con siete alertas.
 - **DEDALE son guiones.** Navegan, escriben documentos y se conectan por SSH, pero nadie administra equipos ni instala programas. Su ruido es
   una cota baja.
@@ -159,7 +160,7 @@ Es solo la evaluación: falta medirlo dentro del sistema completo.
 
 ## Qué queda
 
-- **Medir el ruido de PowerShell y Security** con evtx-baseline.
+- **Medir el ruido** de Security con evtx-baseline y el de PowerShell con una sesión propia.
 - **E1.9:** las semanas 3 y 4 de DEDALE, sin abrir. Son la segunda campaña completa.
 - **P3 no lee todavía el código recuperado de PowerShell.** Se ha dejado igual para no mezclar cambios.
 - **Los filtros valen para estos equipos.** Otra empresa tendrá los suyos, con las mismas tres condiciones.

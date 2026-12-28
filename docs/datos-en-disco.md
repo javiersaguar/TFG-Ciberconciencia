@@ -30,6 +30,9 @@ En `data/Security-Datasets`, git marca como borradas las carpetas enlazadas. Es 
 | Laboratorio propio | Windows | Usado en FA y F7 | Desarrollo y línea base |
 | COMISET REAL | Windows | 110 horas de equipo usadas de 1.792 | Ruido, actividad normal por equipo y carga (E0.4) |
 | DEDALE, registros de Windows | Windows | 20 horas de las semanas 1 y 2, sin ataque | Ruido de E1. **Las semanas 3 y 4 no se abren hasta E1.9:** son la segunda campaña completa |
+| ATLASv2 | Windows 7 | Descargado el 28-12-2026, sin usar | Ruido con personas trabajando de verdad (E3). **Los diez ataques no se han pasado por las reglas:** pueden servir de prueba |
+| evtx-baseline | Windows 7, 10, 11 y Server 2022 | Descargado el 28-12-2026, sin usar | Ruido de Security y Sysmon. De PowerShell, solo una muestra |
+| SOCBED | Windows 10 | Descargado el 28-12-2026, sin usar | Ataques en otra red, con usuarios simulados (E3) |
 | COMISET LAB | Windows | 18 horas usadas de 201 | Ruido. **No mide aciertos:** sus etiquetas las pone otro sistema de reglas |
 | Log4Shell y GoldenSAML de OTRF | Linux, Windows y nube | Sin usar | Prueba de formato: son secuencias muy cortas |
 | CAM-LDS, escenario 1 | Linux | Sin usar | Desarrollo de E2 |
@@ -47,14 +50,77 @@ van a LSASS; el resto está contado por hora. No tiene los canales de Security n
 
 **La única reserva de Windows es la de Splunk.** Todo lo demás con verdad independiente ya se ha usado para ajustar.
 
+## Los tres conjuntos del 28-12-2026
+
+**Los tres se leen con la v4.** De SOCBED y ATLASv2 no se queda ningún registro sin traducir; de una muestra de evtx-baseline, 6 de 127.041, que son
+cambios del portapapeles. Se ha comprobado el formato: el ruido y los ataques están sin medir.
+
+| | SOCBED | evtx-baseline | ATLASv2, días normales |
+|---|---|---|---|
+| Qué se graba | 20 ejecuciones de una hora con el mismo guion de ataque | Siete equipos que instalan muchos programas | Dos personas trabajando en dos equipos |
+| Tiempo | 20 horas | De 2 a 6 horas por equipo | 97 y 100 horas seguidas, noches incluidas |
+| Registros | 287.883 | 6.035.506 de Sysmon y 365.325 de Security | 120.063 de Sysmon y 28.031.074 de Security |
+| Guiones de PowerShell distintos | 7 | 109, en 139 apariciones | Ninguno |
+| Formato | Winlogbeat 7, como DEDALE | `.evtx` | XML de Windows |
+| Lector | `detection/v4/winlogbeat.py` | `wevtutil` y `detection/v4/xml_windows.py` | `detection/v4/xml_windows.py`, ya convertido |
+
+**Lo que no arreglan: el ruido de PowerShell.** Se descargaron en parte para medirlo y casi no lo traen. Los siete guiones de SOCBED son seis de
+preparar el laboratorio y uno del ataque. Hace falta una sesión propia con unas horas de administración normal.
+
+### ATLASv2, partido
+
+Abierto ocupa 172 GB, pero **el 62 % son registros internos de Firefox**. Lo que sirve se ha sacado y convertido en una sola pasada, sin
+descomprimir el resto, y ocupa **0,53 GB**. El original se guarda entero por si hiciera falta lo demás.
+
+| Parte | Abierta | Qué se ha hecho |
+|---|---:|---|
+| Firefox | 106,0 GB | Se queda en el original |
+| Security | 38,0 GB | Convertida |
+| Sysmon | 0,4 GB | Convertida |
+| Conversiones a JSON de sus autores | 22,4 GB | Se quedan en el original: repiten lo de Security |
+| Carbon Black en bruto y DNS | 4,9 GB | Se quedan en el original |
+| Alertas de Carbon Black y etiquetas | 3 MB | Copiadas |
+
+```bash
+.venv/bin/python -m scripts.atlasv2_parte data/external/atlasv2/atlasv2.tar.gz data/external/atlasv2
+```
+
+En `external/atlasv2`, `registros/ataque` y `registros/normal` separan los días, y dentro van el equipo (`h1` y `h2`) y el canal. En `etiquetas`
+está cuáles son los registros del ataque, y en `alertas`, lo que avisó Carbon Black.
+
+**Antes de usarlo:**
+
+- **El script corrige dos cosas del original.** Sus ficheros van del registro más nuevo al más antiguo, y los de Sysmon de los días normales repiten
+  los días anteriores: de 318.527 registros quedan 120.063.
+- **Su Sysmon solo apunta cuándo empieza y acaba un proceso,** sin conexiones ni ficheros. Nueve de cada diez
+  procesos son del sensor de Carbon Black: quitados esos, quedan 4.793.
+- **Security no guarda la orden** de los procesos, y el 95 % son accesos a ficheros.
+- **Los ataques salen de otra copia de los equipos.** Sus números de registro no continúan los de los días normales.
+- **Los datos no llevan licencia.** Se usan y se citan, pero no se redistribuyen.
+
+**Primer vistazo, sin ajustar nada.** En las 197 horas de Sysmon normal la v4 da 48 alertas, todas de nivel medio: 0,24 por equipo y hora, cuatro
+veces las de COMISET. Diez son la captura de red del propio laboratorio y dieciséis, programas que se compilan. Avisa de que con personas de
+verdad habrá más ruido, pero no es la medida, que sigue pendiente.
+
+### evtx-baseline, de `.evtx` a registros
+
+Windows trae el conversor, así que no hay que instalar nada. En `cmd`:
+
+```bat
+wevtutil qe FICHERO.evtx /lf:true /f:xml /e:Events /uni:true > FICHERO.xml
+```
+
+Después, `python -m detection.v4.xml_windows FICHERO.xml SALIDA.jsonl.gz`.
+
+**Algunos ficheros salen cortos o vacíos.** Se copiaron con el registro en marcha y su cabecera no estaba al día: a Windows le faltan los
+registros de Sysmon de `win10-client`, `win2022-ad` y parte de los de `win2022-evtx`. `scripts/evtx_cabecera.py` la rehace en una copia, sin tocar
+el original. Solo hay que usarlo con los que salen cortos.
+
 ## Anotados y sin descargar
 
 | Conjunto | Sistema | Tamaño | Para qué |
 |---|---|---:|---|
 | [Splunk Attack Data](https://github.com/splunk/attack_data) | Windows | Por fichero | **Reserva de Windows.** 605 carpetas con registros de Windows o Sysmon y 190 técnicas; se han abierto unas pocas |
-| [evtx-baseline](https://github.com/NextronSystems/evtx-baseline) | Windows | 621 MB | Ruido de las reglas de PowerShell y Security (E1), que ni COMISET ni DEDALE permiten medir. Apache-2.0 |
-| [SOCBED](https://github.com/fkie-cad/socbed-eval-acsac-2021) | Windows 10 | 78 MB | **Recomendado para E3** ([motivo](e3-datos-y-modelos.md#qué-datos-nos-sirven)). Sysmon y PowerShell con ataques y usuarios simulados. MIT |
-| [ATLASv2](https://arxiv.org/abs/2401.01341) | Windows 7 | 12 GB, 160 abierto | Ruido con personas de verdad y diez ataques. Sin licencia escrita |
 | [NodLink, simulado](https://github.com/PKU-ASAL/Simulated-Data) | Windows y Linux | Unos 220 MB los de Windows | APT29, Sidewinder y FIN6. Formato propio. Solo investigación |
 | [BOTSv1](https://github.com/splunk/botsv1) | Windows | 145 MB de Sysmon y 4 GB de Security | Otra red, sin etiquetas. CC0 |
 | [OpTC](https://arxiv.org/abs/2103.03080) | Windows 10, 500 equipos | 1 TB | Escala para E5, solo con equipo prestado. No es Sysmon |

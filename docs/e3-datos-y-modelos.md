@@ -1,12 +1,14 @@
 # E3 · Datos, modelos y equipo
 
 **Estudio del 28-12-2026 para la [detección mixta](e3-deteccion-mixta.md).** Qué publican los trabajos parecidos, qué datos suyos nos sirven, qué
-modelos comparar y qué equipo pedir. No se ha descargado, probado ni pagado nada.
+modelos comparar y qué equipo pedir. Ese mismo día se descargaron los tres primeros conjuntos. No se ha probado ni pagado ningún modelo.
 
 ## En pocas palabras
 
-- **Datos.** Dos descargas pequeñas y con licencia libre cubren lo que falta, el PowerShell sin ataque: **SOCBED** (78 MB) y **evtx-baseline**
-  (621 MB).
+- **Datos.** Descargados **SOCBED**, **evtx-baseline** y **ATLASv2** ([qué traen de
+  verdad](datos-en-disco.md#los-tres-conjuntos-del-28-12-2026)). Dan otras redes, muchos registros de Security y personas que trabajan de verdad.
+  *Corregido al abrirlos:* aquí se decía que los dos primeros cubrían el PowerShell sin ataque, y apenas lo traen. Para eso hace falta una sesión
+  propia.
 - **Modelo grande.** GPT-OSS-20B por API, con OpenRouter: unos 3 dólares el ensayo entero.
 - **Modelo rápido.** Jev costaría unos 6 dólares. Hay tres abiertos que deberían caber en el portátil, y otros más grandes que lo superan en una
   prueba general, si hay equipo prestado.
@@ -41,19 +43,22 @@ Citas según Semantic Scholar, 28-12-2026. Casi todos los de 2026 son *preprints
 
 | Conjunto | Qué trae | Tamaño y licencia | Para qué | Decisión |
 |---|---|---|---|---|
-| **[SOCBED](https://github.com/fkie-cad/socbed-eval-acsac-2021)**, ACSAC 2021, 34 citas | Windows 10 con Sysmon y **PowerShell**, usuarios simulados y varios ataques. 20 ejecuciones de unos 70 minutos; otras 20 van sin Sysmon | 78 MB, 1,3 GB abierto. MIT | Ataques en otra red y PowerShell entre actividad normal. **La v4 ya lee su formato** | **Primero** |
-| **[evtx-baseline](https://github.com/NextronSystems/evtx-baseline)** | Siete Windows de prueba (7, 10, 11 y Server 2022) con programas que se instalan y un uso básico, sin ataques. Sysmon, PowerShell y Security | 621 MB. Apache-2.0 | Ruido de PowerShell y Security en varias versiones | **También** |
-| **[ATLASv2](https://arxiv.org/abs/2401.01341)**, 13 citas | Dos Windows 7 en los que dos investigadores trabajan de verdad cuatro días. El quinto, diez ataques. Sysmon y Security | 12 GB, 160 abierto. Sin licencia escrita | Tercera red para el ruido, con **personas y no guiones** | Segundo. Se leería sin descomprimir |
+| **[SOCBED](https://github.com/fkie-cad/socbed-eval-acsac-2021)**, ACSAC 2021, 34 citas | Windows 10 con Sysmon, usuarios simulados y varios ataques. 20 ejecuciones de unos 60 minutos; otras 20 van sin Sysmon | 78 MB, 1,3 GB abierto. MIT | Ataques en otra red. **La v4 ya lee su formato** | **Descargado** |
+| **[evtx-baseline](https://github.com/NextronSystems/evtx-baseline)** | Siete Windows de prueba (7, 10, 11 y Server 2022) con programas que se instalan y un uso básico, sin ataques. Sysmon, PowerShell y Security | 621 MB. Apache-2.0 | Ruido de Security y Sysmon en varias versiones | **Descargado** |
+| **[ATLASv2](https://arxiv.org/abs/2401.01341)**, 13 citas | Dos Windows 7 en los que dos investigadores trabajan de verdad cuatro días. El quinto, diez ataques. Sysmon y Security | 12 GB, 172 abierto. Sin licencia escrita | Tercera red para el ruido, con **personas y no guiones** | **Descargado**, con lo útil ya separado |
 | **[NodLink](https://github.com/PKU-ASAL/Simulated-Data)**, NDSS 2024, 124 citas | Windows 10 y Server 2012 con APT29, Sidewinder y FIN6 | Unos 220 MB los de Windows. Solo investigación | Más campañas de APT | Si hace falta: formato propio, sin lector |
 | [BOTSv1](https://github.com/splunk/botsv1) de Splunk | Sysmon y Security de una empresa ficticia atacada | 145 MB y 4 GB. CC0 | Otra red | Opcional: no dice qué registro es ataque |
 | [OpTC](https://arxiv.org/abs/2103.03080) de DARPA, 66 citas | 500 equipos con Windows 10, seis días | 1 TB. Dominio público | Escala, para E5 | Solo con equipo prestado. No es Sysmon |
 
 - **No sirven:** NSL-KDD y CICIDS2018, que son de red; DARPA E3 y E5, casi todo Linux y BSD; LANL, sin órdenes; y los privados.
-- **Cuidado con SOCBED.** Las 20 ejecuciones repiten el mismo guion: son unas 23 horas, pero poca variedad. No viene etiquetado, y cuánto
-  PowerShell normal trae solo se sabe abriéndolo. Sus alertas Sigma ya se usaron en F6 dentro de otro conjunto; sus registros, no.
-- **Cuidado con evtx-baseline.** Son equipos sueltos y casi sin uso, en ficheros `.evtx`: hace falta un lector. SigmaHQ ya prueba con él sus
-  reglas públicas, así que con ellas hará poco ruido. Mide sobre todo las reglas propias y las fichas.
-- **Cuidado con ATLASv2.** Los diez ataques se parecen mucho y no trae PowerShell. Vale más por su actividad normal.
+- **Cuidado con SOCBED.** Las 20 ejecuciones repiten el mismo guion: son unas 20 horas, pero poca variedad. No viene etiquetado. De PowerShell
+  solo trae siete guiones distintos: seis preparan el laboratorio y uno es el ataque. Sus alertas Sigma ya se usaron en F6 dentro de otro
+  conjunto; sus registros, no.
+- **Cuidado con evtx-baseline.** Son equipos sueltos que instalan muchos programas en pocas horas, así que vale para saber qué reglas saltan, no
+  cuántas alertas daría una empresa al día. De PowerShell trae 139 guiones. SigmaHQ ya prueba con él sus reglas públicas, así que con ellas hará
+  poco ruido. Mide sobre todo las reglas propias y las fichas.
+- **Cuidado con ATLASv2.** Los diez ataques se parecen mucho, no trae PowerShell y su Sysmon solo apunta cuándo empieza y acaba cada proceso.
+  Vale más por su actividad normal.
 - **[COMIDDS](https://fkie-cad.github.io/COMIDDS/)** es el catálogo que conviene citar para justificar la elección.
 
 ## El modelo grande, por API
