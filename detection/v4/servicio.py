@@ -28,6 +28,8 @@ EVENTOS, ALERTAS, SENALES, EVIDENCIAS = "norm.events.v4", "det.alerts.v4", "det.
 MEMORIA, RECHAZOS, CAMPANAS = "det.memory.v4", "dlq.v4", "det.campaigns.v4"
 PARTICIONES = {EVENTOS: 6, ALERTAS: 3, SENALES: 3, EVIDENCIAS: 3, CAMPANAS: 3, RECHAZOS: 1}
 LOTE, ESPERA = 1000, .2   # Registros por transacción, y segundos que se espera a completarla
+# Quien envía declara el origen en una cabecera. Estos no vienen con los nombres de campo de Windows.
+FORMATOS = {"comiset-real": "comiset"}
 
 
 def crear_temas(brokers):
@@ -77,9 +79,12 @@ def en_json(algo):
     return json.dumps(algo, ensure_ascii=False).encode()
 
 
-def procesar(motor, memoria, valor, dataset=None, ordinal=None):
+def procesar(motor, memoria, valor, dataset=None, ordinal=None, origen=None):
     """Lo que deja un registro: [(tema, clave, valor)]. Falla si no se puede leer o si ninguna regla lo necesita."""
-    ocsf = normalizar(json.loads(valor.decode("utf-8", "replace")), dataset, ordinal)
+    crudo = json.loads(valor.decode("utf-8", "replace"))
+    if origen in FORMATOS:
+        crudo["_tfg_input_format"] = FORMATOS[origen]
+    ocsf = normalizar(crudo, dataset, ordinal)
     if ocsf["time"] is None:
         raise ValueError("El registro no trae una hora legible")
     texto = en_json(ocsf)
@@ -88,7 +93,7 @@ def procesar(motor, memoria, valor, dataset=None, ordinal=None):
     for regla, casados in motor.detectar(ocsf):
         if grupo := regla.grupo(ocsf):
             antes, repite = memoria.ultima.get(grupo[0]), memoria(grupo, ocsf["time"])
-            if (ahora := memoria.ultima[grupo[0]]) != antes:
+            if (ahora := memoria.ultima.get(grupo[0])) != antes:
                 salen.append((MEMORIA, en_json(grupo[0]), en_json(ahora)))
             if repite:
                 continue
@@ -145,13 +150,15 @@ def main():
             posiciones[m.partition()] = m.offset()+1
             memoria = memorias[m.partition()]
             try:
-                salen = procesar(motor, memoria, m.value(), cabeceras.get("dataset_id"), cabeceras.get("line_no"))
+                salen = procesar(motor, memoria, m.value(), *map(cabeceras.get, ("dataset_id", "line_no", "source")))
             except Exception as motivo:   # Un registro que no se puede leer no para a los demás
                 error = str(motivo) if isinstance(motivo, UnmappedEvent) else f"{type(motivo).__name__}: {motivo}"
                 productor.produce(RECHAZOS, m.value(), m.key(), headers={**cabeceras, "error": error[:200]})
                 continue
             for tema, clave, valor in salen:
-                productor.produce(tema, valor, clave, **dict(partition=m.partition()) if tema == MEMORIA else {})
+                # Las alertas llevan las cabeceras de su registro. Con ellas se sabe de dónde vienen y cuánto han tardado.
+                productor.produce(tema, valor, clave, headers=cabeceras if tema in (ALERTAS, SENALES) else None,
+                                  **dict(partition=m.partition()) if tema == MEMORIA else {})
         for particion, memoria in memorias.items():
             for grupo in memoria.olvidar():
                 productor.produce(MEMORIA, None, en_json(grupo), partition=particion)

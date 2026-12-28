@@ -1,0 +1,39 @@
+title: PowerShell busca documentos por su extensión
+id: 1af88483-bb7e-408c-8e72-f03e197fd76e
+status: experimental
+description: |
+  Una orden recorre carpetas con una lista de tres o más extensiones, y alguna es de documento. Es el paso anterior a
+  juntar lo que interesa y sacarlo. Mira la orden ya ejecutada (4103) y el código del bloque (4104).
+references:
+  - https://attack.mitre.org/techniques/T1083/
+  - https://attack.mitre.org/techniques/T1119/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1083/T1083.md
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1005/T1005.md
+author: Javier Saguar
+date: 2026-12-28
+tags:
+  - attack.discovery
+  - attack.collection
+  - attack.t1083
+  - attack.t1119
+logsource:
+  product: windows
+  service: powershell
+detection:
+  # El 4103 escribe «name» y «value» en el idioma de Windows, así que esas dos palabras no se miran.
+  orden_lista:
+    EventID: 4103
+    Payload|re|i: '="Include"; [^="]+="[^"]*(\.\w{2,5}\*?, ?[^",.]*){2}\.\w{2,5}'
+  orden_documento:
+    Payload|re|i: '="Include"; [^="]+="[^"]*\.(docx?|xlsx?|pptx?|pdf|od[tsp]|rtf)\b'
+  bloque_lista:
+    EventID: 4104
+    ScriptBlockText|re|i: '(\.\w{2,5}[*"'',;\s|]{1,6}){2}\.\w{2,5}'
+  bloque_documento:
+    ScriptBlockText|re|i: '\.(docx?|xlsx?|pptx?|pdf|od[tsp]|rtf)[*"'',;\s|]'
+  bloque_recorre:
+    ScriptBlockText|re|i: '\b((get-)?childitem|gci|dir|ls|enumeratefiles|getfiles)\b'
+  condition: all of orden_* or all of bloque_*
+falsepositives:
+  - Guiones de copia de seguridad o de inventario que eligen los ficheros por su extensión
+level: medium

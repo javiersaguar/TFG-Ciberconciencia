@@ -5,6 +5,7 @@ import pytest
 
 from detection.v4.correlacion import PASOS, sql
 from detection.v4.guardar import con_alerta
+from detection.v4.lote import PROPIAS
 from detection.v4.motor import DIA, HORA, Motor, RECUERDA, Repetidas
 from detection.v4.servicio import ALERTAS, EVENTOS, EVIDENCIAS, MEMORIA, procesar, SENALES
 from pipeline.jobs import sink_campaigns
@@ -53,6 +54,35 @@ def test_el_uso_no_repite_la_peticion_ni_aunque_cambie_de_proceso(motor):
     assert heredada.ultima == memoria.ultima
     assert temas(procesar(motor, heredada, acceso(4663, 2))) == [EVENTOS]
     assert ALERTAS in temas(procesar(motor, Repetidas(), acceso(4663, 2)))   # Sin memoria volvería a avisar
+
+
+def test_una_secuencia_sigue_en_otro_proceso_y_por_otra_copia():
+    motor, heredada = Motor([PROPIAS]), Repetidas()
+    comun = dict(Channel="Microsoft-Windows-Sysmon/Operational", Hostname="PC1")
+    kit, avisos = "C:\\Windows\\Temp\\kit.exe", []
+    for n, registro in enumerate((dict(EventID=11, Image="C:\\Windows\\Temp\\python.exe", TargetFilename=kit),
+                                  dict(EventID=1, Image="C:\\Users\\ana\\kit.exe", ParentImage="C:\\Windows\\System32\\cmd.exe"),
+                                  dict(EventID=23, Image="C:\\Windows\\System32\\cmd.exe", TargetFilename="C:\\Users\\ana\\kit.exe"))):
+        # Cada registro lo lee un proceso nuevo, que solo sabe lo que dejó apuntado el anterior.
+        memoria, heredada = heredada, Repetidas()
+        heredada.ultima.update(memoria.ultima)
+        registro = json.dumps({**comun, **registro, "TimeCreated": f"2026-01-01T00:0{n}:00.000Z", "RecordNumber": n}).encode()
+        for tema, clave, valor in procesar(motor, memoria, registro):
+            if tema == MEMORIA:
+                heredada.ultima[tuple(json.loads(clave))] = tuple(json.loads(valor))
+            elif tema == ALERTAS:
+                avisos.append((n, json.loads(valor)["rule_title"]))
+    assert (2, "Herramienta que se copia, se ejecuta y se borra") in avisos
+
+
+def test_el_origen_declarado_dice_como_leer_el_registro(motor):
+    fuente = dict(host_name="PC1", log_name="Security", event_id="4656", record_number="7", source_name="Security",
+                  event_original_time="2022-07-06T06:00:00.000Z", ObjectName="C:\\secreto.txt", ObjectType="File",
+                  ProcessId="0x10", HandleId="0x1")
+    registro = json.dumps(dict(_id="a", _source=fuente)).encode()
+    assert ALERTAS in temas(procesar(motor, Repetidas(), registro, "c", "1", "comiset-real"))
+    with pytest.raises(UnmappedEvent):
+        procesar(motor, Repetidas(), registro, "c", "1", "otro")
 
 
 def test_la_memoria_se_publica_tambien_cuando_solo_cambia_ella(motor):

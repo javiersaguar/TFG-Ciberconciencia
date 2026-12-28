@@ -1,0 +1,52 @@
+title: Servicio nuevo con el programa en una carpeta escribible
+id: 8fd595a6-64d9-4692-8f3d-0bca974be515
+status: experimental
+description: |
+  Se instala un servicio cuyo programa está en una carpeta donde cualquier usuario puede escribir. Un servicio arranca
+  con el equipo y con todos los permisos, así que un programa legítimo no debería estar ahí.
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+author: Javier Saguar
+date: 2026-12-28
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1543.003
+logsource:
+  product: windows
+  service: system
+detection:
+  servicio:
+    Provider_Name: Service Control Manager
+    EventID: 7045
+  carpeta_ruta:
+    ImagePath|contains:
+      - ':\$Recycle.Bin\'
+      - ':\PerfLogs\'
+      - ':\ProgramData\'
+      - ':\Temp\'
+      - ':\Users\Default\'
+      - ':\Users\Public\'
+      - ':\Windows\Tasks\'
+      - ':\Windows\Temp\'
+      - '\AppData\Local\Temp\'
+      - '\AppData\Roaming\'
+      - '\Desktop\'
+      - '\Documents\'
+      - '\Downloads\'
+  carpeta_variable:
+    ImagePath|contains:
+      - '%APPDATA%'
+      - '%LOCALAPPDATA%'
+      - '%ProgramData%'
+      - '%PUBLIC%'
+      - '%TEMP%'
+      - '%TMP%'
+      - '%USERPROFILE%'
+  # Controlador que Defender actualiza varias veces al día.
+  filter_main_defender:
+    ImagePath|contains: ':\ProgramData\Microsoft\Windows Defender\'
+  condition: servicio and 1 of carpeta_* and not 1 of filter_main_*
+falsepositives:
+  - Agentes que se instalan en ProgramData
+level: medium

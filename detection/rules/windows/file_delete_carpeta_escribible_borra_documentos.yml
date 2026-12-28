@@ -1,0 +1,42 @@
+title: Programa en carpeta escribible borra ficheros del usuario
+id: 99d29c32-8e87-4432-9d67-5a1ebdc67416
+status: experimental
+description: |
+  Un programa que está en una carpeta donde cualquier usuario puede escribir borra algo del Escritorio, de Documentos, de
+  Descargas o de otra carpeta personal. Sirve para quitar el rastro de lo que se ha robado y también para destruir datos.
+references:
+  - https://attack.mitre.org/techniques/T1070/004/
+  - https://attack.mitre.org/techniques/T1485/
+  - https://learn.microsoft.com/en-us/sysinternals/downloads/sdelete
+author: Javier Saguar
+date: 2026-12-28
+tags:
+  - attack.stealth
+  - attack.impact
+  - attack.t1070.004
+  - attack.t1485
+logsource:
+  product: windows
+  category: file_delete
+detection:
+  programa:
+    Image|contains:
+      - ':\$Recycle.Bin\'
+      - ':\PerfLogs\'
+      - ':\ProgramData\'
+      - ':\Temp\'
+      - ':\Users\Default\'
+      - ':\Users\Public\'
+      - ':\Windows\Tasks\'
+      - ':\Windows\Temp\'
+      - '\AppData\Local\Temp\'
+      - '\AppData\Roaming\'
+      - '\Desktop\'
+      - '\Documents\'
+      - '\Downloads\'
+  documentos:
+    TargetFilename|re|i: ':\\Users\\[^\\]+\\(Desktop|Documents|Downloads|Music|OneDrive[^\\]*|Pictures|Videos)\\'
+  condition: programa and documentos
+falsepositives:
+  - Herramientas portátiles guardadas en Descargas que borran sus propios ficheros
+level: medium

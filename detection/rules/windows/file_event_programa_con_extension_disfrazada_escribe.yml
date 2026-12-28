@@ -1,0 +1,35 @@
+title: Programa con extensión .scr, .pif o .com escribe un fichero
+id: ac2db4a1-e293-4322-abff-0c078a19901d
+status: experimental
+description: |
+  Un programa con extensión de salvapantallas, .pif o .com crea un fichero. Windows ejecuta esas extensiones igual que un
+  .exe y muchos usuarios no las reconocen, por eso se usan para disfrazar un adjunto. Los programas legítimos que las
+  conservan vienen con Windows y no suelen escribir ficheros.
+references:
+  - https://attack.mitre.org/techniques/T1036/
+  - https://attack.mitre.org/techniques/T1204/002/
+author: Javier Saguar
+date: 2026-12-28
+tags:
+  - attack.stealth
+  - attack.execution
+  - attack.t1036
+  - attack.t1204.002
+logsource:
+  product: windows
+  category: file_event
+detection:
+  programa:
+    Image|endswith:
+      - '.com'
+      - '.pif'
+      - '.scr'
+  # Visual Studio incluye devenv.com. Escribir en estas carpetas ya exige ser administrador.
+  filter_main_instalado:
+    Image|contains:
+      - ':\Program Files\'
+      - ':\Program Files (x86)\'
+  condition: programa and not 1 of filter_main_*
+falsepositives:
+  - Salvapantallas de terceros que guardan su configuración
+level: medium

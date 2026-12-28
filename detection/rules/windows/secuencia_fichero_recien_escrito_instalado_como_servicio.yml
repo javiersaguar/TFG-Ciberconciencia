@@ -1,0 +1,83 @@
+# Sigma compararía la ruta entera. El motor compara el nombre del fichero, porque Sysmon no registra que se mueva a otra
+# carpeta. Está en docs/v4-reglas-propias.md.
+title: Fichero escrito por un intérprete, por otro equipo o desde una carpeta escribible
+name: escrito
+logsource:
+  product: windows
+  category: file_event
+detection:
+  # El proceso System escribe lo que llega por una carpeta compartida.
+  autor_red:
+    Image: System
+  autor_programa:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\powershell.exe'
+      - '\powershell_ise.exe'
+      - '\pwsh.exe'
+      - '\python.exe'
+      - '\wscript.exe'
+      - '\winrshost.exe'
+      - '\WmiPrvSE.exe'
+      - '\wsmprovhost.exe'
+  autor_carpeta:
+    Image|contains:
+      - ':\$Recycle.Bin\'
+      - ':\PerfLogs\'
+      - ':\ProgramData\'
+      - ':\Temp\'
+      - ':\Users\Default\'
+      - ':\Users\Public\'
+      - ':\Windows\Tasks\'
+      - ':\Windows\Temp\'
+      - '\AppData\Local\Temp\'
+      - '\AppData\Roaming\'
+      - '\Desktop\'
+      - '\Documents\'
+      - '\Downloads\'
+  condition: 1 of autor_*
+---
+title: Servicio nuevo
+name: servicio
+logsource:
+  product: windows
+  service: system
+detection:
+  nuevo:
+    Provider_Name: Service Control Manager
+    EventID: 7045
+  condition: nuevo
+---
+title: Un fichero recién llegado se instala como servicio
+id: c0849da1-4c41-4f22-ba5e-a1ee857b3ff8
+status: experimental
+description: |
+  Un intérprete, otro equipo o un programa en carpeta escribible crea un fichero y, en menos de tres días, se instala un
+  servicio con un programa que se llama igual. No importa en qué carpeta acabe ni qué extensión tenga. Lo que escribe el
+  instalador de Windows no cuenta.
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+  - https://attack.mitre.org/techniques/T1569/002/
+author: Javier Saguar
+date: 2026-12-28
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.execution
+  - attack.t1543.003
+  - attack.t1569.002
+correlation:
+  type: temporal_ordered
+  rules: [escrito, servicio]
+  group-by: [programa]
+  timespan: 72h
+  aliases:
+    programa:
+      escrito: TargetFilename
+      servicio: ImagePath
+falsepositives:
+  - Programas con servicio propio que el usuario descarga e instala a mano
+  - Administradores que usan PsExec
+level: medium

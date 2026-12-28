@@ -1,0 +1,59 @@
+title: Un intérprete deja un comprimido en el perfil o un fichero suelto en AppData
+id: 6e089050-e8c3-4c86-8789-a5507524de8c
+status: experimental
+description: |
+  Una consola o un intérprete de guiones crea un comprimido dentro del perfil del usuario, o deja un fichero suelto en la
+  raíz de AppData\Roaming o AppData\Local, donde los programas solo crean carpetas. Ahí se junta lo robado antes de
+  sacarlo y ahí caen los paquetes de herramientas. Lo segundo no depende de la extensión.
+references:
+  - https://attack.mitre.org/techniques/T1074/001/
+  - https://attack.mitre.org/techniques/T1560/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1560/T1560.md
+author: Javier Saguar
+date: 2026-12-28
+tags:
+  - attack.collection
+  - attack.command-and-control
+  - attack.t1074.001
+  - attack.t1560
+  - attack.t1105
+logsource:
+  product: windows
+  category: file_event
+detection:
+  interprete:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\powershell.exe'
+      - '\powershell_ise.exe'
+      - '\pwsh.exe'
+      - '\python.exe'
+      - '\wscript.exe'
+  deja_comprimido:
+    TargetFilename|contains: ':\Users\'
+    TargetFilename|endswith:
+      - '.7z'
+      - '.cab'
+      - '.gz'
+      - '.rar'
+      - '.tar'
+      - '.tgz'
+      - '.zip'
+  deja_suelto:
+    TargetFilename|re|i: ':\\Users\\[^\\]+\\AppData\\(Roaming|Local)\\[^\\]+$'
+  # Carpetas que crea el gestor de paquetes de PowerShell. Sysmon también anota las carpetas.
+  filter_main_paquetes:
+    TargetFilename|endswith:
+      - '\AppData\Local\NuGet'
+      - '\AppData\Local\PackageManagement'
+      - '\AppData\Roaming\NuGet'
+  # Paquetes que pip descarga para instalarlos.
+  filter_main_pip:
+    Image|endswith: '\python.exe'
+    TargetFilename|contains: '\AppData\Local\Temp\pip-'
+  condition: interprete and 1 of deja_* and not 1 of filter_main_*
+falsepositives:
+  - Desarrolladores que descargan o empaquetan proyectos desde la consola
+level: medium

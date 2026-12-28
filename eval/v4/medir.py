@@ -5,6 +5,7 @@ qué hace cada regla propia.
   python -m eval.v4.medir correlacion CARPETA  P1, P2 y P3 de la v2 en un Flink efímero (unos 4 min)
   python -m eval.v4.medir ruido CARPETA        COMISET, parte de ajuste (unos 3 min)
   python -m eval.v4.medir dedale CARPETA       DEDALE, 20 horas de las semanas normales (unos 40 min)
+  python -m eval.v4.medir dedale CARPETA OTRA  solo las reglas propias; las demás se copian de lo medido en OTRA (unos 10 min)
   python -m eval.v4.medir senales CARPETA      reglas que avisan y no pasan la vara (segundos)
   python -m eval.v4.medir ruido-v2 CARPETA     lo mismo con la v2 (unos 10 min)
   python -m eval.v4.medir reglas CARPETA       reglas de la v2 que no pueden saltar (segundos)
@@ -175,9 +176,9 @@ def campanas(carpeta):
 
 # Ruido ---------------------------------------------------------------------------------------------------------
 
-def iniciar():
+def iniciar(carpetas):
     global traducidas, originales
-    traducidas, originales = Motor(CARPETAS), Motor(CARPETAS, original=True)
+    traducidas, originales = Motor(carpetas), Motor(carpetas, original=True)
 
 
 def de_comiset(fichero):
@@ -195,7 +196,7 @@ def de_dedale(nombre):
 def hora(entrada):
     lector, fichero = entrada
     cuenta, tipos, programas, repetida = Counter(), Counter(), Counter(), Repetidas()
-    equipos, n, distintas = set(), 0, 0
+    equipos, n, distintas, pasos = set(), 0, 0, []
     for n, crudo in enumerate(lector(fichero), 1):
         referencia = {r.id for r, _ in originales.detectar_original(crudo)}
         try:
@@ -208,11 +209,16 @@ def hora(entrada):
             equipos.add(ocsf["device"]["hostname"])
         distintas += {r.id for r in salen} != referencia
         for r in salen:
-            if not repetida(r.grupo(ocsf), ocsf["time"]):
+            if r.paso is None and repetida(r.grupo(ocsf), ocsf["time"]):
+                continue
+            visto = campos(plano(crudo))
+            quien = r.id, str(visto.get("Image") or visto.get("SourceImage")), str(visto.get("ParentImage"))
+            if r.paso:
+                pasos.append((ocsf["time"], n, r.grupo(ocsf), quien))
+            else:
                 cuenta[r.id] += 1
-                visto = campos(plano(crudo))
-                programas[r.id, str(visto.get("Image") or visto.get("SourceImage")), str(visto.get("ParentImage"))] += 1
-    return n, distintas, cuenta, tipos, programas, len(equipos)
+                programas[quien] += 1
+    return n, distintas, cuenta, tipos, programas, len(equipos), pasos
 
 
 def horas_de_comiset():
@@ -231,18 +237,23 @@ def ids_v2():
     return {str(r.id) for r in load_rules([str(c) for c in DE_LA_V2])[0]}
 
 
-def ruido(orden):
+def ruido(orden, carpetas=CARPETAS):
     """Cuántas veces salta cada regla. No depende de cuáles avisan: eso se decide después, sin releer los datos."""
     if orden == "dedale":
         with zipfile.ZipFile(DEDALE) as z:
             entradas = [(de_dedale, n) for n in sorted(z.namelist()) if HORAS_DEDALE.search(Path(n).name)]
     else:
         entradas = [(de_comiset, f) for f in sorted((COMISET/"ajuste").rglob("*.jsonl.gz"))]
-    iniciar()   # Los procesos heredan las reglas ya compiladas
+    iniciar(carpetas)   # Los procesos heredan las reglas ya compiladas
     with mp.get_context("fork").Pool(20) as grupo:
         partes = grupo.map(hora, entradas, chunksize=1 if orden == "dedale" else 4)
     registros, distintas, equipos = (sum(p[i] for p in partes) for i in (0, 1, 5))
     por_id, tipos, programas = (sum((p[i] for p in partes), Counter()) for i in (2, 3, 4))
+    memoria = Repetidas()   # Una secuencia puede empezar en un fichero y acabar en otro
+    for ms, _, grupo, quien in sorted(p for parte in partes for p in parte[6]):
+        if not memoria(grupo, ms):
+            por_id[quien[0]] += 1
+            programas[quien] += 1
     del_guion = Counter()
     if orden == "dedale":
         for (uid, *quienes), n in programas.items():
@@ -251,6 +262,16 @@ def ruido(orden):
     return dict(registros=registros, distintas=distintas, horas_de_equipo=horas, con_procesos_nuevos=con_procesos,
                 por_id=dict((por_id - del_guion).most_common()), del_guion=dict((+del_guion).most_common()),
                 por_registro=dict(tipos.most_common()), programas=[[*k, n] for k, n in programas.most_common()])
+
+
+def con_las_propias(antes, propias):
+    """Lo medido antes, con las reglas propias de ahora. Las de SigmaHQ no cambian, y volver a pasarlas son 40 minutos."""
+    if antes["registros"] != propias["registros"]:
+        raise ValueError("No son los mismos registros")
+    ids = Motor([PROPIAS]).reglas.keys()
+    junta = {k: {u: n for u, n in antes[k].items() if u not in ids} | propias[k] for k in ("por_id", "del_guion")}
+    return {**antes, **junta, "distintas": antes["distintas"]+propias["distintas"],
+            "programas": [p for p in antes["programas"] if p[0] not in ids]+propias["programas"]}
 
 
 def clasificar(cuenta, motor):
@@ -441,7 +462,12 @@ def main():
     elif orden == "correlacion":
         correlacion(carpeta)
     elif orden in ("ruido", "dedale", "ruido-v2", "reglas"):
-        datos = {"ruido-v2": ruido_v2, "reglas": reglas}[orden]() if orden in ("ruido-v2", "reglas") else ruido(orden)
+        if orden in ("ruido-v2", "reglas"):
+            datos = {"ruido-v2": ruido_v2, "reglas": reglas}[orden]()
+        elif len(sys.argv) > 3:
+            datos = con_las_propias(json.loads((Path(sys.argv[3])/f"{orden}.json").read_text()), ruido(orden, [PROPIAS]))
+        else:
+            datos = ruido(orden)
         (carpeta/f"{orden}.json").write_text(json.dumps(datos, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
     elif orden == "senales":
         print(json.dumps(senales(carpeta), ensure_ascii=False, indent=1))

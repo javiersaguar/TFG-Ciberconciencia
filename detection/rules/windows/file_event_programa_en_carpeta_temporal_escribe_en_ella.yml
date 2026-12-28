@@ -1,0 +1,47 @@
+title: Programa en una carpeta temporal del sistema deja allí otro fichero
+id: e9889a1d-a009-4768-8b35-94c96a8da92b
+status: experimental
+description: |
+  Un programa que está en Windows\Temp o en otra carpeta común del equipo escribe un fichero en una de ellas. Es lo que
+  hace una puerta trasera al traer más herramientas o al volcar la memoria. No mira la extensión.
+references:
+  - https://attack.mitre.org/techniques/T1105/
+  - https://attack.mitre.org/techniques/T1074/001/
+author: Javier Saguar
+date: 2026-12-28
+tags:
+  - attack.command-and-control
+  - attack.collection
+  - attack.t1105
+  - attack.t1074.001
+logsource:
+  product: windows
+  category: file_event
+detection:
+  # Sin ProgramData ni las carpetas del usuario: ahí los programas legítimos escriben a diario junto a sí mismos.
+  programa:
+    Image|contains:
+      - ':\$Recycle.Bin\'
+      - ':\PerfLogs\'
+      - ':\Temp\'
+      - ':\Users\Default\'
+      - ':\Users\Public\'
+      - ':\Windows\Tasks\'
+      - ':\Windows\Temp\'
+  fichero:
+    TargetFilename|contains:
+      - ':\$Recycle.Bin\'
+      - ':\PerfLogs\'
+      - ':\Temp\'
+      - ':\Users\Default\'
+      - ':\Users\Public\'
+      - ':\Windows\Tasks\'
+      - ':\Windows\Temp\'
+  # Instaladores hechos con WiX, como el de Visual C++: se descomprimen en Windows\Temp\{GUID}.
+  filter_main_wix:
+    Image|re|i: ':\\Windows\\Temp\\\{[0-9a-f-]{36}\}\\\.(cr|be)\\'
+    TargetFilename|re|i: ':\\Windows\\Temp\\\{[0-9a-f-]{36}\}\\'
+  condition: programa and fichero and not 1 of filter_main_*
+falsepositives:
+  - Otros instaladores que se descomprimen en la carpeta temporal del sistema
+level: medium

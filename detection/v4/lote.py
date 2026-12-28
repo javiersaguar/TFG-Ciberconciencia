@@ -14,7 +14,7 @@ import multiprocessing as mp
 from pathlib import Path
 import zipfile
 
-from detection.v4.motor import Motor, Repetidas
+from detection.v4.motor import Motor, Paso, Repetidas
 from detection.v4.normalizar import normalizar
 from pipeline.jobs.detect_job import build_alert
 from pipeline.normalize.registry import UnmappedEvent
@@ -112,8 +112,8 @@ def lote(fuentes, salida, carpetas=CARPETAS, procesos=12, guardar=para_correlaci
             distintas += dif
             # Los tramos llegan en orden: aquí, y no en cada proceso, se sabe si una alerta repite otra.
             salen = [not repetida(grupo, ms) for grupo, ms, _ in alertas]
-            repetidas.update(motor.reglas[o["rule_id"]][0].summary["rule_title"]
-                             for o, sale in zip(origen, salen) if not sale)
+            repetidas.update(motor.reglas[o["rule_id"]][0].summary["rule_title"] for (g, *_), o, sale in
+                             zip(alertas, origen, salen) if not (sale or isinstance(g[1], Paso)))
             alertas, origen = [a for _, _, a in compress(alertas, salen)], list(compress(origen, salen))
             n.update(k for o in origen for k in ("senal", "evidencia") if o[k])
             n["alerta"] += sum(not o["senal"] for o in origen)

@@ -2,7 +2,7 @@
 #
 #   ataque      tiene que saltar
 #   evasiones   cambios sobre el ataque; tiene que seguir saltando
-#   la_ve_otra  evasión que la regla no ve; el registro que deja y la regla de SigmaHQ que salta con él
+#   la_ve_otra  evasión que la regla no ve; el registro que deja y la regla que salta con él
 #   normal      no puede saltar
 # Las mayúsculas se prueban aparte, en todos los campos a la vez.
 
@@ -80,3 +80,181 @@ file_event_interprete_escribe_en_windows_temp:
     - {TargetFilename: 'C:\Windows\Temp\__PSScriptPolicyTest_mjn2dgc3.smm.ps1'}
     - {TargetFilename: 'C:\Users\ana\Documents\clientes.csv'}
     - {Image: 'C:\Program Files\Antivirus\actualiza.exe'}
+
+powershell_busca_documentos_por_extension:
+  ataque: {EventID: 4103, Channel: Microsoft-Windows-PowerShell/Operational,
+           Payload: "CommandInvocation(Get-ChildItem): \"Get-ChildItem\"\r\nParameterBinding(Get-ChildItem): name=\"Path\"; value=\"C:\\Users\\ana\\\"\r\nParameterBinding(Get-ChildItem): name=\"Include\"; value=\"*.doc, *.xps, *.xls, *.pdf, *psw*, *.zip\"\r\n"}
+  evasiones:
+    # Así lo escribe un Windows en español, comprobado en PowerShell 5.1.
+    otro idioma: {Payload: "CommandInvocation(Get-ChildItem): \"Get-ChildItem\"\r\nEnlaceDeParámetros(Get-ChildItem): nombre=\"Recurse\"; valor=\"True\"\r\nEnlaceDeParámetros(Get-ChildItem): nombre=\"Include\"; valor=\"*.pdf, *.txt, *.pptx\"\r\n"}
+    comodín al final: {Payload: "CommandInvocation(Get-ChildItem): \"Get-ChildItem\"\r\nParameterBinding(Get-ChildItem): name=\"Include\"; value=\"*.doc*, *.xls*, *.jpg\"\r\n"}
+    # Forma de las pruebas T1005 y T1083 de Atomic Red Team.
+    en el código: {EventID: 4104, Payload: null, ScriptBlockText: "$tipos = \".doc, .docx, .txt\".Split(\", \")\nforeach ($t in $tipos) { Get-ChildItem C:\\Users -Recurse -Include \"*$t\" }"}
+    sin Get-ChildItem: {EventID: 4104, Payload: null, ScriptBlockText: "$tipos = '.pdf', '.doc', '.docx', '.zip'\n[System.IO.Directory]::EnumerateFiles($ruta, '*.*') | Where-Object { $tipos -contains [IO.Path]::GetExtension($_) }"}
+    alias y mayúsculas: {EventID: 4104, Payload: null, ScriptBlockText: 'gci $home -r -Include *.DOC,*.XLS,*.PDF'}
+  normal:
+    - {Payload: "CommandInvocation(Get-ChildItem): \"Get-ChildItem\"\r\nParameterBinding(Get-ChildItem): name=\"Include\"; value=\"*.docx\"\r\n"}   # Un solo tipo
+    - {Payload: "CommandInvocation(Get-ChildItem): \"Get-ChildItem\"\r\nParameterBinding(Get-ChildItem): name=\"Include\"; value=\"*.ps1, *.psm1, *.psd1\"\r\n"}   # Ninguno es documento
+    - {EventID: 4104, Payload: null, ScriptBlockText: 'Get-ChildItem .\informes -Filter *.pdf | Copy-Item -Destination D:\copia'}
+    - {EventID: 4104, Payload: null, ScriptBlockText: '$tipos = ".doc", ".xls", ".pdf"; Write-Output $tipos'}   # No recorre nada
+
+posh_pm_comprime_varias_carpetas_del_perfil:
+  ataque: {EventID: 4103, Channel: Microsoft-Windows-PowerShell/Operational,
+           Payload: "CommandInvocation(Compress-Archive): \"Compress-Archive\"\r\nParameterBinding(Compress-Archive): name=\"LiteralPath\"; value=\"C:\\Users\\ana\\Desktop\\notas.txt, C:\\Users\\ana\\Favorites\\Bing.url\"\r\nParameterBinding(Compress-Archive): name=\"DestinationPath\"; value=\"C:\\Users\\ana\\AppData\\Roaming\\x.zip\"\r\n"}
+  evasiones:
+    # Lo que deja la prueba T1560 de Atomic Red Team: las rutas llegan de otra orden, una por línea.
+    por la tubería y en español: {Payload: "CommandInvocation(Compress-Archive): \"Compress-Archive\"\r\nEnlaceDeParámetros(Compress-Archive): nombre=\"DestinationPath\"; valor=\"C:\\Users\\ana\\T1560-data-ps.zip\"\r\nEnlaceDeParámetros(Compress-Archive): nombre=\"LiteralPath\"; valor=\"Microsoft.PowerShell.Core\\FileSystem::C:\\Users\\ana\\Desktop\"\r\nEnlaceDeParámetros(Compress-Archive): nombre=\"LiteralPath\"; valor=\"Microsoft.PowerShell.Core\\FileSystem::C:\\Users\\ana\\Documents\"\r\n"}
+    el perfil entero: {Payload: "CommandInvocation(Compress-Archive): \"Compress-Archive\"\r\nParameterBinding(Compress-Archive): name=\"Path\"; value=\"C:\\Users\\ana\"\r\n"}
+    el perfil con comodín: {Payload: "CommandInvocation(Compress-Archive): \"Compress-Archive\"\r\nParameterBinding(Compress-Archive): name=\"Path\"; value=\"C:\\Users\\ana\\*\"\r\n"}
+    una carpeta con comodín: {Payload: "CommandInvocation(Compress-Archive): \"Compress-Archive\"\r\nParameterBinding(Compress-Archive): name=\"Path\"; value=\"C:\\Users\\ana\\Documents\\*\"\r\n"}
+  normal:
+    - {Payload: "CommandInvocation(Compress-Archive): \"Compress-Archive\"\r\nParameterBinding(Compress-Archive): name=\"Path\"; value=\"C:\\Users\\ana\\Documents\\Memoria\"\r\nParameterBinding(Compress-Archive): name=\"DestinationPath\"; value=\"C:\\Users\\ana\\Desktop\\memoria.zip\"\r\n"}   # Una carpeta, y el destino en otra
+    - {Payload: "CommandInvocation(Compress-Archive): \"Compress-Archive\"\r\nParameterBinding(Compress-Archive): name=\"Path\"; value=\"C:\\Users\\ana\\Documents\\a.docx, C:\\Users\\ana\\Documents\\b.docx\"\r\n"}
+    - {Payload: "CommandInvocation(Compress-Archive): \"Compress-Archive\"\r\nParameterBinding(Compress-Archive): name=\"Path\"; value=\"C:\\Users\\ana\\proyecto\\dist\\*\"\r\n"}
+    - {Payload: "CommandInvocation(Write-Progress): \"Write-Progress\"\r\nParameterBinding(Write-Progress): name=\"Activity\"; value=\"Compress-Archive\"\r\n"}
+
+file_event_interprete_junta_ficheros_en_perfil:
+  ataque: {EventID: 11, Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', TargetFilename: 'C:\Users\ana\AppData\Roaming\datos.zip'}
+  evasiones:
+    otro nombre: {TargetFilename: 'C:\Users\ana\AppData\Roaming\x91.zip'}
+    otra extensión: {TargetFilename: 'C:\Users\ana\AppData\Roaming\datos.log'}
+    sin extensión: {TargetFilename: 'C:\Users\ana\AppData\Local\datos'}
+    otra carpeta: {TargetFilename: 'C:\Users\ana\Downloads\datos.7z'}
+    otro intérprete: {Image: 'C:\Windows\System32\cmd.exe'}
+  la_ve_otra:
+    intérprete renombrado:
+      registro: {EventID: 1, Image: 'C:\Users\ana\x91.exe', OriginalFileName: PowerShell.EXE, Description: Windows PowerShell,
+                 CommandLine: x91.exe, ParentImage: 'C:\Windows\explorer.exe'}
+      regla: Potential Defense Evasion Via Rename Of Highly Relevant Binaries
+  normal:
+    - {TargetFilename: 'C:\Users\ana\Documents\informe.docx'}
+    - {TargetFilename: 'C:\Users\ana\AppData\Local\Microsoft\Windows\PowerShell\ModuleAnalysisCache'}
+    - {TargetFilename: 'C:\Users\ana\AppData\Roaming\NuGet'}            # La carpeta, al instalar un módulo
+    - {Image: 'C:\Python\python.exe', TargetFilename: 'C:\Users\ana\AppData\Local\Temp\pip-unpack-x1\numpy-2.1.tar.gz'}
+    - {Image: 'C:\Program Files\7-Zip\7zG.exe'}
+
+file_event_programa_en_carpeta_temporal_escribe_en_ella:
+  ataque: {EventID: 11, Image: 'C:\Windows\Temp\python.exe', TargetFilename: 'C:\Windows\Temp\Rar.exe'}
+  evasiones:
+    otro nombre: {Image: 'C:\Windows\Temp\svchost.exe'}
+    otra extensión: {TargetFilename: 'C:\Windows\Temp\Rar.dat'}
+    otra carpeta común: {Image: 'C:\Users\Public\python.exe', TargetFilename: 'C:\PerfLogs\Rar.exe'}
+    disfrazado de instalador: {TargetFilename: 'C:\Windows\Temp\{0A1B2C3D-0000-4000-8000-000000000000}\.ba\Rar.exe'}
+  normal:
+    - {Image: 'C:\Windows\Temp\{0A1B2C3D-0000-4000-8000-000000000000}\.cr\vc_redist.x64.exe',
+       TargetFilename: 'C:\Windows\Temp\{F0E1D2C3-0000-4000-8000-000000000000}\.ba\wixstdba.dll'}   # Visual C++
+    - {Image: 'C:\Windows\System32\msiexec.exe'}
+    - {TargetFilename: 'C:\Program Files\Editor\editor.exe'}
+
+proc_creation_ejecucion_remota_abre_carpeta_escribible:
+  ataque: {EventID: 1, ParentImage: 'C:\Windows\PSEXESVC.exe', Image: 'C:\Windows\Temp\python.exe'}
+  evasiones:
+    PsExec con otro nombre: {ParentImage: 'C:\Windows\actualiza.exe'}
+    otro programa: {Image: 'C:\Windows\Temp\svchost.exe'}
+    otra extensión: {Image: 'C:\Windows\Temp\python.dat'}
+    otra carpeta escribible: {Image: 'C:\Users\Public\python.exe'}
+    por WMI: {ParentImage: 'C:\Windows\System32\wbem\WmiPrvSE.exe'}
+    por WinRM: {ParentImage: 'C:\Windows\System32\wsmprovhost.exe'}
+    como servicio: {ParentImage: 'C:\Windows\System32\services.exe'}
+  normal:
+    - {ParentImage: 'C:\Windows\explorer.exe', Image: 'C:\Users\ana\Downloads\instalador.exe'}   # Lo abre el usuario
+    - {ParentImage: 'C:\Windows\System32\services.exe', Image: 'C:\Windows\System32\svchost.exe'}
+    - {ParentImage: 'C:\Windows\System32\services.exe', Image: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18\MsMpEng.exe'}
+
+win_system_servicio_en_carpeta_escribible:
+  ataque: {EventID: 7045, Channel: System, SourceName: Service Control Manager, ServiceName: Actualiza, ImagePath: 'C:\Users\Public\svc.exe'}
+  evasiones:
+    otro nombre: {ServiceName: Spooler2, ImagePath: 'C:\Users\Public\svchost.exe'}
+    otra extensión: {ImagePath: 'C:\Users\Public\svc.dat'}
+    con variable: {ImagePath: '%TEMP%\svc.exe'}
+    como biblioteca: {ImagePath: 'rundll32.exe C:\Users\ANA~1\AppData\Local\Temp\svc.dll,Inicio'}
+    por una consola: {ImagePath: 'cmd.exe /c C:\Windows\Temp\svc.bat'}
+  normal:
+    - {ImagePath: '"C:\Program Files\Editor\servicio.exe" --auto'}
+    - {ImagePath: '%SystemRoot%\System32\svchost.exe -k netsvcs'}
+    - {ImagePath: 'C:\ProgramData\Microsoft\Windows Defender\Definition Updates\{1}\MpKslDrv.sys'}
+
+file_delete_carpeta_escribible_borra_documentos:
+  ataque: {EventID: 23, Image: 'C:\Windows\Temp\sdelete64.exe', TargetFilename: 'C:\Users\ana\Desktop\datos.zip'}
+  evasiones:
+    otro nombre: {Image: 'C:\Windows\Temp\svchost.exe'}
+    otra extensión: {Image: 'C:\Windows\Temp\sdelete64.dat', TargetFilename: 'C:\Users\ana\Desktop\datos.log'}
+    otra carpeta escribible: {Image: 'C:\Users\ana\Downloads\sdelete64.exe'}
+    otra carpeta personal: {TargetFilename: 'C:\Users\ana\Documents\2026\informe.docx'}
+    carpeta sincronizada: {TargetFilename: 'C:\Users\ana\OneDrive - Empresa\Escritorio\informe.docx'}
+    sin copia del fichero: {EventID: 26}
+  normal:
+    - {Image: 'C:\Windows\explorer.exe'}                               # Lo borra el usuario
+    - {Image: 'C:\Program Files\LibreOffice\program\soffice.bin', TargetFilename: 'C:\Users\ana\Documents\.~lock.informe.odt#'}
+    - {Image: 'C:\Users\ana\Downloads\instalador.exe', TargetFilename: 'C:\Users\ana\AppData\Local\Temp\is-1\setup.tmp'}
+
+file_event_programa_con_extension_disfrazada_escribe:
+  ataque: {EventID: 11, Image: 'C:\ProgramData\victim\cod.3aka3.scr', TargetFilename: 'C:\Users\ana\Downloads\foto.png'}
+  evasiones:
+    otro nombre: {Image: 'C:\Users\ana\Downloads\factura.scr'}
+    otra extensión disfrazada: {Image: 'C:\Users\ana\Downloads\factura.pif'}
+    otra carpeta: {Image: 'C:\Windows\System32\factura.scr'}
+    otro fichero: {TargetFilename: 'C:\Windows\Temp\x.dat'}
+  la_ve_otra:   # Con un nombre normal, se ve cuando hace algo
+    extensión .exe:
+      registro: {EventID: 1, Image: 'C:\Windows\System32\cmd.exe', OriginalFileName: Cmd.Exe, CommandLine: cmd.exe,
+                 ParentImage: 'C:\Users\ana\Downloads\factura.exe'}
+      regla: Programa en carpeta escribible abre una consola
+  normal:
+    - {Image: 'C:\Users\ana\Downloads\factura.exe'}
+    - {Image: 'C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\devenv.com'}
+
+# En una secuencia, el ataque es una lista de registros, y cada cambio dice a cuál se aplica.
+
+secuencia_fichero_recien_escrito_instalado_como_servicio:
+  ataque:
+    - {EventID: 11, Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', TargetFilename: 'C:\Users\ana\Downloads\kit\svc.exe'}
+    - {EventID: 7045, Channel: System, SourceName: Service Control Manager, ServiceName: Actualiza, ImagePath: 'C:\Windows\System32\svc.exe'}
+  evasiones:
+    otro nombre: {1: {TargetFilename: 'C:\Windows\System32\svchost.exe'}, 2: {ImagePath: 'C:\Windows\System32\svchost.exe -k red'}}
+    otra extensión: {1: {TargetFilename: 'C:\Windows\System32\svc.dat'}, 2: {ImagePath: 'C:\Windows\System32\svc.dat'}}
+    copiado por la red: {1: {Image: System, TargetFilename: 'C:\Windows\svc.exe'}, 2: {ImagePath: '%SystemRoot%\svc.exe'}}
+    copiado en remoto: {1: {Image: 'C:\Windows\System32\wsmprovhost.exe'}}
+    soltado por otro programa: {1: {Image: 'C:\Users\ana\Downloads\factura.exe'}}
+    ruta con espacios y parámetros: {2: {ImagePath: 'C:\Program Files\Mi Programa\svc.exe --auto'}}
+    ruta entre comillas: {2: {ImagePath: '"C:\Program Files\Mi Programa\svc.exe" --auto'}}
+    dos días después: {2: {TimeCreated: '2026-01-03T00:00:00.000Z'}}
+    recolector sin milisegundos: {1: {TimeCreated: '2026-01-01T00:00:00.900Z'}}
+  normal:
+    - {1: {Image: 'C:\Windows\System32\msiexec.exe'}}                  # Instalado con el instalador de Windows
+    - {1: {TargetFilename: 'C:\Users\ana\Downloads\otro.exe'}}
+    - {2: {TimeCreated: '2026-01-05T00:00:00.000Z'}}
+    - {1: {TimeCreated: '2026-01-01T00:00:05.000Z'}}                       # El servicio ya existía al escribir el fichero
+    - {1: {Hostname: otro}}
+
+secuencia_fichero_recien_escrito_arranca_como_servicio:
+  ataque:
+    - {EventID: 11, Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', TargetFilename: 'C:\Users\ana\Downloads\kit\svc.exe'}
+    - {EventID: 1, ParentImage: 'C:\Windows\System32\services.exe', Image: 'C:\Windows\System32\svc.exe'}
+  evasiones:
+    otro nombre: {1: {TargetFilename: 'C:\Windows\System32\svchost.exe'}, 2: {Image: 'C:\Windows\System32\svchost.exe'}}
+    otra extensión: {1: {TargetFilename: 'C:\Windows\System32\svc.dat'}, 2: {Image: 'C:\Windows\System32\svc.dat'}}
+    copiado por la red: {1: {Image: System, TargetFilename: 'C:\Windows\svc.exe'}, 2: {Image: 'C:\Windows\svc.exe'}}
+    al reiniciar al día siguiente: {2: {TimeCreated: '2026-01-02T00:00:00.000Z'}}
+  normal:
+    - {1: {Image: 'C:\Windows\System32\msiexec.exe'}}
+    - {2: {ParentImage: 'C:\Windows\explorer.exe'}}                    # Lo abre el usuario
+    - {2: {Image: 'C:\Windows\System32\svchost.exe'}}
+    - {2: {TimeCreated: '2026-01-05T00:00:00.000Z'}}
+
+secuencia_herramienta_escrita_ejecutada_y_borrada:
+  ataque:
+    - {EventID: 11, Image: 'C:\Windows\Temp\python.exe', TargetFilename: 'C:\Windows\Temp\Rar.exe'}
+    - {EventID: 1, ParentImage: 'C:\Windows\System32\cmd.exe', Image: 'C:\Windows\Temp\Rar.exe'}
+    - {EventID: 23, Image: 'C:\Windows\Temp\sdelete64.exe', TargetFilename: 'C:\Windows\Temp\Rar.exe'}
+  evasiones:
+    otro nombre: {1: {TargetFilename: 'C:\Windows\Temp\x91.exe'}, 2: {Image: 'C:\Windows\Temp\x91.exe'}, 3: {TargetFilename: 'C:\Windows\Temp\x91.exe'}}
+    otra extensión: {1: {TargetFilename: 'C:\Windows\Temp\x91.dat'}, 2: {Image: 'C:\Windows\Temp\x91.dat'}, 3: {TargetFilename: 'C:\Windows\Temp\x91.dat'}}
+    borrado desde la consola: {3: {Image: 'C:\Windows\System32\cmd.exe'}}
+    borrado sin copia: {3: {EventID: 26}}
+    movido antes de usarlo: {2: {Image: 'C:\Users\ana\Rar.exe'}, 3: {TargetFilename: 'C:\Users\ana\Rar.exe'}}
+    una hora después: {3: {TimeCreated: '2026-01-01T01:00:00.000Z'}}
+  normal:
+    - {1: {Image: 'C:\Users\ana\Downloads\instalador.exe'}, 3: {Image: 'C:\Users\ana\Downloads\instalador.exe'}}   # El instalador limpia lo suyo
+    - {2: {Image: 'C:\Windows\System32\notepad.exe'}}                  # No se llega a ejecutar
+    - {3: {TimeCreated: '2026-01-01T03:00:00.000Z'}}
