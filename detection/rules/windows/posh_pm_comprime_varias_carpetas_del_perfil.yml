@@ -1,0 +1,35 @@
+title: PowerShell comprime varias carpetas del usuario a la vez
+id: 63ba1102-01b8-47fb-9b74-d0d1931924e8
+status: experimental
+description: |
+  Compress-Archive junta en un comprimido cosas de dos o más carpetas del perfil, o el contenido entero del perfil o de
+  una de sus carpetas principales. Comprimir una carpeta suelta es normal; recoger de varias a la vez, no.
+references:
+  - https://attack.mitre.org/techniques/T1560/
+  - https://attack.mitre.org/techniques/T1119/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1560/T1560.md
+author: Javier Saguar
+date: 2026-12-28
+tags:
+  - attack.collection
+  - attack.t1560
+  - attack.t1119
+logsource:
+  product: windows
+  category: ps_module
+detection:
+  orden:
+    Payload|contains: '(Compress-Archive): '
+  # Las rutas llegan en una lista o, si vienen de otra orden, en un parámetro por ruta. La de destino no cuenta.
+  que_lista:
+    Payload|re|i: '="(?:Literal)?Path"; [^="]+="[^"]*:\\Users\\[^\\",]+\\([^\\",]+)(?=[\\",])[^"]*:\\Users\\[^\\",]+\\(?!\1[\\",])'
+  que_sueltas:
+    Payload|re|i: '="(?:Literal)?Path"; [^="]+="[^"]*:\\Users\\[^\\",]+\\([^\\",]+)(?=[\\",])[^"]*"[\s\S]*="(?:Literal)?Path"; [^="]+="[^"]*:\\Users\\[^\\",]+\\(?!\1[\\",])'
+  que_entera:
+    Payload|re|i: '="Path"; [^="]+="[^"]*:\\Users\\[^\\",]+\\((Desktop|Documents|Downloads|Pictures|OneDrive[^\\",]*)\\)?\*[",]'
+  que_perfil:
+    Payload|re|i: '="(?:Literal)?Path"; [^="]+="[^"]*:\\Users\\[^\\",]+\\?[",]'
+  condition: orden and 1 of que_*
+falsepositives:
+  - Copias de seguridad del perfil hechas con un guion
+level: medium

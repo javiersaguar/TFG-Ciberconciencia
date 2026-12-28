@@ -1,7 +1,8 @@
 """Reglas Sigma compiladas. La misma compilación sirve para el registro original y para el evento OCSF:
 solo cambia dónde se busca cada campo.
 """
-from collections import defaultdict
+from collections import defaultdict, namedtuple
+import copy
 from ipaddress import ip_address
 from pathlib import Path
 import re
@@ -10,6 +11,7 @@ import yaml
 from sigma.collection import SigmaCollection
 from sigma.conditions import (ConditionAND, ConditionFieldEqualsValueExpression, ConditionNOT, ConditionOR,
                               ConditionValueExpression)
+from sigma.correlations import SigmaCorrelationRule, SigmaCorrelationType
 from sigma.filters import SigmaFilter
 from sigma.types import (SigmaBool, SigmaCasedString, SigmaCIDRExpression, SigmaCompareExpression, SigmaExists,
                          SigmaExpansion, SigmaFieldReference, SigmaNull, SigmaNumber, SigmaRegularExpression, SigmaString,
@@ -32,6 +34,9 @@ RECUERDA = 50_000   # Combinaciones de valores que guarda el motor antes de empe
 PEDIR, USAR = 4656, 4663   # Windows anota el acceso a un objeto dos veces: al pedirlo y al usarlo
 APERTURA = ("ProcessId", "HandleId", "ObjectName")
 SIN_TEXTO = SigmaNull, SigmaExists, SigmaFieldReference   # No se comparan con el texto del campo
+DESFASE = 1000   # Hay recolectores que no guardan los milisegundos
+PROGRAMA = re.compile(r"(.+?\.(?:exe|scr|com|pif|sys))(?:\s|$)")   # Una ruta sin comillas puede llevar espacios
+Paso = namedtuple("Paso", "numero total plazo")   # Qué parte de una secuencia es una regla, y en cuánto tiempo tiene que acabar
 COMPARA = {"<": float.__lt__, "<=": float.__le__, ">": float.__gt__, ">=": float.__ge__}
 
 
@@ -245,10 +250,20 @@ def hojas(cond):
         yield cond
 
 
-class Regla:
-    """Una regla compilada para uno de los registros a los que se aplica."""
+def nombre(orden):
+    """Nombre del fichero de una ruta, o el del programa de una orden con sus parámetros."""
+    orden = orden.strip().lower()
+    if orden.startswith('"'):
+        orden = orden[1:].partition('"')[0]
+    elif m := PROGRAMA.match(orden):
+        orden = m[1]
+    return re.split(r"[\\/]", orden)[-1]
 
-    def __init__(self, sigma, fuente, original, fichero):
+
+class Regla:
+    """Una regla compilada para uno de los registros a los que se aplica. En una secuencia hay una por cada paso."""
+
+    def __init__(self, sigma, fuente, original, fichero, paso=None, comun=None):
         canal, numero, alias = fuente["canal"], fuente["evento"], fuente["alias"]
         self.lee = set()
 
@@ -264,6 +279,7 @@ class Regla:
         self.condiciones = [compilar(c.parsed, donde) for c in sigma.detection.parsed_condition]
         self.todo = any(isinstance(h, ConditionValueExpression) for c in sigma.detection.parsed_condition for h in hojas(c.parsed))
         self.agrupar = [donde(campo) for campo in sigma.custom_attributes.get("agrupar", ())]
+        self.paso, self.comun = paso, comun and donde(comun)
 
     def evaluar(self, vista):
         """Campos que han casado, o None si la regla no salta."""
@@ -276,7 +292,10 @@ class Regla:
         return None
 
     def grupo(self, ocsf):
-        """(lo que comparten dos alertas que cuentan lo mismo, número de evento), o None si la alerta cuenta siempre."""
+        """(lo que comparten dos alertas que cuentan lo mismo, número de evento), o None si la alerta cuenta siempre.
+        En una secuencia, (lo que comparten sus pasos, qué paso es)."""
+        if self.paso:
+            return (ocsf["tfg"]["dataset_id"], ocsf["device"]["hostname"], self.id, nombre(texto(leer(ocsf, self.comun)))), self.paso
         canal, numero, partes = ocsf["tfg"]["source_channel"], int(ocsf["tfg"]["source_event_id"]), self.agrupar
         if canal == "security" and numero in (PEDIR, USAR):
             partes = [ruta(canal, numero, campo) for campo in APERTURA]
@@ -294,6 +313,8 @@ class Repetidas:
 
     En un acceso a un objeto, lo que se cuenta es la apertura. El identificador se reutiliza, así que cada
     petición es una apertura nueva y solo el uso puede repetirla. A veces el uso llega antes que su petición.
+
+    También lleva por qué paso va cada secuencia: solo avisa el último, y una vez por cada comienzo.
     """
 
     def __init__(self):
@@ -303,6 +324,8 @@ class Repetidas:
         if grupo is None:
             return False
         comun, numero = grupo
+        if isinstance(numero, Paso):
+            return not self.completa(comun, numero, ms)
         antes, anterior = self.ultima.get(comun, (ms-HORA, None))
         if numero == PEDIR:
             repite = anterior == USAR and 0 <= antes-ms < HORA
@@ -314,14 +337,25 @@ class Repetidas:
             self.ultima[comun] = ms, numero
         return repite
 
+    def completa(self, comun, paso, ms):
+        if paso.numero == 1:
+            self.ultima[comun] = ms, 1, paso.plazo
+            return False
+        inicio, van, _ = self.ultima.get(comun, (ms, 0, 0))
+        if van != paso.numero-1 or not -DESFASE <= ms-inicio <= paso.plazo:
+            return False
+        self.ultima[comun] = inicio, paso.numero, paso.plazo
+        return paso.numero == paso.total
+
     def olvidar(self):
-        """Quita lo que un equipo dejó de hacer hace más de un día, para no crecer sin fin. Devuelve lo que quita."""
+        """Quita lo que un equipo dejó de hacer hace más de un día, y las secuencias a las que se les ha pasado el plazo.
+        Así no crece sin fin. Devuelve lo que quita."""
         if len(self.ultima) < self.techo:
             return []
         reciente = {}
-        for (captura, equipo, *_), (ms, _) in self.ultima.items():
+        for (captura, equipo, *_), (ms, *_) in self.ultima.items():
             reciente[captura, equipo] = max(ms, reciente.get((captura, equipo), ms))
-        viejos = [g for g, (ms, _) in self.ultima.items() if reciente[g[0], g[1]]-ms > DIA]
+        viejos = [g for g, (ms, _, *plazo) in self.ultima.items() if reciente[g[0], g[1]]-ms > (plazo or [DIA])[0]]
         for grupo in viejos:
             del self.ultima[grupo]
         self.techo = max(RECUERDA, 2*len(self.ultima))
@@ -339,22 +373,39 @@ class Motor:
         self.por_fuente, self.reglas, self.retiradas = defaultdict(list), {}, []
         for carpeta in map(Path, carpetas):
             for fichero in sorted(carpeta.rglob("*.yml")) if carpeta.is_dir() else [carpeta]:
-                for sigma in SigmaCollection.from_yaml(fichero.read_text(encoding="utf-8")).rules:
+                reglas = SigmaCollection.from_yaml(fichero.read_text(encoding="utf-8")).rules
+                if secuencias := [s for s in reglas if isinstance(s, SigmaCorrelationRule)]:
+                    for secuencia in secuencias:   # Las demás del fichero son sus pasos
+                        self.anadir_secuencia(secuencia, original, fichero.as_posix())
+                    continue
+                for sigma in reglas:
                     if sigma.logsource.product == "windows":   # Las de amenazas emergentes son de varios sistemas
                         self.anadir(sigma, original, fichero.as_posix())
 
-    def anadir(self, sigma, original, fichero=""):
+    def anadir_secuencia(self, secuencia, original, fichero=""):
+        """Cada paso es una regla normal con el nombre, el nivel y las técnicas de la secuencia."""
+        if secuencia.type != SigmaCorrelationType.TEMPORAL_ORDERED or len(secuencia.group_by or ()) != 1:
+            raise NoCompila(f"{fichero}: solo se admiten secuencias ordenadas que comparten un campo")
+        campos_ = {r.reference: c for r, c in secuencia.aliases.aliases[secuencia.group_by[0]].mapping.items()}
+        for n, referencia in enumerate(secuencia.rules, 1):
+            sigma = copy.copy(referencia.rule)
+            for dato in ("id", "title", "level", "status", "tags"):
+                setattr(sigma, dato, getattr(secuencia, dato))
+            self.anadir(sigma, original, fichero, Paso(n, len(secuencia.rules), 1000*secuencia.timespan.seconds),
+                        campos_[referencia.reference])
+
+    def anadir(self, sigma, original, fichero="", paso=None, comun=None):
         if str(sigma.id) in RETIRADAS:
             self.retiradas.append((str(sigma.id), sigma.title, RETIRADAS[str(sigma.id)]))
             return
         for filtro in FILTROS:
             sigma = filtro.apply_on_rule(sigma)
         try:
-            compiladas = [Regla(sigma, f, original, fichero) for f in fuentes(sigma.logsource)]
+            compiladas = [Regla(sigma, f, original, fichero, paso, comun) for f in fuentes(sigma.logsource)]
         except (NoCompila, SinFuente) as motivo:
             self.retiradas.append((str(sigma.id), sigma.title, str(motivo)))
             return
-        self.reglas[str(sigma.id)] = compiladas
+        self.reglas[str(sigma.id)] = compiladas   # De una secuencia queda el último paso, que es el que avisa
         self.candidatas, self.vistos = {}, {}
         for regla in compiladas:
             self.por_fuente[regla.fuente["canal"], regla.fuente["evento"]].append(regla)

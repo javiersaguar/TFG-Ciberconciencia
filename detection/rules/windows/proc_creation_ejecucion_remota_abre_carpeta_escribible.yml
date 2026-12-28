@@ -1,0 +1,54 @@
+title: Un servicio o una orden remota ejecuta un programa en carpeta escribible
+id: 04380df2-740e-438a-86f8-6f2c442eb1a2
+status: experimental
+description: |
+  El gestor de servicios, WMI, WinRM o PsExec lanzan un programa que está en una carpeta donde cualquier usuario puede
+  escribir. Es la segunda parte de moverse a otro equipo: primero se copia la herramienta y luego se ejecuta.
+references:
+  - https://attack.mitre.org/techniques/T1569/002/
+  - https://attack.mitre.org/techniques/T1021/
+  - https://learn.microsoft.com/en-us/sysinternals/downloads/psexec
+author: Javier Saguar
+date: 2026-12-28
+tags:
+  - attack.execution
+  - attack.lateral-movement
+  - attack.t1569.002
+  - attack.t1021
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  programa:
+    Image|contains:
+      - ':\$Recycle.Bin\'
+      - ':\PerfLogs\'
+      - ':\ProgramData\'
+      - ':\Temp\'
+      - ':\Users\Default\'
+      - ':\Users\Public\'
+      - ':\Windows\Tasks\'
+      - ':\Windows\Temp\'
+      - '\AppData\Local\Temp\'
+      - '\AppData\Roaming\'
+      - '\Desktop\'
+      - '\Documents\'
+      - '\Downloads\'
+  lanza_conocido:
+    ParentImage|endswith:
+      - '\services.exe'
+      - '\winrshost.exe'
+      - '\WmiPrvSE.exe'
+      - '\wsmprovhost.exe'
+  # PsExec copia su servicio en C:\Windows y permite cambiarle el nombre con -r.
+  lanza_suelto:
+    ParentImage|re|i: '^[a-z]:\\Windows\\[^\\]+$'
+  filter_main_escritorio:
+    ParentImage|endswith: ':\Windows\explorer.exe'
+  filter_main_defender:
+    Image|contains: ':\ProgramData\Microsoft\Windows Defender\Platform\'
+  condition: programa and 1 of lanza_* and not 1 of filter_main_*
+falsepositives:
+  - Agentes instalados en ProgramData que se ejecutan como servicio
+  - Herramientas de despliegue que copian el instalador a una carpeta temporal y lo lanzan en remoto
+level: medium

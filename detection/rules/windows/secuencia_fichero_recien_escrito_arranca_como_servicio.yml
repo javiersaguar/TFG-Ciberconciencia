@@ -1,0 +1,81 @@
+# Sigma compararía la ruta entera. El motor compara el nombre del fichero, porque Sysmon no registra que se mueva a otra
+# carpeta. Está en docs/v4-reglas-propias.md.
+title: Fichero escrito por un intérprete, por otro equipo o desde una carpeta escribible
+name: escrito
+logsource:
+  product: windows
+  category: file_event
+detection:
+  # El proceso System escribe lo que llega por una carpeta compartida.
+  autor_red:
+    Image: System
+  autor_programa:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\powershell.exe'
+      - '\powershell_ise.exe'
+      - '\pwsh.exe'
+      - '\python.exe'
+      - '\wscript.exe'
+      - '\winrshost.exe'
+      - '\WmiPrvSE.exe'
+      - '\wsmprovhost.exe'
+  autor_carpeta:
+    Image|contains:
+      - ':\$Recycle.Bin\'
+      - ':\PerfLogs\'
+      - ':\ProgramData\'
+      - ':\Temp\'
+      - ':\Users\Default\'
+      - ':\Users\Public\'
+      - ':\Windows\Tasks\'
+      - ':\Windows\Temp\'
+      - '\AppData\Local\Temp\'
+      - '\AppData\Roaming\'
+      - '\Desktop\'
+      - '\Documents\'
+      - '\Downloads\'
+  condition: 1 of autor_*
+---
+title: El gestor de servicios lanza un programa
+name: arranque
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  servicio:
+    ParentImage|endswith: '\services.exe'
+  condition: servicio
+---
+title: Un fichero recién llegado arranca como servicio
+id: 5c3d00d7-88d9-4d3b-8580-a92fabd096c4
+status: experimental
+description: |
+  Un intérprete, otro equipo o un programa en carpeta escribible crea un fichero y, en menos de tres días, el gestor de
+  servicios lanza un programa que se llama igual. Confirma que el servicio ha llegado a ejecutarse, por ejemplo al
+  reiniciar el equipo, y también lo ve cuando no se recoge la instalación.
+references:
+  - https://attack.mitre.org/techniques/T1569/002/
+  - https://attack.mitre.org/techniques/T1543/003/
+author: Javier Saguar
+date: 2026-12-28
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.t1569.002
+  - attack.t1543.003
+correlation:
+  type: temporal_ordered
+  rules: [escrito, arranque]
+  group-by: [programa]
+  timespan: 72h
+  aliases:
+    programa:
+      escrito: TargetFilename
+      arranque: Image
+falsepositives:
+  - Programas con servicio propio que el usuario descarga e instala a mano
+  - Administradores que usan PsExec
+level: medium

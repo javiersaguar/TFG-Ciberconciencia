@@ -84,3 +84,52 @@ python -m eval.v4.medir resumen /tmp/v4 e1.4-1
 
 Una regla nueva se añade en `detection/rules/windows/` y sus casos, con el mismo nombre de fichero, en `detection/rules/casos.yml`. Sin casos,
 las pruebas fallan. El campo `agrupar` es propio de Zenit; otra herramienta de Sigma lo ignora.
+
+# Segundo bloque: las otras once
+
+## Condiciones, fijadas antes de la medida final
+
+Escritas el 28-12-2026. Son las siete del primer bloque, con un cambio en la tercera:
+
+| Condición | Límite |
+|---|---|
+| **Fuera de APT29** | Salta en otra captura, o sobre el registro que deja una orden publicada por otro, como las de [Atomic Red Team](https://github.com/redcanaryco/atomic-red-team). **La que no, se carga si cumple todo lo demás, pero sus acciones se cuentan aparte** |
+
+**Por qué cambia.** El plan era grabar en el laboratorio propio las seis reglas que solo saltaban en APT29, y dejarlas como señal si no saltaban. La máquina
+virtual ya no existe. Además, a las 2.855 reglas públicas de la v4 no se les pide haber saltado en ninguna captura: basta con que no hagan ruido.
+Pedírselo solo a las propias sería medirlas con otra vara. Lo que no cambia es la cifra: las acciones sin confirmar no se suman a las confirmadas sin decirlo.
+
+Las demás se aplican igual: ruido de 0,01 alertas por equipo y hora como mucho, en COMISET y también en DEDALE; las 53 campañas correctas siguen y no aparece ninguna en la
+actividad normal; cambiar nombre, extensión o mayúsculas deja una alerta; y traducida y original coinciden.
+
+**Lo que ya se sabía al fijarlas.** Los borradores se han vuelto a probar hoy sobre APT29, las demás capturas, COMISET (parte de ajuste) y DEDALE. En COMISET no
+salta ninguno con la forma que se describe abajo. Cumplir las condiciones es un filtro, no una prueba de que generalicen.
+
+## Qué se cambia respecto a los borradores
+
+| | Borrador | Se carga así |
+|---|---|---|
+| **b1** | Tres extensiones fijas: `.doc`, `.xls` y `.pdf` | Cualquier lista de tres o más extensiones con alguna de documento |
+| **b2** | Cualquier compresión de algo del perfil | Varias cosas del perfil a la vez, o una carpeta entera con `*`. Comprimir una sola carpeta es normal |
+| **b3** | Solo por la extensión del comprimido | Además, cualquier fichero suelto en la raíz de `AppData\Roaming` o `AppData\Local`. Así, cambiar la extensión no la esquiva |
+| **c2** | Solo ejecutables | Cualquier fichero. Se descuenta el instalador de Microsoft que se descomprime en `Windows\Temp\{GUID}` |
+| **d1** | PsExec, por su nombre | Cualquier programa que esté suelto en `C:\Windows`, salvo el explorador. PsExec permite cambiar de nombre a su servicio |
+| **d2** | Rutas literales | También con variables, como `%TEMP%`. Se descuentan los controladores de Defender |
+| **e1** | Cualquier fichero de `C:\Users` | Escritorio, Documentos, Descargas, Imágenes, Música, Vídeos y OneDrive |
+| **m1, m2 y m3** | Comparan la ruta | Comparan el nombre: Sysmon no registra que un fichero se mueva. Y solo cuentan si lo escribió un intérprete, otro equipo o un programa en carpeta escribible |
+| **m3** | Lo borra cualquiera | Lo borra una consola o un programa en una carpeta temporal. Un instalador borra él mismo lo que creó |
+
+**Dos correcciones a la propuesta:**
+
+- **e1 no estaba confirmada.** Las 13 capturas que se le atribuían eran programas borrando sus propios temporales, no ficheros del usuario.
+- **c2 sí lo está,** si no se mira la extensión: ve el volcado de memoria que deja Dumpert.
+
+**Las reglas de PowerShell no pueden depender del idioma.** El registro 4103 llega traducido: `name="Include"; value="…"` en un Windows en inglés y
+`nombre="Include"; valor="…"` en uno en español. Comprobado el 28-12-2026 en PowerShell 5.1.
+
+**Qué se espera.** De 25 a 39 acciones con alerta: 10 de reglas confirmadas fuera de APT29 (2.A.1, 2.A.5, 4.A.1, 5.A.1, 7.B.2, 9.B.2, 9.B.5, 9.C.1, 9.C.4 y 10.A.1) y
+4 sin confirmar (2.A.4, 3.A.1, 8.C.3 y 9.C.2). Aquí sí se conocen de antemano: las reglas se han escrito mirando esas acciones.
+
+**Las tres con memoria** usan el formato de [secuencias de Sigma](https://sigmahq.io/docs/meta/correlations.html) (`temporal_ordered`): dos o tres reglas normales y cuánto tiempo puede pasar entre
+la primera y la última. Se guardan en la memoria que ya tiene el servicio de la v4, no en Flink como decía la propuesta. Allí ya llegan en orden los registros de cada equipo y
+no se pierde nada si se cae un proceso.

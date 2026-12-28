@@ -1,0 +1,106 @@
+# Sigma compararía la ruta entera. El motor compara el nombre del fichero, porque Sysmon no registra que se mueva a otra
+# carpeta. Está en docs/v4-reglas-propias.md.
+title: Fichero escrito por un intérprete, por otro equipo o desde una carpeta escribible
+name: escrito
+logsource:
+  product: windows
+  category: file_event
+detection:
+  # El proceso System escribe lo que llega por una carpeta compartida.
+  autor_red:
+    Image: System
+  autor_programa:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\powershell.exe'
+      - '\powershell_ise.exe'
+      - '\pwsh.exe'
+      - '\python.exe'
+      - '\wscript.exe'
+      - '\winrshost.exe'
+      - '\WmiPrvSE.exe'
+      - '\wsmprovhost.exe'
+  autor_carpeta:
+    Image|contains:
+      - ':\$Recycle.Bin\'
+      - ':\PerfLogs\'
+      - ':\ProgramData\'
+      - ':\Temp\'
+      - ':\Users\Default\'
+      - ':\Users\Public\'
+      - ':\Windows\Tasks\'
+      - ':\Windows\Temp\'
+      - '\AppData\Local\Temp\'
+      - '\AppData\Roaming\'
+      - '\Desktop\'
+      - '\Documents\'
+      - '\Downloads\'
+  condition: 1 of autor_*
+---
+title: Programa ejecutado
+name: ejecutado
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  proceso:
+    Image|contains: '\'
+  condition: proceso
+---
+title: Fichero borrado desde una consola o por un programa en carpeta temporal
+name: borrado
+logsource:
+  product: windows
+  category: file_delete
+detection:
+  borra_consola:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\powershell.exe'
+      - '\powershell_ise.exe'
+      - '\pwsh.exe'
+      - '\python.exe'
+      - '\wscript.exe'
+  borra_temporal:
+    Image|contains:
+      - ':\$Recycle.Bin\'
+      - ':\PerfLogs\'
+      - ':\Temp\'
+      - ':\Users\Default\'
+      - ':\Users\Public\'
+      - ':\Windows\Tasks\'
+      - ':\Windows\Temp\'
+  condition: 1 of borra_*
+---
+title: Herramienta que se copia, se ejecuta y se borra
+id: 8fff8bcf-63f1-4a17-b574-9c7b4d0f842b
+status: experimental
+description: |
+  En menos de dos horas se crea un fichero, se ejecuta un programa que se llama igual y se borra desde una consola o desde
+  un programa en una carpeta temporal del sistema. Es como se quita el rastro de una herramienta ya usada. Un instalador
+  suele borrar él mismo lo que descomprime, así que no cuenta.
+references:
+  - https://attack.mitre.org/techniques/T1070/004/
+  - https://learn.microsoft.com/en-us/sysinternals/downloads/sdelete
+author: Javier Saguar
+date: 2026-12-28
+tags:
+  - attack.stealth
+  - attack.t1070.004
+correlation:
+  type: temporal_ordered
+  rules: [escrito, ejecutado, borrado]
+  group-by: [programa]
+  timespan: 2h
+  aliases:
+    programa:
+      escrito: TargetFilename
+      ejecutado: Image
+      borrado: TargetFilename
+falsepositives:
+  - Guiones de despliegue que copian un instalador, lo ejecutan y lo borran
+level: medium
