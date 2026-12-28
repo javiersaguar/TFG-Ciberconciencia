@@ -1,7 +1,8 @@
 # E3.5 · Del hueco a la regla
 
-**Complemento de la [detección mixta](e3-deteccion-mixta.md), 28-12-2026, pendiente de Javier.** Allí dos modelos encuentran en directo un ataque
-que el motor no vio. Aquí un agente lo convierte en una regla Sigma, para que la próxima vez lo vea el motor sin ayuda.
+**Complemento de la [detección mixta](e3-deteccion-mixta.md), 28-12-2026.** Javier lo ha confirmado como trabajo extra: va después. Allí dos
+modelos encuentran en directo un ataque que el motor no vio. Aquí un agente lo convierte en una regla Sigma, para que la próxima vez lo vea el
+motor sin ayuda.
 
 ## La idea
 

@@ -2041,8 +2041,8 @@ ninguna antes del 05-02-2027, y no hacerlas no deja nada a medias. Si no se hace
 
 ### FB.1 — Detección híbrida: Jev y un agente detector 🧠
 
-**[Plan completo, E3](e3-deteccion-mixta.md) · 28-12-2026,** pendiente de Javier. La v2 sigue como referencia del TFG y la v4
-como candidata.
+**[Plan completo, E3](e3-deteccion-mixta.md) · 28-12-2026,** con el orden y los modelos confirmados por
+Javier. La v2 sigue como referencia del TFG y la v4 como candidata.
 
 **Idea.** Un modelo rápido, tipo Jev, vigila en directo lo que el motor no marca. Lo sospechoso sube a uno grande, tipo
 GPT-OSS-20B, que dice si es un ataque, con qué registros lo prueba y qué medida tomaría. Decide una persona.
@@ -2054,8 +2054,12 @@ cuántos más que un programa sin modelo?
 regla](e3-del-hueco-a-la-regla.md)).
 
 **Acceso por API (decisión de Javier, 25-12-2026).** El punto común previsto sirve al modelo rápido, al agente
-revisor, al copiloto (`frontend/docs/copiloto-rag.md`) y al redactor de correos (FC). E3 empieza con un modelo abierto en el
-equipo. En la próxima reunión se pregunta a la tutora si puede facilitar otro con más capacidad.
+revisor, al copiloto (`frontend/docs/copiloto-rag.md`) y al redactor de correos (FC). En E3, el modelo grande va por API y el
+rápido se compara: Jev de pago, otros más baratos y locales.
+
+**Para la próxima reunión con la tutora:** si el RSTI puede prestar una GPU para los modelos y un servidor para las tandas
+largas de E5 y la escalabilidad, y si ve bien comparar con Jev, que es cerrado. [Qué pedir y por
+qué](e3-datos-y-modelos.md#qué-equipo-pedir-a-la-tutora).
 
 - **Un solo punto de acceso en el servidor**, con el proveedor intercambiable, para poder pasar a un modelo local sin
   rehacer nada.
@@ -2070,8 +2074,8 @@ equipo. En la próxima reunión se pregunta a la tutora si puede facilitar otro 
 - **Un modelo no cuenta como segundo revisor humano** de las etiquetas de F7. Puede ser un contraste, declarado aparte.
 
 **Condiciones de E3.** Los modelos proponen y una persona decide. Nunca borran ni ocultan una alerta o una campaña, no
-ejecutan ninguna medida, y ninguna regla entra sola. Se compara siempre con lo que se consigue sin modelos. El uso de un
-servicio cerrado como Jev sigue pendiente de consulta con la tutora. Los pasos, de E3.0 a E3.6, están en
+ejecutan ninguna medida, y ninguna regla entra sola. Se compara siempre con lo que se consigue sin modelos. Jev lo
+paga Javier como comparación; al ser un servicio cerrado, se consulta con la tutora. Los pasos, de E3.0 a E3.6, están en
 [plan-extras](plan-extras.md).
 
 **Si falta tiempo,** se quedan E3.2 y E3.3: el modelo rápido frente a un programa sin modelo, y el grande con sus

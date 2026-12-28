@@ -1,9 +1,10 @@
 # E3 · Detección mixta: dos modelos junto al motor
 
-**Plan del 28-12-2026, pendiente de Javier.** No se ha descargado ningún modelo, ni creado ninguna clave, ni enviado ningún dato. La línea
-principal es la idea de Javier: un modelo rápido vigila lo que el motor no marca y uno grande investiga lo sospechoso. [Del hueco a la
-regla](e3-del-hueco-a-la-regla.md) la completa: convierte en reglas lo que esos modelos encuentren. El primer protocolo queda en el commit
-`634f1dd`.
+**Plan del 28-12-2026.** Javier ha confirmado el orden y los modelos; quedan [cinco decisiones](#qué-decide-javier). No se ha descargado ningún
+modelo, ni creado ninguna clave, ni enviado ningún dato. La línea principal es la idea de Javier: un modelo rápido vigila lo que el motor no
+marca y uno grande investiga lo sospechoso. [Del hueco a la regla](e3-del-hueco-a-la-regla.md) la completa, como trabajo extra: convierte en
+reglas lo que esos modelos encuentren. Qué datos y modelos se comparan, cuánto cuestan y qué equipo hace falta está en [datos, modelos y
+equipo](e3-datos-y-modelos.md). El primer protocolo queda en el commit `634f1dd`.
 
 ## La idea
 
@@ -68,6 +69,8 @@ serían unos 14 al día.
 | [SHIELD](https://arxiv.org/abs/2507.10873), 2025, y [ProvAgent](https://arxiv.org/abs/2603.09358), 2026 | Un modelo clásico criba y otro grande investiga | Registros de equipos, sobre todo de DARPA | Las dos etapas funcionan. No llevan al lado un motor de reglas |
 | [Hammar et al.](https://arxiv.org/abs/2508.05188), 2025 | Un modelo mediano propone cómo responder a un incidente | Recuperación hasta un 22 % más corta que con modelos mucho mayores | Genera varias medidas y descarta las que parecen inventadas |
 
+Citas, código y datos de cada uno, en [otra tabla](e3-datos-y-modelos.md#qué-publica-cada-trabajo).
+
 **Qué sería nuevo.** Microsoft, Datadog y Elastic lo tienen en producto o en pruebas, con datos que nadie más puede repetir. **No se ha
 encontrado** un trabajo que, con registros de Windows y un motor de reglas Sigma en marcha, mida qué añade cada etapa, empiece donde no hay
 ninguna alerta, lo repita en otra red y se pueda reproducir. La búsqueda no es exhaustiva: se repite antes de afirmarlo en la memoria.
@@ -103,12 +106,10 @@ ninguna alerta, lo repita en otra red y se pueda reproducir. La búsqueda no es 
 - **Puede hacer falta entrenarlo.** En [un ensayo con registros de Windows](https://arxiv.org/abs/2606.18190), tres modelos pequeños pasaron de
   acertar un 8 % a más del 90 % al afinarlos. Se haría con capturas que no estén en el examen, y solo si sin afinar no llega.
 
-| Modelo | Licencia | Puntos en [SO-Arena](https://arxiv.org/abs/2611.15777) | En la GPU de 8 GB | Papel |
-|---|---|---|---|---|
-| [H2O Lightning 4B](https://huggingface.co/h2oai/h2o-lightning-4b) | Apache-2.0 | 54,9 | En 8 bits, unos 5 GB. Sin probar | **Primero** |
-| [StartLux Instant 4B](https://huggingface.co/startlux-models/StartLux-Decision-v1.1-4B-Instant) | CC BY-NC 4.0, sin uso comercial | 59,0 | Igual | Si el primero no llega |
-| [Jev 1.16](https://docs.typesafe.ai/models) | Servicio de pago | 60,4 la versión 1.14 | No aplica | Referencia, si la tutora lo ve bien |
-| [Laya](https://github.com/NandhaKishorM/laya) | Apache-2.0 | 30,9 | Sí | Sale de la lista: cambia de respuesta al reordenar las opciones |
+**Candidatos.** Jev 1.16 por API, que paga Javier, frente a modelos abiertos: H2O Lightning, Decider Flash y StartLux, de 4B, en el portátil, y
+Decider 27B por API o en un equipo prestado. Primero una clasificatoria fuera del examen, y al examen pasan solo Jev y el mejor abierto. Laya
+queda fuera: cambia de respuesta al reordenar las opciones. [Tabla con puntos, licencias, tamaños y
+coste](e3-datos-y-modelos.md#el-modelo-rápido-jev-frente-a-los-demás).
 
 ### El analista
 
@@ -119,7 +120,8 @@ ninguna alerta, lo repita en otra red y se pueda reproducir. La búsqueda no es 
   separar redes, restringir la cuenta o proteger el servidor. También puede no proponer ninguna. **Nada se ejecuta:** la aprueba una persona.
 - **Un programa revisa la respuesta.** Los registros citados existen y son del caso, y la medida está en la lista. Si falla, se pregunta otra
   vez. Si vuelve a fallar, cuenta como fallo y no se enseña.
-- **GPT-OSS-20B no cabe en la GPU:** pesa 12 GB. Por API cuesta entre 0,03 y 0,17 dólares por millón de palabras cortas (*tokens*) de entrada.
+- **GPT-OSS-20B no cabe en la GPU:** pesa 12 GB. Va por API, con los proveedores de TrazIA-3D: OpenRouter primero y Groq de repuesto
+  ([precios](e3-datos-y-modelos.md#el-modelo-grande-por-api)). Si hay equipo prestado, se compara con el mismo modelo en local.
 
 ### Cómo se combinan con el motor
 
@@ -207,14 +209,14 @@ la persona lo aprueba en el simulador. Con las respuestas guardadas funciona sin
 
 ## Qué decide Javier
 
-1. **¿Se aprueba este orden:** primero los dos modelos en directo y después las reglas? Recomendado: sí.
+1. ~~El orden: primero los dos modelos en directo y después las reglas.~~ Confirmado el 28-12-2026. Las reglas van como trabajo extra.
 2. **¿Cuánto ruido se acepta?** Recomendado: 0,06 avisos falsos por equipo y hora, lo mismo que hace hoy la v4.
-3. **¿Qué modelos?** Recomendado: H2O Lightning 4B en el equipo y GPT-OSS-20B por API, con un tope de 15 dólares. Jev, solo como comparación y
-   con el visto bueno de la tutora.
+3. ~~Los modelos.~~ Confirmado el 28-12-2026: el grande por API, y el rápido, comparando Jev de pago con otros más baratos o locales. Topes
+   propuestos: 15 y 10 dólares.
 4. **¿Una sola prueba final para E1 y E3?** Recomendado: sí. Usa DEDALE, semanas 3 y 4, la única campaña larga de Windows sin abrir. Solo se
    puede abrir una vez y no trae PowerShell.
-5. **¿Se descarga evtx-baseline** (621 MB)? Recomendado: sí. Es lo único público con PowerShell y Security normales, y sin él no se puede vigilar
-   PowerShell con el ruido medido.
+5. **¿Se descargan SOCBED** (78 MB) **y evtx-baseline** (621 MB)? Recomendado: sí, los dos. Sin ellos no se puede medir el ruido de PowerShell.
+   ATLASv2 (12 GB), con personas trabajando de verdad, después ([comparación](e3-datos-y-modelos.md#qué-datos-nos-sirven)).
 6. **¿Se espera al 5 de febrero** para usar modelos (riesgo R15 del [ROADMAP](ROADMAP.md))? Recomendado: sí. Lo anterior no los necesita.
 7. **¿Otra sesión de laboratorio en Windows?** Recomendado: después del MVP. Sería un ataque que ningún modelo conoce, y con PowerShell.
 
@@ -228,9 +230,9 @@ la persona lo aprueba en el simulador. Con las respuestas guardadas funciona sin
 - **Cuánto acierta Jev.** [Evaluación independiente](https://arxiv.org/abs/2609.37647) con 37 conjuntos: sus probabilidades sirven para decidir
   qué sube, pero el corte hay que ajustarlo en cada tarea.
 - **Por qué manda el ruido.** Axelsson, ACM TISSEC, 2000 ([10.1145/357830.357849](https://doi.org/10.1145/357830.357849)).
-- **Precios y licencias.** Catálogo público de Vercel y fichas de Hugging Face, 28-12-2026. Jev 1.16 cuesta 0,021 dólares por millón de *tokens*,
-  y las versiones anteriores, 0,042, que es lo que usa la tabla, con 1.500 por ficha. En cada caso del analista se cuentan 6.000 *tokens* de
-  entrada y 800 de salida, y sube el 4,9 % de las fichas.
+- **Precios y licencias.** Catálogo público de Vercel y fichas de Hugging Face, 28-12-2026. Jev cuesta 0,042 dólares por millón de *tokens*, que
+  es lo que usa la tabla, con 1.500 por ficha. La versión 1.16 está a mitad de precio hasta el 31-12-2026. En cada caso del analista se cuentan
+  6.000 *tokens* de entrada y 800 de salida, y sube el 4,9 % de las fichas.
 - **Los 15 dólares.** Unas 1.200 investigaciones por variante, contando los 486 casos de ataque, con tres variantes y tres repeticiones. Salen
   entre 3 y 14 dólares, según el proveedor.
 - **Cómo se ha medido el volumen.** COMISET, 709 horas de equipo desde el 2 de julio de 2022. DEDALE, 300 horas de la segunda semana. Se cuenta

@@ -53,6 +53,11 @@ van a LSASS; el resto está contado por hora. No tiene los canales de Security n
 |---|---|---:|---|
 | [Splunk Attack Data](https://github.com/splunk/attack_data) | Windows | Por fichero | **Reserva de Windows.** 605 carpetas con registros de Windows o Sysmon y 190 técnicas; se han abierto unas pocas |
 | [evtx-baseline](https://github.com/NextronSystems/evtx-baseline) | Windows | 621 MB | Ruido de las reglas de PowerShell y Security (E1), que ni COMISET ni DEDALE permiten medir. Apache-2.0 |
+| [SOCBED](https://github.com/fkie-cad/socbed-eval-acsac-2021) | Windows 10 | 78 MB | **Recomendado para E3** ([motivo](e3-datos-y-modelos.md#qué-datos-nos-sirven)). Sysmon y PowerShell con ataques y usuarios simulados. MIT |
+| [ATLASv2](https://arxiv.org/abs/2401.01341) | Windows 7 | 12 GB, 160 abierto | Ruido con personas de verdad y diez ataques. Sin licencia escrita |
+| [NodLink, simulado](https://github.com/PKU-ASAL/Simulated-Data) | Windows y Linux | Unos 220 MB los de Windows | APT29, Sidewinder y FIN6. Formato propio. Solo investigación |
+| [BOTSv1](https://github.com/splunk/botsv1) | Windows | 145 MB de Sysmon y 4 GB de Security | Otra red, sin etiquetas. CC0 |
+| [OpTC](https://arxiv.org/abs/2103.03080) | Windows 10, 500 equipos | 1 TB | Escala para E5, solo con equipo prestado. No es Sysmon |
 | [DEDALE](https://dedale.inria.fr), auditd, red y syslog | Linux y red | Unos 36 GB | Los servidores Linux de la misma campaña. Los registros de Windows ya están descargados |
 | [macOS-ATTACK-DATASET](https://github.com/sbousseaden/macOS-ATTACK-DATASET) | macOS | Sin comprobar | E4.3. Falta revisar contenido y licencia |
 | Resto de escenarios de AIT v2 | Linux | Por escenario | Más ruido de Linux |

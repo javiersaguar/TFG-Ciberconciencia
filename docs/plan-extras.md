@@ -400,7 +400,7 @@ Todo está ya descargado.
 
 ### E3 · Detección mixta: dos modelos junto al motor
 
-**[Plan completo](e3-deteccion-mixta.md)** · 28-12-2026, pendiente de Javier.
+**[Plan completo](e3-deteccion-mixta.md)** y [datos, modelos y equipo](e3-datos-y-modelos.md) · 28-12-2026. Orden y modelos, confirmados por Javier.
 
 **Pregunta:** ¿cuántos ataques que el motor no ve recuperan dos modelos encendidos a su lado, con cuánto ruido, y cuántos más que un programa sin
 modelo?
@@ -426,10 +426,9 @@ los veían. Pero de las fichas normales solo puede acabar en aviso una de cada 6
 Se miden los ataques recuperados con su intervalo, el ruido, el retraso (p50 y p95), el coste, las respuestas válidas y si se repiten.
 **Opcional:** ordenar las alertas de otro motor y afinar el vigía.
 
-**Candidatos.** Para el vigía, primero un modelo abierto en el equipo, H2O Lightning 4B; Jev queda como referencia de pago
-([tabla](e3-deteccion-mixta.md#el-vigía)). Para el analista, GPT-OSS-20B por API. Cambia el orden del 26-12-2026. En
-[SO-Arena](https://arxiv.org/abs/2611.15777), que los prueba con las mismas preguntas, Laya saca 30,9 puntos y cambia de respuesta al reordenar
-las opciones. Kev 4B saca 46,1, y Rizzo Flow no aparece. Instructor y Outlines no entran: dan forma a la respuesta de un modelo, pero no deciden.
+**Modelos.** El analista, GPT-OSS-20B por API, con los proveedores de TrazIA-3D. Para el vigía se compara Jev, que paga Javier, con modelos
+abiertos que caben en el portátil o en un equipo prestado. El ensayo entero costaría menos de 25 dólares. Laya, Kev 4B y Rizzo Flow no entran, ni
+Instructor y Outlines: dan forma a la respuesta de un modelo, pero no deciden. [Datos, modelos y equipo](e3-datos-y-modelos.md).
 
 ### E4 · Más ataques y sistemas
 
@@ -466,6 +465,9 @@ entre procesos (Sysmon 10). A ese ritmo, los 836 registros/s de hoy cubren **uno
 - [ ] **E5.3 Escalar por cola** con KEDA. El número de detectores útiles no pasa del de particiones: hoy 6. Probar 6, 12 y 24.
 - [ ] **E5.4 Pruebas:** rampa hasta que la cola crezca, pico, una hora sostenida, y matar un detector, un nodo y el bus.
 - [ ] **E5.5 Reducir en origen.** Quedarse solo con los accesos a LSASS y comprobar que no se pierde ninguna campaña.
+
+**Equipo.** Las tandas largas de E5.3 y E5.4 necesitan una máquina que no sea el portátil. Se pide a la tutora en la próxima reunión
+([qué y por qué](e3-datos-y-modelos.md#qué-equipo-pedir-a-la-tutora)).
 
 **Criterio de cada prueba:** APT29 escondido en la carga da las mismas alertas y campañas que solo, sin pérdidas ni duplicados y con
 la cola vacía al final. Se da registros/s, p50/p95/p99, tiempo de recuperación y memoria.
@@ -523,14 +525,14 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 2. ~~La reserva de Windows.~~ Descargada y sellada el 26-12-2026. Queda decidir si se hace otra sesión de laboratorio para campañas.
 3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ ~~E1.1.~~ ~~E1.2.~~ ~~E1.3.~~ ~~La misma vara para las reglas antiguas.~~ ~~E1.4.~~ ~~E1.6.~~ Hechos.
    Lo siguiente es **E1.7** (secuencias) o **E1.5** (rareza). La v4 ya aguanta en Kubernetes la carga de E5, en la rama `feat/e5-v4`.
-4. ~~Descargar DEDALE.~~ Hecho el 27-12-2026. Queda evtx-baseline (621 MB, Apache-2.0), el único que trae PowerShell y Security.
-   E3 lo necesita para vigilar PowerShell: sin él, su ruido no se puede medir.
+4. ~~Descargar DEDALE.~~ Hecho el 27-12-2026. Quedan evtx-baseline (621 MB, Apache-2.0) y
+   SOCBED (78 MB, MIT). E3 los necesita para vigilar PowerShell: sin ellos, su ruido no se puede medir.
 5. **Corregir en la memoria** las reglas que pueden saltar y el origen del ruido de COMISET.
 6. **Instalaciones y descargas**, cada una en su paso: `kind`, `kubectl`, Helm, KEDA, H2O Lightning 4B, Qwen3-8B y el
    conjunto de macOS.
-7. **Claves de API.** La de GPT-OSS-20B, para el analista. La de Jev, solo para comparar y si la tutora lo ve bien. Las crea Javier y viven
-   solo en el servidor.
-8. **Detección mixta:** las siete decisiones de [su plan](e3-deteccion-mixta.md#qué-decide-javier). El primer paso es **E0.1**, fijar la v4 y
+7. **Claves de API.** OpenRouter y Groq, las de TrazIA-3D, para el analista. La de Jev, para comparar: la paga Javier, con un
+   tope de 10 dólares. Las pone él y viven solo en el servidor.
+8. **Detección mixta:** las cinco decisiones que quedan de [su plan](e3-deteccion-mixta.md#qué-decide-javier). El primer paso es **E0.1**, fijar la v4 y
    construir el banco de pruebas.
 9. **Revisión de enero.** Añadir a los 117 casos las 18 campañas nuevas de la v4, que nadie ha revisado. Hay que preparar antes ese segundo lote.
 
