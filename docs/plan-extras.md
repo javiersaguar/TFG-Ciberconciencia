@@ -135,18 +135,18 @@ Arreglarlo sube la detección y baja el ruido a la vez.
 | 1.A.3 | Ese `.scr` se conecta fuera por el puerto 1234 | Las reglas públicas miran puertos o nombres concretos | E1.4, hecha |
 | 1.B.1 | El `.scr` abre una consola | Ninguna regla mira la carpeta del proceso padre | E1.4, hecha |
 | 11.A.1 | Ejecuta un guion escondido en un flujo alternativo del fichero | Ninguna regla cubre esa forma de leerlo | E1.4, hecha |
-| 2.A.1, 9.B.2 | Busca documentos por una lista larga de extensiones | Ninguna regla mira la lista de extensiones | E1.4 |
-| 2.A.4 | Comprime lo encontrado | La regla salta en el registro contiguo (4104), no en este | E1.4 |
-| 2.A.5, 7.B.2, 9.B.5 | PowerShell deja `.zip` y `.7z` en la carpeta del usuario | Ninguna regla une proceso, tipo de fichero y carpeta | E1.4 |
-| 4.A.1 | Descarga un paquete de herramientas | Ídem | E1.4 |
+| 2.A.1, 9.B.2 | Busca documentos por una lista larga de extensiones | Ninguna regla mira la lista de extensiones | E1.4, hecha |
+| 2.A.4 | Comprime lo encontrado | La regla salta en el registro contiguo (4104), no en este | E1.4, hecha |
+| 2.A.5, 7.B.2, 9.B.5 | PowerShell deja `.zip` y `.7z` en la carpeta del usuario | Ninguna regla une proceso, tipo de fichero y carpeta | E1.4, hecha |
+| 4.A.1 | Descarga un paquete de herramientas | Ídem | E1.4, hecha |
 | 4.A.3 | Lo descomprime | No se cargan las reglas de PowerShell. La que hay es informativa: servirá de señal | E1.2, señal |
 | 8.B.1 | Copia un ejecutable a `Windows\Temp` desde otro equipo | Ídem | E1.4, hecha |
 | 9.A.1, 9.A.2 | Un ejecutable temporal suelta otros dos | Ídem | E1.4, hecha |
-| 5.A.1 | Instala un servicio como persistencia | Una regla crítica salta en el registro contiguo (4697), pero no en el 7045, que es el que marca la prueba | Cuenta como misma acción. Para la estricta, E1.4 |
-| 8.C.3 | El servicio de PsExec lanza un ejecutable temporal | Ninguna regla mira qué lanza el servicio | E1.4 |
-| 10.A.1 | El servicio instalado arranca tras reiniciar | Hace falta saber que el fichero es reciente | E1.4 |
-| 9.C.1, 9.C.2, 9.C.4 | Borra sus propias herramientas | Borrar es normal. Lo raro es crear, ejecutar y borrar | E1.4 |
-| 3.A.1 | El `.scr` guarda una imagen con código dentro | El fichero parece inocente: solo delata quién lo escribe | E1.7 |
+| 5.A.1 | Instala un servicio como persistencia | Una regla crítica salta en el registro contiguo (4697), pero no en el 7045, que es el que marca la prueba | E1.4, hecha |
+| 8.C.3 | El servicio de PsExec lanza un ejecutable temporal | Ninguna regla mira qué lanza el servicio | E1.4, hecha |
+| 10.A.1 | El servicio instalado arranca tras reiniciar | Hace falta saber que el fichero es reciente | E1.4. Salta en el registro gemelo (4688), no en este |
+| 9.C.1, 9.C.2, 9.C.4 | Borra sus propias herramientas | Borrar es normal. Lo raro es crear, ejecutar y borrar | E1.4, hecha |
+| 3.A.1 | El `.scr` guarda una imagen con código dentro | El fichero parece inocente: solo delata quién lo escribe | E1.4, hecha |
 | 3.B.3, 11.A.13 | PowerShell habla con el servidor de control por el 443 | La regla está en la carpeta de caza, de nivel bajo: servirá de señal | E1.2, señal |
 | 4.B.1, 14.B.2 | Lista los procesos | Es una orden diaria de un administrador. Cuenta en ráfaga | E1.7 |
 | 8.C.1 | Entra en el segundo equipo con una cuenta válida | Un inicio de sesión remoto es normal. Cuenta junto a la ejecución remota | E1.7 |
@@ -242,12 +242,13 @@ Cada paso es una rama con su medida. Si no cumple su condición, se para y se cu
   - Ruido: de 0,58 a **0,06** alertas por equipo y hora en COMISET, y **0** en DEDALE. Siguen las 53 campañas correctas y ninguna nueva en
     actividad normal.
   - *Límite:* 491 reglas que avisan miran registros que ni COMISET ni DEDALE traen.
-- [ ] **E1.4 Reglas nuevas de comportamiento.** Propuesta detallada en «Reglas nuevas: propuesta».
+- [x] **E1.4 Reglas nuevas de comportamiento.** Hecho el 28-12-2026. Propuesta detallada en «Reglas nuevas: propuesta».
   - [x] **Primer bloque** (27-12-2026): a1, a2, a3, c1 y f2. **23 de 51**, dos más de lo previsto, con el mismo ruido y las mismas campañas.
     Detalle y límites en [v4-reglas-propias.md](v4-reglas-propias.md).
-  - [ ] Las otras once.
-  - *Se espera:* hasta 21 acciones más. Medido en borrador, sobre la misma grabación con la que se han pensado: es un techo.
-  - *Se para si:* una regla no cumple las cinco condiciones de arriba. Se descarta la regla, no el paquete.
+  - [x] **Segundo bloque** (28-12-2026): las otras once, tres de ellas secuencias. **38 de 51** con alerta y **45** con señales, una menos de
+    lo previsto. Mismo ruido (0,06), 0 en DEDALE y las mismas campañas. Se cargan 2.871 reglas.
+  - **34 sin contar las cuatro que solo se han visto en APT29** (2.A.4, 3.A.1, 8.C.3 y 9.C.2).
+  - *Límite:* es un techo. Las reglas se han escrito mirando esta misma grabación, y el ruido de cuatro de ellas está sin medir.
 - [ ] **E1.5 Rareza (P4).** Frecuencia de cada pareja padre–hijo, de cada proceso con conexión y de cada carpeta de escritura, aprendida en
   COMISET, parte de ajuste. Es una señal, nunca una alerta.
   - APT29 no trae días normales de sus equipos, así que ahí se usa la frecuencia general y no la de cada equipo. Se declara como límite.
@@ -292,7 +293,7 @@ SigmaHQ del 22-12-2026 (`7e5653f`):
 
 #### Reglas nuevas: propuesta
 
-**Conviene hacerlas.** Es la única forma de pasar de 25. Hay un borrador medido de cada una en
+**Hechas.** Era la única forma de pasar de 25. Hay un borrador medido de cada una en
 `data/borradores-reglas/`, que no se versiona.
 
 | | Qué detecta | Acciones | Otras capturas | Ruido en COMISET |
@@ -314,17 +315,17 @@ SigmaHQ del 22-12-2026 (`7e5653f`):
 | **m2** | Arranca un servicio instalado hace menos de tres días | 10.A.1 | 3 | no medible |
 | **m3** | El mismo programa se crea, se ejecuta y se borra en dos horas | 9.C.1, 9.C.4 | 2 | 15 |
 
-La tabla es la del borrador. Las cifras definitivas de a1, a2, a3, c1 y f2 están en [v4-reglas-propias.md](v4-reglas-propias.md).
+La tabla es la del borrador. Las cifras definitivas están en [v4-reglas-propias.md](v4-reglas-propias.md).
 
 «Otras capturas» cuenta las de desarrollo, sin APT29, en las que salta sobre un programa del ataque, comprobado uno a uno. El
 ruido son alertas en 1.269 horas de equipo. Las tres
-últimas necesitan memoria y van en Flink; las otras trece son Sigma.
+últimas son secuencias de Sigma y usan la memoria del servicio de la v4; las otras trece, reglas normales.
 
 **Lo que dice el borrador:**
 
 - **Generalizan más de lo esperado.** a1 y a2 cazan las balizas (`beacon.exe`) de otro laboratorio, que no se miró al escribirlas.
-- **Once de las 21 acciones dependen de reglas que solo cazan algo en APT29** (b1, b2, b3, c2, d1 y f1). No cumplen la condición 3: se
-  cuentan aparte hasta que otra captura las confirme.
+- **Once de las 21 acciones dependían de reglas que solo cazaban algo en APT29** (b1, b2, b3, c2, d1 y f1). Al reescribirlas, b3 y c2 saltan
+  en otras capturas. Quedan cuatro acciones sin confirmar, que se cuentan aparte.
 - **El ruido es bajo, pero la prueba es débil.** Son 23 alertas en total, pero COMISET solo tiene 1.398 conexiones y nada de PowerShell ni
   de servicios.
 - **Ya se ven las excepciones que harán falta.** En las capturas de ataque también saltan con programas normales: Winlogbeat (a1 y d1),
@@ -343,10 +344,10 @@ con a2, b1, b2, b3, c1, d1 y e1.
 
 1. ~~**Primer bloque: a1, a2, a3, c1 y f2.**~~ Hecho: de 16 a 23. f2 ya no mira la extensión y ve también 9.A.1 y 9.A.2, aunque solo porque
    el programa del ataque se llama `python.exe`. c2 sigue haciendo falta.
-2. **E1.1, E1.2 y E1.3**, como estaba previsto. Suman cuatro alertas de reglas públicas y traen los registros que faltaban. **Hecho.** Lo siguiente son d2 y e1.
-3. **Las tres con memoria**, m1 a m3.
-4. **Las seis sin confirmar.** Antes hay que grabar en el laboratorio propio la misma conducta con otras herramientas. Si no saltan ahí, se
-   quedan como señal y no como alerta.
+2. **E1.1, E1.2 y E1.3**, como estaba previsto. Suman cuatro alertas de reglas públicas y traen los registros que faltaban. **Hecho.**
+3. ~~**Las tres con memoria**, m1 a m3.~~ Hecho, dentro del servicio y no en Flink.
+4. ~~**Las que faltan, confirmadas o no.**~~ Hecho. La máquina del laboratorio ya no existe, así que no se han podido grabar. Se cargan
+   como alerta, igual que las públicas, y sus acciones se cuentan aparte.
 
 Cada regla va en `detection/rules/windows/` con su cita, un registro que la dispara, uno normal que no y una evasión. Las dos pruebas de
 E1.0 se le aplican igual que a las de Sigma. Los umbrales de ruido se fijan antes de medir. Se mantiene la comparación prevista: un modelo
@@ -360,11 +361,11 @@ propone reglas solo con la descripción de la técnica, **nunca con la captura**
 | E1.0 | 16 (31 %) | Medido |
 | E1.4, primer bloque | 23 (45 %) | Medido |
 | E1.2 | 26 (51 %) | Medido. Con señales, 31 |
-| **E1.3, hoy en la v4** | **25 (49 %)** | **Medido, con la misma vara para todas las reglas. Con señales, 32** |
-| E1.4, reglas confirmadas en otra captura | 30 (59 %) | Medido en borrador |
-| E1.4 completo | 39 (76 %) | Medido en borrador. Con señales, 46 |
+| E1.3 | 25 (49 %) | Medido, con la misma vara para todas las reglas. Con señales, 32 |
+| E1.4, sin las cuatro que solo se han visto en APT29 | 34 (67 %) | Medido |
+| **E1.4 completo, hoy en la v4** | **38 (75 %)** | **Medido. Con señales, 45** |
 
-- **Las dos últimas filas son un techo.** Los borradores se han escrito sabiendo qué faltaba en esta grabación. Lo que vale como prueba es la
+- **Las dos últimas filas son un techo.** Las reglas se han escrito sabiendo qué faltaba en esta grabación. Lo que vale como prueba es la
   reserva sellada, en E7, y ahí la cifra bajará.
 - **No se promete 51.** Quedan fuera 4.B.1, 14.B.2 y 8.C.1, que dependen de secuencias (E1.7). Dos acciones (11.A.9 y 12.A.1) no se
   distinguen de un uso normal. Una regla para ellas solo serviría para la foto.
@@ -524,8 +525,8 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 
 1. ~~La vía B del modelo.~~ Aprobada el 26-12-2026.
 2. ~~La reserva de Windows.~~ Descargada y sellada el 26-12-2026. Queda decidir si se hace otra sesión de laboratorio para campañas.
-3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ ~~E1.1.~~ ~~E1.2.~~ ~~E1.3.~~ ~~La misma vara para las reglas antiguas.~~ ~~E1.6.~~ Hechos.
-   Lo siguiente es el segundo bloque de **E1.4**. Queda decidir también si E5 repite su prueba de carga con la v4.
+3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ ~~E1.1.~~ ~~E1.2.~~ ~~E1.3.~~ ~~La misma vara para las reglas antiguas.~~ ~~E1.4.~~ ~~E1.6.~~ Hechos.
+   Lo siguiente es **E1.7** (secuencias) o **E1.5** (rareza). La v4 está preparada para repetir la prueba de carga de E5, en la rama `feat/e5-v4`.
 4. ~~Descargar DEDALE.~~ Hecho el 27-12-2026. Queda evtx-baseline (621 MB, Apache-2.0), el único que trae PowerShell y Security.
 5. **Corregir en la memoria** las reglas que pueden saltar y el origen del ruido de COMISET.
 6. **Instalaciones y descargas**, cada una en su paso: `kind`, `kubectl`, Helm, KEDA, Laya, Rizzo Flow y el

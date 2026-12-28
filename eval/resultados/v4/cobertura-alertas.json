@@ -106,8 +106,8 @@
     },
     {
       "techniqueID": "T1021",
-      "score": 4,
-      "comment": "4 regla(s)",
+      "score": 5,
+      "comment": "5 regla(s)",
       "enabled": true
     },
     {
@@ -190,8 +190,8 @@
     },
     {
       "techniqueID": "T1036",
-      "score": 36,
-      "comment": "36 regla(s)",
+      "score": 37,
+      "comment": "37 regla(s)",
       "enabled": true
     },
     {
@@ -418,8 +418,8 @@
     },
     {
       "techniqueID": "T1070.004",
-      "score": 8,
-      "comment": "8 regla(s)",
+      "score": 10,
+      "comment": "10 regla(s)",
       "enabled": true
     },
     {
@@ -466,8 +466,8 @@
     },
     {
       "techniqueID": "T1074.001",
-      "score": 5,
-      "comment": "5 regla(s)",
+      "score": 7,
+      "comment": "7 regla(s)",
       "enabled": true
     },
     {
@@ -496,8 +496,8 @@
     },
     {
       "techniqueID": "T1083",
-      "score": 7,
-      "comment": "7 regla(s)",
+      "score": 8,
+      "comment": "8 regla(s)",
       "enabled": true
     },
     {
@@ -580,8 +580,8 @@
     },
     {
       "techniqueID": "T1105",
-      "score": 65,
-      "comment": "65 regla(s)",
+      "score": 67,
+      "comment": "67 regla(s)",
       "enabled": true
     },
     {
@@ -646,8 +646,8 @@
     },
     {
       "techniqueID": "T1119",
-      "score": 4,
-      "comment": "4 regla(s)",
+      "score": 6,
+      "comment": "6 regla(s)",
       "enabled": true
     },
     {
@@ -874,8 +874,8 @@
     },
     {
       "techniqueID": "T1204.002",
-      "score": 29,
-      "comment": "29 regla(s)",
+      "score": 30,
+      "comment": "30 regla(s)",
       "enabled": true
     },
     {
@@ -1042,8 +1042,8 @@
     },
     {
       "techniqueID": "T1485",
-      "score": 7,
-      "comment": "7 regla(s)",
+      "score": 8,
+      "comment": "8 regla(s)",
       "enabled": true
     },
     {
@@ -1198,8 +1198,8 @@
     },
     {
       "techniqueID": "T1543.003",
-      "score": 43,
-      "comment": "43 regla(s)",
+      "score": 46,
+      "comment": "46 regla(s)",
       "enabled": true
     },
     {
@@ -1516,8 +1516,8 @@
     },
     {
       "techniqueID": "T1560",
-      "score": 1,
-      "comment": "1 regla(s)",
+      "score": 3,
+      "comment": "3 regla(s)",
       "enabled": true
     },
     {
@@ -1636,8 +1636,8 @@
     },
     {
       "techniqueID": "T1569.002",
-      "score": 37,
-      "comment": "37 regla(s)",
+      "score": 40,
+      "comment": "40 regla(s)",
       "enabled": true
     },
     {

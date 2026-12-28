@@ -133,3 +133,66 @@ salta ninguno con la forma que se describe abajo. Cumplir las condiciones es un 
 **Las tres con memoria** usan el formato de [secuencias de Sigma](https://sigmahq.io/docs/meta/correlations.html) (`temporal_ordered`): dos o tres reglas normales y cuánto tiempo puede pasar entre
 la primera y la última. Se guardan en la memoria que ya tiene el servicio de la v4, no en Flink como decía la propuesta. Allí ya llegan en orden los registros de cada equipo y
 no se pierde nada si se cae un proceso.
+
+## Resultado del segundo bloque
+
+Medido el 28-12-2026. **Las once cumplen las condiciones y se cargan.** Con ellas, la v4 tiene 2.871 reglas.
+
+| Medida | E1.3 | Con las once |
+|---|---:|---:|
+| Acciones de APT29 con alerta | 25 de 51 | **38 de 51** |
+| Contando señales | 32 | **45** |
+| Alertas por equipo y hora en COMISET, parte de ajuste | 0,06 | **0,06** |
+| Alertas en DEDALE, 600 horas de equipo | 0 | **0** |
+| Campañas correctas de la v2 conservadas | 53 de 53 | **53 de 53** |
+| Campañas nuevas respecto a E1.3 | | **0** |
+| Registros en los que traducida y original difieren | 0 | **0** |
+
+En COMISET solo salta una de las once, c2, y una vez. En DEDALE, ninguna.
+
+| | Regla | Acciones de APT29 | Dónde más salta |
+|---|---|---|---|
+| **b1** | PowerShell busca documentos por su extensión | 2.A.1, 9.B.2 | Registros escritos con la forma de T1005 y T1083 de Atomic Red Team |
+| **b2** | PowerShell comprime varias carpetas del usuario a la vez | 2.A.4 | Ninguna captura |
+| **b3** | Un intérprete deja un comprimido en el perfil o un fichero suelto en `AppData` | 2.A.5, 4.A.1, 7.B.2, 9.B.5 | COMISET, pruebas de Atomic Red Team |
+| **c2** | Programa en una carpeta temporal del sistema deja allí otro fichero | 9.A.1 y 9.A.2, que ya veía f2 | Volcado de memoria de Dumpert |
+| **d1** | Un servicio o una orden remota ejecuta un programa en carpeta escribible | 8.C.3 | Solo sobre un programa normal: Winlogbeat, guardado en un escritorio |
+| **d2** | Servicio nuevo con el programa en una carpeta escribible | ninguna | Dos capturas de robo de credenciales |
+| **e1** | Programa en carpeta escribible borra ficheros del usuario | 9.C.2 | Ninguna captura |
+| **f1** | Programa con extensión `.scr`, `.pif` o `.com` escribe un fichero | 3.A.1 | Ninguna captura |
+| **m1** | Un fichero recién llegado se instala como servicio | 5.A.1 | Una captura con PsExec |
+| **m2** | Un fichero recién llegado arranca como servicio | 10.A.1, en el registro gemelo | La misma |
+| **m3** | Herramienta que se copia, se ejecuta y se borra | 9.C.1, 9.C.4 | COMISET, prueba T1036 de Atomic Red Team |
+
+**Cómo leer el 38.** Depende de qué se pida como confirmación:
+
+| Se cuentan | Acciones |
+|---|---:|
+| Todas | 38 |
+| Sin las cuatro que solo se han visto en APT29 (2.A.4, 3.A.1, 8.C.3 y 9.C.2) | 34 |
+| Sin las dos de b1, confirmada con registros escritos a mano y no con una captura | 32 |
+
+**Por qué 38 y no 39.** Se esperaba también 10.A.1. La regla m2 salta con ese arranque del servicio, pero en su registro de Security (4688), y la prueba pide el de
+Sysmon (1). Una secuencia avisa una vez por comienzo, así que el segundo registro ya no da alerta. No se cambia: repetir el aviso solo mejoraría la cuenta.
+
+**Respecto a la v2** siguen sin alerta 1.B.2 y 4.A.2, que se quedan en señal porque su regla es de nivel bajo.
+
+## Qué no demuestra el segundo bloque
+
+- **38 no es una cifra de generalización.** Las once se escribieron mirando estas acciones. La prueba será la reserva sellada, en E7.
+- **El ruido de b1, b2, d2 y m1 está sin medir.** COMISET y DEDALE no traen los registros de PowerShell (4103 y 4104) ni el de servicios (7045).
+- **Cambiar el nombre del fichero esquiva las tres secuencias.** Siguen al fichero por su nombre. Moverlo de carpeta sí lo ven.
+- **Un instalador descargado que registra un servicio hace saltar m1 y m2.** Es un falso positivo esperable en un equipo con usuarios que instalan programas.
+- **Un servicio que carga una biblioteca con `rundll32` lo ve d2, no m1.** El fichero que se sigue es el programa, no sus argumentos.
+- **Las secuencias necesitan los registros en orden.** Si un canal de Windows llega más tarde que otro, el paso se puede perder.
+
+## Repetir el segundo bloque
+
+```bash
+python -m pytest detection/v4/test_propias.py
+python -m eval.v4.medir banco /tmp/v4                          # cuatro minutos
+python -m eval.v4.medir ruido /tmp/v4                          # dos
+python -m eval.v4.medir correlacion /tmp/v4                    # tres
+python -m eval.v4.medir dedale /tmp/v4 /tmp/v4-anterior        # seis: solo las reglas propias; el resto se copia de la medida anterior
+python -m eval.v4.medir resumen /tmp/v4 e1.4-2
+```
