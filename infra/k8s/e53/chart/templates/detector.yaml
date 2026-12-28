@@ -1,0 +1,98 @@
+{{- include "scale.check" . }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: servicio
+spec:
+  clusterIP: None
+  selector: {app: servicio}
+  ports: [{name: identity, port: 9092}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: servicio
+spec:
+  serviceName: servicio
+  podManagementPolicy: Parallel
+  {{- if not .Values.keda.enabled }}
+  replicas: {{ .Values.replicas }}
+  {{- end }}
+  selector:
+    matchLabels: {app: servicio}
+  template:
+    metadata:
+      labels: {app: servicio}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      initContainers:
+        - name: check
+          image: {{ include "scale.image" . }}
+          imagePullPolicy: Never
+          command: ["python", "/tools/control.py"]
+          args: ["check", {{ .Values.partitions | quote }}, "0"]
+          env:
+            - {name: PYTHONPATH, value: /app}
+          volumeMounts:
+            - {name: tools, mountPath: /tools, readOnly: true}
+        {{- if and .Values.smoke .Values.keda.enabled }}
+        - name: gate
+          image: {{ include "scale.image" . }}
+          imagePullPolicy: Never
+          command: ["/bin/sh", "-ec", "until test -f /tmp/read; do sleep 1; done"]
+        {{- end }}
+      containers:
+        - name: servicio
+          image: {{ include "scale.image" . }}
+          imagePullPolicy: Never
+          args: ["detection.v4.servicio", "$(NOMBRE)", "--brokers", {{ include "scale.broker" . | quote }}]
+          env:
+            - name: NOMBRE
+              valueFrom:
+                fieldRef: {fieldPath: metadata.name}
+          resources:
+{{ toYaml .Values.resources | indent 12 }}
+          volumeMounts:
+            - {name: tools, mountPath: /tools, readOnly: true}
+      volumes:
+        - name: tools
+          configMap: {name: scale-tools}
+{{- if .Values.keda.enabled }}
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: detector
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: StatefulSet
+    name: servicio
+  minReplicaCount: {{ .Values.replicas }}
+  maxReplicaCount: {{ default .Values.partitions .Values.keda.maxReplicas }}
+  pollingInterval: {{ .Values.keda.pollingInterval }}
+  {{- if hasKey .Values.keda "downWindow" }}
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - {type: Pods, value: 1, periodSeconds: 15}
+        scaleDown:
+          stabilizationWindowSeconds: {{ .Values.keda.downWindow }}
+          policies:
+            - {type: Pods, value: 1, periodSeconds: 30}
+  {{- end }}
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: {{ include "scale.broker" . | quote }}
+        consumerGroup: zenit-v4
+        topic: raw.host.windows
+        lagThreshold: {{ .Values.keda.lagThreshold | quote }}
+        offsetResetPolicy: earliest
+        allowIdleConsumers: "false"
+{{- end }}

@@ -377,7 +377,11 @@ registros/s pertenece a comprobación y queda fuera de E5.2.
     El bus pasó a 2× y 4×. El envío con 13 equipos originales y 37 copias superó el límite p99.
 **[Cierre de la evaluación local](e5-2-resumen.md).** La serie `d02` basta para documentar la capacidad observada. Las repeticiones y los ensayos prolongados de E5.3 y E5.4 quedan como ampliación opcional si se consigue hardware prestado. La demo E6.2 puede utilizar las mediciones guardadas.
 
-- [ ] **E5.3 Escalar por cola** con KEDA. El número de detectores útiles no pasa del de particiones: hoy 6. Probar 6, 12 y 24.
+- [ ] **[E5.3 Escalar por cola con KEDA](e5-3-keda.md).** La v4 consume `raw.host.windows`. El máximo de lectores se limita a las particiones de esa entrada.
+  - [x] **E5.3a.** Parametrizar particiones, recursos y réplicas. Verificar el reparto de tres particiones entre dos lectores y la correspondencia con la memoria.
+  - [x] **E5.3b.** Integrar KEDA y comprobar su métrica externa. Con seis particiones la cola pasó de 48 registros sintéticos a 0 con un lector. [Resultados](../eval/resultados/e53.json).
+  - [x] **[E5.3c. Política y continuidad](e5-3c-politica.md).** Objetivo inicial de 2.000 posiciones por lector. Verificado el ciclo automático 1 → 2 → 1 con el mínimo reducido. Se completaron seis secuencias con una alerta de la regla por equipo, 3.018 eventos únicos y cero rechazos.
+  - [ ] **E5.3d.** Comparar la v4 fija y automática con 6, 12 y 24 particiones bajo la misma carga y presupuesto de recursos en hardware prestado.
 - [ ] **E5.4 Pruebas:** rampa hasta que la cola crezca, pico, una hora sostenida, y matar un detector, un nodo y el bus.
 - [ ] **E5.5 Reducir en origen.** Quedarse solo con los accesos a LSASS y comprobar que no se pierde ninguna campaña.
 

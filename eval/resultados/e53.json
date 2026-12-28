@@ -1,0 +1,56 @@
+{
+  "fixed": {
+    "committed": [
+      16,
+      16,
+      16
+    ],
+    "group": "zenit-v4",
+    "input": "raw.host.windows",
+    "memory": "det.memory.v4",
+    "partitions": 3,
+    "partitions_per_reader": [
+      1,
+      2
+    ],
+    "rejected": 0,
+    "sent": 48,
+    "sha256": {
+      "bus.yaml": "119ec2fc186a5f5a89da6a3ee0b44e878e7921abc6bca097be3f961345f13851",
+      "detector.yaml": "47ae33d9d60fe978c6f222fd5e8c177605b461bf5e70b6009f1c746c004ed98d"
+    },
+    "unique": 48
+  },
+  "keda": {
+    "committed": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ],
+    "group": "zenit-v4",
+    "hpa": {
+      "final_lag": 0,
+      "initial_lag": 48,
+      "max": 6,
+      "metric": "s0-kafka-raw-host-windows",
+      "min": 1,
+      "target": 100
+    },
+    "input": "raw.host.windows",
+    "memory": "det.memory.v4",
+    "partitions": 6,
+    "partitions_per_reader": [
+      6
+    ],
+    "rejected": 0,
+    "sent": 48,
+    "sha256": {
+      "bus.yaml": "0765d950661e31fa47984bb14a77a1efd019f1aa44a599b9b5e0dd9062757a2e",
+      "detector.yaml": "306c1288089fccc2fb7ea266785693cf9652615bfaac2da4ea802bf4c6f54690"
+    },
+    "unique": 48
+  }
+}

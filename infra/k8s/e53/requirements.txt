@@ -1,0 +1,17 @@
+certifi==2026.11.20
+charset-normalizer==3.5.3
+confluent-kafka==2.15.0
+diskcache==5.6.4
+diskcache-stubs==5.6.3.6.20240818
+idna==3.22
+Jinja2==3.1.6
+jq==1.13.0
+MarkupSafe==3.0.4
+packaging==26.4
+pyparsing==3.3.4
+pySigma==1.4.0
+PyYAML==6.0.3
+requests==2.34.2
+types-PyYAML==6.0.12.20261226
+typing_extensions==4.16.0
+urllib3==2.8.1

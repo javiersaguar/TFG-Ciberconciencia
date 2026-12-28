@@ -1,0 +1,107 @@
+{
+  "hpa_changes": [
+    2,
+    1
+  ],
+  "observed_restarts": 0,
+  "rejected": 0,
+  "rule": "8fff8bcf-63f1-4a17-b574-9c7b4d0f842b",
+  "sequence_alerts": {
+    "pc-0": 1,
+    "pc-1": 1,
+    "pc-3": 1,
+    "pc-4": 1,
+    "pc-5": 1,
+    "pc-7": 1
+  },
+  "sha256": {
+    "bus.yaml": "2ef5beb3506b271a5b8bd1f20dc17c5f43adeda4d131abc36ac9d63fb583a6a2",
+    "detector.yaml": "1782306af75373a8ab92c70cff0e6064741ab32a78d7d4b473f352899aa884f3"
+  },
+  "stages": [
+    {
+      "lag": 0,
+      "offsets": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "partitions_per_reader": [
+        6
+      ],
+      "readers": 1,
+      "stage": "start",
+      "step": 1
+    },
+    {
+      "lag": 3006,
+      "readers": 2,
+      "stage": "pending"
+    },
+    {
+      "lag": 0,
+      "offsets": [
+        504,
+        504,
+        504,
+        504,
+        504,
+        504
+      ],
+      "partitions_per_reader": [
+        3,
+        3
+      ],
+      "readers": 2,
+      "stage": "shared",
+      "step": 2
+    },
+    {
+      "lag": 0,
+      "partitions_per_reader": [
+        6
+      ],
+      "readers": 1,
+      "stage": "down"
+    },
+    {
+      "lag": 0,
+      "offsets": [
+        505,
+        505,
+        505,
+        505,
+        505,
+        505
+      ],
+      "readers": 1,
+      "stage": "final",
+      "step": 3
+    }
+  ],
+  "target": 2000,
+  "transaction": {
+    "committed": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "high": [
+      502,
+      502,
+      502,
+      502,
+      502,
+      502
+    ],
+    "pending": 3000,
+    "stage": "pending"
+  },
+  "unique": 3018
+}

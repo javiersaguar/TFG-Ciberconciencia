@@ -2314,6 +2314,18 @@ sintéticos y reales el p99 del emisor superó el límite (364,16 ms).
 [Evaluación local cerrada](e5-2-resumen.md). La tercera repetición se realizó tras un cambio de perfil energético.
 La repetición de la matriz y los ensayos largos de escalado quedan como ampliación opcional si se consigue hardware prestado.
 
+**[E5.3a y E5.3b · Particiones y KEDA](e5-3-keda.md) (28-12-2026).** Comprobación funcional de la v4 en un clúster aislado.
+Dos lectores se repartieron tres particiones. Con seis particiones y un lector, KEDA observó cómo la cola de
+`raw.host.windows` pasó de 48 a 0. [Ambos perfiles](../eval/resultados/e53.json) conservaron los 48 eventos
+sintéticos sin duplicados ni rechazos. Los perfiles de 12 y 24 particiones se validaron solo en local con Helm.
+
+**[E5.3c · Política y continuidad](e5-3c-politica.md) (28-12-2026).** El [perfil candidato](../infra/k8s/e53/policy.yaml)
+usa un objetivo de 2.000 posiciones por lector, calculado a partir de las 60 muestras de ajuste de la v4.
+Con el mínimo reducido de tres a uno, Kubernetes pasó de uno a dos lectores y volvió a uno por la métrica de KEDA.
+Se conservaron [3.018 eventos y seis secuencias](../eval/resultados/e53c.json) a través de ambos cambios.
+Queda E5.3d para comparar la v4 fija y automática bajo carga con hardware prestado. Hay que medir la cola de
+cada partición además del total. La prueba corta no permite inferir una mejora de capacidad frente a E5.2d.
+
 **Ideas nuevas, sin compromiso** (25-12-2026):
 - **Reglas propuestas por un modelo.** Dar a un modelo las 36 acciones de APT29 sin alerta y pedirle reglas Sigma. Se
   prueban en COMISET y en el laboratorio antes de aceptar ninguna, y se miden en otra captura. Ataca el límite principal.

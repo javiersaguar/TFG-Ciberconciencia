@@ -1,0 +1,12 @@
+partitions: 3
+replicas: 1
+# Las solicitudes y límites corresponden a un lector.
+resources:
+  requests: {cpu: 200m, memory: 256Mi}
+  limits: {cpu: "2", memory: 2Gi}
+keda:
+  enabled: false
+  lagThreshold: 100
+  pollingInterval: 5
+# Precarga y barrera de arranque exclusivas de la comprobación corta.
+smoke: false

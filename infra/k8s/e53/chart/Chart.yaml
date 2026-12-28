@@ -1,0 +1,6 @@
+apiVersion: v2
+name: zenit-scale
+description: Laboratorio aislado de particiones y lectura de la cola de Zenit v4
+version: 0.1.0
+appVersion: f48c890
+kubeVersion: ">=1.34.0-0"
