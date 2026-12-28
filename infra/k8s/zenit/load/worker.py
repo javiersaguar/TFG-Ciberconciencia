@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from confluent_kafka import Consumer, Producer, TopicPartition
 from confluent_kafka.admin import AdminClient, NewTopic
 from eval.load.common import require
+from eval.load.emit import Times
 from pipeline.jobs import detect_job as sigma, sink_clickhouse, sink_alerts, sink_campaigns
 from pipeline.jobs.normalize_job import clave_particion, UnmappedEvent
 from tasks import schema
@@ -56,6 +57,7 @@ class Processor:
         self.rows, self.errors, self.rules = [], [], []
         self.producer = None
         self.stats = defaultdict(Ledger)
+        self.latencies = defaultdict(Times)
         self.reasons = defaultdict(Counter)
         if role not in SINKS:
             self.producer = Producer({**CONFIG, "enable.idempotence": True,
@@ -106,6 +108,10 @@ class Processor:
             return
         doc = json.loads(msg.value())
         require(doc["tfg"]["dataset_id"] == dataset, "Origen incoherente")
+        if self.role == "sink-alerts" and "sent_ns" in headers:
+            elapsed = time.monotonic_ns() - int(headers["sent_ns"])
+            require(elapsed >= 0, "Relojes de los lectores incompatibles")
+            self.latencies[dataset].add(elapsed)
         if self.role in SINKS:
             key = clave_particion(doc) if self.role == "sink-events" else doc["alert_id"].encode()
             self.stats["stored"].add(dataset, key)
@@ -173,6 +179,8 @@ def consume(client, role):
         task.flush()
         reader.commit(offsets=[TopicPartition(topic, p, n) for p, n in current.items()], asynchronous=False)
         mark(client, "done-" + role, {"offsets": current, "reasons": task.reasons,
+                                     "closed_ns": time.monotonic_ns(),
+                                     "latencies": {k: t.report() for k, t in task.latencies.items()},
                                      **{k: v.report() for k, v in task.stats.items()}})
     finally:
         reader.close()
@@ -184,9 +192,9 @@ def main(role, scenario):
     elif role == "observe":
         from tasks.observe import observe
         observe(warehouse(), INPUTS)
-    elif role == "emit":
+    elif role in ("emit", "transport"):
         from tasks.sender import run
-        run(warehouse(), scenario)
+        run(warehouse(), scenario, role == "transport")
     elif role == "audit":
         from tasks.audit import audit
         audit(warehouse(), scenario)

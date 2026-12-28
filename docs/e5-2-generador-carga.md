@@ -1,6 +1,6 @@
 # E5.2 · Generador de carga reproducible para Zenit
 
-**Estado del 27-12-2026.** [E5.2a y E5.2b implementadas y verificadas](e5-2-ejecucion.md). [E5.2c integrada y verificada](e5-2c-kubernetes.md). Pendiente la matriz de E5.2d. [Plan de extras](plan-extras.md#e5--kubernetes-y-organizaciones-grandes) · [Laboratorio E5.1](kubernetes.md) · [Protocolo P10](f7-p10-metodo.md).
+**Estado del 28-12-2026.** [E5.2a y E5.2b implementadas y verificadas](e5-2-ejecucion.md). [E5.2c integrada y verificada](e5-2c-kubernetes.md). [E5.2d completada](e5-2d-matriz.md). [Plan de extras](plan-extras.md#e5--kubernetes-y-organizaciones-grandes) · [Laboratorio E5.1](kubernetes.md) · [Protocolo P10](f7-p10-metodo.md).
 
 ## Qué se quiere demostrar
 
@@ -92,10 +92,12 @@ En los perfiles de más de 13 equipos se replican grupos completos y se elige co
 | Seguridad del ensayo | Fijar antes de cada perfil un límite de disco y un tiempo máximo de drenaje según el piloto. Si se agotan, cancelar la emisión y marcar la ejecución como incompleta |
 | Informe | Por repetición, publicar tasa programada, enviada, confirmada y procesada, retrasos p50/p95/p99 y máximo, CPU, memoria, cola máxima y tiempo de drenaje. Separar la latencia hasta alerta del tiempo de correlación por lotes |
 
-La v2 alcanzó 836 registros/s en la prueba anterior con seis procesos. La hora 06 ofrece unos 1.460 registros/s de media antes de sumar APT29. Es razonable esperar saturación, pero hay que medirla. Si el sistema acumula cola a 1×, no aumentar la presión sobre el circuito completo hasta resolver el cuello de botella. Se puede validar el emisor acelerado contra un consumidor de control y dejar constancia del límite.
+La referencia anterior de la v2 fue de 836 registros/s con seis procesos. El criterio de parada de E5.2d exige que, si se acumula cola a 1×, los perfiles de presión adicional se ejecuten únicamente sobre el bus con relectura independiente.
 
-## 4. Siguiente entrega
+## 4. Cierre de la evaluación local
 
-La próxima entrega es E5.2d. [El control y la mezcla de E5.2c](e5-2c-kubernetes.md) conservan las huellas de D1 con fondo muestreado. Repetir el dimensionamiento durante cinco minutos y medir la hora completa de ajuste a 1×. Antes de escalar, exigir que el motor rápido de E1.6 conserve las alertas una a una y repetir la referencia en solitario.
+La [matriz completa](e5-2d-resultados.md) conservó las huellas de APT29 en las horas 06 y 07. Hubo acumulación sostenida en las seis particiones de Sigma en las cuatro mezclas válidas a velocidad real. El bus superó las pruebas de 2× y 4×. Los 20.554.213 registros del perfil de 50 equipos se confirmaron y releyeron, pero la emisión quedó fuera de tolerancia por su p99 de 364,16 ms. La [bitácora](e5-2d-matriz.md) detalla los intentos excluidos y la reproducción.
+
+El [resumen](e5-2-resumen.md) recoge las condiciones de energía y los límites de la comparación. Repetir la matriz es opcional si se dispone de hardware prestado. Antes de escalar, verificar la equivalencia del motor rápido de E1.6 y establecer una referencia en el nuevo equipo.
 
 E5.2 se cierra con un comando reproducible, pruebas automáticas, manifiestos de ejecución, informe agregado en Markdown y una explicación de cualquier intento fallido. El autoescalado con KEDA corresponde a E5.3, las pruebas de resistencia y recuperación a E5.4 y la reducción de Sysmon 10 a E5.5.

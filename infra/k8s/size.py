@@ -77,13 +77,16 @@ def report(run):
             raise ValueError("Medición de volumen insuficiente")
         result["storage"][name] = {"kib": readings, "bytes_per_input": math.ceil(delta / result["emit"]["sends"])}
     result["queues"] = queues(run / "samples.log")
-    if result["scenario"] != "pilot":
-        if result["queues"]["silent_tail_sampled_s"] < 10:
+    if result["scenario"] not in ("pilot", "adjust"):
+        if result["scenario"] in ("control", "mixed", "apt") and result["queues"]["silent_tail_sampled_s"] < 10:
             raise ValueError("No se comprobó el silencio final de diez segundos")
         steps = [line.split() for line in (run / "sql.ms").read_text().splitlines()]
         result["sql_ms"] = {name: int(ms) for name, ms in steps}
         if len(result["sql_ms"]) != 6:
             raise ValueError("Faltan SQL")
+    if "drain_ns" in result:
+        from infra.k8s.matrix import measurements
+        measurements(run, result)
     return result
 
 

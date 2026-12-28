@@ -2305,6 +2305,15 @@ Windows · E2 Linux · E3 modelo rápido y agente · E4 más ataques y sistemas 
 ataques · E7 decisión final. La memoria y la presentación se cerraron antes de lo previsto, así que E0 y el principio de E1
 se adelantan a la primera semana de enero, sin tocar la v2. Se congela todo el 30-04-2027.
 
+**E5 · Kubernetes y carga (28-12-2026).** [E5.1](kubernetes.md), [E5.2a y b](e5-2-ejecucion.md),
+[E5.2c](e5-2c-kubernetes.md) y [E5.2d](e5-2d-matriz.md) completadas.
+Las [tres mezclas válidas de la hora 06](e5-2d-resultados.md) conservaron 742 alertas y cuatro campañas de APT29,
+más 149 alertas de fondo. Se midieron 1.004,24 eventos normalizados/s de mediana y acumulación en las seis
+particiones de Sigma a 1×, también en la hora 07. Solo se aceleró el bus. Pasó a 2× y 4×. Con 50 equipos
+sintéticos y reales el p99 del emisor superó el límite (364,16 ms).
+[Evaluación local cerrada](e5-2-resumen.md). La tercera repetición se realizó tras un cambio de perfil energético.
+La repetición de la matriz y los ensayos largos de escalado quedan como ampliación opcional si se consigue hardware prestado.
+
 **Ideas nuevas, sin compromiso** (25-12-2026):
 - **Reglas propuestas por un modelo.** Dar a un modelo las 36 acciones de APT29 sin alerta y pedirle reglas Sigma. Se
   prueban en COMISET y en el laboratorio antes de aceptar ninguna, y se miden en otra captura. Ataca el límite principal.
