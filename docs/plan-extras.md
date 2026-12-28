@@ -55,8 +55,8 @@ Por eso el plan empieza por las reglas y no por los modelos: es lo más barato y
 
 ### E0 · Base común
 
-- [ ] **E0.1** Etiquetar la v2 en los dos repositorios y crear un marcador que compare cualquier candidato con ella: acciones
-  alertadas, campañas, ruido y velocidad, en una orden. Ese marcador es también el banco de pruebas de E3.
+- [x] **E0.1** Versiones fijadas y marcador (28-12-2026). La v2 y la v4 tienen etiqueta, y una sola orden compara cualquier cambio con
+  ellas: acciones alertadas, campañas, ruido y velocidad. Es también el banco de pruebas de E3 ([cómo se usa y qué ha salido](v4-marcador.md)).
 - [x] **E0.2** Reserva de Windows (26-12-2026). 120 capturas de Splunk Attack Data sorteadas por metadatos: 118 están en el disco
   externo, con su SHA-256 comprobado y sin abrir. El antivirus bloqueó las otras dos ([criterios y resultado](reserva-windows.md)). Para campañas completas haría falta una sesión nueva
   en el laboratorio propio.
@@ -411,8 +411,9 @@ vigía: dice si es un ataque, con qué registros lo prueba y qué medida tomarí
 ocultan una alerta del motor.
 
 **Es viable, y lo difícil es el ruido.** Medido sin modelos: 3,7 fichas por equipo y hora en COMISET y 39 en DEDALE. Al vigía le llegaría la
-ficha de 12 de las 13 acciones de APT29 sin alerta y la de entre el 74 % y el 83 % de los ataques de prueba, en los que se apagan las reglas que
-los veían. Pero de las fichas normales solo puede acabar en aviso una de cada 61 en COMISET y una de cada 652 en DEDALE.
+ficha de 12 de las 13 acciones de APT29 sin alerta y la de entre el 61 % y el 69 % de los ataques de prueba en los que, al apagar las reglas
+que los veían, el motor ya no avisa de ese proceso. Pero de las fichas normales solo puede acabar en aviso una de cada 61 en COMISET y una de
+cada 652 en DEDALE.
 
 - [ ] **E3.0 Lista de huecos reales.** Las capturas de ataque que la v4 no ve, revisadas registro a registro.
 - [ ] **E3.1 Lo común.** La ficha, el filtro de lo nuevo, un solo punto de acceso a los modelos con las respuestas guardadas y casos inventados.
@@ -533,8 +534,8 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
    conjunto de macOS.
 7. **Claves de API.** OpenRouter y Groq, las de TrazIA-3D, para el analista. La de Jev, para comparar: la paga Javier, con un
    tope de 10 dólares. Las pone él y viven solo en el servidor.
-8. **Detección mixta:** las cuatro decisiones que quedan de [su plan](e3-deteccion-mixta.md#qué-decide-javier). El primer paso es **E0.1**, fijar la v4 y
-   construir el banco de pruebas.
+8. **Detección mixta:** las cuatro decisiones que quedan de [su plan](e3-deteccion-mixta.md#qué-decide-javier). **E0.1** está hecho.
+   Lo siguiente es **E1.10**, que el motor mire también las órdenes ya limpias de disfraces.
 9. **Revisión de enero.** Añadir a los 117 casos las 18 campañas nuevas de la v4, que nadie ha revisado. Hay que preparar antes ese segundo lote.
 
 ## Fuentes

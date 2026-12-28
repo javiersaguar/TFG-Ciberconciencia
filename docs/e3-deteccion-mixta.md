@@ -45,15 +45,15 @@ La última fila sale de no pasar de 0,06 avisos falsos por equipo y hora, el rui
 serían unos 14 al día.
 
 - **A los modelos les llegaría la mayor parte de lo que el motor no ve.** De las 13 acciones de APT29 sin alerta, la ficha de **12**. Falta
-  `8.C.1`, un inicio de sesión remoto que no deja proceso. De los ataques de prueba, en los que se apagan las reglas que los veían, entre el **74
-  % y el 83 %**. Casi todo lo que falta es PowerShell. Es un techo: que le llegue no quiere decir que lo reconozca.
+  `8.C.1`, un inicio de sesión remoto que no deja proceso. De los [ataques de prueba](#qué-se-prueba) en los que el motor ya no avisa de ese
+  proceso, entre el **61 % y el 69 %**. Casi todo lo que falta es PowerShell. Es un techo: que le llegue no quiere decir que lo reconozca.
 - **Con los errores publicados, en COMISET cabría y en DEDALE no.** El rápido se equivoca en el 4,9 % de lo normal
   ([Jev-IDS](https://arxiv.org/abs/2610.01079)) y el grande quita nueve de cada diez avisos falsos ([Canale](https://arxiv.org/abs/2611.33470),
   en una simulación). Quedarían 0,02 avisos por equipo y hora en COMISET y 0,19 en DEDALE, el triple de lo que cabe.
-- **Con esas mismas cifras se recuperaría entre el 31 % y el 43 % de los ataques de prueba.** Orienta, no promete, porque ninguna sale de
+- **Con esas mismas cifras se recuperaría entre el 25 % y el 36 % de los ataques de prueba.** Orienta, no promete, porque ninguna sale de
   registros de Windows.
-- **En APT29 completaría las campañas, no las descubriría.** El motor ya las abre. Lo que hoy pasa entero sin verse son unas 15 capturas de otros
-  ataques, y ahí está la ganancia más clara.
+- **En APT29 completaría las campañas, no las descubriría.** El motor ya las abre. Lo que hoy pasa entero sin verse son 6 de las 110 capturas de
+  ataque. Ahí la ganancia sería más clara, pero son pocas.
 
 ## Qué hay parecido
 
@@ -80,7 +80,8 @@ ninguna alerta, lo repita en otra red y se pueda reproducir. La búsqueda no es 
 - **El analista investiga, no clasifica.** En Microsoft, juzgar fila a fila se queda en un F1 de 0,52. Buscar pruebas llega a 0,78 con el mismo
   modelo.
 - **Los modelos solo suman.** Ninguno cierra, baja ni oculta una alerta del motor.
-- **Se mide escondiendo ataques.** Microsoft quita las alertas de una fase y mira si el agente las recupera, en 10 incidentes. Aquí hay 83 casos.
+- **Se mide escondiendo ataques.** Microsoft quita las alertas de una fase y mira si el agente las recupera, en 10 incidentes. Aquí hay 234
+  casos, de 61 huecos.
 - **Las señales del motor se prueban con y sin.** Microsoft le quita las alertas al agente para que no dé por hecho que hay un ataque.
 - **La respuesta tiene un formato obligatorio.** En [un ensayo de 2026](https://arxiv.org/abs/2608.19938), GPT-OSS-20B solo contestó bien formado
   en 22 de 75 casos.
@@ -94,7 +95,7 @@ ninguna alerta, lo repita en otra red y se pueda reproducir. La búsqueda no es 
 - **Mirar solo el arranque no basta.** Se quedan fuera 10 de las 51 acciones de APT29. Con las conexiones, los ficheros y el registro solo faltan
   dos. Añadir todo lo demás no recupera ninguna.
 - **PowerShell necesita ficha propia.** Muchos de sus registros no dicen qué proceso los escribió. Con ella, los ataques de prueba que llegan al
-  vigía pasan del 74–83 % al **91–99 %**. Pero ninguna de las dos redes trae PowerShell normal, y los tres conjuntos descargados después apenas
+  vigía pasan del 61–69 % al **85–98 %**. Pero ninguna de las dos redes trae PowerShell normal, y los tres conjuntos descargados después apenas
   añaden unos 140 guiones: su ruido solo se podrá medir con una sesión propia.
 - **Se puede afinar sin modelos.** En DEDALE, tres de cada cuatro palabras nuevas parecen nombres al azar, casi todos de ficheros temporales del
   navegador. Se cambian por «nombre al azar»: el modelo lo ve, pero no se le pregunta otra vez por cada uno.
@@ -134,26 +135,29 @@ coste](e3-datos-y-modelos.md#el-modelo-rápido-jev-frente-a-los-demás).
 
 ## Qué se prueba
 
-**Ataques de prueba, la medida principal.** Se apagan las reglas que veían un ataque y se mira si los modelos lo recuperan. Son **83 huecos**,
-con 98 capturas. Cinco salen solo de reglas propias, escritas mirando esas mismas capturas, y se cuentan aparte.
+**Ataques de prueba, la medida principal.** Se apagan las reglas que veían un ataque, y también las demás que avisan en sus mismos registros.
+Después se mira si los modelos lo recuperan. Son **83 huecos** en 98 capturas: 486 casos. En 252, el motor sigue avisando de otra cosa en el
+mismo proceso, así que una persona ya iría a mirar: se cuentan aparte. **El examen son los otros 234 casos, de 61 huecos** ([cómo se
+buscan](v4-marcador.md#los-ataques-de-prueba)). Cuatro de esos huecos, con 38 casos, salen solo de reglas propias, escritas mirando esas mismas
+capturas: se dan también por separado.
 
 | Variante | Qué enseña |
 |---|---|
-| Motor solo | El punto de partida: no ve ninguno, porque se le han apagado las reglas |
+| Motor solo | El punto de partida: no avisa de nada que se sepa de ese proceso |
 | **Motor y rareza, sin modelos** | **Lo que hay que superar,** con el mismo número de casos |
 | Motor y vigía | Si basta con el rápido |
 | Motor, rareza y analista | Si hace falta el rápido cuando ya hay uno grande |
 | **Motor, vigía y analista** | **La idea completa** |
 | La idea completa, sin señales del motor en la ficha | Si el motor ayuda a los modelos o los condiciona |
 
-- **Ataques reales que hoy se escapan:** las 13 acciones de APT29 y unas 15 capturas. Son pocos: enseñan el beneficio, no lo demuestran. En APT29
-  se dará siempre por separado lo que ve el motor, 38 de 51, y lo que añaden los modelos.
+- **Ataques reales que hoy se escapan:** las 13 acciones de APT29 y 6 capturas enteras. Son pocos: enseñan el beneficio, no lo demuestran. En
+  APT29 se dará siempre por separado lo que ve el motor, 38 de 51, y lo que añaden los modelos.
 - **Ruido:** COMISET, parte de ajuste, y DEDALE, semanas 1 y 2.
 - **Medida propuesta:** Javier fija antes, en una tabla, cuáles valen para cada tipo de ataque. Se cuenta si la propuesta está entre ellas.
 - **También se anotan** los segundos desde el registro hasta la propuesta (p50 y p95), el coste, las respuestas válidas, si lo citado prueba lo
   dicho, si contesta igual al repetir y qué habría dicho el analista de los ataques que el vigía descarta.
-- **Qué se podrá afirmar.** Con 83 casos, una proporción del 50 % se conoce, en el mejor caso, con unos 11 puntos de margen. Si dos variantes se
-  separan menos, se dirá que no se distinguen.
+- **Qué se podrá afirmar.** Los casos de un mismo hueco se parecen, así que cuentan los huecos. Con 61, una proporción del 50 % se conoce, en el
+  mejor caso, con unos 13 puntos de margen. Si dos variantes se separan menos, se dirá que no se distinguen.
 
 **Cuándo parar:**
 
@@ -176,7 +180,7 @@ con 98 capturas. Cinco salen solo de reglas propias, escritas mirando esas misma
 
 | Paso | Modelo | Cerrado cuando |
 |---|---|---|
-| **E0.1** · Fijar la v4 y construir el banco de pruebas | No | Una sola orden apaga reglas y mide ataques, ruido y campañas |
+| ~~**E0.1** · Fijar la v4 y construir el banco de pruebas~~ | No | **Hecho:** [una sola orden](v4-marcador.md) apaga reglas y mide ataques, ruido y campañas |
 | **E1.10** · Órdenes reescritas | No | El motor mira también la orden limpia, con las mismas campañas y el mismo ruido |
 | **E3.0** · Lista de huecos reales | No | Las capturas que nadie ve están revisadas registro a registro |
 | **E3.1** · La ficha, el filtro y el punto de acceso a los modelos | Simulado | Cambiar de modelo es cambiar un ajuste, y el protocolo está fijado en el repositorio |
@@ -187,8 +191,8 @@ con 98 capturas. Cinco salen solo de reglas propias, escritas mirando esas misma
 | **E3.5** · [Del hueco a la regla](e3-del-hueco-a-la-regla.md) | Sí | Se sabe cuánto de lo que ven los modelos cabe en reglas |
 | **E3.6 y E1.9** · Prueba final | Sí | Hecha una sola vez |
 
-**Fechas.** E0.1, E1.10 y E3.0 caben antes del 8 de enero. Enero es de exámenes y de la revisión a ciegas, y el MVP, del 1 al 5 de febrero. Los
-modelos empiezan después. Si falta tiempo, se quedan E3.2 y E3.3.
+**Fechas.** E1.10 y E3.0 caben antes del 8 de enero. Enero es de exámenes y de la revisión a ciegas, y el MVP, del 1 al 5 de febrero. Los modelos
+empiezan después. Si falta tiempo, se quedan E3.2 y E3.3.
 
 **Un detalle de E3.1.** El evento normalizado no guarda el identificador único del proceso (`ProcessGuid`). En las pruebas se lee del registro
 original. Para E3.4 hay que añadirlo a la v4. La v2 no se toca.
@@ -239,8 +243,9 @@ la persona lo aprueba en el simulador. Con las respuestas guardadas funciona sin
 - **Cómo se ha medido el volumen.** COMISET, 709 horas de equipo desde el 2 de julio de 2022. DEDALE, 300 horas de la segunda semana. Se cuenta
   una ficha por proceso y hora, con todo lo que hace. Si en directo se pregunta al arrancar y otra vez con lo que haga después, serían como mucho
   4,4 y 58,5.
-- **Cómo se ha medido lo que llega.** Los 83 huecos en cada una de sus capturas son 486 casos. El 83 % sale si la red solo conoce COMISET, y el
-  74 %, si además conoce las demás capturas. Lo que se recuperaría, entre el 31 % y el 43 %, multiplica esos porcentajes por el 74,7 % de ataques
-  nuevos que ve Jev-IDS y por el 56–69 % que no borra Canale.
-- **Medidas propias.** [Registros y ruido](v4-registros.md) y [sistema](v4-sistema.md). Las de este documento son pruebas sueltas: E0.1 y E3.1
-  las convierten en órdenes que se puedan repetir.
+- **Cómo se ha medido lo que llega.** En los 234 casos del examen, el 69 % sale si la red solo conoce COMISET, y el 61 %, si además conoce las
+  demás capturas. En los 486 serían el 83 % y el 74 %, las cifras que daba antes este documento: contaban también los casos en los que el motor
+  sigue avisando. Lo que se recuperaría, entre el 25 % y el 36 %, multiplica los dos primeros porcentajes por el 74,7 % de ataques nuevos que ve
+  Jev-IDS y por el 56–69 % que no borra Canale.
+- **Medidas propias.** [Registros y ruido](v4-registros.md) y [sistema](v4-sistema.md). Los ataques de prueba ya se repiten con el
+  [marcador](v4-marcador.md). Lo demás son pruebas sueltas: E3.1 las convierte en órdenes.

@@ -32,7 +32,9 @@ retira. Y mientras se vigila no hay modelo al que engañar con un texto escondid
 Medido el 28-12-2026 con la v4, sin modelos.
 
 - **Los huecos se pueden fabricar.** Se apaga una regla, se enseña una captura en la que saltaba y se examina en las demás. Salen **83 huecos**
-  con 98 capturas de ataque. En 33 de ellos APT29 hace de examen: se enseña otra captura y se mira si la regla nueva ve APT29.
+  con 98 capturas de ataque. En 33 de ellos APT29 hace de examen: se enseña otra captura y se mira si la regla nueva ve APT29. Con la regla se
+  apagan las demás que avisan en los mismos registros. Aun así, en algo más de la mitad de los casos el motor [sigue avisando de otra
+  cosa](v4-marcador.md#los-ataques-de-prueba) en el mismo proceso: esos se dan aparte.
 - **Siete tienen alguna regla propia,** escrita mirando esas mismas capturas. En cinco son todas propias: esos se cuentan aparte.
 - **El rival no es copiar, es un programa sencillo.** Uno de veinte líneas se queda con las palabras del ataque que la actividad normal de
   COMISET nunca trae, como hace [yarGen](https://github.com/Neo23x0/yarGen) con ficheros. Sin ningún modelo ve el **63 %** de los demás ataques,
@@ -92,7 +94,7 @@ En cada hueco se apagan las reglas que veían el ataque. El agente recibe **una*
 
 ### Huecos reales
 
-La mejor variante escribe reglas para lo que la v4 no ve hoy: las 13 acciones de APT29, unas 15 capturas de otros ataques y lo que encuentren los
+La mejor variante escribe reglas para lo que la v4 no ve hoy: las 13 acciones de APT29, 6 capturas de otros ataques y lo que encuentren los
 modelos en directo. Se cuenta cuántas acaban en una regla aceptada. El programa sin modelo también escribe las suyas: si una vale, entra igual.
 
 ### ¿Hace falta dejar los modelos en marcha?
@@ -163,6 +165,6 @@ Valen las de la [detección mixta](e3-deteccion-mixta.md#reglas-del-ensayo). Ade
 - **Modelos.** [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B-GGUF) y [GPT-OSS-20B](https://huggingface.co/openai/gpt-oss-20b), los dos
   Apache-2.0. El precio cuenta tres repeticiones, 13 vueltas, 6.000 *tokens* de entrada y 2.000 de salida, con las tarifas de cuatro proveedores
   el 28-12-2026.
-- **Medidas propias.** [Reglas propias](v4-reglas-propias.md), [registros y ruido](v4-registros.md) y [sistema](v4-sistema.md). Las de este
-  documento son pruebas sueltas: E0.1 las convierte en órdenes que se puedan repetir. El programa sin modelo se ha medido solo en el mismo
-  registro del ataque.
+- **Medidas propias.** [Reglas propias](v4-reglas-propias.md), [registros y ruido](v4-registros.md) y [sistema](v4-sistema.md). Los huecos ya se
+  repiten con el [marcador](v4-marcador.md). Lo demás son pruebas sueltas: E3.5 las convierte en órdenes. El programa sin modelo se ha medido
+  solo en el mismo registro del ataque.
