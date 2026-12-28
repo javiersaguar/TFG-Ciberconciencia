@@ -272,7 +272,7 @@ Cada paso es una rama con su medida. Si no cumple su condición, se para y se cu
   - Ordena y agrupa. **No abre campañas ni cuenta en la medida estricta.**
 - [ ] **E1.9 Medida final del bloque.** Todo congelado, una vez: APT29, APT3, COMISET parte de comprobación y DEDALE si se aprueba. La
   reserva de Splunk se abre en E7, con el resto de bloques terminados.
-  - *Propuesta del 28-12-2026:* guardar DEDALE para un solo examen, con las reglas y los modelos a la vez ([motivo](deteccion-mixta.md)).
+  - *Propuesta del 28-12-2026:* guardar DEDALE para una sola prueba final, con las reglas y los modelos a la vez ([motivo](deteccion-mixta.md)).
 
 #### ¿Sirve una versión más nueva de Sigma?
 
@@ -397,9 +397,6 @@ Todo está ya descargado.
 
 **Pregunta:** ¿un modelo de baja latencia ve lo que las reglas no ven, o solo ordena mejor?
 
-**Qué hay que cerrar antes de probarla:** [detección mixta](deteccion-mixta.md), propuesta del 28-12-2026, sin aprobar. Cambia el examen de E3.3:
-CAM-LDS y AttackMate son de Linux y la v4 solo lee Windows, así que propone DEDALE.
-
 **Cambio aprobado por Javier el 26-12-2026.** FB.1 fijaba «solo sobre alertas, nunca sobre eventos». Así el modelo no puede recuperar
 ninguna de las 36 acciones perdidas, porque nunca fueron alerta. Se añade una segunda entrada: **resúmenes de proceso**, un
 texto por proceso con quién lo lanzó, su orden, sus ficheros, sus conexiones y su PowerShell. Son unos 1.030 en los dos días de
@@ -427,6 +424,8 @@ Las medidas no son comparables entre filas, porque usan pruebas distintas, y nin
 dan forma a la respuesta de un modelo, pero no deciden. Rizzo Flow y Kev imitan la petición `/v1/systemone` de Jev, así que cambiar de
 modelo es cambiar una dirección.
 
+- [ ] **E3.0 Lo previo.** [Qué hay que cerrar antes de probarla](deteccion-mixta.md), propuesta del 28-12-2026, sin aprobar. Cambia los datos
+  con los que se decide E3.3: CAM-LDS y AttackMate son de Linux y la v4 solo lee Windows, así que propone DEDALE.
 - [ ] **E3.1** Protocolo y punto de acceso único en el servidor, con proveedor intercambiable y respuestas guardadas.
 - [ ] **E3.2 Vía A.** Reglas solas, variedad (F6), SecureBERT 2.0 afinado, Laya, Rizzo Flow y Jev. Con AIT Alert Data Set,
   dejando fuera un escenario cada vez.
