@@ -230,6 +230,23 @@ Está en `data/external/cats-sigma`. Son los conjuntos de [Uetz et al., 2026](ht
 por línea, con su etiqueta. Solo para uso local. Si se usa DEDALE en la memoria hay que citar a
 [Lanvin y Majorczyk, 2025](https://doi.org/10.1007/978-3-032-16092-8_1) y enlazar su página.
 
+## B7d. DEDALE, registros de Windows
+
+| URL oficial | Licencia | Fecha de descarga | Uso | Estado |
+|---|---|---|---|---|
+| [dedale.inria.fr](https://dedale.inria.fr/download.html) | Redistribución libre [citándolo](https://dedale.inria.fr/download.html) | 2026-12-27 | E1.3 y E1.9, `docs/v4-registros.md` | **descargado** |
+
+| Fichero | Bytes | SHA-256 | Verificación del editor |
+|---|---:|---|---|
+| `daily_winlogbeat.zip` | 27.123.250.952 | `d65572bdf8fa2f19e8fbb0ee925f646649cff53bf5e8f9948578602082fac206` | MD5 publicado, correcto |
+| `system_labels.zip` | 2.669.407 | `729ac223a89c70f771861920b6b9ee3ab1bb5569e12ec54c04f380aadf574dc7` | MD5 publicado, correcto |
+| `hash_system_logs.md5` | 457 | `09f2d455510c8a5731c9ca79a983b7c41db80ef80623ba8ec1c6ff03ca9fe370` | — |
+
+Está en `data/external/dedale`, en el disco externo. No se descomprime: cada hora es un fichero dentro del ZIP. Son 28 días de 30 equipos
+Windows, del 23-12-2024 al 19-01-2025. Las dos primeras semanas son normales y el ataque empieza el 06-01-2025. Trae Sysmon, System,
+Application y los inicios de sesión de Security. **No trae PowerShell ni accesos a objetos.** Cita: Lanvin y Majorczyk, ESORICS 2025 Workshops
+([10.1007/978-3-032-16092-8_1](https://doi.org/10.1007/978-3-032-16092-8_1)).
+
 ## B8. COMISET
 
 | URL oficial | Licencia | Fecha de descarga | ROADMAP | Estado |

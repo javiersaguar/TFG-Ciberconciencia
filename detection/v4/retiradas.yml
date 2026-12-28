@@ -1,0 +1,11 @@
+# Reglas que no pueden saltar con ningún registro real, o que necesitan un dato del despliegue. No se cargan ni se cuentan.
+# Las encuentra la prueba de testigos (test_reglas.py), que falla si esta lista sobra o falta.
+bd1212e5-78da-431e-95fa-c58e3237a8e6: pide la línea de órdenes en un evento de fichero, y Sysmon no la emite ahí
+6b269392-9eba-40b5-acb6-55c882b20ba6: pide la línea de órdenes en un evento de fichero, y Sysmon no la emite ahí
+4e7050dd-e548-483f-b7d6-527ab4fa784d: pide el proceso padre en un evento de fichero, y Sysmon no lo emite ahí
+20384606-a124-4fec-acbb-8bd373728613: pide la línea de órdenes en una conexión de red, y Sysmon no la emite ahí
+c649a6c7-cd8c-4a78-9c04-000fc76df954: pide la línea de órdenes en una conexión de red, y Sysmon no la emite ahí
+a62b37e0-45d3-48d9-a517-90c1a1b0186b: excluye el canal System, que es el único donde se escribe. El campo del canal borrado se llama igual
+121b25f7-b9d6-4b37-afa0-cba317ec52f3: pide el nivel de integridad en un evento de fichero, y Sysmon no lo emite ahí
+c4a1f389-2e6b-4d9a-8f0c-b73e5a12d947: necesita la lista de controladores del dominio donde se despliegue
+8b7e2c54-1f93-4a6d-b8e0-3c9d7f25a168: necesita la lista de controladores del dominio donde se despliegue

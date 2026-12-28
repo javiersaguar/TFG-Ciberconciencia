@@ -13,7 +13,7 @@ La v2 queda como versión de referencia y no se toca. Sus puntos flojos, medidos
 | Punto flojo | Medida | Qué se prueba |
 |---|---|---|
 | **Detección** | **Alerta en 13 de 51 acciones de APT29.** 36 llegan normalizadas y nada salta; 2 se pierden al normalizar | E1, E3 |
-| Reglas rotas | 340 de 2.093 reglas cargadas no pueden saltar, y otras saltan de más | E1.0 |
+| Reglas rotas | 497 de 2.093 reglas cargadas no pueden saltar, y otras saltan de más | E1.0, hecho |
 | Pocas acciones acaban en campaña | APT3: 0 de 68 con v2, 13 de 68 con v3 | E1 |
 | Reconocer un inventario de un ataque | La v3 abre 105 campañas falsas en la línea base del laboratorio | E1, E3 |
 | Velocidad del detector | 178 registros/s con un proceso, 836 con seis | E1, E5 |
@@ -106,15 +106,16 @@ Hay tres causas, y solo la tercera es un límite de las reglas públicas:
 | Causa | Acciones | Prueba |
 |---|---:|---|
 | **1. La traducción de Sigma a OCSF pierde campos** | 3 | Con los nombres de campo originales, las mismas carpetas dan **16 de 51** |
-| **2. Reglas y registros que no se cargan** | 6 | Con todas las reglas de Windows de Sigma, **18**. Sumando las de caza y las de amenazas emergentes, **22** |
-| **3. Ninguna regla pública mira ese comportamiento** | 29 | Siguen sin alerta con las reglas anteriores, sin perder ningún campo |
+| **2. Reglas y registros que no se cargan** | 9 | Con todas las reglas de Windows de Sigma, **19**. Sumando las de caza y las de amenazas emergentes, **25** |
+| **3. Ninguna regla pública mira ese comportamiento** | 26 | Siguen sin alerta con las reglas anteriores, sin perder ningún campo |
 
 **La causa 1 es un error nuestro y tiene dos efectos opuestos:**
 
-- **Reglas que no pueden saltar.** 340 de las 2.093 reglas cargadas dependen de un campo que la traducción no conserva: 10 críticas,
-  165 altas, 123 medias, 36 bajas y 6 informativas. Ninguna ha saltado nunca en ninguna captura del proyecto. Las más afectadas son las de
-  Security (143 de 144) y System (63 de 63). Es un fallo conocido en la industria: CardinalOps encontró un 13 % de reglas que no pueden
-  saltar en sus clientes, por campos ausentes y fuentes mal configuradas. Aquí es un 16 %.
+- **Reglas que no pueden saltar.** 497 de las 2.093 reglas cargadas: 16 críticas, 235 altas, 197 medias, 43 bajas y 6 informativas. A 266
+  no les llega el registro que piden, 224 lo reciben sin un campo o con una variante que el evaluador no entendía y 7 están mal en origen. Ninguna ha saltado
+  nunca en ninguna captura del proyecto. Es un fallo conocido en la industria: CardinalOps encontró un 13 % de reglas que no pueden
+  saltar en sus clientes, por campos ausentes y fuentes mal configuradas. Aquí es un 24 %. *(La primera cuenta, 340, solo miraba los
+  campos ausentes. Corregida en E1.0.)*
 - **Reglas que saltan cuando no deben.** Las de borrado del registro de Windows también saltan con escrituras, porque se pierde el tipo de
   evento. De las 48 alertas publicadas como ruido en COMISET, **39 son este error**. En la muestra de ajuste, la regla original da 0,15
   alertas por equipo y hora; la v2 da 1,15 en las mismas fechas.
@@ -126,36 +127,37 @@ Arreglarlo sube la detección y baja el ruido a la vez.
 | Acción | Qué hizo el atacante | Por qué no saltó | Cómo se cubre |
 |---|---|---|---|
 | 8.A.2, 16.C.1, 20.B.2 | PowerShell abre una sesión remota (puerto 5985) | La regla está cargada, pero pide un campo que se pierde | E1.0 |
-| 7.A.2 | Lee el portapapeles | No se cargan las reglas de PowerShell | E1.2 |
-| 15.A.2 | Persistencia con una suscripción WMI | No hay mapeador de Sysmon 19–21 | E1.3 |
-| 1.A.1, 1.A.2 | Ejecuta un `.scr` con el nombre invertido por un carácter Unicode | La regla está en la carpeta de caza | E1.2 |
-| 12.A.2 | Cambia la fecha de creación de un fichero | Ídem, de nivel bajo | E1.2 |
-| 16.D.1 | La consola remota escribe un ejecutable en `System32` | Ídem, de nivel bajo | E1.2 |
-| 1.A.3 | Ese `.scr` se conecta fuera por el puerto 1234 | Las reglas públicas miran puertos o nombres concretos | E1.4a |
-| 1.B.1 | El `.scr` abre una consola | Ninguna regla mira la carpeta del proceso padre | E1.4a |
-| 11.A.1 | Ejecuta un guion escondido en un flujo alternativo del fichero | Ninguna regla cubre esa forma de leerlo | E1.4a |
-| 2.A.1, 9.B.2 | Busca documentos por una lista larga de extensiones | Ninguna regla mira la lista de extensiones | E1.4b |
-| 2.A.4 | Comprime lo encontrado | La regla salta en el registro contiguo (4104), no en este | E1.4b |
-| 2.A.5, 7.B.2, 9.B.5 | PowerShell deja `.zip` y `.7z` en la carpeta del usuario | Ninguna regla une proceso, tipo de fichero y carpeta | E1.4b |
-| 4.A.1, 4.A.3 | Descarga un paquete de herramientas y lo descomprime | Ídem | E1.4c |
-| 8.B.1 | Copia un ejecutable a `Windows\Temp` desde otro equipo | Ídem | E1.4c |
-| 9.A.1, 9.A.2 | Un ejecutable temporal suelta otros dos | Ídem | E1.4c |
-| 5.A.1 | Instala un servicio como persistencia | No hay mapeador del evento 7045. Hay regla crítica en el contiguo (4697), hoy inservible | E1.3 y E1.4d |
-| 8.C.3 | El servicio de PsExec lanza un ejecutable temporal | Ninguna regla mira qué lanza el servicio | E1.4d |
-| 10.A.1 | El servicio instalado arranca tras reiniciar | Hace falta saber que el fichero es reciente | E1.4d |
-| 9.C.1, 9.C.2, 9.C.4 | Borra sus propias herramientas | Borrar es normal. Lo raro es crear, ejecutar y borrar | E1.4e |
+| 7.A.2 | Lee el portapapeles | No se cargan las reglas de PowerShell | E1.2, hecha |
+| 15.A.2 | Persistencia con una suscripción WMI | No había mapeador de Sysmon 19–21 | E1.3, hecha |
+| 1.A.1, 1.A.2 | Ejecuta un `.scr` con el nombre invertido por un carácter Unicode | La regla está en la carpeta de caza | E1.2, hecha |
+| 12.A.2 | Cambia la fecha de creación de un fichero | Ídem, de nivel bajo | E1.2, señal |
+| 16.D.1 | La consola remota escribe un ejecutable en `System32` | Ídem, de nivel bajo | E1.2, señal |
+| 1.A.3 | Ese `.scr` se conecta fuera por el puerto 1234 | Las reglas públicas miran puertos o nombres concretos | E1.4, hecha |
+| 1.B.1 | El `.scr` abre una consola | Ninguna regla mira la carpeta del proceso padre | E1.4, hecha |
+| 11.A.1 | Ejecuta un guion escondido en un flujo alternativo del fichero | Ninguna regla cubre esa forma de leerlo | E1.4, hecha |
+| 2.A.1, 9.B.2 | Busca documentos por una lista larga de extensiones | Ninguna regla mira la lista de extensiones | E1.4 |
+| 2.A.4 | Comprime lo encontrado | La regla salta en el registro contiguo (4104), no en este | E1.4 |
+| 2.A.5, 7.B.2, 9.B.5 | PowerShell deja `.zip` y `.7z` en la carpeta del usuario | Ninguna regla une proceso, tipo de fichero y carpeta | E1.4 |
+| 4.A.1 | Descarga un paquete de herramientas | Ídem | E1.4 |
+| 4.A.3 | Lo descomprime | No se cargan las reglas de PowerShell. La que hay es informativa: servirá de señal | E1.2, señal |
+| 8.B.1 | Copia un ejecutable a `Windows\Temp` desde otro equipo | Ídem | E1.4, hecha |
+| 9.A.1, 9.A.2 | Un ejecutable temporal suelta otros dos | Ídem | E1.4, hecha |
+| 5.A.1 | Instala un servicio como persistencia | Una regla crítica salta en el registro contiguo (4697), pero no en el 7045, que es el que marca la prueba | Cuenta como misma acción. Para la estricta, E1.4 |
+| 8.C.3 | El servicio de PsExec lanza un ejecutable temporal | Ninguna regla mira qué lanza el servicio | E1.4 |
+| 10.A.1 | El servicio instalado arranca tras reiniciar | Hace falta saber que el fichero es reciente | E1.4 |
+| 9.C.1, 9.C.2, 9.C.4 | Borra sus propias herramientas | Borrar es normal. Lo raro es crear, ejecutar y borrar | E1.4 |
 | 3.A.1 | El `.scr` guarda una imagen con código dentro | El fichero parece inocente: solo delata quién lo escribe | E1.7 |
-| 3.B.3, 11.A.13 | PowerShell habla con el servidor de control por el 443 | Parece tráfico web, y las reglas públicas descartan direcciones internas | E1.7 |
+| 3.B.3, 11.A.13 | PowerShell habla con el servidor de control por el 443 | La regla está en la carpeta de caza, de nivel bajo: servirá de señal | E1.2, señal |
 | 4.B.1, 14.B.2 | Lista los procesos | Es una orden diaria de un administrador. Cuenta en ráfaga | E1.7 |
 | 8.C.1 | Entra en el segundo equipo con una cuenta válida | Un inicio de sesión remoto es normal. Cuenta junto a la ejecución remota | E1.7 |
-| 17.B.2 | Deja en una carpeta temporal lo que va a sacar | Sin contexto, es un fichero temporal más | E1.7 |
+| 17.B.2 | Deja en una carpeta temporal lo que va a sacar | Sin contexto, es un fichero temporal más | E1.4, hecha |
 | 11.A.9, 12.A.1 | Mira la carpeta actual y la de Windows | **No se distingue de un uso normal.** Solo por contexto | E1.8 |
 
 #### ¿Ayuda la detección mixta?
 
 **Sí, pero en este orden: reglas, secuencias, contexto y, al final, un modelo.**
 
-- **El contexto es lo que más promete, y está medido.** De las 29 acciones de la causa 3, 15 las hace un proceso que también tiene una
+- **El contexto es lo que más promete, y está medido.** De las 29 acciones que la primera cuenta dejaba en la causa 3, 15 las hace un proceso que también tiene una
   alerta de nivel medio o superior. Otras 11 las hace un descendiente suyo. En 25 de esas 26, el aviso llega antes que la acción. Solo tres no tienen ninguna relación: 5.A.1, 8.B.1 y 8.C.1.
 - **No vale marcar todo el árbol.** Con los descendientes quedaría señalado el 63 % de los 1.027 procesos de la captura, y eso no
   distingue nada. Con solo las alertas altas y críticas baja al 8 % y siguen dentro 13 de las 29. De ahí sale el diseño de E1.8.
@@ -195,81 +197,177 @@ La tercera equivale a lo que MITRE llamó «Correlated» en su evaluación, y ta
 Junto a ellas, siempre: alertas por equipo y hora, campañas falsas en la línea base, campañas correctas conservadas y latencia p95.
 
 **Dónde se mide el ruido.** COMISET REAL no tiene los canales de Security ni de PowerShell, ni servicios instalados. Para esas reglas solo hay 5,8 horas de línea
-base propia, que es poco. Dos conjuntos públicos lo arreglarían, pendientes del visto bueno de Javier para descargarlos:
+base propia, que es poco. Se miraron dos conjuntos públicos:
 
-- [evtx-baseline](https://github.com/NextronSystems/evtx-baseline) (Apache-2.0): registros de Windows 7, 10, 11 y Server 2022 con software
-  normal, recogidos con Sysmon, PowerShell y Security activados.
-- [DEDALE](https://dedale.inria.fr) (ESORICS 2025, redistribución libre citándolo): 28 días, 55 máquinas y unos 20 días sin ataque. Incluye
+- [evtx-baseline](https://github.com/NextronSystems/evtx-baseline) (Apache-2.0, 621 MB): registros de Windows 7, 10, 11 y Server 2022 con
+  software normal, recogidos con Sysmon, PowerShell y Security activados. SigmaHQ prueba contra él todas sus reglas en cada cambio, así que
+  para ellas la cifra saldría optimista. Para las propias sí es una prueba. **Es el único que cubre PowerShell y Security, y falta el visto bueno.**
+- **Descargado el 27-12-2026:** [DEDALE](https://dedale.inria.fr) (ESORICS 2025, redistribución libre citándolo): 28 días, 55 máquinas y unos 20 días sin ataque. Incluye
   una campaña completa de 8 días etiquetada, con correo, PowerShell, movimiento lateral y exfiltración. **Sería la segunda campaña con la que
-  medir**, que hoy no tenemos. La parte de equipos ocupa 63 GB comprimidos. En F6 ya usamos sus alertas, así que valida, pero no es reserva.
+  medir**, que hoy no tenemos. En F6 ya usamos sus alertas, así que valida, pero no es reserva. *Corregido:* no trae PowerShell ni accesos a
+  objetos de Security, así que no mide ese ruido. Sí mide DNS, tuberías, flujos y borrados. Los registros de Windows son 27 GB.
 
 #### Pasos
 
 Cada paso es una rama con su medida. Si no cumple su condición, se para y se cuenta.
 
-- [ ] **E1.0 Traducción fiel.** *Primero: sin esto, cualquier regla nueva puede nacer rota.*
-  - Completar `detection/pipelines/ocsf-tfg.yml` y los mapeadores: campos de red (`SourceIsIpv6`, `User`), descripción y producto del proceso,
-    y los de Security y System. Añadir la condición de tipo de evento a las reglas de registro.
-  - Dos pruebas automáticas: **toda regla cargada puede saltar**, y **la regla traducida da las mismas alertas que la original**, registro a
-    registro. La que no pase se retira y se lista. No se cuenta como cargada.
-  - *Se espera:* 16 de 51 y el ruido de COMISET cerca de 0,15 por equipo y hora.
-  - *Se para si:* se pierde alguna de las 13 acciones o alguna campaña correcta de la v2.
-- [ ] **E1.1 Filtro por registro** de la v3. Ya medido: quita 1.647 alertas y no toca ninguna campaña.
-- [ ] **E1.2 Reglas que ya existen y no se cargan.**
-  - Traducir los campos de PowerShell (4103, 4104 y clásico), borrado y cambio de fecha de ficheros, tuberías, DNS, WMI, hilos remotos y
-    controladores. Después, las carpetas de caza y de amenazas emergentes.
-  - **Cada regla es alerta o señal según su ruido medido, no según su carpeta.** Una señal no sale en la bandeja ni abre campañas: solo
-    alimenta E1.7 y E1.8. Ejemplo: «Scheduled Task Created», de caza, da 328 de las 341 alertas de toda la muestra de ajuste.
-  - Corregir de paso `coverage_matrix.py`, que cuenta esas reglas como si se ejecutaran.
-  - *Se espera:* 17 de 51 con las reglas de Windows y hasta 21 con las de caza.
-  - *Se para si:* las alertas pasan de 1 por equipo y hora en COMISET.
-- [ ] **E1.3 Mapeadores que faltan:** 7045 y 4697 (servicios), Sysmon 19, 20 y 21 (WMI), 15 (flujos alternativos), 17 (tuberías), 22 (DNS) y
-  26 (borrado).
-  - *Se espera:* 15.A.2 en la medida estricta y 5.A.1 en la de misma acción. Con E1.2 completo, **hasta 22 de 51: el techo de lo que ya existe.**
-- [ ] **E1.4 Reglas nuevas de comportamiento.** Cinco paquetes, uno por rama:
-
-  | Paquete | Qué describe | Acciones |
-  |---|---|---|
-  | **a. Ejecución desde carpetas del usuario** | Un ejecutable en una carpeta donde el usuario puede escribir abre una consola o se conecta fuera; código leído de un flujo alternativo | 1.A.3, 1.B.1, 11.A.1 |
-  | **b. Recogida y empaquetado** | Búsqueda recursiva con muchas extensiones de documento; un intérprete crea un comprimido en la carpeta del usuario | 2.A.1, 2.A.4, 2.A.5, 7.B.2, 9.B.2, 9.B.5 |
-  | **c. Herramientas que entran** | Un intérprete, un proceso remoto o un ejecutable temporal escribe otro ejecutable o un comprimido | 4.A.1, 4.A.3, 8.B.1, 9.A.1, 9.A.2 |
-  | **d. Servicios** | Servicio nuevo cuyo programa es reciente o está en una carpeta impropia; servicio que lanza algo desde una temporal | 5.A.1, 8.C.3, 10.A.1 |
-  | **e. Limpieza** | El mismo fichero se crea, se ejecuta y se borra en poco tiempo | 9.C.1, 9.C.2, 9.C.4 |
-
-  - Se escriben a mano. Como comparación, un modelo propone reglas a partir de la descripción de la técnica, **nunca de la captura**.
-  - Las de «reciente» y «crear, ejecutar y borrar» necesitan memoria: van en Flink, no en Sigma.
-  - *Se espera:* hasta 20 acciones más. Es una **estimación**: el ruido tumbará alguna.
+- [x] **E1.0 Traducción fiel.** Hecho el 26-12-2026. Detalle en [v4-traduccion.md](v4-traduccion.md).
+  - **16 de 51** acciones, sin perder ninguna de las 13. Entran 8.A.2, 16.C.1 y 20.B.2, con una regla de nivel alto.
+  - Se conservan las **53 campañas correctas** de la v2 y desaparecen 3 con el patrón equivocado. Hay 25 nuevas: 13 eran falsas y las quita
+    E1.1; 12 están por revisar.
+  - Las dos pruebas automáticas pasan: las **2.086** reglas cargadas pueden saltar, y la traducida coincide con la original en los
+    4,9 millones de registros medidos. Se retiran 7 que no pueden saltar en ningún sistema.
+  - Ruido en COMISET: **0,57** alertas por equipo y hora en 1.269 horas, frente a 2,59 de la v2. El 59 % es Deep Freeze, un programa
+    legítimo. En la muestra pequeña del plan sale 0,14, donde se esperaba 0,15.
+  - *Cambio respecto al plan:* en vez de completar `ocsf-tfg.yml`, una tabla única que leen el normalizador y las reglas.
+- [x] **E1.1 Una apertura cuenta una vez.** Hecho el 27-12-2026. Detalle en [v4-aperturas.md](v4-aperturas.md).
+  - Windows anota cada acceso a un objeto dos veces (4656 y 4663) y a P1 le bastan dos alertas. Unidas por su identificador, **desaparecen las
+    13 campañas falsas** del agente de Azure, siguen las 53 correctas y no se pierde ninguna de un ataque.
+  - El filtro por servicio de la v3, previsto aquí, ya lo hace E1.0: cada regla mira solo su registro.
+  - Queda una campaña falsa, de Sysmon, con cuatro aperturas distintas.
+- [x] **E1.2 Reglas que ya existen y no se cargaban.** Hecho el 27-12-2026. Detalle en [v4-reglas-publicas.md](v4-reglas-publicas.md).
+  - **26 de 51** acciones con alerta y **31** contando señales, lo previsto. Se cargan 2.801 reglas de la versión de diciembre de Sigma.
+  - Mismo ruido (**0,58** por equipo y hora), las 53 campañas correctas y ninguna nueva en actividad normal. Hay 6 más por revisar, todas en
+    capturas de ataque.
+  - **Cada regla nueva es alerta o señal** según su nivel y su ruido medido. Una señal no sale en la bandeja ni abre campañas: solo alimenta
+    E1.7 y E1.8. Son 91.
+  - *Límite:* 76 reglas nuevas que avisan, entre ellas la de 7.A.2, miran registros que ninguna captura normal trae. Su ruido está sin medir.
+  - DNS, WMI, controladores y otras 59 reglas en total necesitan un mapeador: pasan a E1.3.
+- [x] **E1.3 Mapeadores que faltaban, y la misma vara para todas las reglas.** Hecho el 27-12-2026. Detalle en
+  [v4-registros.md](v4-registros.md).
+  - Se leen servicios, WMI, flujos, tuberías, DNS, borrados, controladores y los avisos del propio Sysmon. Entran las 59 reglas en espera:
+    **2.860** en total.
+  - **25 de 51** con alerta y **32** con señales. Con las reglas originales eran 27. Son dos menos porque las reglas antiguas de nivel bajo
+    ya no avisan, por decisión de Javier.
+  - Ruido: de 0,58 a **0,06** alertas por equipo y hora en COMISET, y **0** en DEDALE. Siguen las 53 campañas correctas y ninguna nueva en
+    actividad normal.
+  - *Límite:* 491 reglas que avisan miran registros que ni COMISET ni DEDALE traen.
+- [ ] **E1.4 Reglas nuevas de comportamiento.** Propuesta detallada en «Reglas nuevas: propuesta».
+  - [x] **Primer bloque** (27-12-2026): a1, a2, a3, c1 y f2. **23 de 51**, dos más de lo previsto, con el mismo ruido y las mismas campañas.
+    Detalle y límites en [v4-reglas-propias.md](v4-reglas-propias.md).
+  - [ ] Las otras once.
+  - *Se espera:* hasta 21 acciones más. Medido en borrador, sobre la misma grabación con la que se han pensado: es un techo.
   - *Se para si:* una regla no cumple las cinco condiciones de arriba. Se descarta la regla, no el paquete.
 - [ ] **E1.5 Rareza (P4).** Frecuencia de cada pareja padre–hijo, de cada proceso con conexión y de cada carpeta de escritura, aprendida en
   COMISET, parte de ajuste. Es una señal, nunca una alerta.
   - APT29 no trae días normales de sus equipos, así que ahí se usa la frecuencia general y no la de cada equipo. Se declara como límite.
   - Se mide contra las 105 campañas falsas que abrió la v3.
-- [ ] **E1.6 Motor de reglas más rápido.** Primero, compilar las condiciones del evaluador propio: en esta medida procesó 783.367 registros en
-  148 s con 12 procesos y todas las reglas, sin Kafka ni OCSF. Después, si hace falta, RSigma (código abierto, Rust). **Condición: las mismas
-  alertas, una a una.**
-- [ ] **E1.7 Secuencias.** Con los tipos de correlación de Sigma (`event_count`, `value_count`, `temporal`, `temporal_ordered`) sobre las señales:
+- [x] **E1.6 La v4 en el sistema completo** (27-12-2026). Lee de Redpanda, publica en temas propios y se guarda en ClickHouse, junto a la v2.
+  - **Las mismas alertas, una a una,** en las 209 capturas, también matando 12 procesos a mitad de la carga.
+  - Una alerta se puede consultar en **1,1 s como mucho** en los dos momentos más cargados de APT29.
+  - Un proceso admite 2.960 registros/s, y cuatro, 5.475. Con seis no se gana más: una partición lleva casi la mitad de los registros.
+  - **RSigma, descartado:** las reglas son la mitad del trabajo, así que como mucho lo doblaría.
+  - El portal, el grafo y la priorización siguen con la v2. Detalle y límites en [v4-sistema.md](v4-sistema.md).
+- [ ] **E1.7 Secuencias.** Con los tipos de correlación de Sigma (`event_count`, `value_count`, `temporal`, `temporal_ordered`) sobre las
+  señales:
   - Ráfaga de descubrimiento: varias órdenes distintas del mismo proceso en pocos minutos (4.B.1, 14.B.2).
   - Inicio de sesión remoto, copia de un ejecutable y servicio que lo lanza (8.C.1).
   - Un proceso señalado que escribe un fichero o abre conexión (3.A.1, 3.B.3, 11.A.13, 17.B.2).
   - *Se espera:* hasta 7 más, también **estimación**.
   - *Se para si:* abre una sola campaña en COMISET o en la línea base propia. Es lo que descartó la v3.
-- [ ] **E1.8 Riesgo por proceso y equipo.** Una puntuación que suma, en ventanas de una hora, el nivel de la regla, la variedad de reglas y tácticas
-  y la rareza. Sube por el árbol de procesos solo desde alertas altas o críticas.
+- [ ] **E1.8 Riesgo por proceso y equipo.** Una puntuación que suma, en ventanas de una hora, el nivel de la regla, la variedad de reglas y
+  tácticas y la rareza. Sube por el árbol de procesos solo desde alertas altas o críticas.
   - Se compara con ordenar solo por gravedad y con la variedad de F6. Si no las supera, no entra.
   - Ordena y agrupa. **No abre campañas ni cuenta en la medida estricta.**
-- [ ] **E1.9 Medida final del bloque.** Todo congelado, una vez: APT29, APT3, COMISET parte de comprobación y DEDALE si se aprueba. La reserva
-  de Splunk se abre en E7, con el resto de bloques terminados.
+- [ ] **E1.9 Medida final del bloque.** Todo congelado, una vez: APT29, APT3, COMISET parte de comprobación y DEDALE si se aprueba. La
+  reserva de Splunk se abre en E7, con el resto de bloques terminados.
+
+#### ¿Sirve una versión más nueva de Sigma?
+
+**No para subir APT29. Sí para mantener las reglas al día.** Comparada el 26-12-2026 nuestra copia, de julio, con la rama principal de
+SigmaHQ del 22-12-2026 (`7e5653f`):
+
+| Reglas de Windows cargadas | Acciones, julio | Acciones, diciembre |
+|---|---:|---:|
+| Las siete carpetas de hoy | 16 | 16 |
+| Todas las de Windows | 19 | 19 |
+| Más caza y amenazas emergentes | 25 | 25 |
+
+- **Qué trae.** 30 reglas nuevas, 2 menos y 159 corregidas. Una de las corregidas es de las 7 que hemos retirado.
+- **Ninguna acción nueva, tampoco ninguna perdida.** Las otras **26 acciones no las cubre ninguna regla pública de Sigma**, ni antes ni
+  ahora.
+- **Elastic** tiene 537 reglas de Windows y varias ideas cercanas, pero su licencia y su lenguaje no permiten copiarlas. Se citan como
+  origen.
+- **Hecho en E1.2,** en una copia aparte y fijada a ese commit. La copia de julio se queda para la v2.
+
+#### Reglas nuevas: propuesta
+
+**Conviene hacerlas.** Es la única forma de pasar de 25. Hay un borrador medido de cada una en
+`data/borradores-reglas/`, que no se versiona.
+
+| | Qué detecta | Acciones | Otras capturas | Ruido en COMISET |
+|---|---|---|---:|---:|
+| **a1** | Un programa en una carpeta del usuario se conecta a un puerto que no es web | 1.A.3 | 29 | 0 |
+| **a2** | Ese programa abre una consola | 1.B.1 | 24 | 0 |
+| **a3** | PowerShell ejecuta código guardado en un flujo alternativo | 11.A.1 | 1 | 0 |
+| **c1** | Llega por la red un ejecutable a una carpeta temporal | 8.B.1 | 1 | 0 |
+| **d2** | Servicio nuevo con el programa en una carpeta impropia | ninguna | 2 | no medible |
+| **e1** | Un programa temporal borra ficheros del usuario | 9.C.2 | 13 | 7 |
+| **f2** | Un intérprete deja un documento en `Windows\Temp` | 17.B.2 | 2 | 0 |
+| **b1** | Búsqueda de documentos por varias extensiones a la vez | 2.A.1, 9.B.2 | **0** | no medible |
+| **b2** | PowerShell comprime la carpeta del usuario | 2.A.4 | **0** | no medible |
+| **b3** | Un intérprete crea un comprimido en la carpeta del usuario | 2.A.5, 4.A.1, 7.B.2, 9.B.5 | **0** | 0 |
+| **c2** | Un programa temporal suelta otro ejecutable temporal | 9.A.1, 9.A.2 | **0** | 1 |
+| **d1** | Un servicio o PsExec lanza un programa temporal | 8.C.3 | **0** | 0 |
+| **f1** | Un salvapantallas (`.scr`) escribe un fichero | 3.A.1 | **0** | 0 |
+| **m1** | Servicio nuevo cuyo programa se acaba de crear | 5.A.1 | 1 | no medible |
+| **m2** | Arranca un servicio instalado hace menos de tres días | 10.A.1 | 3 | no medible |
+| **m3** | El mismo programa se crea, se ejecuta y se borra en dos horas | 9.C.1, 9.C.4 | 2 | 15 |
+
+La tabla es la del borrador. Las cifras definitivas de a1, a2, a3, c1 y f2 están en [v4-reglas-propias.md](v4-reglas-propias.md).
+
+«Otras capturas» cuenta las de desarrollo, sin APT29, en las que salta sobre un programa del ataque, comprobado uno a uno. El
+ruido son alertas en 1.269 horas de equipo. Las tres
+últimas necesitan memoria y van en Flink; las otras trece son Sigma.
+
+**Lo que dice el borrador:**
+
+- **Generalizan más de lo esperado.** a1 y a2 cazan las balizas (`beacon.exe`) de otro laboratorio, que no se miró al escribirlas.
+- **Once de las 21 acciones dependen de reglas que solo cazan algo en APT29** (b1, b2, b3, c2, d1 y f1). No cumplen la condición 3: se
+  cuentan aparte hasta que otra captura las confirme.
+- **El ruido es bajo, pero la prueba es débil.** Son 23 alertas en total, pero COMISET solo tiene 1.398 conexiones y nada de PowerShell ni
+  de servicios.
+- **Ya se ven las excepciones que harán falta.** En las capturas de ataque también saltan con programas normales: Winlogbeat (a1 y d1),
+  BGInfo (e1), Windows Defender (d2) y dos actualizadores (m3).
+- **a1 repite.** Da 349 alertas en APT29, 348 de un mismo programa. Resuelto: una por hora para el mismo proceso y destino.
+- **Qué las esquiva.** Cambiar el nombre o las mayúsculas no engaña a a1, a2, a3, c1, c2 ni e1. A b3, d1 y f2 las engaña renombrar el
+  intérprete o el servicio; a b3, c1, c2, f1 y f2, cambiar la extensión; y a casi todas, usar una carpeta que no esté en la lista. Para la
+  extensión puede servir el evento 29 de Sysmon, que avisa de cada ejecutable nuevo en formato PE: hay que probarlo en el laboratorio.
+- **Descartadas:** una versión de c2 que incluía `ProgramData` (125 alertas, casi todas de antivirus) y otra de c1 para cualquier carpeta.
+
+**De dónde sale cada idea.** ATT&CK: T1571 (a1), T1204.002 y T1059 (a2), T1564.004 (a3), T1570 (c1), T1569.002 (d1), T1543.003 (d2, m1, m2),
+T1070.004 (e1, m3), T1074.001 (f2), T1083 y T1119 (b1), T1560.001 (b2, b3), T1105 (c2) y T1027.003 (f1). Elastic tiene reglas emparentadas
+con a2, b1, b2, b3, c1, d1 y e1.
+
+**Orden propuesto.** Cada bloque, en su rama y con su medida:
+
+1. ~~**Primer bloque: a1, a2, a3, c1 y f2.**~~ Hecho: de 16 a 23. f2 ya no mira la extensión y ve también 9.A.1 y 9.A.2, aunque solo porque
+   el programa del ataque se llama `python.exe`. c2 sigue haciendo falta.
+2. **E1.1, E1.2 y E1.3**, como estaba previsto. Suman cuatro alertas de reglas públicas y traen los registros que faltaban. **Hecho.** Lo siguiente son d2 y e1.
+3. **Las tres con memoria**, m1 a m3.
+4. **Las seis sin confirmar.** Antes hay que grabar en el laboratorio propio la misma conducta con otras herramientas. Si no saltan ahí, se
+   quedan como señal y no como alerta.
+
+Cada regla va en `detection/rules/windows/` con su cita, un registro que la dispara, uno normal que no y una evasión. Las dos pruebas de
+E1.0 se le aplican igual que a las de Sigma. Los umbrales de ruido se fijan antes de medir. Se mantiene la comparación prevista: un modelo
+propone reglas solo con la descripción de la técnica, **nunca con la captura**.
 
 #### A dónde se puede llegar
 
 | Hasta | Acciones de 51 | Seguridad de la cifra |
 |---|---:|---|
-| Hoy | 13 (25 %) | Medido |
-| E1.0 | 16 (31 %) | Medido con las reglas originales |
-| E1.2 y E1.3 | 18 a 22 (35–43 %) | Medido con las reglas originales. Depende de cuántas queden como alerta |
-| **E1.4 y E1.7** | **33 a 38 (65–75 %)** | **Objetivo.** El máximo teórico es 49, pero el ruido quitará reglas |
+| v2 | 13 (25 %) | Medido |
+| E1.0 | 16 (31 %) | Medido |
+| E1.4, primer bloque | 23 (45 %) | Medido |
+| E1.2 | 26 (51 %) | Medido. Con señales, 31 |
+| **E1.3, hoy en la v4** | **25 (49 %)** | **Medido, con la misma vara para todas las reglas. Con señales, 32** |
+| E1.4, reglas confirmadas en otra captura | 30 (59 %) | Medido en borrador |
+| E1.4 completo | 39 (76 %) | Medido en borrador. Con señales, 46 |
 
-- **No se promete 51.** Dos acciones (11.A.9 y 12.A.1) no se distinguen de un uso normal. Una regla para ellas solo serviría para la foto.
+- **Las dos últimas filas son un techo.** Los borradores se han escrito sabiendo qué faltaba en esta grabación. Lo que vale como prueba es la
+  reserva sellada, en E7, y ahí la cifra bajará.
+- **No se promete 51.** Quedan fuera 4.B.1, 14.B.2 y 8.C.1, que dependen de secuencias (E1.7). Dos acciones (11.A.9 y 12.A.1) no se
+  distinguen de un uso normal. Una regla para ellas solo serviría para la foto.
 - **Referencia externa.** En la evaluación de MITRE con APT29, los 21 participantes detectaron de media la mitad de los pasos por encima de
   la simple telemetría (Shen et al., 2024). Orienta, pero no se compara directamente: eran 134 pasos y con otra forma de puntuar.
 - **Lo que más pesa ante el tribunal** no es el número suelto, sino la escalera: qué aporta cada pieza y cuánto ruido cuesta.
@@ -278,8 +376,9 @@ Cada paso es una rama con su medida. Si no cumple su condición, se para y se cu
 
 Pendiente de que Javier lo apruebe. Hoy son correctas las 13 de 51, pero hay dos afirmaciones que matizar:
 
-- «2.093 reglas» son las cargadas. **Pueden saltar 1.753.** Aparece en Desarrollo, Resultados, el anexo del pilar A y la presentación.
-- El ruido de 0,95 alertas por equipo y hora en COMISET es cierto para la v2, pero 39 de sus 48 alertas vienen del error de traducción.
+- «2.093 reglas» son las cargadas. **Pueden saltar 1.596.** Aparece en Desarrollo, Resultados, el anexo del pilar A y la presentación.
+- El ruido de 0,95 alertas por equipo y hora en COMISET es cierto para la v2 en aquella muestra de 50,6 horas, pero 39 de sus 48 alertas
+  vienen del error de traducción. En las 1.269 horas de ajuste, la v2 da 2,59 y la v4, 0,57.
 
 ### E2 · Linux
 
@@ -431,10 +530,11 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 
 1. ~~La vía B del modelo.~~ Aprobada el 26-12-2026.
 2. ~~La reserva de Windows.~~ Descargada y sellada el 26-12-2026. Queda decidir si se hace otra sesión de laboratorio para campañas.
-3. **E1:** empezar por E1.0, las tres medidas y las cinco condiciones por regla.
-4. **Dos descargas para medir E1:** evtx-baseline (Apache-2.0, tamaño sin publicar) y la parte de equipos de DEDALE (63 GB). Al disco externo.
+3. **E1.** ~~Empezar por E1.0.~~ ~~El primer bloque de reglas nuevas.~~ ~~E1.1.~~ ~~E1.2.~~ ~~E1.3.~~ ~~La misma vara para las reglas antiguas.~~ ~~E1.6.~~ Hechos.
+   Lo siguiente es el segundo bloque de **E1.4**. Queda decidir también si E5 repite su prueba de carga con la v4.
+4. ~~Descargar DEDALE.~~ Hecho el 27-12-2026. Queda evtx-baseline (621 MB, Apache-2.0), el único que trae PowerShell y Security.
 5. **Corregir en la memoria** las reglas que pueden saltar y el origen del ruido de COMISET.
-6. **Instalaciones y descargas**, cada una en su paso: RSigma, `kind`, `kubectl`, Helm, KEDA, Laya, Rizzo Flow y el
+6. **Instalaciones y descargas**, cada una en su paso: `kind`, `kubectl`, Helm, KEDA, Laya, Rizzo Flow y el
    conjunto de macOS.
 7. **Clave de Jev**, solo si los modelos abiertos dejan señal que comparar. La crea Javier y vive solo en el servidor.
 
@@ -454,6 +554,8 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
   (GPL-3.0). Correlaciones de Sigma: <https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-correlation-rules-specification.md>.
   Reglas de Elastic: <https://github.com/elastic/detection-rules> (Elastic License v2: se toman ideas, no se copian). Robustez, *Summiting the
   Pyramid*: <https://ctid.mitre.org/blog/2026/09/10/summiting-the-pyramid-2026/>.
+- **Versión de Sigma comparada.** Rama principal de SigmaHQ, commit `7e5653f` (22-12-2026): <https://github.com/SigmaHQ/sigma>. Última versión
+  publicada, `r2026-07-01`. Evento 29 de Sysmon: <https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon>.
 - **Datos para E1.** Lanvin y Majorczyk, DEDALE, ESORICS 2025 Workshops (10.1007/978-3-032-16092-8_1). evtx-baseline, Nextron Systems.
 - KEDA, escalado por cola de Kafka y límite por particiones: <https://keda.sh/docs/2.17/scalers/apache-kafka>
 - RSigma y sus medidas: <https://timescale.github.io/rsigma/>, <https://itnext.io/the-state-of-rsigma-7ba0a99020d9>

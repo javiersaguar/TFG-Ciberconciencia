@@ -139,6 +139,9 @@ docker exec -it redpanda rpk topic create dlq.normalize -p 1
 # 3. Obtener los datasets de referencia y las reglas de detección
 git clone --depth 1 https://github.com/OTRF/Security-Datasets.git data/Security-Datasets
 git clone --depth 1 https://github.com/SigmaHQ/sigma.git data/sigma
+# La v4 usa una copia fijada a un commit; detection/v4/test_reglas.py comprueba que es esa
+mkdir -p data/sigma-7e5653f && curl -L https://github.com/SigmaHQ/sigma/archive/7e5653f48a85fd2e12f79f2ead7451776e49dce0.tar.gz \
+  | tar -xz --strip-components=1 -C data/sigma-7e5653f
 
 # 4. Reproducir un dataset hacia el bus de eventos
 python -m pipeline.replay_dataset \
@@ -154,6 +157,18 @@ python -m pipeline.jobs.sink_clickhouse --from-beginning --idle-exit 8 --ch-host
 
 # 7. Parar la infraestructura (conserva los datos en los volúmenes)
 ./scripts/down.sh
+```
+
+La **v4** lee la misma entrada y publica en temas y tablas propios, así que puede funcionar a la vez que la v2
+([cómo funciona y qué se ha medido](docs/v4-sistema.md)):
+
+```bash
+docker exec -i clickhouse clickhouse-client --user tfg --password tfg --multiquery < infra/clickhouse/init/08_v4.sql
+python -m detection.v4.servicio p0              # Normaliza y detecta. Uno por partición de la entrada como máximo: p1, p2…
+python -m detection.v4.guardar alertas senales  # A ClickHouse
+python -m detection.v4.guardar eventos
+python -m detection.v4.correlacion CARPETA      # Escribe las consultas de P1, P2 y P3 para Flink
+python -m detection.v4.guardar campanas
 ```
 
 **Interfaces web**
@@ -187,11 +202,12 @@ python -m cti.stix_loader.load <paquete.json> --source <nombre>
 |---|:--:|---|---|
 | `raw.host.windows` | 3 | hostname | Telemetría cruda de host (Sysmon, Security) |
 | `raw.net.zeek` | 3 | IP origen | Telemetría cruda de red |
-| `norm.events` | 6 | hostname | Eventos normalizados a OCSF |
+| `norm.events` | 6 | identidad del evento | Eventos normalizados a OCSF |
 | `det.alerts` | 3 | hostname | Alertas de reglas Sigma |
 | `det.campaigns` | 3 | hostname | Campañas multi-etapa detectadas por CEP |
 | `enr.incidents` | 3 | id incidente | Incidentes priorizados |
 | `dlq.*` | 1 | — | Eventos rechazados, para inspección |
+| `*.v4` | | | Los de la v4. Añade `det.signals.v4`, `det.evidence.v4` (lo que leen los patrones) y `det.memory.v4` |
 
 Convención: prefijo por etapa (`raw` → `norm` → `det` → `enr`), clave de partición por *host* para garantizar el orden de eventos por máquina — requisito de la detección de secuencias.
 

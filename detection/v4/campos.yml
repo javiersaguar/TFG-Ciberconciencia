@@ -1,0 +1,184 @@
+# Tabla única de la detección v4. La leen el normalizador (para guardar cada valor) y el motor (para
+# buscarlo), así que una regla no puede pedir un campo que se guarda en otro sitio.
+#
+# Un campo que no aparece aquí se guarda tal cual en unmapped.<Campo>, que es donde OCSF pone lo que
+# no tiene atributo propio. Solo se declara una ruta si conserva el valor exacto: los identificadores de
+# proceso de Security, en hexadecimal, o los hashes, que OCSF separa por algoritmo, van a unmapped.
+
+canales:
+  sysmon: microsoft-windows-sysmon/operational
+  security: security
+  system: system
+  powershell: microsoft-windows-powershell/operational
+  powershell_7: powershellcore/operational
+  powershell_clasico: windows powershell
+
+# Categoría de Sigma -> registros de Windows. Fuente: tests/thor.yml de SigmaHQ.
+categorias:
+  process_creation:
+    - {canal: sysmon, evento: 1}
+    - canal: security
+      evento: 4688
+      alias: {Image: NewProcessName, ParentImage: ParentProcessName, ProcessId: NewProcessId, ParentProcessId: ProcessId}
+  network_connection: [{canal: sysmon, evento: 3}]
+  image_load: [{canal: sysmon, evento: 7}]
+  process_access: [{canal: sysmon, evento: 10}]
+  file_event: [{canal: sysmon, evento: 11}]
+  registry_event: [{canal: sysmon, evento: 12}, {canal: sysmon, evento: 13}, {canal: sysmon, evento: 14}]
+  registry_add: [{canal: sysmon, evento: 12, si: {EventType: [CreateKey]}}]
+  registry_delete: [{canal: sysmon, evento: 12, si: {EventType: [DeleteKey, DeleteValue]}}]
+  registry_set: [{canal: sysmon, evento: 13}]
+  file_change: [{canal: sysmon, evento: 2}]
+  create_remote_thread: [{canal: sysmon, evento: 8}]
+  raw_access_thread: [{canal: sysmon, evento: 9}]
+  pipe_created: [{canal: sysmon, evento: 17}, {canal: sysmon, evento: 18}]
+  # El 26 es una extensión nuestra. Cuenta lo mismo que el 23, salvo que Sysmon no guarda copia del fichero.
+  file_delete: [{canal: sysmon, evento: 23}, {canal: sysmon, evento: 26}]
+  create_stream_hash: [{canal: sysmon, evento: 15}]
+  driver_load: [{canal: sysmon, evento: 6}]
+  dns_query: [{canal: sysmon, evento: 22}]
+  wmi_event: [{canal: sysmon, evento: 19}, {canal: sysmon, evento: 20}, {canal: sysmon, evento: 21}]
+  process_tampering: [{canal: sysmon, evento: 25}]
+  file_executable_detected: [{canal: sysmon, evento: 29}]
+  sysmon_status: [{canal: sysmon, evento: 4}, {canal: sysmon, evento: 16}]
+  sysmon_error: [{canal: sysmon, evento: 255}]
+  ps_module: [{canal: powershell, evento: 4103}, {canal: powershell_7, evento: 4103}]
+  ps_script: [{canal: powershell, evento: 4104}, {canal: powershell_7, evento: 4104}]
+  ps_classic_start: [{canal: powershell_clasico, evento: 400}]
+  ps_classic_provider_start: [{canal: powershell_clasico, evento: 600}]
+
+# Reglas que no se cargan porque su registro no llega al motor.
+sin_registro:
+  file_access: traza de Microsoft-Windows-Kernel-File, que no se guarda en ningún registro de eventos
+  file_rename: traza de Microsoft-Windows-Kernel-File, que no se guarda en ningún registro de eventos
+
+# Registros sin mapeador en la v2: clase, actividad y nombre de OCSF 1.5. Clase 0, Base Event: OCSF no tiene otra.
+# Un evento de Sysmon que no esté ni aquí ni en la v2 se descarta. Solo queda el 24, el portapapeles: ninguna regla lo pide.
+clases:
+  sysmon:
+    4: &base {clase: 0, actividad: 0, nombre: "Base Event: Unknown"}
+    6: {clase: 1002, actividad: 1, nombre: "Kernel Extension Activity: Load"}
+    15: &crear {clase: 1001, actividad: 1, nombre: "File System Activity: Create"}
+    16: *base
+    17: {clase: 1007, actividad: 0, nombre: Named Pipe Activity}   # Como el 18 en la v2
+    19: *base
+    20: *base
+    21: *base
+    22: {clase: 4003, actividad: 1, nombre: "DNS Activity: Query"}
+    25: {clase: 1007, actividad: 99, nombre: "Process Activity: Other"}
+    26: {clase: 1001, actividad: 4, nombre: "File System Activity: Delete"}
+    27: {<<: *crear, status_id: 2}   # Sysmon lo impide: la acción no llega a ocurrir
+    28: {clase: 1001, actividad: 4, nombre: "File System Activity: Delete", status_id: 2}
+    29: *crear
+    255: *base
+  security:
+    4697: &servicio {clase: 201004, actividad: 1, nombre: "Windows Service Activity: Create"}
+  system:
+    7045: *servicio
+
+# Metadatos del registro, comunes a todos los canales.
+comunes:
+  EventID: tfg.source_event_id
+  Channel: tfg.source_channel
+  Computer: device.hostname
+  Provider_Name: metadata.log_provider
+  Level: metadata.log_level
+  Message: message
+
+campos:
+  sysmon:
+    1:
+      Image: process.file.path
+      ProcessId: process.pid
+      CommandLine: process.cmd_line
+      User: process.user.name
+      OriginalFileName: process.file.internal_name
+      Description: process.file.desc
+      Product: process.file.product.name
+      Company: process.file.company_name
+      FileVersion: process.file.version
+      IntegrityLevel: process.integrity
+      CurrentDirectory: process.working_directory
+      ParentImage: process.parent_process.file.path
+      ParentProcessId: process.parent_process.pid
+      ParentCommandLine: process.parent_process.cmd_line
+      ParentUser: process.parent_process.user.name
+    3:
+      Image: actor.process.file.path
+      ProcessId: actor.process.pid
+      User: actor.user.name
+      SourceIp: src_endpoint.ip
+      SourcePort: src_endpoint.port
+      SourceHostname: src_endpoint.hostname
+      DestinationIp: dst_endpoint.ip
+      DestinationPort: dst_endpoint.port
+      DestinationHostname: dst_endpoint.hostname
+      Protocol: connection_info.protocol_name
+    7:
+      Image: actor.process.file.path
+      ProcessId: actor.process.pid
+      User: actor.user.name
+      ImageLoaded: module.file.path
+      OriginalFileName: module.file.internal_name
+      Description: module.file.desc
+      Product: module.file.product.name
+      Company: module.file.company_name
+      FileVersion: module.file.version
+    8: &entre_procesos
+      SourceImage: actor.process.file.path
+      SourceProcessId: actor.process.pid
+      TargetImage: process.file.path
+      TargetProcessId: process.pid
+    10: *entre_procesos
+    11: &fichero
+      Image: actor.process.file.path
+      ProcessId: actor.process.pid
+      User: actor.user.name
+      TargetFilename: file.path
+    12: &registro
+      Image: actor.process.file.path
+      ProcessId: actor.process.pid
+      User: actor.user.name
+    13: *registro
+    14: *registro
+    2: *fichero
+    23: *fichero
+    9: *registro
+    18: *registro
+    17: *registro
+    15: *fichero
+    26: *fichero
+    27: *fichero
+    28: *fichero
+    29: *fichero
+    6:
+      ImageLoaded: driver.file.path
+    22:
+      Image: actor.process.file.path
+      ProcessId: actor.process.pid
+      User: actor.user.name
+      QueryName: query.hostname
+    25:
+      Image: process.file.path
+      ProcessId: process.pid
+      User: process.user.name
+    19: &wmi
+      User: actor.user.name
+    20: *wmi
+    21: *wmi
+  system:
+    7045:
+      ServiceName: win_service.name
+      ImagePath: win_service.cmd_line
+      ServiceType: win_service.service_type
+      StartType: win_service.service_start_type
+  security:
+    4697:
+      ServiceName: win_service.name
+      ServiceFileName: win_service.cmd_line
+      ServiceAccount: win_service.service_start_name
+      SubjectUserName: actor.user.name
+    4688:
+      NewProcessName: process.file.path
+      ParentProcessName: process.parent_process.file.path
+      CommandLine: process.cmd_line

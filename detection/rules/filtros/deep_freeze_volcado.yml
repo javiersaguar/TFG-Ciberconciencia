@@ -1,0 +1,16 @@
+title: Deep Freeze ajusta el volcado de memoria
+id: 5b0c4a5e-3f0e-4b0a-9f0b-1a8e2f1d7c02
+status: experimental
+description: >
+  El servicio de Deep Freeze (Faronics) cambia en cada arranque qué anota Windows cuando falla el sistema. En la parte
+  de ajuste de COMISET causa las 216 alertas de la regla.
+references: [docs/v4-registros.md]
+author: Javier Saguar
+date: 2026-12-27
+logsource: {category: registry_set, product: windows}
+filter:
+  rules: [2ff692c2-4594-41ec-8fcb-46587de769e0]   # CrashControl CrashDump Disabled
+  servicio:
+    Image: 'C:\Program Files (x86)\Faronics\Deep Freeze\Install C-0\DFServ.exe'
+    TargetObject|endswith: '\CrashControl\LogEvent'
+  condition: not servicio

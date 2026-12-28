@@ -1,0 +1,51 @@
+title: Programa en carpeta escribible conecta a un puerto que no es web
+id: 5d305a0a-f8ee-433f-9b5f-e72de7768271
+status: experimental
+description: |
+  Un programa que está en una carpeta donde cualquier usuario puede escribir abre una conexión a un puerto
+  distinto de los de navegación y DNS. Es lo que hace una puerta trasera recién descargada al llamar a su servidor.
+references:
+  - https://attack.mitre.org/techniques/T1571/
+  - https://attack.mitre.org/techniques/T1204/002/
+author: Javier Saguar
+date: 2026-12-27
+tags:
+  - attack.command-and-control
+  - attack.t1571
+logsource:
+  product: windows
+  category: network_connection
+detection:
+  carpeta:
+    Image|contains:
+      - ':\$Recycle.Bin\'
+      - ':\PerfLogs\'
+      - ':\ProgramData\'
+      - ':\Temp\'
+      - ':\Users\Default\'
+      - ':\Users\Public\'
+      - ':\Windows\Tasks\'
+      - ':\Windows\Temp\'
+      - '\AppData\Local\Temp\'
+      - '\AppData\Roaming\'
+      - '\Desktop\'
+      - '\Documents\'
+      - '\Downloads\'
+    Initiated: 'true'
+  filter_main_web:
+    DestinationPort:
+      - 53
+      - 80
+      - 443
+      - 8080
+  filter_main_local:
+    DestinationIp|cidr:
+      - 127.0.0.0/8
+      - ::1/128
+  condition: carpeta and not 1 of filter_main_*
+falsepositives:
+  - Herramientas portátiles, como un cliente SSH guardado en el escritorio
+  - Agentes instalados en ProgramData que envían datos a un puerto propio
+level: medium
+# Un programa que repite la misma conexión da una alerta por hora, no una por intento.
+agrupar: [ProcessGuid, DestinationIp, DestinationPort]

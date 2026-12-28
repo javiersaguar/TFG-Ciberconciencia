@@ -1,0 +1,17 @@
+title: La directiva de grupo anota sus guiones de inicio de sesión
+id: 5b0c4a5e-3f0e-4b0a-9f0b-1a8e2f1d7c03
+status: experimental
+description: >
+  El cliente de directiva de grupo, dentro de svchost.exe, copia en el registro los guiones que el dominio asigna a cada
+  usuario. En la parte de ajuste de COMISET causa las 87 alertas de la regla. Límite: un guion malicioso puesto en la
+  directiva desde el controlador del dominio tampoco avisaría aquí. Las demás claves de inicio automático siguen avisando.
+references: [docs/v4-registros.md]
+author: Javier Saguar
+date: 2026-12-27
+logsource: {category: registry_set, product: windows}
+filter:
+  rules: [20f0ee37-5942-4e45-b7d5-c5b5db9df5cd]   # CurrentVersion Autorun Keys Modification
+  cliente:
+    Image: 'C:\Windows\System32\svchost.exe'
+    TargetObject|contains: '\CurrentVersion\Group Policy\Scripts\'
+  condition: not cliente

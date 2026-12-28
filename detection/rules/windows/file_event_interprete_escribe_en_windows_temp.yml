@@ -1,0 +1,38 @@
+title: Un intérprete deja un fichero en Windows\Temp
+id: 1081133a-3000-4d08-a323-26e14dc64adf
+status: experimental
+description: |
+  Una consola o un intérprete de guiones escribe en la carpeta temporal del sistema. Ahí se juntan los datos antes de
+  sacarlos y se dejan las herramientas descargadas. No mira la extensión, porque cambiarla no cuesta nada.
+references:
+  - https://attack.mitre.org/techniques/T1074/001/
+  - https://attack.mitre.org/techniques/T1059/
+author: Javier Saguar
+date: 2026-12-27
+tags:
+  - attack.collection
+  - attack.execution
+  - attack.t1074.001
+  - attack.t1059
+logsource:
+  product: windows
+  category: file_event
+detection:
+  escribe:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\powershell.exe'
+      - '\powershell_ise.exe'
+      - '\pwsh.exe'
+      - '\python.exe'
+      - '\wscript.exe'
+    TargetFilename|contains: ':\Windows\Temp\'
+  # Fichero que PowerShell crea y borra al abrirse, para saber si hay una política de ejecución.
+  filter_main_prueba:
+    TargetFilename|re|i: '\\Windows\\Temp\\__PSScriptPolicyTest_\w{8}\.\w{3}\.psm?1$'
+  condition: escribe and not 1 of filter_main_*
+falsepositives:
+  - Guiones de administración o de despliegue que se ejecutan como SYSTEM y dejan ahí su registro
+level: medium

@@ -1,0 +1,37 @@
+title: PowerShell ejecuta código guardado en un flujo alternativo
+id: 80e6f46a-6a75-43cd-8bf4-8eb2b011b629
+status: experimental
+description: |
+  Una orden lee un flujo alternativo de NTFS y ejecuta lo que contiene. El código queda escondido detrás de un
+  fichero de aspecto normal. Cubre lo que no ve la regla de SigmaHQ «Run PowerShell Script from ADS», que exige
+  que PowerShell abra otro PowerShell.
+references:
+  - https://attack.mitre.org/techniques/T1564/004/
+  - https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-content?view=powershell-5.1
+related:
+  - id: 45a594aa-1fbd-4972-a809-ff5a99dd81b8
+    type: similar
+author: Javier Saguar
+date: 2026-12-27
+tags:
+  - attack.stealth
+  - attack.execution
+  - attack.t1564.004
+  - attack.t1059.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  lee:
+    CommandLine|re|i: '\b(get-content|gc|cat|type)\b'
+  # PowerShell acepta -Stream, sus abreviaturas hasta -s, -Stream:nombre y fichero.txt:nombre.
+  flujo_parametro:
+    CommandLine|re|i: '\s-s(t(r(e(am?)?)?)?)?[\s:]'
+  flujo_ruta:
+    CommandLine|re|i: '\.\w{1,5}:[a-z_]'
+  ejecuta:
+    CommandLine|re|i: '\biex\b|invoke-expression|scriptblock\]::create|\.invoke\(|\|\s*(powershell|pwsh|cmd)'
+  condition: lee and 1 of flujo_* and ejecuta
+falsepositives:
+  - Poco probables
+level: high

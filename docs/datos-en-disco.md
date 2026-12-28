@@ -15,7 +15,7 @@ sudo mkdir -p /mnt/d && sudo mount -t drvfs D: /mnt/d -o uid=1000,gid=1000
 La lista de huellas está en `D:\TFG-datos\SHA256SUMS`. Para comprobarlas: `cd /mnt/d/TFG-datos && sha256sum -c SHA256SUMS --quiet`.
 
 **Se queda en el equipo** lo que hace falta sin el disco: de OTRF, el historial de git, las capturas sueltas, APT29 y APT3; el laboratorio
-propio; los resultados de `data/fa`; y `data/f7`, `data/ml2`, `data/ml3`, `data/cti`, `data/graph`, `data/demo` y `data/sigma`.
+propio; los resultados de `data/fa`; y `data/f7`, `data/ml2`, `data/ml3`, `data/cti`, `data/graph`, `data/demo`, `data/sigma` y `data/sigma-7e5653f`.
 `scripts/evaluar.sh` solo necesita eso. **Con el disco** se ejecutan `demo/check_sources.py` (campañas LSASS) y todo lo que relea COMISET o
 los conjuntos externos.
 
@@ -29,6 +29,7 @@ En `data/Security-Datasets`, git marca como borradas las carpetas enlazadas. Es 
 | APT3 de OTRF | Windows | Usado en F7 | Desarrollo |
 | Laboratorio propio | Windows | Usado en FA y F7 | Desarrollo y línea base |
 | COMISET REAL | Windows | 110 horas de equipo usadas de 1.792 | Ruido, actividad normal por equipo y carga (E0.4) |
+| DEDALE, registros de Windows | Windows | 20 horas de las semanas 1 y 2, sin ataque | Ruido de E1. **Las semanas 3 y 4 no se abren hasta E1.9:** son la segunda campaña completa |
 | COMISET LAB | Windows | 18 horas usadas de 201 | Ruido. **No mide aciertos:** sus etiquetas las pone otro sistema de reglas |
 | Log4Shell y GoldenSAML de OTRF | Linux, Windows y nube | Sin usar | Prueba de formato: son secuencias muy cortas |
 | CAM-LDS, escenario 1 | Linux | Sin usar | Desarrollo de E2 |
@@ -51,8 +52,8 @@ van a LSASS; el resto está contado por hora. No tiene los canales de Security n
 | Conjunto | Sistema | Tamaño | Para qué |
 |---|---|---:|---|
 | [Splunk Attack Data](https://github.com/splunk/attack_data) | Windows | Por fichero | **Reserva de Windows.** 605 carpetas con registros de Windows o Sysmon y 190 técnicas; se han abierto unas pocas |
-| [evtx-baseline](https://github.com/NextronSystems/evtx-baseline) | Windows | Sin publicar | Ruido de las reglas de PowerShell y Security (E1), que COMISET no permite medir. Apache-2.0 |
-| [DEDALE](https://dedale.inria.fr), parte de equipos | Windows y Linux | 63 GB | Segunda campaña completa con etiquetas, y unos 20 días sin ataque (E1). En F6 se usaron sus alertas |
+| [evtx-baseline](https://github.com/NextronSystems/evtx-baseline) | Windows | 621 MB | Ruido de las reglas de PowerShell y Security (E1), que ni COMISET ni DEDALE permiten medir. Apache-2.0 |
+| [DEDALE](https://dedale.inria.fr), auditd, red y syslog | Linux y red | Unos 36 GB | Los servidores Linux de la misma campaña. Los registros de Windows ya están descargados |
 | [macOS-ATTACK-DATASET](https://github.com/sbousseaden/macOS-ATTACK-DATASET) | macOS | Sin comprobar | E4.3. Falta revisar contenido y licencia |
 | Resto de escenarios de AIT v2 | Linux | Por escenario | Más ruido de Linux |
 | CSE-CIC-IDS2018, registros de equipo del día 20 | Sin comprobar | 0,19 GB | Cruce de equipo y red |

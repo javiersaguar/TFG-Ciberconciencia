@@ -1,0 +1,209 @@
+{
+  "reglas": {
+    "cargadas": 2801
+  },
+  "traduccion": {
+    "registros": 3648385,
+    "distintas": 0,
+    "ilegibles": 14,
+    "capturas": 209
+  },
+  "senales": {
+    "reglas": 91,
+    "guardadas": 9346,
+    "entre_las_alertas": 0,
+    "avisan_y_no_deberian": {}
+  },
+  "acciones": {
+    "total": 51,
+    "v2": 13,
+    "v4": 26,
+    "con_senales": 31,
+    "perdidas": [],
+    "nuevas": {
+      "1.A.1": [
+        "Potential CommandLine Obfuscation Using Unicode Characters (medium)"
+      ],
+      "1.A.2": [
+        "Potential CommandLine Obfuscation Using Unicode Characters (medium)"
+      ],
+      "1.A.3": [
+        "Programa en carpeta escribible conecta a un puerto que no es web (medium)"
+      ],
+      "1.B.1": [
+        "Programa en carpeta escribible abre una consola (medium)"
+      ],
+      "7.A.2": [
+        "PowerShell Get Clipboard (medium)"
+      ],
+      "8.A.2": [
+        "Potential Remote PowerShell Session Initiated (high)"
+      ],
+      "8.B.1": [
+        "Fichero copiado por la red a una carpeta temporal (medium)"
+      ],
+      "9.A.1": [
+        "Un intérprete deja un fichero en Windows\\Temp (medium)"
+      ],
+      "9.A.2": [
+        "Un intérprete deja un fichero en Windows\\Temp (medium)"
+      ],
+      "11.A.1": [
+        "PowerShell ejecuta código guardado en un flujo alternativo (high)"
+      ],
+      "16.C.1": [
+        "Potential Remote PowerShell Session Initiated (high)"
+      ],
+      "17.B.2": [
+        "Un intérprete deja un fichero en Windows\\Temp (medium)"
+      ],
+      "20.B.2": [
+        "Potential Remote PowerShell Session Initiated (high)"
+      ]
+    },
+    "solo_senal": {
+      "3.B.3": [
+        "Network Connection Initiated By PowerShell Process (low)"
+      ],
+      "4.A.3": [
+        "PowerShell Decompress Commands (informational)"
+      ],
+      "11.A.13": [
+        "Network Connection Initiated By PowerShell Process (low)"
+      ],
+      "12.A.2": [
+        "File Creation Date Changed to Another Year (low)"
+      ],
+      "16.D.1": [
+        "Creation of an Executable by an Executable (low)"
+      ]
+    }
+  },
+  "campanas": {
+    "desaparece · M": 3,
+    "nueva · patrón esperado": 6,
+    "nueva · por revisar": 12,
+    "se mantiene · M": 8,
+    "se mantiene · R": 5,
+    "se mantiene · V": 53
+  },
+  "repetidas": {
+    "Potentially Suspicious AccessMask Requested From LSASS": 33,
+    "Programa en carpeta escribible conecta a un puerto que no es web": 409,
+    "Processes Accessing the Microphone and Webcam": 2,
+    "SysKey Registry Keys Access": 8
+  },
+  "ruido": {
+    "distintas": 0,
+    "horas_de_equipo": 1269,
+    "con_procesos_nuevos": 444,
+    "registros": 1224250,
+    "alertas": 736,
+    "por_hora": 0.58,
+    "por_hora_con_procesos": 1.658,
+    "reglas": {
+      "CrashControl CrashDump Disabled (medium)": 216,
+      "Boot Configuration Tampering Via Bcdedit.EXE (high)": 214,
+      "CurrentVersion Autorun Keys Modification (medium)": 87,
+      "Windows Firewall Settings Have Been Changed (low)": 35,
+      "New Root or CA or AuthRoot Certificate to Store (medium)": 24,
+      "CodeIntegrity - Unmet Signing Level Requirements By File Under Validation (low)": 18,
+      "Suspicious High IntegrityLevel Conhost Legacy Option (informational)": 16,
+      "LOLBIN Execution From Abnormal Drive (medium)": 16,
+      "Uncommon Network Connection Initiated By Certutil.EXE (high)": 13,
+      "Wow6432Node CurrentVersion Autorun Keys Modification (medium)": 12,
+      "Read Contents From Stdin Via Cmd.EXE (medium)": 12,
+      "Suspicious Electron Application Child Processes (medium)": 12,
+      "Dynamic CSharp Compile Artefact (low)": 9,
+      "BITS Transfer Job With Uncommon Or Suspicious Remote TLD (medium)": 8,
+      "Dynamic .NET Compilation Via Csc.EXE - Hunting (medium)": 7,
+      "File Deletion Via Del (low)": 6,
+      "Suspicious Query of MachineGUID (low)": 6,
+      "System Disk And Volume Reconnaissance Via Wmic.EXE (medium)": 5,
+      "New RUN Key Pointing to Suspicious Folder (high)": 3,
+      "Windows Defender Malware Detection History Deletion (informational)": 2,
+      "WMIC Loading Scripting Libraries (medium)": 2,
+      "Service Binary in User Controlled Folder (medium)": 2,
+      "WSF/JSE/JS/VBA/VBE File Execution Via Cscript/Wscript (medium)": 2,
+      "Rundll32 Internet Connection (medium)": 2,
+      "Non Interactive PowerShell Process Spawned (low)": 2,
+      "Suspicious SYSVOL Domain Group Policy Access (medium)": 1,
+      "New Firewall Rule Added Via Netsh.EXE (medium)": 1,
+      "Potentially Suspicious Rundll32 Activity (medium)": 1,
+      "Windows Binaries Write Suspicious Extensions (high)": 1,
+      "Execution of Suspicious File Type Extension (medium)": 1
+    },
+    "senales": {
+      "horas_de_equipo": 1269,
+      "con_procesos_nuevos": 444,
+      "registros": 1224250,
+      "alertas": 21424,
+      "por_hora": 16.883,
+      "por_hora_con_procesos": 48.252,
+      "reglas": {
+        "Scheduled Task Created - Registry (low)": 21008,
+        "BITS Client BitsProxy DLL Loaded By Uncommon Process (low)": 212,
+        "DMP/HDMP File Creation (low)": 53,
+        "Amsi.DLL Load By Uncommon Process (low)": 49,
+        "Firewall Rule Modified In The Windows Firewall Exception List (low)": 30,
+        "Potential Executable Run Itself As Sacrificial Process (low)": 21,
+        "WMI Module Loaded By Uncommon Process (low)": 20,
+        "SC.EXE Query Execution (low)": 12,
+        "System Information Discovery Via Wmic.EXE (low)": 5,
+        "Creation of an Executable by an Executable (low)": 4,
+        "Signed DLL Loaded With Missing PE Version Metadata (low)": 3,
+        "Scheduled Task Created - FileCreation (low)": 2,
+        "Process Terminated Via Taskkill (low)": 2,
+        "Msiexec.EXE Initiated Network Connection Over HTTP (low)": 2,
+        "Windows Spooler Service Suspicious Binary Load (informational)": 1
+      }
+    },
+    "por_id": {
+      "93ff0ceb-e0ef-4586-8cd8-a6c277d738e3": 21008,
+      "2ff692c2-4594-41ec-8fcb-46587de769e0": 216,
+      "1444443e-6757-43e4-9ea4-c8fc705f79a2": 214,
+      "e700ff14-1bff-4d1d-9438-738dff5f0466": 212,
+      "20f0ee37-5942-4e45-b7d5-c5b5db9df5cd": 87,
+      "3a525307-d100-48ae-b3b9-0964699d7f97": 53,
+      "facd1549-e416-48e0-b8c4-41d7215eedc8": 49,
+      "00bb5bd5-1379-4fcf-a965-a5b6f7478064": 35,
+      "5570c4d9-8fdd-4622-965b-403a5a101aa0": 30,
+      "d223b46b-5621-4037-88fe-fda32eead684": 24,
+      "bafd07c6-3ea5-454a-b4be-058fbb073de7": 21,
+      "671bb7e3-a020-4824-a00e-2ee5b55f385e": 20,
+      "f8931561-97f5-4c46-907f-0a4a592e47a7": 18,
+      "3037d961-21e9-4732-b27a-637bcc7bf539": 16,
+      "d4ca7c59-e9e4-42d8-bf57-91a776efcb87": 16,
+      "0dba975d-a193-4ed1-a067-424df57570d1": 13,
+      "57712d7a-679c-4a41-a913-87e7175ae429": 12,
+      "b29aed60-ebd1-442b-9cb5-16a1d0324adb": 12,
+      "241e802a-b65e-484f-88cd-c2dc10f9206d": 12,
+      "f26eb764-fd89-464b-85e2-dc4a8e6e77b8": 12,
+      "e4a74e34-ecde-4aab-b2fb-9112dd01aed0": 9,
+      "6d44fb93-e7d2-475c-9d3d-54c9c1e33427": 8,
+      "acf2807c-805b-4042-aab9-f86b6ba9cb2b": 7,
+      "379fa130-190e-4c3f-b7bc-6c8e834485f3": 6,
+      "f5240972-3938-4e56-8e4b-e33893176c1f": 6,
+      "c79da740-5030-45ec-a2e0-479e824a562c": 5,
+      "d85ecdd7-b855-4e6e-af59-d9c78b5b861e": 5,
+      "297afac9-5d02-4138-8c58-b977bac60556": 4,
+      "2a297820-04ce-41f2-b60d-5afe139aaab3": 3,
+      "02ee49e2-e294-4d0f-9278-f5b3212fc588": 3,
+      "2afe6582-e149-11ea-87d0-0242ac130003": 2,
+      "06ce37c2-61ab-4f05-9ff5-b1a96d18ae32": 2,
+      "277dc340-0540-42e7-8efb-5ff460045e07": 2,
+      "1e33157c-53b1-41ad-bbcc-780b80b58288": 2,
+      "a762e74f-4dce-477c-b023-4ed81df600f9": 2,
+      "cdc8da7d-c303-42f8-b08c-b4ab47230263": 2,
+      "86085955-ea48-42a2-9dd3-85d4c36b167d": 2,
+      "8e5e38e4-5350-4c0b-895a-e872ce0dd54f": 2,
+      "f4bbd493-b796-416e-bbf2-121235348529": 2,
+      "05f3c945-dcc8-4393-9f3d-af65077a8f86": 1,
+      "cd5cfd80-aa5f-44c0-9c20-108c4ae12e3c": 1,
+      "02fb90de-c321-4e63-a6b9-25f4b03dfd14": 1,
+      "e593cf51-88db-4ee1-b920-37e89012a3c9": 1,
+      "b8fd0e93-ff58-4cbd-8f48-1c114e342e62": 1,
+      "c09dad97-1c78-4f71-b127-7edb2b8e491a": 1
+    }
+  }
+}

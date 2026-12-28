@@ -1,0 +1,58 @@
+title: Programa en carpeta escribible abre una consola
+id: 39e9cfe0-3c3c-4a12-8ce6-7d26506b4ce0
+status: experimental
+description: |
+  Un programa que está en una carpeta donde cualquier usuario puede escribir abre una consola o un intérprete.
+  Suele ser el paso siguiente a que alguien ejecute un adjunto o una descarga.
+references:
+  - https://attack.mitre.org/techniques/T1204/002/
+  - https://attack.mitre.org/techniques/T1059/
+author: Javier Saguar
+date: 2026-12-27
+tags:
+  - attack.execution
+  - attack.t1204.002
+  - attack.t1059
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  padre:
+    ParentImage|contains:
+      - ':\$Recycle.Bin\'
+      - ':\PerfLogs\'
+      - ':\ProgramData\'
+      - ':\Temp\'
+      - ':\Users\Default\'
+      - ':\Users\Public\'
+      - ':\Windows\Tasks\'
+      - ':\Windows\Temp\'
+      - '\AppData\Local\Temp\'
+      - '\AppData\Roaming\'
+      - '\Desktop\'
+      - '\Documents\'
+      - '\Downloads\'
+  # Por nombre y por el nombre original que lleva dentro, por si se ha renombrado.
+  consola_nombre:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\powershell.exe'
+      - '\powershell_ise.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+  consola_original:
+    OriginalFileName:
+      - 'Cmd.Exe'
+      - 'cscript.exe'
+      - 'MSHTA.EXE'
+      - 'PowerShell.EXE'
+      - 'PowerShell_ISE.EXE'
+      - 'pwsh.dll'
+      - 'wscript.exe'
+  condition: padre and 1 of consola_*
+falsepositives:
+  - Instaladores que se descomprimen en la carpeta temporal y lanzan órdenes
+  - Programas instalados por el usuario en su perfil
+level: medium

@@ -1,0 +1,87 @@
+regla,captura,origen,programa,sobre,alertas
+Fichero copiado por la red a una carpeta temporal,SDWIN-190518213907,atomico,System,C:\Windows\Tasks\pshell.xml,1
+Fichero copiado por la red a una carpeta temporal,SDWIN-200501225525,corpus,System,C:\Windows\Temp\python.exe,1
+Fichero copiado por la red a una carpeta temporal,SDWIN-200806015757,atomico,System,C:\ProgramData\GruntHTTP.exe,1
+PowerShell ejecuta código guardado en un flujo alternativo,COMISET-REAL-v2-host-fed53e099f40-20220705-h18,fa_art,,"""powershell.exe"" & {add-content -path $env:temp\ntfs_ads.txt -value 'write-host \""""stream data executed\""""' -stream 'streamcommand'
+$streamcommand = get-content -path $env:temp\ntfs_ads.txt -stream 'streamcommand'
+invoke-expression $streamcommand}",1
+PowerShell ejecuta código guardado en un flujo alternativo,SDWIN-200502035409,fa,,"""C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"" Get-Content '.\2016_United_States_presidential_election_-_Wikipedia.html' -Stream schemas | IEX",2
+Programa en carpeta escribible abre una consola,ATOMIC-covenant_dcom_executeexcel4macro_blocked,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,COMISET-LAB-host-b1febcd4288c-20221116-h23,fa_lab,c:\users\louis\desktop\tools\beacon.exe,c:\windows\system32\cmd.exe,4
+Programa en carpeta escribible abre una consola,COMISET-REAL-v2-host-fed53e099f40-20220705-h18,fa_art,c:\users\phd\appdata\local\temp\svchost.exe,c:\windows\system32\cmd.exe,1
+Programa en carpeta escribible abre una consola,LSASS_campaign_01,corpus,C:\Users\stevie.marie\Downloads\winx64_payload.exe,C:\Windows\System32\cmd.exe,4
+Programa en carpeta escribible abre una consola,LSASS_campaign_02,corpus,C:\Users\NORA~1.QUE\AppData\Local\Temp\RarSFX1\winx64_payload.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,LSASS_campaign_03,corpus,C:\Users\pupy.godoy\Downloads\winx64_payload.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,LSASS_campaign_04,corpus,C:\Users\pedro.gustavo\Downloads\winx64_payload.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,LSASS_campaign_05,corpus,C:\Users\stevie.marie\Downloads\winx64_payload.exe,C:\Windows\System32\cmd.exe,1
+Programa en carpeta escribible abre una consola,LSASS_campaign_06,corpus,C:\Users\stevie.marie\Downloads\winx64_payload.exe,C:\Windows\System32\cmd.exe,1
+Programa en carpeta escribible abre una consola,LSASS_campaign_07,corpus,C:\Users\stevie.marie\Downloads\winx64_payload.exe,C:\Windows\System32\cmd.exe,1
+Programa en carpeta escribible abre una consola,SDWIN-191027223020,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,SDWIN-200501225525,corpus,C:\ProgramData\victim\â€®cod.3aka3.scr,C:\Windows\System32\cmd.exe,4
+Programa en carpeta escribible abre una consola,SDWIN-200501225525,corpus,C:\Windows\Temp\python.exe,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,2
+Programa en carpeta escribible abre una consola,SDWIN-200501225525,corpus,C:\Windows\Temp\python.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,SDWIN-200805034820,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,SDWIN-200916232559,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,SDWIN-200917174542,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,SDWIN-200918145959,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,SDWIN-200921230246,atomico,C:\Users\sbeavers\Desktop\Rubeus.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,SDWIN-201009173318,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,SDWIN-201012183248,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,SDWIN-220703123711,atomico,C:\Users\pedro\Downloads\payload.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,SDWIN-220705170038,atomico,C:\Users\pedro\Downloads\payload.exe,C:\Windows\System32\cmd.exe,1
+Programa en carpeta escribible abre una consola,SDWIN-220708104215,atomico,C:\Users\IT01-Pedro\Downloads\payload.exe,C:\Windows\System32\cmd.exe,2
+Programa en carpeta escribible abre una consola,SDWIN-220708104300,atomico,C:\Users\IT01-Pedro\Downloads\payload.exe,C:\Windows\System32\cmd.exe,4
+Programa en carpeta escribible abre una consola,SDWIN-220803205800,atomico,C:\Users\IT01-Pedro\Downloads\payload.exe,C:\Windows\System32\cmd.exe,4
+Programa en carpeta escribible abre una consola,SDWIN-230720004300,atomico,C:\Users\Administrator\Desktop\launcher.exe,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,2
+Programa en carpeta escribible conecta a un puerto que no es web,ATOMIC-covenant_com_wsman_automation,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,COMISET-LAB-host-b1febcd4288c-20221120-h12,fa_lab,c:\users\louis\downloads\beacon2.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,COMISET-REAL-v2-host-fed53e099f40-20220705-h15,fa_art,c:\users\phd\desktop\sysmon\winlogbeat\winlogbeat.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,COMISET-REAL-v2-host-fed53e099f40-20220705-h16,fa_art,c:\users\phd\desktop\sysmon\winlogbeat\winlogbeat.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,LSASS_campaign_02,corpus,C:\Users\NORA~1.QUE\AppData\Local\Temp\RarSFX1\winx64_payload.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,LSASS_campaign_03,corpus,C:\Users\pupy.godoy\Downloads\winx64_payload.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,LSASS_campaign_04,corpus,C:\Users\pedro.gustavo\Downloads\winx64_payload.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,LSASS_campaign_05,corpus,C:\Users\stevie.marie\Downloads\winx64_payload.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,LSASS_campaign_06,corpus,C:\Users\stevie.marie\Downloads\winx64_payload.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,LSASS_campaign_07,corpus,C:\Users\stevie.marie\Downloads\winx64_payload.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-190319145126,atomico,C:\Users\sbeavers\Desktop\Rubeus.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-200501225525,corpus,C:\ProgramData\victim\â€®cod.3aka3.scr,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-200501225525,corpus,C:\Windows\Temp\python.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-200724174200,atomico,C:\Users\pgustavo\Desktop\MoveWMI.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-200805020926,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,,2
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-200806012009,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-200806022635,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-200806030120,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-200806031938,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-200806035621,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-200806115603,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-200806130039,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-200917174542,atomico,C:\Users\pgustavo\Desktop\MoveExcel4.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-200918145959,atomico,C:\Users\pgustavo\Desktop\MoveExcelXLL.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-201009183000,atomico,C:\Users\pgustavo\Desktop\GruntHTTP.exe,,2
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-201022042947,atomico,C:\Users\pgustavo\Downloads\PurpleSharp.exe,,7
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-201029202324,atomico,C:\ProgramData\SharpView.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-220630130349,atomico,C:\Users\pedro\Downloads\payload.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-220703123711,atomico,C:\Users\pedro\Downloads\payload.exe,,2
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-220705170038,atomico,C:\Users\pedro\Downloads\payload.exe,,1
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-220708104215,atomico,C:\Users\IT01-Pedro\Downloads\payload.exe,,3
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-220708104300,atomico,C:\Users\IT01-Pedro\Downloads\payload.exe,,4
+Programa en carpeta escribible conecta a un puerto que no es web,SDWIN-220803205800,atomico,C:\Users\IT01-Pedro\Downloads\payload.exe,,6
+Un intérprete deja un fichero en Windows\Temp,ATOMIC-cmd_dumping_ntds_dit_file_volume_shadow_,atomico,C:\Windows\system32\cmd.exe,C:\Windows\Temp\VSC_SYSTEM_HIVE,1
+Un intérprete deja un fichero en Windows\Temp,ATOMIC-cmd_dumping_ntds_dit_file_volume_shadow_,atomico,C:\Windows\system32\cmd.exe,C:\Windows\Temp\ntds.dit,1
+Un intérprete deja un fichero en Windows\Temp,COMISET-LAB-host-b1febcd4288c-20221117-h09,fa_lab,c:\windows\system32\cmd.exe,c:\windows\temp\highperformanceplan.log,1
+Un intérprete deja un fichero en Windows\Temp,COMISET-LAB-host-b1febcd4288c-20221117-h09,fa_lab,c:\windows\system32\cmd.exe,c:\windows\temp\powerplan.log,1
+Un intérprete deja un fichero en Windows\Temp,COMISET-LAB-host-b1febcd4288c-20221119-h12,fa_lab,c:\windows\system32\cmd.exe,c:\windows\temp\highperformanceplan.log,1
+Un intérprete deja un fichero en Windows\Temp,COMISET-LAB-host-b1febcd4288c-20221119-h12,fa_lab,c:\windows\system32\cmd.exe,c:\windows\temp\powerplan.log,1
+Un intérprete deja un fichero en Windows\Temp,COMISET-REAL-v2-host-fed53e099f40-20220705-h15,fa_art,c:\windows\system32\cmd.exe,c:\windows\temp\highperformanceplan.log,1
+Un intérprete deja un fichero en Windows\Temp,COMISET-REAL-v2-host-fed53e099f40-20220705-h15,fa_art,c:\windows\system32\cmd.exe,c:\windows\temp\powerplan.log,1
+Un intérprete deja un fichero en Windows\Temp,COMISET-REAL-v2-host-fed53e099f40-20220705-h17,fa_art,c:\windows\system32\cmd.exe,c:\windows\temp\ntds_t1003,1
+Un intérprete deja un fichero en Windows\Temp,COMISET-REAL-v2-host-fed53e099f40-20220705-h17,fa_art,c:\windows\system32\cmd.exe,c:\windows\temp\service-list.txt,1
+Un intérprete deja un fichero en Windows\Temp,COMISET-REAL-v2-host-fed53e099f40-20220705-h18,fa_art,c:\windows\system32\cmd.exe,c:\windows\temp\lsass.exe,1
+Un intérprete deja un fichero en Windows\Temp,COMISET-REAL-v2-host-fed53e099f40-20220705-h18,fa_art,c:\windows\system32\windowspowershell\v1.0\powershell.exe,c:\windows\temp\art-marker.txt,1
+Un intérprete deja un fichero en Windows\Temp,SDWIN-200501225525,corpus,C:\Windows\Temp\python.exe,C:\Windows\Temp\Rar.exe,1
+Un intérprete deja un fichero en Windows\Temp,SDWIN-200501225525,corpus,C:\Windows\Temp\python.exe,C:\Windows\Temp\sdelete64.exe,1
+Un intérprete deja un fichero en Windows\Temp,SDWIN-200502035409,fa,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,C:\Windows\Temp\WindowsParentalControlMigration,1
+Un intérprete deja un fichero en Windows\Temp,SDWIN-200502035409,fa,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,C:\Windows\Temp\WindowsParentalControlMigration\MITRE-ATTACK-EVALS.HTML,1
+Un intérprete deja un fichero en Windows\Temp,SDWIN-200502035409,fa,C:\windows\system32\WindowsPowerShell\v1.0\PowerShell.exe,C:\Windows\Temp\WindowsParentalControlMigration.tmp,1
+Un intérprete deja un fichero en Windows\Temp,SDWIN-230718151900,atomico,C:\Windows\system32\cmd.exe,C:\Windows\Temp\ntds_T1003,1
+Un intérprete deja un fichero en Windows\Temp,SDWIN-230720004300,atomico,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,C:\Windows\Temp\ntds-copy.dit,1
