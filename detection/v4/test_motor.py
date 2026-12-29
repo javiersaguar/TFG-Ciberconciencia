@@ -124,7 +124,7 @@ def test_no_se_repite_el_trabajo(monkeypatch):
     primera[0][1]["borrado"] = "sí"   # Quien recibe el resultado puede cambiarlo sin estropear el siguiente
     assert salen(CommandLine="otro") == [("Prueba", {k: v for k, v in primera[0][1].items() if k != "borrado"})] and veces == ["Palabra"]
     assert [t for t, _ in salen(CommandLine="mimikatz")] == ["Prueba", "Palabra"]
-    assert not salen(Image=r"C:\otro.exe") and len(veces) == 2
+    assert not salen(CommandLine="uno", Image=r"C:\otro.exe") and len(veces) == 2
     monkeypatch.setattr("detection.v4.motor.RECUERDA", 1)
     salen(Image=r"C:\tres.exe")
     assert len(m.vistos) == 1 and salen(CommandLine="uno")
@@ -287,11 +287,14 @@ def test_mensaje_de_sysmon():
     assert de_sysmon(None) == {}
 
 
+HIJO = ('"C:\\Python37\\python.exe" "-B" "-c" "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=6476, pipe_handle=2120)" '
+        '"--multiprocessing-fork"')
 SERVICIO = r"C:\Program Files (x86)\Faronics\Deep Freeze\Install C-0\DFServ.exe"
 
 
 @pytest.mark.parametrize("numero, legitimo, ajeno", [
     (1, dict(ParentImage=SERVICIO), dict(ParentImage=r"C:\Users\ana\DFServ.exe")),
+    (1, dict(CommandLine=HIJO), dict(CommandLine=HIJO.replace("spawn_main(", "malo(); spawn_main("))),
     (13, dict(Image=SERVICIO, TargetObject=r"HKLM\System\CurrentControlSet\Control\CrashControl\LogEvent"),
          dict(Image=SERVICIO, TargetObject=r"HKLM\System\CurrentControlSet\Control\CrashControl\CrashDumpEnabled")),
     (13, dict(Image=r"c:\windows\system32\svchost.exe", TargetObject=r"HKU\S-1\X\CurrentVersion\Group Policy\Scripts\Logon\0\Script"),
@@ -299,14 +302,14 @@ SERVICIO = r"C:\Program Files (x86)\Faronics\Deep Freeze\Install C-0\DFServ.exe"
     (13, dict(Image=r"C:\Windows\Sysmon64.exe"), dict(Image=r"C:\Windows\Temp\Sysmon64.exe")),
 ])
 def test_filtros(numero, legitimo, ajeno):
-    """Un filtro quita un programa por su ruta entera, y solo en su regla."""
+    """Un filtro quita un programa por su ruta entera, o por su orden entera si es siempre la misma, y solo en su regla."""
     fuente = dict(category="process_creation" if numero == 1 else "registry_set")
     evento = dict(EventID=numero, Channel=SYSMON, Hostname="pc", TimeCreated="2026-01-01T00:00:00Z", Details="x")
 
     def avisa(datos, **resto):
         return salta({**evento, **datos}, fuente, s={"EventID": numero}, **resto)
     filtradas = [r.reference for f in FILTROS for r in f.filter.rules]
-    assert avisa(legitimo) and len(filtradas) == len(set(filtradas)) == 4
+    assert avisa(legitimo) and len(filtradas) == len(set(filtradas)) == 5
     assert sum(not avisa(legitimo, uid=uid) for uid in filtradas) == 1
     assert all(avisa(ajeno, uid=uid) for uid in filtradas if not avisa(legitimo, uid=uid))
 

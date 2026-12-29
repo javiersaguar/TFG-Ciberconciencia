@@ -50,7 +50,7 @@ AVISOS = ("alerts.jsonl", "senales.jsonl", "evidencias.jsonl", "origen.jsonl")
 RUIDOS = ("ruido", "dedale")
 # De esto depende lo que ven las reglas y los patrones. El resto de la v4 es el servicio, o ya va en la huella de cada regla.
 CODIGO = ("detection/evaluator.py", "detection/loader.py", *(f"detection/v4/{f}" for f in (
-              "campos.yml", "correlacion.py", "lote.py", "motor.py", "normalizar.py", "registro.py", "tabla.py", "winlogbeat.py")),
+              "campos.yml", "correlacion.py", "lote.py", "motor.py", "normalizar.py", "orden.py", "registro.py", "tabla.py", "winlogbeat.py")),
           "eval/v4/medir.py", "infra/flink/jobs/v2/*.sql", "pipeline/jobs/detect_job.py", "pipeline/normalize/*.py")
 SOBRA = "unmapped", "message"   # Los patrones no lo leen y es casi todo lo que ocupa un evento
 SYSMON, SEGURIDAD = "microsoft-windows-sysmon/operational", "security"

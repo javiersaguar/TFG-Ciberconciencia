@@ -1,0 +1,16 @@
+title: Python arranca sus propios procesos
+id: 5b0c4a5e-3f0e-4b0a-9f0b-1a8e2f1d7c05
+status: experimental
+description: >
+  El módulo multiprocessing de Python abre cada proceso con una orden fija, siempre la misma salvo dos números
+  (Lib/multiprocessing/spawn.py y popen_spawn_win32.py). Lleva "-c" entre comillas, y al limpiar la orden la regla la ve. En
+  DEDALE causa las 8.436 alertas de la regla. Se compara la orden entera: con cualquier otro código sigue avisando.
+references: [docs/v4-ordenes.md]
+author: Javier Saguar
+date: 2026-12-29
+logsource: {category: process_creation, product: windows}
+filter:
+  rules: [899133d5-4d7c-4a7f-94ee-27355c879d90]   # Python Inline Command Execution
+  propios:
+    CommandLine|re: '^"[^"]+"( "-[A-Za-z][\w:.=]*")* "-c" "from multiprocessing\.spawn import spawn_main; spawn_main\([a-z_]+=\d+(, [a-z_]+=\d+)*\)" "--multiprocessing-fork"\s*$'
+  condition: not propios

@@ -19,6 +19,7 @@ from sigma.types import (SigmaBool, SigmaCasedString, SigmaCIDRExpression, Sigma
 
 from detection.loader import rule_summary
 from detection.v4.normalizar import leer, texto
+from detection.v4.orden import formas
 from detection.v4.registro import campos, clave, plano
 from detection.v4.tabla import SinFuente, fuentes, ruta, rutas
 
@@ -34,6 +35,7 @@ RECUERDA = 50_000   # Combinaciones de valores que guarda el motor antes de empe
 PEDIR, USAR = 4656, 4663   # Windows anota el acceso a un objeto dos veces: al pedirlo y al usarlo
 APERTURA = ("ProcessId", "HandleId", "ObjectName")
 SIN_TEXTO = SigmaNull, SigmaExists, SigmaFieldReference   # No se comparan con el texto del campo
+ORDENES = "CommandLine", "ParentCommandLine", "ImagePath", "ServiceFileName"
 DESFASE = 1000   # Hay recolectores que no guardan los milisegundos
 PROGRAMA = re.compile(r"(.+?\.(?:exe|scr|com|pif|sys))(?:\s|$)")   # Una ruta sin comillas puede llevar espacios
 Paso = namedtuple("Paso", "numero total plazo")   # Qué parte de una secuencia es una regla, y en cuánto tiempo tiene que acabar
@@ -62,6 +64,14 @@ class Vista(dict):
             t = " ".join(texto(v) for v in self.libre() if v is not None)
             self.libre = (t, t.lower())
         return self.libre
+
+    def con(self, otras):
+        """El mismo evento con otras formas de escribir sus órdenes, además de la original. A una regla le basta con que case
+        una, y para que un filtro la calle también."""
+        vista = Vista(self.evento, (t := " ".join((self.todo()[0], *(f for fs in otras.values() for f in fs))), t.lower()))
+        vista.update(self)
+        vista.update({p: self[p]+[(f, f.lower()) for f in fs] for p, fs in otras.items()})
+        return vista
 
 
 def es_senal(sigma):
@@ -370,7 +380,7 @@ class Motor:
     """
 
     def __init__(self, carpetas, original=False):
-        self.por_fuente, self.reglas, self.retiradas = defaultdict(list), {}, []
+        self.por_fuente, self.reglas, self.retiradas, self.original = defaultdict(list), {}, [], original
         for carpeta in map(Path, carpetas):
             for fichero in sorted(carpeta.rglob("*.yml")) if carpeta.is_dir() else [carpeta]:
                 reglas = SigmaCollection.from_yaml(fichero.read_text(encoding="utf-8")).rules
@@ -416,15 +426,30 @@ class Motor:
         if (canal, numero) not in self.candidatas:
             reglas = [r for k in ((canal, numero), (canal, None), (None, None)) for r in self.por_fuente.get(k, ())
                       if numero not in r.menos]
-            fijas = [r for r in reglas if not r.todo]
-            self.candidatas[canal, numero] = fijas, [r for r in reglas if r.todo], sorted(set().union(*(r.lee for r in fijas)))
-        fijas, libres, lee = self.candidatas[canal, numero]
+            fijas, libres = [r for r in reglas if not r.todo], [r for r in reglas if r.todo]
+            lee = set().union(*(r.lee for r in fijas))
+            ordenes = {(campo,) if self.original else ruta(canal, numero, campo) for campo in ORDENES}
+            self.candidatas[canal, numero] = fijas, libres, sorted(lee), sorted(ordenes if libres else ordenes & lee)
+        fijas, libres, lee, ordenes = self.candidatas[canal, numero]
         valores = canal, numero, *(tuple(t for t, _ in vista[p]) for p in lee)
+        otras = {p: fs for p in ordenes if (fs := [f for t, _ in vista[p] for f in formas(t)])}
         if (salen := self.vistos.get(valores)) is None:
             if len(self.vistos) >= RECUERDA:
                 self.vistos.clear()
-            salen = self.vistos[valores] = [(r, m) for r in fijas if (m := r.evaluar(vista)) is not None]
-        return [(r, dict(m)) for r, m in salen] + [(r, m) for r in libres if (m := r.evaluar(vista)) is not None]
+            salen = self.vistos[valores] = self.saltan(fijas, vista, otras)
+        return [(r, dict(m)) for r, m in salen] + self.saltan(libres, vista, otras)
+
+    @staticmethod
+    def saltan(reglas, vista, otras):
+        """Las que saltan con el registro tal cual y, si trae una orden que se puede escribir de otra forma, también las que
+        saltan así. Lo segundo solo añade: una secuencia no lo mira, porque repetir un paso la haría empezar de nuevo."""
+        salen = [(r, m) for r in reglas if (m := r.evaluar(vista)) is not None]
+        if otras and reglas:
+            ya, limpia = {r.id for r, _ in salen}, vista.con(otras)
+            for r in reglas:
+                if r.paso is None and r.id not in ya and (r.todo or r.lee & otras.keys()) and (m := r.evaluar(limpia)) is not None:
+                    salen.append((r, {**m, "_orden_limpia": next(fs[0] for p, fs in otras.items() if r.todo or p in r.lee)}))
+        return salen
 
     def detectar(self, ocsf):
         """Reglas que saltan en un evento normalizado: [(regla, campos que casan)]."""
