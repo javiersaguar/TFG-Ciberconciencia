@@ -1,0 +1,74 @@
+{
+  "apt29": null,
+  "datos": {
+    "COMISET-20220706-06-R00": {
+      "alerts_v4": {},
+      "campanas": {},
+      "eventos": 14058,
+      "rechazos": {},
+      "registros": 14058,
+      "signals_v4": {}
+    },
+    "SDWIN-200501225525": {
+      "alerts_v4": {},
+      "campanas": {},
+      "eventos": 107,
+      "rechazos": {},
+      "registros": 107,
+      "signals_v4": {}
+    }
+  },
+  "enviado_ms": 1798484848267,
+  "envio": {
+    "ack": {
+      "count": 14165,
+      "max_ms": 498.513,
+      "p50_ms": 11.199,
+      "p95_ms": 305.6194,
+      "p99_ms": 367.52496
+    },
+    "backpressure": {
+      "count": 0
+    },
+    "blocked_ms": 0.0,
+    "counts": {
+      "COMISET-20220706-06-R00": 14058,
+      "SDWIN-200501225525": 107
+    },
+    "duration_ns": 10019359507,
+    "logical_sha256": "578d06844442ce208900b0af199db3c272ec889d3a1f4b5459e77621fb62ef46",
+    "partitions": {
+      "0": 2246,
+      "1": 3407,
+      "2": 1574,
+      "4": 3953,
+      "5": 2985
+    },
+    "pending": 0,
+    "scheduled_ns": 10000000000,
+    "send_delay": {
+      "count": 14165,
+      "max_ms": 12.897491,
+      "p50_ms": 1.973,
+      "p95_ms": 8.5614,
+      "p99_ms": 11.878
+    },
+    "sends": 14165,
+    "timing_valid": true
+  },
+  "guardado_ms": 1798484849143,
+  "identities": {
+    "alerts_v4": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "signals_v4": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "inicio_ms": 1798484838167,
+  "perfil": "pilot",
+  "readback": [
+    "0cc1b86678795e3443db6f45d2cc40afe7c745315f0cce44347094a2619f08ba",
+    "a29f77a03f6bcff62558700e984c83d192c18297e2c970e0e8cb3e78d0cdca68",
+    "f77fe7f0d5e55a5c496d923bc872582a279c154d188e3c6a3f70278e5d1da678",
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "929ac1d6d2e2c015ee7af6426481ce61318223517e304440de484b3918a90825",
+    "b7880a0b3de9cf00753abcd848c701787d613b25aa9997571b89b94240e20cc6"
+  ]
+}

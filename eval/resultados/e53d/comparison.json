@@ -1,0 +1,103 @@
+{
+  "apt29": null,
+  "count": 14165,
+  "environment": {
+    "cpu": "24",
+    "images": {
+      "zenit-e53/compare:v1": "sha256:4184c315e446bb2f921460e66d00a3ca71ffd927102145c4cbae6aa49bb4e2b7",
+      "zenit-e53/detector:f48c890": "sha256:4b3d028af32bcff7cd598977c786de30e5d07500dfffb13cdafc0d02c6db9528",
+      "zenit-e53/warehouse:v1": "sha256:b627d7a9bc0e0c1bac26cdbe9d2fc6316faa29c5d8a174f28f5abd57d0fa6ba2"
+    },
+    "manifest": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+    "memory": "MemTotal:       45199004 kB"
+  },
+  "kind": "pilot",
+  "median_delta": null,
+  "pairs": [
+    {
+      "automatic_changes": [],
+      "delta": {
+        "alert_p50_ms": null,
+        "alert_p95_ms": null,
+        "alert_p99_ms": null,
+        "cpu_s": -0.45,
+        "drain_ms": 80,
+        "memory_peak_gib": -0.448,
+        "peak_partition": -34,
+        "peak_total": -148,
+        "reader_s": -32.76,
+        "throughput": -6.55
+      },
+      "fixed": {
+        "alert_p50_ms": null,
+        "alert_p95_ms": null,
+        "alert_p99_ms": null,
+        "cpu_s": 16.129,
+        "drain_ms": 876,
+        "memory_peak_gib": 5.898,
+        "peak_partition": 718,
+        "peak_total": 1554,
+        "reader_s": 65.856,
+        "throughput": 1290.54
+      },
+      "keda": {
+        "alert_p50_ms": null,
+        "alert_p95_ms": null,
+        "alert_p99_ms": null,
+        "cpu_s": 15.679,
+        "drain_ms": 956,
+        "memory_peak_gib": 5.45,
+        "peak_partition": 684,
+        "peak_total": 1406,
+        "reader_s": 33.096,
+        "throughput": 1283.99
+      },
+      "over_target_s": {
+        "fixed": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "keda": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "peak_by_partition": {
+        "fixed": [
+          242,
+          405,
+          0,
+          0,
+          430,
+          718
+        ],
+        "keda": [
+          4,
+          398,
+          0,
+          0,
+          684,
+          366
+        ]
+      }
+    }
+  ],
+  "partitions": 6,
+  "schedule": "578d06844442ce208900b0af199db3c272ec889d3a1f4b5459e77621fb62ef46",
+  "sent_by_partition": [
+    2246,
+    3407,
+    1574,
+    0,
+    3953,
+    2985
+  ]
+}

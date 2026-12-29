@@ -1,0 +1,19 @@
+{
+  "base": "93de01cbbad1f95cb9efc17306d1438c31fa6d6a",
+  "dirty": true,
+  "kind": "pilot",
+  "partitions": 6,
+  "revision": "f98c6b07822ed465420c80d173378834bd3fbc97",
+  "rows": [
+    [
+      "pilot",
+      1,
+      "fixed"
+    ],
+    [
+      "pilot",
+      1,
+      "keda"
+    ]
+  ]
+}

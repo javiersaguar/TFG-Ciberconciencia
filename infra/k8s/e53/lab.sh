@@ -54,7 +54,27 @@ up() {
   [[ $(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$detector") == \
      f48c890329c3922fdaf76353946c1f10b785d9fc ]] || { echo "Reconstruye la imagen de la v4" >&2; exit 1; }
   docker image inspect -f '{{.Id}}' "$detector" > "$dir/detector.id"
-  kind create cluster --name "$name" --kubeconfig "$KUBECONFIG" --wait 90s \
+  local -a config=()
+  if [[ $# -gt 0 ]]; then
+    # E5.3d monta las series ya preparadas de E5.2 en modo de solo lectura.
+    local input
+    input=$(realpath -e "${ZENIT_SERIES_DIR:-/mnt/d/TFG-datos/external/comiset/e52/ready-a}")
+    python3 - "$input" > "$dir/kind.json" <<'PYCONFIG'
+import json, sys
+from pathlib import Path
+folder = Path(sys.argv[1])
+if not (folder / "manifest.json").is_file():
+    sys.exit("Falta el manifiesto de E5.2")
+mount = {"hostPath": str(folder), "containerPath": "/zenit-input", "readOnly": True}
+print(json.dumps({"kind": "Cluster", "apiVersion": "kind.x-k8s.io/v1alpha4",
+                  "nodes": [{"role": "control-plane", "extraMounts": [mount]}]}))
+PYCONFIG
+    config=(--config "$dir/kind.json")
+    images+=(zenit-e53/compare:v1 zenit-e53/warehouse:v1)
+    if [[ $1 == matrix ]]; then images+=(zenit-e53/flink:v1); fi
+    docker image inspect "${images[@]}" >/dev/null
+  fi
+  kind create cluster "${config[@]}" --name "$name" --kubeconfig "$KUBECONFIG" --wait 90s \
     --image kindest/node:v1.34.0@sha256:7416a61b42b1662ca6ca89f02028ac133a309a2a30ba309614e8ec94d976dc5a
   identity > "$dir/identity"
   guard
@@ -147,6 +167,7 @@ case "${1:-}" in
     timeout 150s python3 infra/k8s/e53/cycle.py "$dir/${ZENIT_E53_SERIES:-}/ciclo" --live ;;
   assets) assets ;;
   up) up ;;
+  up-compare) [[ $2 == pilot || $2 == matrix ]]; up "$2" ;;
   operator) operator ;;
   smoke|start)
     action=$1; shift

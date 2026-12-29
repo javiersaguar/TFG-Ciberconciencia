@@ -10,7 +10,7 @@ from eval.load.common import read, require, sha
 from eval.load.emit import Broker, Times, emit, prefetch
 from eval.load.timeline import SECOND, background, plan
 from tasks.profiles import MATRIX
-from tasks.common import BROKER
+from tasks.common import BROKER, TOPICS
 from tasks.contract import BACKGROUND, RAW, READERS, Ledger, mark, marks
 
 
@@ -29,8 +29,8 @@ class Sender(Broker):
                                   "compression.type": "snappy", "linger.ms": 5,
                                   "delivery.timeout.ms": 60000, "queue.buffering.max.kbytes": 65536})
         metadata = self.producer.list_topics(RAW, timeout=15)
-        require(len(metadata.brokers) == 1 and len(metadata.topics[RAW].partitions) == 3, "Bus inesperado")
-        self.expected = [hashlib.sha256() for _ in range(3)]
+        require(len(metadata.brokers) == 1 and len(metadata.topics[RAW].partitions) == TOPICS[RAW], "Bus inesperado")
+        self.expected = [hashlib.sha256() for _ in range(TOPICS[RAW])]
         self.acks, self.received, self.errors = Times(), Counter(), []
         self.lines = Ledger()
 

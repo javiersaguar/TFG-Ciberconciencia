@@ -144,7 +144,7 @@ class Broker:
         self.acks.add(round(msg.latency() * 1e9))
 
     def send(self, event):
-        partition = crc32(event.key) % 3
+        partition = crc32(event.key) % len(self.expected)
         headers = {"dataset_id": event.dataset.encode(), "line_no": str(event.ordinal).encode(),
                    "source": event.source.encode()}
         self.producer.produce(self.topic, partition=partition, key=event.key, value=event.body,
@@ -156,10 +156,10 @@ class Broker:
         from confluent_kafka import Consumer, TopicPartition
         reader = Consumer({"bootstrap.servers": self.address, "group.id": "e52-audit",
                            "enable.auto.commit": False, "enable.auto.offset.store": False})
-        actual = [hashlib.sha256() for _ in range(3)]
+        actual = [hashlib.sha256() for _ in self.expected]
         seen = Counter()
         try:
-            parts = [TopicPartition(self.topic, p, 0) for p in range(3)]
+            parts = [TopicPartition(self.topic, p, 0) for p in range(len(self.expected))]
             for p in parts:
                 lo, hi = reader.get_watermark_offsets(p, timeout=15)
                 require(lo == 0 and hi == self.received[str(p.partition)], "Extremos inesperados")

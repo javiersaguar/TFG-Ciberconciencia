@@ -2323,8 +2323,13 @@ sintéticos sin duplicados ni rechazos. Los perfiles de 12 y 24 particiones se v
 usa un objetivo de 2.000 posiciones por lector, calculado a partir de las 60 muestras de ajuste de la v4.
 Con el mínimo reducido de tres a uno, Kubernetes pasó de uno a dos lectores y volvió a uno por la métrica de KEDA.
 Se conservaron [3.018 eventos y seis secuencias](../eval/resultados/e53c.json) a través de ambos cambios.
-Queda E5.3d para comparar la v4 fija y automática bajo carga con hardware prestado. Hay que medir la cola de
-cada partición además del total. La prueba corta no permite inferir una mejora de capacidad frente a E5.2d.
+
+**[E5.3d · Comparación fija y automática](e5-3d-comparacion.md) (28-12-2026).** Banco preparado y
+[piloto verificado](../eval/resultados/e53d/comparison.json) con dos envíos de diez segundos sobre seis particiones.
+Se guardaron los mismos 14.165 eventos por condición, sin rechazos y con la cola vacía. KEDA mantuvo tres
+lectores frente a seis fijos. Solo cinco particiones recibieron tráfico. No hubo alertas en esta ventana.
+La prueba con el portátil compartido verifica el recorrido hasta ClickHouse. **Pendiente con hardware prestado**
+la matriz de 6, 12 y 24 particiones con control de APT29, Flink, tres parejas por tamaño y análisis de coste y latencia.
 
 **Ideas nuevas, sin compromiso** (25-12-2026):
 - **Reglas propuestas por un modelo.** Dar a un modelo las 36 acciones de APT29 sin alerta y pedirle reglas Sigma. Se

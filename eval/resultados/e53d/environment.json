@@ -1,0 +1,10 @@
+{
+  "cpu": "24",
+  "images": {
+    "zenit-e53/compare:v1": "sha256:4184c315e446bb2f921460e66d00a3ca71ffd927102145c4cbae6aa49bb4e2b7",
+    "zenit-e53/detector:f48c890": "sha256:4b3d028af32bcff7cd598977c786de30e5d07500dfffb13cdafc0d02c6db9528",
+    "zenit-e53/warehouse:v1": "sha256:b627d7a9bc0e0c1bac26cdbe9d2fc6316faa29c5d8a174f28f5abd57d0fa6ba2"
+  },
+  "manifest": "a106719efb85c06f45837619c96703b0752c5cd3ef6e2f59cbef12c14aaece83",
+  "memory": "MemTotal:       45199004 kB"
+}

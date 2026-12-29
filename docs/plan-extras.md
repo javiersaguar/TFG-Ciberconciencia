@@ -381,7 +381,9 @@ registros/s pertenece a comprobación y queda fuera de E5.2.
   - [x] **E5.3a.** Parametrizar particiones, recursos y réplicas. Verificar el reparto de tres particiones entre dos lectores y la correspondencia con la memoria.
   - [x] **E5.3b.** Integrar KEDA y comprobar su métrica externa. Con seis particiones la cola pasó de 48 registros sintéticos a 0 con un lector. [Resultados](../eval/resultados/e53.json).
   - [x] **[E5.3c. Política y continuidad](e5-3c-politica.md).** Objetivo inicial de 2.000 posiciones por lector. Verificado el ciclo automático 1 → 2 → 1 con el mínimo reducido. Se completaron seis secuencias con una alerta de la regla por equipo, 3.018 eventos únicos y cero rechazos.
-  - [ ] **E5.3d.** Comparar la v4 fija y automática con 6, 12 y 24 particiones bajo la misma carga y presupuesto de recursos en hardware prestado.
+  - [ ] **[E5.3d. Comparación de la v4 fija y automática](e5-3d-comparacion.md).**
+    - [x] Preparar la matriz, el verificador de parejas y el [piloto](../eval/resultados/e53d/comparison.json) hasta ClickHouse. Seis particiones y 14.165 eventos por condición.
+    - [ ] En hardware prestado, ejecutar el control de APT29 y tres parejas por tamaño (6, 12 y 24 particiones). Comparar las campañas, el retraso de las alertas y los recursos con el mismo presupuesto.
 - [ ] **E5.4 Pruebas:** rampa hasta que la cola crezca, pico, una hora sostenida, y matar un detector, un nodo y el bus.
 - [ ] **E5.5 Reducir en origen.** Quedarse solo con los accesos a LSASS y comprobar que no se pierde ninguna campaña.
 
