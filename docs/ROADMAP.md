@@ -2331,6 +2331,14 @@ lectores frente a seis fijos. Solo cinco particiones recibieron tráfico. No hub
 La prueba con el portátil compartido verifica el recorrido hasta ClickHouse. **Pendiente con hardware prestado**
 la matriz de 6, 12 y 24 particiones con control de APT29, Flink, tres parejas por tamaño y análisis de coste y latencia.
 
+**[E5.4 · Carga variable y recuperación](e5-4-resistencia.md) (29-12-2026).** Preparados el control
+de APT29, la rampa, el pico, una hora sostenida y las interrupciones del detector, de un trabajador y del bus.
+El [ensayo con reloj virtual](../eval/resultados/e54.json) conserva la misma huella de 3.600 entradas sintéticas
+en los siete calendarios. Se han generado los manifiestos con Helm y probado las comprobaciones sin clúster.
+**Pendiente con hardware prestado** ejecutar el control y las seis mezclas, contrastar las huellas de APT29
+y medir ritmo, latencias, colas, memoria y recuperación bajo carga. El nodo se pausa durante 60 segundos.
+La pérdida permanente de una máquina queda fuera de esta prueba.
+
 **Ideas nuevas, sin compromiso** (25-12-2026):
 - **Reglas propuestas por un modelo.** Dar a un modelo las 36 acciones de APT29 sin alerta y pedirle reglas Sigma. Se
   prueban en COMISET y en el laboratorio antes de aceptar ninguna, y se miden en otra captura. Ataca el límite principal.

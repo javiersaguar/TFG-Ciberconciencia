@@ -194,7 +194,7 @@ def deadline(offset_us, speed):
     return offset_us * 1000 * speed.denominator // speed.numerator
 
 
-def emit(events, seconds, speed, broker=None, clock=None):
+def emit(events, seconds, speed, broker=None, clock=None, *, schedule=deadline):
     """Los plazos siempre parten de la misma base, incluso tras BufferError."""
     speed = Fraction(speed)
     require(speed > 0 and seconds > 0, "Ritmo y duración positivos")
@@ -208,7 +208,7 @@ def emit(events, seconds, speed, broker=None, clock=None):
     events = iter(events)
     first = next(events, None)  # La lectura inicial y las comprobaciones quedan fuera del reloj.
     start = now()
-    end = start + deadline(seconds * 1_000_000, speed)
+    end = start + schedule(seconds * 1_000_000, speed)
 
     def until(target):
         while (remaining := target - now()) > 0:
@@ -222,7 +222,7 @@ def emit(events, seconds, speed, broker=None, clock=None):
         require(previous is None or previous < key, "Evento repetido o desordenado")
         require(0 <= event.due_us < seconds * 1_000_000, "Evento fuera de plazo")
         previous = key
-        target = start + deadline(event.due_us, speed)
+        target = start + schedule(event.due_us, speed)
         until(target)
         retry = now()
         while True:

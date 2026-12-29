@@ -8,7 +8,10 @@ import re
 import subprocess
 import time
 
-from manifest import BASE, HERE, K8S, NS, PARTITIONS, save
+if __package__:
+    from .manifest import BASE, HERE, K8S, NS, PARTITIONS, save
+else:
+    from manifest import BASE, HERE, K8S, NS, PARTITIONS, save
 
 ROOT = K8S.parents[1]
 LAB = K8S / "e53/lab.sh"
@@ -97,15 +100,15 @@ def wait_jobs(folder, names, limit, mode=None):
     raise TimeoutError(names)
 
 
-def correlate(folder):
+def correlate(folder, *, client=k, context="kind-zenit-scale"):
     # Se reutilizan las seis consultas congeladas de v4, fuera del intervalo de detección.
     files = [f"{s}{suffix}.sql" for s in STEPS for suffix in ("-comun", "")]
     archive = subprocess.check_output(["tar", "-C", WORK / "sql", "-cf", "-", *files])
-    subprocess.run(["kubectl", "--context", "kind-zenit-scale", "-n", NS, "exec", "-i",
+    subprocess.run(["kubectl", "--context", context, "-n", NS, "exec", "-i",
                     "deploy/flink-jobmanager", "--", "tar", "-xf", "-", "-C", "/tmp"],
                    input=archive, check=True, timeout=40)
     for step in STEPS:
-        log = k("exec", "deploy/flink-jobmanager", "--", "./bin/sql-client.sh", "-i", f"/tmp/{step}-comun.sql",
+        log = client("exec", "deploy/flink-jobmanager", "--", "./bin/sql-client.sh", "-i", f"/tmp/{step}-comun.sql",
                 "-f", f"/tmp/{step}.sql", stderr=subprocess.STDOUT, timeout=1200)
         (folder / f"{step}.log").write_text(log)
         if ("[ERROR]" in log or "Could not execute SQL" in log

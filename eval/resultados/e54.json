@@ -1,0 +1,92 @@
+{
+  "input": "synthetic",
+  "logical_sha256": "c6504cf9284c2b2b56a1512ba911b464b4b154c9e23c81669941276d897f96af",
+  "mode": "virtual",
+  "profiles": {
+    "bus": {
+      "seconds": 3600,
+      "stages": [
+        [
+          3600,
+          1
+        ]
+      ]
+    },
+    "control": {
+      "seconds": 3600,
+      "stages": [
+        [
+          3600,
+          1
+        ]
+      ]
+    },
+    "detector": {
+      "seconds": 3600,
+      "stages": [
+        [
+          3600,
+          1
+        ]
+      ]
+    },
+    "node": {
+      "seconds": 3600,
+      "stages": [
+        [
+          3600,
+          1
+        ]
+      ]
+    },
+    "ramp": {
+      "seconds": 960,
+      "stages": [
+        [
+          240,
+          1
+        ],
+        [
+          480,
+          2
+        ],
+        [
+          960,
+          4
+        ],
+        [
+          1920,
+          8
+        ]
+      ]
+    },
+    "spike": {
+      "seconds": 3180,
+      "stages": [
+        [
+          900,
+          1
+        ],
+        [
+          480,
+          8
+        ],
+        [
+          2220,
+          1
+        ]
+      ]
+    },
+    "steady": {
+      "seconds": 3600,
+      "stages": [
+        [
+          3600,
+          1
+        ]
+      ]
+    }
+  },
+  "records": 3600,
+  "timing_valid": null
+}

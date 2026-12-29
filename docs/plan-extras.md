@@ -384,7 +384,11 @@ registros/s pertenece a comprobación y queda fuera de E5.2.
   - [ ] **[E5.3d. Comparación de la v4 fija y automática](e5-3d-comparacion.md).**
     - [x] Preparar la matriz, el verificador de parejas y el [piloto](../eval/resultados/e53d/comparison.json) hasta ClickHouse. Seis particiones y 14.165 eventos por condición.
     - [ ] En hardware prestado, ejecutar el control de APT29 y tres parejas por tamaño (6, 12 y 24 particiones). Comparar las campañas, el retraso de las alertas y los recursos con el mismo presupuesto.
-- [ ] **E5.4 Pruebas:** rampa hasta que la cola crezca, pico, una hora sostenida, y matar un detector, un nodo y el bus.
+- [ ] **[E5.4. Carga variable y recuperación](e5-4-resistencia.md).**
+  - [x] Preparar el control y los seis escenarios, los manifiestos aislados, el informe y la [verificación virtual](../eval/resultados/e54.json).
+  - [ ] En hardware prestado, repetir APT29 solo y con COMISET. Medir una hora sostenida, rampa de 1× a 8× con búsqueda de acumulación y pico de 60 s.
+  - [ ] En ejecuciones independientes, sustituir un detector, pausar un trabajador durante 60 s y reiniciar el bus con su volumen. Verificar la recuperación mientras continúa el envío.
+  - [ ] Publicar los resultados frente al control y los límites observados. Una interrupción temporal del nodo deja abierta la pérdida permanente.
 - [ ] **E5.5 Reducir en origen.** Quedarse solo con los accesos a LSASS y comprobar que no se pierde ninguna campaña.
 
 **Criterio de cada prueba:** APT29 escondido en la carga da las mismas alertas y campañas que solo, sin pérdidas ni duplicados y con
