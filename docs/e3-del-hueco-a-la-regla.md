@@ -161,7 +161,7 @@ Valen las de la [detección mixta](e3-deteccion-mixta.md#reglas-del-ensayo). Ade
   útil el 55 % de las veces, y GPT-OSS-20B, el 18 %.
 - **Reglas que se esquivan.** Uetz et al., AMIDES, USENIX Security 2024 ([arXiv:2311.10197](https://arxiv.org/abs/2311.10197)): esquivó del todo
   110 de 292 reglas públicas de proceso. Un limpiador público deshace el 78 % de esas esquivas, según
-  [SPECTRA](https://dartlab.org/assets/pdf/spectra.pdf), IEEE S&P 2026. De ahí sale E1.10.
+  [SPECTRA](https://dartlab.org/assets/pdf/spectra.pdf), IEEE S&P 2026. De ahí sale [E1.10](v4-ordenes.md).
 - **Modelos.** [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B-GGUF) y [GPT-OSS-20B](https://huggingface.co/openai/gpt-oss-20b), los dos
   Apache-2.0. El precio cuenta tres repeticiones, 13 vueltas, 6.000 *tokens* de entrada y 2.000 de salida, con las tarifas de cuatro proveedores
   el 28-12-2026.

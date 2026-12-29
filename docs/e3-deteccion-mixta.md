@@ -181,7 +181,7 @@ capturas: se dan también por separado.
 | Paso | Modelo | Cerrado cuando |
 |---|---|---|
 | ~~**E0.1** · Fijar la v4 y construir el banco de pruebas~~ | No | **Hecho:** [una sola orden](v4-marcador.md) apaga reglas y mide ataques, ruido y campañas |
-| **E1.10** · Órdenes reescritas | No | El motor mira también la orden limpia, con las mismas campañas y el mismo ruido |
+| ~~**E1.10** · Órdenes disfrazadas~~ | No | **Hecho:** el motor mira también [la orden limpia](v4-ordenes.md). Siguen todas las campañas correctas y el ruido no sube |
 | **E3.0** · Lista de huecos reales | No | Las capturas que nadie ve están revisadas registro a registro |
 | **E3.1** · La ficha, el filtro y el punto de acceso a los modelos | Simulado | Cambiar de modelo es cambiar un ajuste, y el protocolo está fijado en el repositorio |
 | **E1.5, E1.7 y E1.8** · Rareza, secuencias y riesgo | No | Está medido lo que se consigue sin modelos |
@@ -191,7 +191,7 @@ capturas: se dan también por separado.
 | **E3.5** · [Del hueco a la regla](e3-del-hueco-a-la-regla.md) | Sí | Se sabe cuánto de lo que ven los modelos cabe en reglas |
 | **E3.6 y E1.9** · Prueba final | Sí | Hecha una sola vez |
 
-**Fechas.** E1.10 y E3.0 caben antes del 8 de enero. Enero es de exámenes y de la revisión a ciegas, y el MVP, del 1 al 5 de febrero. Los modelos
+**Fechas.** E3.0 cabe antes del 8 de enero. Enero es de exámenes y de la revisión a ciegas, y el MVP, del 1 al 5 de febrero. Los modelos
 empiezan después. Si falta tiempo, se quedan E3.2 y E3.3.
 
 **Un detalle de E3.1.** El evento normalizado no guarda el identificador único del proceso (`ProcessGuid`). En las pruebas se lee del registro

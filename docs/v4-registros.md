@@ -39,6 +39,9 @@ Una regla, nueva o antigua, deja señal en vez de alerta si cumple una de estas:
 - Causa más de la mitad de las alertas de esa regla.
 - Se sabe qué hace ese programa y es su función normal.
 
+*Desde E1.10* hay un filtro de otro tipo: en vez de un programa por su ruta, reconoce una orden entera que Python escribe siempre igual
+([por qué](v4-ordenes.md#el-filtro-de-python)).
+
 **Lo que se sabe del ruido al escribir esto.** Lo midió E1.2. De 736 alertas en COMISET, 430 son de Deep Freeze, que restaura los equipos del
 aula al arrancar. Otras 87 son de la directiva de grupo y 18 del propio Sysmon. Cumplen las tres condiciones. Los juegos instalados en `D:\` no:
 en esa carpeta escribe cualquiera. Las conexiones de `certutil.exe` tampoco: no se sabe qué hacen.

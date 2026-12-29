@@ -30,6 +30,7 @@ las cifras y la huella de cada fichero. Si algo cambia, el marcador se niega a c
   equipos. Los planes decían «unas 15»: era una estimación y se ha corregido. E3.0 mirará además si en alguna de las 104 se avisa solo de algo
   que no es el ataque.
 - **Las 18 campañas nuevas** siguen pendientes de la revisión a ciegas de enero.
+- **Desde [E1.10](v4-ordenes.md) el motor es más nuevo que esta referencia.** Hasta que se fije otra, cada medida lo repite todo: unos 20 minutos.
 
 ## Cómo se usa
 

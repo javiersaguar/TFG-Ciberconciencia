@@ -271,11 +271,11 @@ Cada paso es una rama con su medida. Si no cumple su condición, se para y se cu
   tácticas y la rareza. Sube por el árbol de procesos solo desde alertas altas o críticas.
   - Se compara con ordenar solo por gravedad y con la variedad de F6. Si no las supera, no entra.
   - Ordena y agrupa. **No abre campañas ni cuenta en la medida estricta.**
-- [ ] **E1.10 Órdenes reescritas.** Va antes de E1.9. El motor compara también la orden sin comillas intercaladas ni espacios repetidos. Solo puede
-  añadir alertas.
-  - Medido el 28-12-2026, sin cargarlo: de las 122 reglas de proceso que saltan en ataques, el 51 % calla con alguna de cuatro reescrituras
-    sencillas. Con la orden limpia baja al 17 %, sin ninguna alerta nueva en los 18.638 procesos normales de COMISET.
-  - Falta medirlo en DEDALE y comprobar que cada programa acepta cada reescritura.
+- [x] **E1.10 Órdenes disfrazadas.** Hecho el 29-12-2026. El motor mira también la orden sin comillas, espacios, `^`, letras raras ni Base64. Solo
+  puede añadir alertas.
+  - De 1.209 órdenes de ataque con hasta tres disfraces, 392 pasaban sin ninguna alerta. Ahora no pasa ninguna.
+  - Siguen las 53 campañas correctas, entran 2 nuevas y el ruido es el mismo en COMISET y en DEDALE. Detalle y límites en
+    [v4-ordenes.md](v4-ordenes.md).
 - [ ] **E1.9 Medida final del bloque.** Todo congelado, una vez: APT29, APT3, COMISET parte de comprobación y DEDALE si se aprueba. La
   reserva de Splunk se abre en E7, con el resto de bloques terminados.
   - *Propuesta del 28-12-2026:* hacerla a la vez que E3.6, para abrir una sola vez los mismos datos ([motivo](e3-deteccion-mixta.md#qué-decide-javier)).
@@ -535,8 +535,8 @@ Quedan detrás, sin fecha: respuesta reversible (D4.4–D4.8), correo (FC), Hydr
 7. **Claves de API.** OpenRouter y Groq, las de TrazIA-3D, para el analista. La de Jev, para comparar: la paga Javier, con un
    tope de 10 dólares. Las pone él y viven solo en el servidor.
 8. **Detección mixta:** las cuatro decisiones que quedan de [su plan](e3-deteccion-mixta.md#qué-decide-javier). **E0.1** está hecho.
-   Lo siguiente es **E1.10**, que el motor mire también las órdenes ya limpias de disfraces.
-9. **Revisión de enero.** Añadir a los 117 casos las 18 campañas nuevas de la v4, que nadie ha revisado. Hay que preparar antes ese segundo lote.
+   **E1.10**, que el motor mire también las órdenes limpias de disfraces, también. Lo siguiente es **E3.0**, la lista de huecos reales.
+9. **Revisión de enero.** Añadir a los 117 casos las 20 campañas nuevas de la v4 (18, y 2 de E1.10), que nadie ha revisado. Hay que preparar antes ese segundo lote.
 
 ## Fuentes
 
