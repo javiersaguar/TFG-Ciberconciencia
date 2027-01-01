@@ -8,7 +8,8 @@ from collections import defaultdict
 from pathlib import Path
 
 from sigma.collection import SigmaCollection
-from sigma.conditions import ConditionValueExpression
+from sigma.conditions import ConditionAND, ConditionOR, ConditionValueExpression
+from sigma.types import SigmaString
 
 from detection.loader import rule_summary
 from detection.v4.motor import RECUERDA, NoCompila, Vista, compilar, es_senal, hojas
@@ -23,6 +24,18 @@ CAMPOS = {
 CLASES = {(1007, 1): "process_creation", (1001, 1): "file_event", (1001, 5): "file_event", (4001, 1): "network_connection"}
 TEXTO = {"auth", "clamav", "cron", "guacamole", "sshd", "sudo", "syslog", "vsftpd"}
 IMAGEN = ("process", "file", "path")
+
+
+def posible(cond):
+    """Función texto en minúsculas -> bool: False solo si la condición no puede cumplirse, porque falta algún trozo de sus
+    palabras clave. Ahorra casi todas las búsquedas con comodines, que son lo más lento."""
+    if isinstance(cond, (ConditionAND, ConditionOR)):
+        partes, junta = [posible(a) for a in cond.args], all if isinstance(cond, ConditionAND) else any
+        return lambda t: junta(f(t) for f in partes)
+    if isinstance(cond, ConditionValueExpression) and type(cond.value) is SigmaString:
+        trozos = [x.lower() for x in cond.value.s if isinstance(x, str)]
+        return lambda t: all(x in t for x in trozos)
+    return lambda t: True
 
 
 class ReglaLinux:
@@ -42,11 +55,14 @@ class ReglaLinux:
         self.sigma, self.summary, self.fichero, self.senal = sigma, rule_summary(sigma), fichero, es_senal(sigma)
         self.id = self.summary["rule_id"]
         self.condiciones = [compilar(c.parsed, donde) for c in sigma.detection.parsed_condition]
+        self.posibles = [posible(c.parsed) for c in sigma.detection.parsed_condition]
         # Las que buscan palabras miran el registro entero; las demás, solo sus campos.
         self.libre = any(isinstance(h, ConditionValueExpression) for c in sigma.detection.parsed_condition for h in hojas(c.parsed))
 
     def evaluar(self, vista):
-        for condicion in self.condiciones:
+        for condicion, puede in zip(self.condiciones, self.posibles):
+            if self.libre and not puede(vista.todo()[1]):
+                continue
             casados = {}
             if condicion(vista, casados):
                 return casados

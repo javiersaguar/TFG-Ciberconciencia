@@ -20,7 +20,8 @@ from pipeline.normalize import auditd, syslog
 
 EXTERNOS = Path("data/external")
 SIGMA = Path("data/sigma-7e5653f")
-CARPETAS = [SIGMA/"rules/linux", SIGMA/"rules-threat-hunting/linux", SIGMA/"rules-emerging-threats"]
+PROPIAS = Path("detection/rules/linux")
+CARPETAS = [SIGMA/"rules/linux", SIGMA/"rules-threat-hunting/linux", SIGMA/"rules-emerging-threats", PROPIAS]
 SALIDA = Path("data/linux")
 DESARROLLO = {"scenario_1_sudo_sshkey"}   # El escenario 3 y las capturas de AttackMate son la reserva: no se abren al ajustar
 TEXTO = re.compile(r"(auth\.log|syslog|cron\.log)(\.\d+)?")

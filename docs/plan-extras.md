@@ -394,10 +394,12 @@ Pendiente de que Javier lo apruebe. Hoy son correctas las 13 de 51, pero hay dos
 
 - [x] **E2.1** Mapeador de `auditd` y de autenticación (sshd, sudo). Cargan 248 reglas Sigma de Linux. [Detalle](v4-linux.md).
 - [x] **E2.2** Desarrollo con CAM-LDS escenario 1: de 27 pasos, 9 con alerta y 3 con la de su técnica, sin ajustar nada.
-- [ ] **E2.3** P3 sin cambios y variante de P1 para `/etc/shadow`.
+- [x] **E2.3** P1 y P3 con las mismas consultas. P3 da 4 campañas, solo una por una escalada real. P1 da 5 al añadir la regla de
+  `/etc/shadow` y ninguna sin ella.
 - [ ] **E2.4** Reserva: CAM-LDS escenario 3 y las cuatro capturas de AttackMate. Ruido: AIT `russellmitchell`, que da cero pero
   no guarda procesos.
-- [ ] **E2.5** CasinoLimit: partidas con atacantes humanos y etiquetas por suceso. 75 para ajustar y 65 para evaluar.
+- [x] **E2.5** CasinoLimit, las 75 partidas de ajuste: de 2.218 acciones etiquetadas por personas, 205 con alerta y 11 con la de su técnica.
+- [ ] **E2.6** Reglas de escalada, credenciales y túneles, ajustadas con esas 75. Después, una sola medida con las 65 de evaluación.
 
 Todo está ya descargado.
 

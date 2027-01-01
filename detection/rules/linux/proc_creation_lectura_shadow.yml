@@ -1,0 +1,62 @@
+title: Lectura de las contraseñas cifradas de Linux
+id: 5d0f6b0e-6f0b-4c43-9a53-0c3d6b7f1e21
+status: experimental
+description: Un programa de consola lee o copia /etc/shadow o sus equivalentes. Ninguna regla pública lo mira. Es el equivalente en Linux de leer la memoria de LSASS.
+references:
+  - https://attack.mitre.org/techniques/T1003/008/
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.credential-access
+  - attack.t1003.008
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  fichero:
+    CommandLine|contains:
+      - /etc/shadow
+      - /etc/gshadow
+      - /etc/security/opasswd
+  lector:
+    Image|endswith:
+      - /awk
+      - /gawk
+      - /mawk
+      - /base64
+      - /cat
+      - /cp
+      - /curl
+      - /cut
+      - /dd
+      - /grep
+      - /head
+      - /less
+      - /more
+      - /nano
+      - /nc
+      - /nl
+      - /scp
+      - /sed
+      - /strings
+      - /tac
+      - /tail
+      - /tar
+      - /tee
+      - /vi
+      - /vim
+      - /vim.basic
+      - /vim.tiny
+      - /xxd
+  juntarlas:
+    Image|endswith: /unshadow
+  en_un_patron:   # «grep a|/etc/shadow|b» busca ese texto en otro sitio: no lee el fichero
+    CommandLine|contains:
+      - '|/etc/shadow'
+      - '/etc/shadow|'
+      - '|/etc/gshadow'
+      - '/etc/gshadow|'
+  condition: (fichero and lector and not en_un_patron) or juntarlas
+falsepositives:
+  - Copias de seguridad y auditorías de la propia organización
+level: high
