@@ -35,9 +35,9 @@ En `data/Security-Datasets`, git marca como borradas las carpetas enlazadas. Es 
 | SOCBED | Windows 10 | Descargado el 28-12-2026, sin usar | Ataques en otra red, con usuarios simulados (E3) |
 | COMISET LAB | Windows | 18 horas usadas de 201 | Ruido. **No mide aciertos:** sus etiquetas las pone otro sistema de reglas |
 | Log4Shell y GoldenSAML de OTRF | Linux, Windows y nube | Sin usar | Prueba de formato: son secuencias muy cortas |
-| CAM-LDS, escenario 1 | Linux | Sin usar | Desarrollo de E2 |
+| CAM-LDS, escenario 1 | Linux | Usado en E2 | Desarrollo de E2. [Resultado](v4-linux.md) |
 | CAM-LDS, escenario 3, y cuatro capturas de AttackMate | Linux | Sin usar | **Reserva de E2** |
-| AIT `russellmitchell` | Linux | Sin usar | Ruido de E2 y exfiltración por DNS |
+| AIT `russellmitchell` | Linux | Usado en E2 | Ruido de las reglas de texto: su auditd no guarda procesos. Exfiltración por DNS, sin usar |
 | AIT Alert Data Set | Alertas | Usado en F6 | E3, vía A |
 | Orion 2026 | Red | Sin evaluar | E4.1 |
 | BOUN, SDN, AdDDoSDN, fondo de 100 IP, CICIDS2017 y CSE-CIC-IDS2018 | Red | Inspeccionados | Repuesto de E4.1 |
@@ -49,6 +49,25 @@ Team). Son 1.782 ficheros y 0,95 GB, con su `MANIFEST.json` y sus huellas en `SH
 van a LSASS; el resto está contado por hora. No tiene los canales de Security ni de PowerShell.
 
 **La única reserva de Windows es la de Splunk.** Todo lo demás con verdad independiente ya se ha usado para ajustar.
+
+## Los ocho conjuntos del 01-01-2027
+
+Descargados para E2 y E4: 3,8 GB y 1.127 ficheros, con su huella en `SHA256SUMS`. **El reparto entre ajuste y evaluación se fijó antes de mirar
+resultados** y está en `eval/resultados/reparto-e4.csv`. De CasinoLimit se ha mirado el formato de una partida de ajuste; los demás, sin abrir.
+
+| Carpeta | Qué es | Tamaño | Licencia | Ajuste / evaluación |
+|---|---|---:|---|---|
+| [casinolimit](https://zenodo.org/records/17256954) | Linux. Concurso con atacantes humanos, auditd etiquetado suceso a suceso | 1,7 GB (41 abierto) | CC BY 4.0 | 75 / 65 partidas |
+| [tracee-attack](https://zenodo.org/records/24059589) | Linux. Pruebas de Atomic Red Team y Caldera vistas con Tracee | 0,6 GB (39 abierto) | CC BY 4.0 | 60 / 64 técnicas |
+| [splunk-otras](https://github.com/splunk/attack_data) | Linux, AWS, Azure, Microsoft 365, ransomware y otros | 1,2 GB | Apache 2.0 | 70 / 75 carpetas |
+| [flaws-cloud](https://summitroute.com/blog/2020/10/09/public_dataset_of_cloudtrail_logs_from_flaws_cloud/) | AWS. CloudTrail de 2017 a 2020, de una cuenta de prácticas abierta al público | 0,25 GB | No consta | Hasta 2018 / desde 2019 |
+| [invictus-aws](https://github.com/invictus-ir/aws_dataset) | AWS. Registros de un ataque | 4 MB | MIT | Evaluación |
+| [invictus-o365](https://github.com/invictus-ir/o365_dataset) | Microsoft 365. Robo de cuenta de correo | 0,6 MB | CC BY 4.0 | Evaluación |
+| [macos-attack-dataset](https://github.com/sbousseaden/macOS-ATTACK-DATASET) | macOS. Técnicas sueltas vistas con Elastic | 0,4 MB | GPL, según su README | 38 / 27 ficheros |
+| [aincepcion-sl100](https://zenodo.org/records/17659656) | Por mirar | 32 MB | CC BY 4.0 | Sin decidir |
+
+- **Falta un fichero de macOS,** `execution_scripting_python.json`: Windows no dejó guardarlo. No se ha forzado.
+- **De Splunk se dejaron fuera las carpetas de la reserva de Windows,** que siguen selladas.
 
 ## Los tres conjuntos del 28-12-2026
 
@@ -125,7 +144,6 @@ el original. Solo hay que usarlo con los que salen cortos.
 | [BOTSv1](https://github.com/splunk/botsv1) | Windows | 145 MB de Sysmon y 4 GB de Security | Otra red, sin etiquetas. CC0 |
 | [OpTC](https://arxiv.org/abs/2103.03080) | Windows 10, 500 equipos | 1 TB | Escala para E5, solo con equipo prestado. No es Sysmon |
 | [DEDALE](https://dedale.inria.fr), auditd, red y syslog | Linux y red | Unos 36 GB | Los servidores Linux de la misma campaña. Los registros de Windows ya están descargados |
-| [macOS-ATTACK-DATASET](https://github.com/sbousseaden/macOS-ATTACK-DATASET) | macOS | Sin comprobar | E4.3. Falta revisar contenido y licencia |
 | Resto de escenarios de AIT v2 | Linux | Por escenario | Más ruido de Linux |
 | CSE-CIC-IDS2018, registros de equipo del día 20 | Sin comprobar | 0,19 GB | Cruce de equipo y red |
 | CICIDS2018 corregido | Red | 10,4 GB | Repuesto de DoS |
