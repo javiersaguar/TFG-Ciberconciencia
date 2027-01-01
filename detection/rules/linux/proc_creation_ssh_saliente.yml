@@ -1,0 +1,35 @@
+title: Conexión a otro equipo por SSH
+id: 5339707a-0073-5dc2-8a7e-e75798e89a32
+status: experimental
+description: 'Se entra en otro equipo por SSH. Solo da contexto: junto a otras señales dibuja el movimiento entre equipos.'
+references:
+  - 'https://attack.mitre.org/techniques/T1021/004/'
+  - 'https://attack.mitre.org/techniques/T1078/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.lateral-movement
+  - attack.privilege-escalation
+  - attack.t1021.004
+  - attack.t1078
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sel:
+    Image|endswith:
+      - '/ssh'
+      - '/sshpass'
+      - '/slogin'
+  copia:
+    CommandLine|contains:
+      - '-oForwardX11=no'
+      - '-oClearAllForwardings'
+      - 'git-upload-pack'
+      - 'git-receive-pack'
+  version:
+    CommandLine|re: 'ssh\s+-V'
+  condition: 'sel and not copia and not version'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

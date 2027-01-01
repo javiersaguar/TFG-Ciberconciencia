@@ -53,7 +53,7 @@ van a LSASS; el resto está contado por hora. No tiene los canales de Security n
 ## Los ocho conjuntos del 01-01-2027
 
 Descargados para E2 y E4: 3,8 GB y 1.127 ficheros, con su huella en `SHA256SUMS`. **El reparto entre ajuste y evaluación se fijó antes de mirar
-resultados** y está en `eval/resultados/reparto-e4.csv`. De CasinoLimit se ha mirado el formato de una partida de ajuste; los demás, sin abrir.
+resultados** y está en `eval/resultados/reparto-e4.csv`. De CasinoLimit, Splunk y Tracee se ha usado solo la parte de ajuste. Las de evaluación siguen sin abrir.
 
 | Carpeta | Qué es | Tamaño | Licencia | Ajuste / evaluación |
 |---|---|---:|---|---|

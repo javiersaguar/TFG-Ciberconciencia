@@ -1,0 +1,21 @@
+title: Un proceso pasa a ser root sin un programa autorizado
+id: d1057e46-2e8a-5e22-8fac-0f0251d4cb96
+status: experimental
+description: 'Un proceso sin privilegios arranca un programa como root sin pasar por sudo, su ni otro programa con permiso para ello. Es lo que deja un fallo del núcleo o de un servicio, sea cual sea.'
+references:
+  - 'https://attack.mitre.org/techniques/T1068/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.privilege-escalation
+  - attack.t1068
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sel:
+    GainedRoot: 'true'
+  condition: 'sel'
+falsepositives:
+  - 'Servicios que empiezan sin privilegios y los recuperan'
+level: high

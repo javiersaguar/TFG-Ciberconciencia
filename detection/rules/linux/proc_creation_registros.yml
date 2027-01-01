@@ -1,0 +1,68 @@
+title: Consulta de los registros del sistema
+id: 26dc5e58-95b4-5502-b739-924530a44f47
+status: experimental
+description: 'Se leen los registros del sistema.'
+references:
+  - 'https://attack.mitre.org/techniques/T1654/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1654
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  prog:
+    Image|endswith:
+      - '/journalctl'
+      - '/dmesg'
+      - '/last'
+      - '/lastb'
+      - '/lastlog'
+      - '/ausearch'
+      - '/aureport'
+  fich:
+    Image|endswith:
+      - '/awk'
+      - '/base64'
+      - '/bat'
+      - '/cat'
+      - '/cp'
+      - '/curl'
+      - '/dd'
+      - '/egrep'
+      - '/grep'
+      - '/head'
+      - '/less'
+      - '/more'
+      - '/nano'
+      - '/nc'
+      - '/rsync'
+      - '/scp'
+      - '/sed'
+      - '/strings'
+      - '/tac'
+      - '/tail'
+      - '/tar'
+      - '/vi'
+      - '/vim'
+      - '/vim.basic'
+      - '/vim.tiny'
+      - '/view'
+      - '/xxd'
+      - '/zip'
+      - '/gawk'
+      - '/mawk'
+      - '/nl'
+      - '/cut'
+      - '/sort'
+      - '/tee'
+    CommandLine|contains:
+      - '/var/log/'
+      - 'auth.log'
+      - 'syslog'
+  condition: '1 of them'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

@@ -1,0 +1,36 @@
+title: Consulta de los programas instalados
+id: a3399056-02e0-52d7-9d97-ab503e01bd1e
+status: experimental
+description: 'Se consulta qué programas hay, o se intenta usar uno de ataque que no está instalado.'
+references:
+  - 'https://attack.mitre.org/techniques/T1518/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1518
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  pkg:
+    CommandLine|re: '^\S*(dpkg(-query)?\s+(-l|-L|-W|--list|--get-selections)|rpm\s+-q|apt\s+list|apt-cache\s|snap\s+list|pip3?\s+(list|freeze)|yum\s+list|dnf\s+list)'
+  donde:
+    Image|endswith:
+      - '/which'
+      - '/whereis'
+      - '/which.debianutils'
+  que:
+    CommandLine|contains|all:
+      - '/bin/which '
+  version:
+    CommandLine|re: '^\S*(gcc|cc|python[\d.]*|perl|ruby|nmap|nc|ncat|socat|curl|wget|docker|tar|make|git|java|php|node|sudo|ssh|mysql|psql|openssl|ldd|gdb)\s+(--version|-[vV]|--help)\s*$'
+  falta:
+    CommandLine|contains:
+      - 'command-not-found'
+      - 'advise-snap'
+    CommandLine|re: '\b(nmap|nc|ncat|netcat|masscan|hydra|gcc|cc|make|john|hashcat|sshpass|tcpdump|socat|chisel|proxychains|gobuster|ffuf|dirb|nikto|sqlmap|msfconsole|responder|crackmapexec|telnet)\s*$'
+  condition: '1 of them'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

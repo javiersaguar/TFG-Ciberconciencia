@@ -1,0 +1,60 @@
+title: Lectura del fichero de contraseñas cifradas
+id: 001916bf-e7a0-502e-b48d-12e16b9a2f28
+status: experimental
+description: 'Un programa de consola abre el fichero con las contraseñas cifradas, aunque su arranque no se haya registrado o el sistema se lo niegue.'
+references:
+  - 'https://attack.mitre.org/techniques/T1003/008/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.credential-access
+  - attack.t1003.008
+logsource:
+  product: linux
+  category: file_access
+detection:
+  sel:
+    Image|endswith:
+      - '/awk'
+      - '/base64'
+      - '/bat'
+      - '/cat'
+      - '/cp'
+      - '/curl'
+      - '/dd'
+      - '/egrep'
+      - '/grep'
+      - '/head'
+      - '/less'
+      - '/more'
+      - '/nano'
+      - '/nc'
+      - '/rsync'
+      - '/scp'
+      - '/sed'
+      - '/strings'
+      - '/tac'
+      - '/tail'
+      - '/tar'
+      - '/vi'
+      - '/vim'
+      - '/vim.basic'
+      - '/vim.tiny'
+      - '/view'
+      - '/xxd'
+      - '/zip'
+      - '/gawk'
+      - '/mawk'
+      - '/nl'
+      - '/cut'
+      - '/sort'
+      - '/tee'
+    FileName|endswith:
+      - '/etc/shadow'
+      - '/etc/gshadow'
+      - '/etc/shadow-'
+      - '/etc/security/opasswd'
+  condition: 'sel'
+falsepositives:
+  - 'Copias de seguridad y auditorías'
+level: high

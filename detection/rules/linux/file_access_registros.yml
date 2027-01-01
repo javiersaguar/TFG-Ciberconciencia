@@ -1,0 +1,65 @@
+title: Lectura de un registro del sistema
+id: 47811adf-4627-54c5-a9c7-00c255b98b98
+status: experimental
+description: 'Un programa de consola abre un registro del sistema.'
+references:
+  - 'https://attack.mitre.org/techniques/T1654/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1654
+logsource:
+  product: linux
+  category: file_access
+detection:
+  prog:
+    Image|endswith:
+      - '/awk'
+      - '/base64'
+      - '/bat'
+      - '/cat'
+      - '/cp'
+      - '/curl'
+      - '/dd'
+      - '/egrep'
+      - '/grep'
+      - '/head'
+      - '/less'
+      - '/more'
+      - '/nano'
+      - '/nc'
+      - '/rsync'
+      - '/scp'
+      - '/sed'
+      - '/strings'
+      - '/tac'
+      - '/tail'
+      - '/tar'
+      - '/vi'
+      - '/vim'
+      - '/vim.basic'
+      - '/vim.tiny'
+      - '/view'
+      - '/xxd'
+      - '/zip'
+      - '/gawk'
+      - '/mawk'
+      - '/nl'
+      - '/cut'
+      - '/sort'
+      - '/tee'
+  carpeta:
+    FileName|contains: '/var/log/'
+  nombre:
+    FileName|endswith:
+      - 'auth.log'
+      - 'user.log'
+      - 'kern.log'
+      - 'mail.log'
+      - 'syslog'
+      - 'audit.log'
+  condition: 'prog and (carpeta or nombre)'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

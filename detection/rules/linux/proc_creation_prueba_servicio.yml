@@ -1,0 +1,39 @@
+title: Prueba a mano de un servicio interno
+id: 3d144c0f-ee87-5e88-939c-3c36c2ccd7fe
+status: experimental
+description: 'Desde la consola se prueba un servicio del propio equipo o de la red interna.'
+references:
+  - 'https://attack.mitre.org/techniques/T1046/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1046
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  prog:
+    Image|endswith:
+      - '/curl'
+      - '/wget'
+      - '/nc'
+      - '/ncat'
+      - '/netcat'
+      - '/nc.traditional'
+      - '/nc.openbsd'
+      - '/telnet'
+      - '/inetutils-telnet'
+      - '/socat'
+  interno:
+    CommandLine|re: '(^|[\s/@])(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)\b'
+  escucha:
+    CommandLine|re: '\s-\w*l'
+  telnet:
+    Image|endswith:
+      - '/telnet'
+      - '/inetutils-telnet'
+  condition: '(prog and interno and not escucha) or telnet'
+falsepositives:
+  - 'Desarrollo y comprobaciones de un servicio'
+level: low

@@ -1,0 +1,43 @@
+title: Compilación de un programa en el equipo
+id: d55067b5-35f5-5c8a-8cf9-6b9143af0eae
+status: experimental
+description: 'Se compila un programa. En un servidor suele ser una herramienta traída en código fuente.'
+references:
+  - 'https://attack.mitre.org/techniques/T1027/004/'
+  - 'https://attack.mitre.org/techniques/T1587/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.defense-evasion
+  - attack.resource-development
+  - attack.t1027.004
+  - attack.t1587
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sel:
+    Image|endswith:
+      - '/gcc'
+      - '/cc'
+      - '/g++'
+      - '/clang'
+      - '/make'
+      - '/go'
+      - '/rustc'
+      - '/cc1'
+      - '/tcc'
+      - '/x86_64-linux-gnu-gcc'
+      - '/x86_64-linux-gnu-gcc-11'
+      - '/x86_64-linux-gnu-gcc-12'
+  ver:
+    CommandLine|re: '(--version|-v|--help)\s*$'
+  paquetes:
+    ParentCommandLine|contains:
+      - 'dpkg'
+      - 'pip install'
+      - 'dkms'
+  condition: 'sel and not ver and not paquetes'
+falsepositives:
+  - 'Equipos de desarrollo'
+level: low

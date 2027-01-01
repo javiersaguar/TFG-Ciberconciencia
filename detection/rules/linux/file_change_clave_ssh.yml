@@ -1,0 +1,28 @@
+title: Escritura en el fichero de claves autorizadas de SSH
+id: 9afa7436-27f5-5a3a-8fe5-69b0a96b756c
+status: experimental
+description: 'Un programa abre authorized_keys para escribir.'
+references:
+  - 'https://attack.mitre.org/techniques/T1098/004/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.persistence
+  - attack.t1098.004
+logsource:
+  product: linux
+  category: file_change
+detection:
+  sel:
+    TargetFilename|endswith:
+      - '/.ssh/authorized_keys'
+      - '/.ssh/authorized_keys2'
+  permisos:
+    Image|endswith:
+      - '/chmod'
+      - '/chown'
+      - '/sshd'
+  condition: 'sel and not permisos'
+falsepositives:
+  - 'Alta de claves al preparar un equipo'
+level: medium

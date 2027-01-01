@@ -1,0 +1,28 @@
+title: Sesión con otra cuenta
+id: 4511c8db-4066-5c9c-84cf-6072daab22b1
+status: experimental
+description: 'Alguien abre una sesión de otra cuenta con su o sudo. Es normal en administración: solo da contexto.'
+references:
+  - 'https://attack.mitre.org/techniques/T1548/003/'
+  - 'https://attack.mitre.org/techniques/T1078/003/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.privilege-escalation
+  - attack.t1548.003
+  - attack.t1078.003
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  su:
+    Image|endswith: '/su'
+  sudo:
+    Image|endswith: '/sudo'
+    CommandLine|re: '^\S*sudo\s*$|\s-\w*[is]\b|\ssu\b|\s(ba|da|z|k)?sh\s*$|/(ba|da|z|k)?sh\s*$|\s-u\s|--user'
+  auto:
+    CommandLine|contains: 'BECOME-SUCCESS'
+  condition: '(su or sudo) and not auto'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

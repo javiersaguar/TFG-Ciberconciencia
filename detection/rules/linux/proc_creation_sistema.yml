@@ -1,0 +1,75 @@
+title: Consulta de los datos del sistema
+id: 9203d025-fe3f-5ddd-b2d8-7609b4852847
+status: experimental
+description: 'Se consulta la versión del sistema y el equipo.'
+references:
+  - 'https://attack.mitre.org/techniques/T1082/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1082
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  prog:
+    Image|endswith:
+      - '/uname'
+      - '/hostname'
+      - '/hostnamectl'
+      - '/lscpu'
+      - '/lsmod'
+      - '/uptime'
+      - '/lsb_release'
+      - '/dmidecode'
+      - '/arch'
+      - '/nproc'
+      - '/printenv'
+      - '/env'
+  fich:
+    Image|endswith:
+      - '/awk'
+      - '/base64'
+      - '/bat'
+      - '/cat'
+      - '/cp'
+      - '/curl'
+      - '/dd'
+      - '/egrep'
+      - '/grep'
+      - '/head'
+      - '/less'
+      - '/more'
+      - '/nano'
+      - '/nc'
+      - '/rsync'
+      - '/scp'
+      - '/sed'
+      - '/strings'
+      - '/tac'
+      - '/tail'
+      - '/tar'
+      - '/vi'
+      - '/vim'
+      - '/vim.basic'
+      - '/vim.tiny'
+      - '/view'
+      - '/xxd'
+      - '/zip'
+      - '/gawk'
+      - '/mawk'
+      - '/nl'
+      - '/cut'
+      - '/sort'
+      - '/tee'
+    CommandLine|contains:
+      - '/etc/issue'
+      - '-release'
+      - '/proc/version'
+      - '/proc/cpuinfo'
+      - '/etc/fstab'
+  condition: '1 of them'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

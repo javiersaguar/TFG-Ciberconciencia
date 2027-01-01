@@ -1,0 +1,25 @@
+title: Borrado del rastro en el equipo
+id: 7e2667b3-762c-59f1-9e7c-081d3e3fe095
+status: experimental
+description: 'Se vacía o se borra el historial o un registro del sistema.'
+references:
+  - 'https://attack.mitre.org/techniques/T1070/003/'
+  - 'https://attack.mitre.org/techniques/T1070/002/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.defense-evasion
+  - attack.t1070.003
+  - attack.t1070.002
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  hist:
+    CommandLine|re: 'history\s+-[cw]|(>|truncate\s.*|rm\s.*|shred\s.*|ln\s.*/dev/null\s+|cat\s+/dev/null\s*>\s*)\s*\S*_history|HISTFILE=(/dev/null|\s|$)|HISTSIZE=0|HISTFILESIZE=0|HISTCONTROL=ignore|unset\s+HISTFILE'
+  logs:
+    CommandLine|re: '(>|truncate\s.*|rm\s.*|shred\s.*)\s*/var/(log|spool/mail)/|journalctl\s.*--vacuum'
+  condition: '1 of them'
+falsepositives:
+  - 'Rotación manual de registros'
+level: medium

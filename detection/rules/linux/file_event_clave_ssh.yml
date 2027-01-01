@@ -1,0 +1,28 @@
+title: Cambio en el fichero de claves autorizadas de SSH
+id: 50a60a76-81a3-5808-a323-7c9212bb3de1
+status: experimental
+description: 'Un programa crea o modifica authorized_keys.'
+references:
+  - 'https://attack.mitre.org/techniques/T1098/004/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.persistence
+  - attack.t1098.004
+logsource:
+  product: linux
+  category: file_event
+detection:
+  sel:
+    TargetFilename|endswith:
+      - '/.ssh/authorized_keys'
+      - '/.ssh/authorized_keys2'
+  gestor:
+    Image|endswith:
+      - '/cloud-init'
+      - '/ansible'
+      - '/puppet'
+  condition: 'sel and not gestor'
+falsepositives:
+  - 'Alta de claves al preparar un equipo'
+level: medium

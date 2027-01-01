@@ -1,0 +1,29 @@
+title: Cambio en una cuenta
+id: c20325ba-7c19-5942-8ec4-1b18864626f3
+status: experimental
+description: 'Se cambia la contraseña, la consola o los grupos de una cuenta.'
+references:
+  - 'https://attack.mitre.org/techniques/T1098/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.persistence
+  - attack.t1098
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sel:
+    Image|endswith:
+      - '/passwd'
+      - '/chpasswd'
+      - '/chsh'
+      - '/usermod'
+      - '/chage'
+      - '/gpasswd'
+      - '/groupmod'
+      - '/newgrp'
+  condition: 'sel'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

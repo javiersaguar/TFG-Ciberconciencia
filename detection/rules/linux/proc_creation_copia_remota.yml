@@ -1,0 +1,37 @@
+title: Copia de ficheros entre equipos
+id: 802a019a-1dc5-5612-a41d-af54d0d8916a
+status: experimental
+description: 'Se copia un fichero a otro equipo o desde él.'
+references:
+  - 'https://attack.mitre.org/techniques/T1570/'
+  - 'https://attack.mitre.org/techniques/T1048/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.lateral-movement
+  - attack.exfiltration
+  - attack.t1570
+  - attack.t1048
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  prog:
+    Image|endswith:
+      - '/scp'
+      - '/sftp'
+      - '/rsync'
+  ssh:
+    Image|endswith: '/ssh'
+    CommandLine|contains:
+      - '-oForwardX11=no'
+      - '-oClearAllForwardings'
+      - '-s sftp'
+  local:
+    Image|endswith: '/rsync'
+  remoto:
+    CommandLine|contains: ':'
+  condition: '(prog and remoto) or ssh or (prog and not local)'
+falsepositives:
+  - 'Copias de seguridad y despliegues'
+level: low

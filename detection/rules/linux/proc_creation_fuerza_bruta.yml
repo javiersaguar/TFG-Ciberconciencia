@@ -1,0 +1,40 @@
+title: Herramienta para probar contraseñas
+id: c64d5d48-d3fe-5be8-a53b-3af75abd2deb
+status: experimental
+description: 'Se prueba una lista de contraseñas contra un servicio, una cuenta o un fichero cifrado.'
+references:
+  - 'https://attack.mitre.org/techniques/T1110/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.credential-access
+  - attack.t1110
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  prog:
+    Image|endswith:
+      - '/hydra'
+      - '/medusa'
+      - '/ncrack'
+      - '/patator'
+      - '/crowbar'
+      - '/kerbrute'
+      - '/sucrack'
+      - '/john'
+      - '/hashcat'
+      - '/brutespray'
+      - '/fcrackzip'
+  texto:
+    CommandLine|contains:
+      - 'sucrack'
+      - 'hydra -'
+      - 'rockyou.txt'
+      - 'ssh-brute'
+      - 'linux-brute'
+      - 'suBF.sh'
+  condition: '1 of them'
+falsepositives:
+  - 'Pruebas de seguridad autorizadas'
+level: high

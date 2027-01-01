@@ -1,0 +1,57 @@
+title: Lectura de una clave privada
+id: 2f520824-a111-5625-bca6-e8a8e2ee9c72
+status: experimental
+description: 'Un programa de consola lee o copia una clave privada de SSH.'
+references:
+  - 'https://attack.mitre.org/techniques/T1552/004/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.credential-access
+  - attack.t1552.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  prog:
+    Image|endswith:
+      - '/awk'
+      - '/base64'
+      - '/bat'
+      - '/cat'
+      - '/cp'
+      - '/curl'
+      - '/dd'
+      - '/egrep'
+      - '/grep'
+      - '/head'
+      - '/less'
+      - '/more'
+      - '/nano'
+      - '/nc'
+      - '/rsync'
+      - '/scp'
+      - '/sed'
+      - '/strings'
+      - '/tac'
+      - '/tail'
+      - '/tar'
+      - '/vi'
+      - '/vim'
+      - '/vim.basic'
+      - '/vim.tiny'
+      - '/view'
+      - '/xxd'
+      - '/zip'
+      - '/gawk'
+      - '/mawk'
+      - '/nl'
+      - '/cut'
+      - '/sort'
+      - '/tee'
+  clave:
+    CommandLine|re: '(/|\s)\.?(ssh/)?id_(rsa|dsa|ecdsa|ed25519)(\s|$)|\.ssh/\S*\.pem|/etc/ssh/ssh_host_\w+_key(\s|$)'
+  condition: 'prog and clave'
+falsepositives:
+  - 'Copias de seguridad'
+level: medium

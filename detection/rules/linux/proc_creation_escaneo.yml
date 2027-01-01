@@ -1,0 +1,48 @@
+title: Búsqueda de servicios en la red
+id: b17fee4f-4e4f-5958-b648-92f66b8f7dbb
+status: experimental
+description: 'Se busca qué servicios ofrecen otros equipos.'
+references:
+  - 'https://attack.mitre.org/techniques/T1046/'
+  - 'https://attack.mitre.org/techniques/T1595/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.reconnaissance
+  - attack.t1046
+  - attack.t1595
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  prog:
+    Image|endswith:
+      - '/nmap'
+      - '/masscan'
+      - '/zmap'
+      - '/rustscan'
+      - '/naabu'
+      - '/unicornscan'
+      - '/nikto'
+      - '/gobuster'
+      - '/ffuf'
+      - '/dirb'
+      - '/wfuzz'
+      - '/feroxbuster'
+  ver:
+    CommandLine|re: '(--version|-V|--help|-h)\s*$'
+  nc:
+    Image|endswith:
+      - '/nc'
+      - '/ncat'
+      - '/netcat'
+      - '/nc.traditional'
+      - '/nc.openbsd'
+    CommandLine|re: '\s-\w*z'
+  tcp:
+    CommandLine|re: '/dev/tcp/\S*\$\w+|for\s+\w+\s+in\s.*(/dev/tcp/|nc\s|ping\s)'
+  condition: '(prog and not ver) or nc or tcp'
+falsepositives:
+  - 'Inventario y comprobaciones de la propia red'
+level: medium

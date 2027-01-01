@@ -1,0 +1,39 @@
+title: Consulta de los servicios
+id: 84ff5808-6894-5dd5-9e00-2606c20436a7
+status: experimental
+description: 'Se consulta qué servicios hay y en qué estado.'
+references:
+  - 'https://attack.mitre.org/techniques/T1007/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1007
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  ctl:
+    Image|endswith: '/systemctl'
+    CommandLine|re: '^\S*systemctl\s*$|\s(status|list-\S+|cat|--type\S*)\b'
+  otros:
+    Image|endswith:
+      - '/service'
+      - '/chkconfig'
+      - '/rc-status'
+      - '/initctl'
+    CommandLine|re: '--status-all|--list|\bstatus\b|\slist'
+  fich:
+    Image|endswith:
+      - '/ls'
+      - '/find'
+      - '/cat'
+      - '/grep'
+    CommandLine|contains:
+      - '/etc/init.d'
+      - '/etc/systemd/system'
+      - '/lib/systemd/system'
+  condition: '1 of them'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

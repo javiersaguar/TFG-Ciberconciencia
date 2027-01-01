@@ -1,0 +1,61 @@
+title: Túnel o reenvío de puertos
+id: 5f0faad4-9153-5d67-84f6-eddb7eafd232
+status: experimental
+description: 'Se abre un túnel para llegar a equipos que no son accesibles o para esconder el tráfico.'
+references:
+  - 'https://attack.mitre.org/techniques/T1572/'
+  - 'https://attack.mitre.org/techniques/T1090/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.command-and-control
+  - attack.t1572
+  - attack.t1090
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  ssh:
+    Image|endswith:
+      - '/ssh'
+      - '/autossh'
+      - '/plink'
+    CommandLine|re: '\s-[A-Za-z0-9]*[LRDw]\s*(\[|\d|localhost|\*|\w[\w.-]*:\d)'
+  programa:
+    Image|endswith:
+      - '/chisel'
+      - '/ligolo-agent'
+      - '/ligolo-proxy'
+      - '/ngrok'
+      - '/frpc'
+      - '/gost'
+      - '/iodine'
+      - '/dnscat'
+      - '/rpivot'
+      - '/revsocks'
+      - '/sshuttle'
+      - '/proxychains'
+      - '/proxychains4'
+      - '/cloudflared'
+      - '/bore'
+      - '/wstunnel'
+  con_version:
+    Image|contains:
+      - '/chisel_'
+      - '/chisel-'
+      - '/ligolo'
+  chisel:
+    CommandLine|re: '(chisel\S*|/agent|/c)\s+(client|server)\s'
+  ligolo:
+    CommandLine|contains|all:
+      - '-connect'
+      - '-ignore-cert'
+  socat:
+    Image|endswith: '/socat'
+    CommandLine|contains|all:
+      - 'LISTEN:'
+      - 'fork'
+  condition: '1 of them'
+falsepositives:
+  - 'Administración a través de un equipo de salto'
+level: medium

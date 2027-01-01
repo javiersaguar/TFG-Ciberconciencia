@@ -1,0 +1,27 @@
+title: Fichero partido en trozos
+id: cb893f8c-61aa-5b7f-a22a-86732cfd27dc
+status: experimental
+description: 'Se parte un fichero en trozos pequeños, que al salir llaman menos la atención.'
+references:
+  - 'https://attack.mitre.org/techniques/T1030/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.exfiltration
+  - attack.t1030
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sel:
+    Image|endswith:
+      - '/split'
+      - '/csplit'
+    CommandLine|re: '\s-\w*b|--bytes|-n'
+  dd:
+    Image|endswith: '/dd'
+    CommandLine|contains: 'skip='
+  condition: '1 of them'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

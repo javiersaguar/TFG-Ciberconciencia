@@ -1,0 +1,87 @@
+title: Consulta de la configuración de red
+id: a58e22f1-9ff3-5e73-9711-bf6a3efedc14
+status: experimental
+description: 'Se consulta la red del equipo o si hay salida a internet.'
+references:
+  - 'https://attack.mitre.org/techniques/T1016/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1016
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  prog:
+    Image|endswith:
+      - '/ifconfig'
+      - '/iwconfig'
+      - '/route'
+      - '/netplan'
+      - '/nmcli'
+      - '/resolvectl'
+      - '/dig'
+      - '/nslookup'
+      - '/host'
+      - '/ethtool'
+  ip:
+    Image|endswith:
+      - '/ip'
+      - '/busybox'
+      - '/sudo'
+    CommandLine|re: '\bip\s+(-\S+\s+)*(a|addr|address|r|route|l|link|n|neigh|help)\b'
+  fich:
+    Image|endswith:
+      - '/awk'
+      - '/base64'
+      - '/bat'
+      - '/cat'
+      - '/cp'
+      - '/curl'
+      - '/dd'
+      - '/egrep'
+      - '/grep'
+      - '/head'
+      - '/less'
+      - '/more'
+      - '/nano'
+      - '/nc'
+      - '/rsync'
+      - '/scp'
+      - '/sed'
+      - '/strings'
+      - '/tac'
+      - '/tail'
+      - '/tar'
+      - '/vi'
+      - '/vim'
+      - '/vim.basic'
+      - '/vim.tiny'
+      - '/view'
+      - '/xxd'
+      - '/zip'
+      - '/gawk'
+      - '/mawk'
+      - '/nl'
+      - '/cut'
+      - '/sort'
+      - '/tee'
+    CommandLine|contains:
+      - '/etc/resolv.conf'
+      - '/etc/network/'
+      - '/etc/netplan'
+      - '/proc/net/'
+      - '/etc/hosts'
+  ping:
+    Image|endswith: '/ping'
+    CommandLine|re: '8\.8\.8\.8|1\.1\.1\.1|google\.'
+  fuera:
+    Image|endswith:
+      - '/curl'
+      - '/wget'
+    CommandLine|re: 'ipinfo\.io|ifconfig\.(me|co)|icanhazip|api\.ipify|checkip|google\.\w+/?\s*$'
+  condition: '1 of them'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

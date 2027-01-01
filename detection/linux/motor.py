@@ -6,6 +6,7 @@
 """
 from collections import defaultdict
 from pathlib import Path
+import re
 
 from sigma.collection import SigmaCollection
 from sigma.conditions import ConditionAND, ConditionOR, ConditionValueExpression
@@ -17,13 +18,19 @@ from detection.v4.motor import RECUERDA, NoCompila, Vista, compilar, es_senal, h
 CAMPOS = {
     "process_creation": {"Image": "process.file.path", "CommandLine": "process.cmd_line", "ParentImage": "process.parent_process.file.path",
                          "ParentCommandLine": "process.parent_process.cmd_line", "User": "process.user.name",
-                         "CurrentDirectory": "process.working_directory", "LogonId": "process.session.uid", "ProcessId": "process.pid"},
+                         "CurrentDirectory": "process.working_directory", "LogonId": "process.session.uid", "ProcessId": "process.pid",
+                         "GainedRoot": "unmapped.gained_root"},
     "file_event": {"TargetFilename": "file.path", "Image": "actor.process.file.path"},
+    "file_access": {"FileName": "file.path", "Image": "actor.process.file.path"},
+    "file_delete": {"TargetFilename": "file.path", "Image": "actor.process.file.path"},
+    "file_change": {"TargetFilename": "file.path", "Image": "actor.process.file.path"},
     "network_connection": {"DestinationIp": "dst_endpoint.ip", "DestinationPort": "dst_endpoint.port", "Initiated": "initiated",
                            "DestinationHostname": "dst_endpoint.hostname", "Image": "actor.process.file.path"}}
-CLASES = {(1007, 1): "process_creation", (1001, 1): "file_event", (1001, 5): "file_event", (4001, 1): "network_connection"}
+CLASES = {(1007, 1): "process_creation", (1001, 1): "file_event", (1001, 5): "file_event", (1001, 14): "file_access", (1001, 4): "file_delete",
+          (1001, 3): "file_change", (1001, 6): "file_change", (4001, 1): "network_connection"}
 TEXTO = {"auth", "clamav", "cron", "guacamole", "sshd", "sudo", "syslog", "vsftpd"}
 IMAGEN = ("process", "file", "path")
+SUDO = re.compile(r"(?:\S*/)?sudo\s+(?:-[ugphCrtTUDR]\s+\S+\s+|-\S+\s+|\w+=\S*\s+)*([^\s-]\S*)")
 
 
 def posible(cond):
@@ -36,6 +43,12 @@ def posible(cond):
         trozos = [x.lower() for x in cond.value.s if isinstance(x, str)]
         return lambda t: all(x in t for x in trozos)
     return lambda t: True
+
+
+def envuelto(orden):
+    """El programa que lanza sudo: «sudo -u ana docker ps» -> «/docker». Hay registros en los que solo queda la orden de fuera."""
+    m = SUDO.match(orden)
+    return "/"+m[1].rsplit("/", 1)[-1] if m else None
 
 
 class ReglaLinux:
@@ -105,7 +118,15 @@ class MotorLinux:
                 vista[("initiated",)] = [("true", "true")] if ocsf["connection_info"]["direction_id"] == 2 else [("false", "false")]
             if llamado := libre.get("invoked_path"):   # /bin/sh y /usr/bin/dash son el mismo programa: vale cualquiera
                 vista[IMAGEN] = [*vista[IMAGEN], (llamado, llamado.lower())]
+            # De un registro filtrado solo se sabe cómo se llamó al programa: «cat», sin su carpeta.
+            if categoria == "process_creation" and (como := ocsf["process"]["file"]["path"]) and "/" not in como:
+                vista[IMAGEN] = [*vista[IMAGEN], ("/"+como, "/"+como.lower())]
+            if categoria == "process_creation" and (dentro := envuelto(ocsf["process"].get("cmd_line") or "")):
+                vista[IMAGEN] = [*vista[IMAGEN], (dentro, dentro.lower())]
             self.saltan(categoria, [vista], salen)
+        # Un programa cuyo arranque no se registró: las reglas de proceso lo miran igual, aunque sin argumentos.
+        if libre.get("first_seen"):
+            self.saltan("process_creation", [Vista({"process": ocsf["actor"]["process"], "unmapped": {}}, lambda: [])], salen)
         return list(salen.values())
 
     def saltan(self, fuente, vistas, salen):

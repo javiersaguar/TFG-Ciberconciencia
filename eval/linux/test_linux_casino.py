@@ -6,6 +6,9 @@ from eval.linux.medir import PROPIAS
 from pipeline.normalize import auditd
 
 
+COMPRUEBAN = 27
+
+
 @pytest.fixture(scope="module")
 def propias():
     return MotorLinux([PROPIAS])
@@ -27,7 +30,7 @@ def orden(*args, exe="/usr/bin/cat"):
     (("chmod", "640", "/etc/shadow"), "/usr/bin/chmod", False),
 ])
 def test_lectura_de_shadow(propias, args, exe, salta):
-    assert bool(propias.detectar(orden(*args, exe=exe))) is salta
+    assert any("contraseñas cifradas" in r.sigma.title for r, _ in propias.detectar(orden(*args, exe=exe))) is salta
 
 
 def test_solo_abre_las_partidas_de_ajuste():
@@ -36,15 +39,20 @@ def test_solo_abre_las_partidas_de_ajuste():
 
 
 def test_resumir_separa_las_reglas_propias_y_el_sitio(propias):
-    (i, regla), = propias.reglas.items()
-    k, otro = ("start", 77), ("start", 90)
-    marcas = [dict(tecnica="T1003: OS Credential Dumping", persona=True, dudosa=False, sucesos={k}),
+    regla = next(r for r in propias.reglas.values() if r.sigma.title == "Lectura de las contraseñas cifradas de Linux")
+    i, arranca, despues, otro = regla.id, ("start", 76), ("start", 77), ("start", 90)
+    marcas = [dict(tecnica="T1003: OS Credential Dumping", persona=True, dudosa=False, sucesos={despues}),
               dict(tecnica="T1033: System Owner/User Discovery", persona=False, dudosa=False, sucesos={("start", 80)})]
-    avisos = [(k, 1000, i, "cat /etc/shadow"), (otro, 1500, i, "cat /etc/shadow"), (otro, 99_000, i, "cat /etc/shadow")]
-    r = casino.resumir(marcas, avisos, {k: 1000, ("start", 80): 2000}, {k: "cat /etc/shadow"}, {i: regla}, {})
+    avisos = [(arranca, 1000, i, "cat /etc/shadow"), (otro, 1500, i, "cat /etc/shadow"), (otro, 99_000, i, "cat /etc/shadow")]
+    r = casino.resumir(marcas, avisos, {despues: 1000, ("start", 80): 2000}, {}, {despues}, {despues: arranca}, {i: regla}, {})
     primera, segunda = r["etiquetas"]
-    assert primera["propia"] and not primera["alerta"] and not segunda["propia"]
+    assert (primera["publicas"], primera["todas"], primera["avisa"]) == ("sin regla", "alerta", True)   # La alerta está en el arranque
+    assert (segunda["publicas"], segunda["todas"]) == ("sin leer", "sin leer")
     assert {c: r["reglas"][i][c] for c in ("su técnica", "sin etiquetar", "fuera de la partida")} == {"su técnica": 1, "sin etiquetar": 1, "fuera de la partida": 1}
+
+
+def test_las_partidas_de_comprobacion_son_fijas():
+    assert sum(map(casino.interna, casino.partidas())) == COMPRUEBAN
 
 
 def test_posible_no_descarta_lo_que_puede_casar():
@@ -78,3 +86,14 @@ def prueba(segundo, tecnica, equipo="a", n=0):
 def test_campanas_esperadas(pruebas, salen):
     from eval.linux.patrones import esperadas
     assert esperadas([prueba(*p) for p in pruebas]) == salen
+
+
+def test_lo_que_salta_siempre_es_del_lanzador():
+    from eval.linux.otros import del_lanzador
+    assert del_lanzador([("a", "T1", True, {"x", "y"}), ("b", "T2", True, {"x"}), ("c", "T3", True, {"x", "z"})]) == {"x"}
+
+
+def test_un_aviso_repetido_cuenta_una_vez_por_minuto():
+    from eval.linux.patrones import sin_repetir
+    avisos = [dict(prueba(s, "T1083", equipo), rule_id=r) for s, equipo, r in ((0, "a", "x"), (30, "a", "x"), (30, "b", "x"), (30, "a", "y"), (61, "a", "x"))]
+    assert [(a["time"]//1000, a["device"]["hostname"], a["rule_id"]) for a in sin_repetir(avisos)] == [(0, "a", "x"), (30, "b", "x"), (30, "a", "y"), (61, "a", "x")]

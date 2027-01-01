@@ -1,0 +1,35 @@
+title: Programa traído al equipo
+id: c93e8e13-14d4-5e60-978f-30495cb77df6
+status: experimental
+description: 'Se trae código o un programa de fuera: con git, con un gestor de paquetes o con una descarga.'
+references:
+  - 'https://attack.mitre.org/techniques/T1105/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  git:
+    Image|endswith: '/git'
+    CommandLine|re: '\sclone\s|\spull\b'
+  sesion_git:
+    Image|endswith:
+      - '/git-remote-http'
+      - '/git-remote-https'
+  gestor:
+    CommandLine|re: '^\S*(sudo\s+(-\w+\s+)*)?(apt|apt-get|yum|dnf|apk|pip3?|snap|gem|npm)\s+(-\S+\s+)*install\s'
+  bajar:
+    Image|endswith:
+      - '/curl'
+      - '/wget'
+      - '/aria2c'
+      - '/axel'
+    CommandLine|re: 'https?://(?!(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.))'
+  condition: '1 of them'
+falsepositives:
+  - 'Instalación de programas'
+level: low

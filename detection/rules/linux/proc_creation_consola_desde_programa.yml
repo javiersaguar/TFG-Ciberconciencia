@@ -1,0 +1,37 @@
+title: Programa normal que abre una consola con sudo
+id: b3e66056-dfc6-5031-8e13-710eb021fe49
+status: experimental
+description: 'Con sudo se lanza un programa corriente, con una opción que le hace abrir una consola de root (lista GTFOBins).'
+references:
+  - 'https://attack.mitre.org/techniques/T1548/003/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.privilege-escalation
+  - attack.t1548.003
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sudo:
+    CommandLine|startswith:
+      - 'sudo '
+      - '/usr/bin/sudo '
+  consola:
+    CommandLine|re: '(/bin/|/usr/bin/|\s)(ba|da|z|k|a)?sh\b'
+  via:
+    CommandLine|re: '^\S*sudo\s+(-\w+\s+)*\S*\b(apt|apt-get|awk|gawk|mawk|busybox|c89|c99|gcc|composer|cpulimit|csvtool|docker|emacs|env|expect|find|flock|ftp|gdb|gem|git|ionice|jjs|ld\.so|less|lua|make|man|more|mysql|nano|nice|nmap|node|octave|octave-cli|openvpn|perl|php|pico|psql|puppet|python[\d.]*|rpm|rpmquery|rsync|ruby|run-parts|rview|scp|screen|sed|setarch|sqlite3|ssh|start-stop-daemon|stdbuf|strace|tar|taskset|tclsh|time|timeout|tmux|unshare|vi|vim|watch|wget|xargs|zip)\s'
+  opcion:
+    CommandLine|re: '(-e|-c|-r|-x|-f|-b|-exec|--eval|--up|-wrapper|call|run-script|BEGIN|\.shell|Invoke::|\bsh|ProxyCommand|--checkpoint-action\S*|--command)[\s=:]|BEGIN'
+  padre:
+    ParentImage|endswith: '/sudo'
+  normal:
+    CommandLine|contains:
+      - 'apt install'
+      - 'apt-get install'
+      - 'ansible'
+      - 'BECOME-SUCCESS'
+  condition: 'sudo and via and consola and opcion and not normal'
+falsepositives:
+  - 'Guiones de administración que usan sudo con find o env'
+level: high

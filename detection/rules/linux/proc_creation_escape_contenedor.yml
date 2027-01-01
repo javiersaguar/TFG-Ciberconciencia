@@ -1,0 +1,44 @@
+title: Contenedor con acceso al equipo anfitrión
+id: 613b3cad-3566-5aaa-aa42-09755982c875
+status: experimental
+description: 'Se lanza un contenedor que ve el disco o los procesos del anfitrión, o se entra en el espacio del proceso 1. Da permisos de root fuera del contenedor.'
+references:
+  - 'https://attack.mitre.org/techniques/T1611/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.privilege-escalation
+  - attack.t1611
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  docker:
+    Image|endswith:
+      - '/docker'
+      - '/podman'
+      - '/nerdctl'
+      - '/ctr'
+    CommandLine|contains:
+      - 'run'
+      - 'create'
+      - 'exec'
+  acceso:
+    CommandLine|contains:
+      - ' -v /:'
+      - ' --volume /:'
+      - ' --volume=/:'
+      - 'source=/,'
+      - '--privileged'
+      - '--pid=host'
+      - '--pid host'
+      - '--cap-add=SYS_ADMIN'
+      - '--cap-add=ALL'
+      - 'docker.sock'
+  nsenter:
+    Image|endswith: '/nsenter'
+    CommandLine|re: '(-t|--target)[ =]?1\b'
+  condition: '(docker and acceso) or nsenter'
+falsepositives:
+  - 'Agentes de monitorización desplegados como contenedor'
+level: high

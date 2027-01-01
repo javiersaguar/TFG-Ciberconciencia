@@ -31,6 +31,9 @@ EN_CURSO = "-115", "EINPROGRESS"   # Una conexión que no espera respuesta acaba
 SESIONES = {"USER_LOGIN": (1, "Logon"), "USER_START": (1, "Logon"), "USER_END": (2, "Logoff"), "USER_LOGOUT": (2, "Logoff"),
             "USER_AUTH": (1, "Logon"), "USER_ERR": (1, "Logon")}
 RECUERDA = 50_000   # Procesos de los que se guarda el programa para saber quién es el padre de quién
+ABRE = {"open": "a1", "openat": "a2", "openat2": "-", "creat": None}   # Qué argumento dice si se abre para escribir
+NEGADO = "-13", "EACCES", "-1", "EPERM"
+PERMISOS = {"chmod", "fchmodat", "fchmodat2", "chown", "lchown", "fchownat"}
 
 
 def descifrar(nombre, valor, interpretado):
@@ -66,12 +69,13 @@ def epoca(hora):
     if "/" not in hora:
         segundos, _, fraccion = hora.partition(".")
         return int(segundos)*1000+int((fraccion+"000")[:3]), "audit"
-    return int(datetime.strptime(hora, "%m/%d/%Y %H:%M:%S.%f").replace(tzinfo=timezone.utc).timestamp()*1000), "audit-sin-zona"
+    ano = "%Y" if len(hora.split(" ")[0].rsplit("/", 1)[1]) == 4 else "%y"
+    return int(datetime.strptime(hora, f"%m/%d/{ano} %H:%M:%S.%f").replace(tzinfo=timezone.utc).timestamp()*1000), "audit-sin-zona"
 
 
-def agrupar(lineas, abiertos=64):
+def agrupar(lineas, abiertos=1024):
     """Junta las líneas de cada suceso: (hora, serie, [registros], primera línea). Se entrelazan, así que se dejan unos
-    cuantos abiertos. Con `None` en registros devuelve la línea que no se entiende."""
+    cuantos abiertos: con 64, un equipo con mucha actividad partía uno de cada cuatro. Con `None` en registros devuelve la línea que no se entiende."""
     espera = OrderedDict()
     for n, linea in enumerate(lineas, 1):
         if not linea.strip():
@@ -124,6 +128,21 @@ def entero(valor):
     return int(valor) if str(valor).isdecimal() else None
 
 
+def escribe(opciones):
+    """True si un fichero se abre para escribir. Según la herramienta que exportó el registro, es un número o sus nombres."""
+    if "O_" in (opciones or ""):
+        return "O_WRONLY" in opciones or "O_RDWR" in opciones
+    try:
+        return bool(int(opciones or "0", 16) & 3)
+    except ValueError:
+        return False
+
+
+def con_permiso(modo):
+    """True si el fichero es setuid: arranca con los permisos de su dueño."""
+    return "suid" in (modo or "") or (modo or "").isdecimal() and bool(int(modo, 8) & 0o4000)
+
+
 def quien(r, campo="uid"):
     """El nombre del usuario si el registro lo trae y, si no, su número."""
     return r.get(campo.upper()) or r.get(campo)
@@ -135,6 +154,7 @@ class Auditd:
 
     def __init__(self, equipo, dataset_id=None):
         self.equipo, self.dataset_id, self.procesos = equipo, dataset_id, OrderedDict()
+        self.permisos = OrderedDict()   # pid -> ((uid, euid, suid), programa, se ha hecho root)
 
     def proceso(self, pid, exe=None, orden=None):
         if exe:
@@ -143,6 +163,27 @@ class Auditd:
             if len(self.procesos) > RECUERDA:
                 self.procesos.popitem(last=False)
         return self.procesos.get(pid, {})
+
+    def se_hace_root(self, r, rutas, arranca):
+        """True si el proceso pasa a ser root sin un programa autorizado (setuid) de por medio. Así se ve un fallo que da
+        permisos de administrador, sea cual sea. sudo y su no cuentan: llevan el permiso en el fichero."""
+        pid, ahora = entero(r.get("pid")), tuple("0" if r.get(c) == "root" else r.get(c) for c in ("uid", "euid", "suid"))
+        antes = self.permisos.get(pid)
+        if antes and not arranca and antes[1] != r.get("exe"):   # Número de proceso reutilizado
+            antes = None
+        if arranca and not antes:
+            antes = self.permisos.get(entero(r.get("ppid")))
+        # Sin la línea del programa no se sabe si tiene el permiso: no se acusa.
+        autorizado = arranca and (not rutas or rutas[0].get("item") != "0" or con_permiso(rutas[0].get("mode")))
+        gana = bool(antes) and "0" not in antes[0] and None not in antes[0] and ahora[1] == "0" and not autorizado
+        pendiente = ahora[1] == "0" and (gana or bool(antes and antes[2])) and not autorizado   # Si lo gana sin arrancar nada, se cuenta en lo siguiente que arranque
+        self.permisos.pop(pid, None)
+        self.permisos[pid] = ahora, r.get("exe"), pendiente and not arranca
+        if arranca and antes and antes[2] and (padre := self.permisos.get(entero(r.get("ppid")))):
+            self.permisos[entero(r.get("ppid"))] = *padre[:2], False
+        if len(self.permisos) > RECUERDA:
+            self.permisos.popitem(last=False)
+        return pendiente and arranca
 
     def evento(self, hora, serie, registros, clase, categoria, actividad, nombre, linea=None):
         ms, origen = epoca(hora)
@@ -174,7 +215,24 @@ class Auditd:
                 ocsf["src_endpoint"] = {"ip": r["addr"]}
             ocsf["actor"] = {"process": self.ficha(entero(r.get("pid")), r.get("exe"))}
             return ocsf
-        return hacer(0, 0, 0, "Base Event: Unknown")
+        return self.sin_llamada(registros, hacer) or hacer(0, 0, 0, "Base Event: Unknown")
+
+    def sin_llamada(self, registros, hacer):
+        """Un registro filtrado puede traer solo las líneas de una orden o de un fichero, sin la llamada al sistema. Dicen qué
+        se ejecutó o qué se tocó, pero no quién ni con qué permisos."""
+        orden = " ".join(argumentos(registros)) or next((p["proctitle"] for p in registros if p["type"] == "PROCTITLE" and p.get("proctitle")), None)
+        if orden:
+            ocsf = hacer(CLASS_PROCESS, CAT_SYSTEM, 1, "Process Activity: Launch")
+            ocsf["process"] = self.ficha(None, orden.split(" ", 1)[0], orden) | {
+                "user": {"name": None, "uid": None}, "session": {"uid": None}, "working_directory": None, "parent_process": self.ficha(None, None)}
+            ocsf["actor"] = {"user": {"name": None}}
+            return ocsf
+        rutas = [p for p in registros if p["type"] == "PATH" and p.get("name") not in (None, "(null)")]
+        carpeta = next((c["cwd"] for c in registros if c["type"] == "CWD" and c.get("cwd")), None)
+        ocsf = self.de_fichero("open", rutas, carpeta, hacer, {})
+        if ocsf:
+            ocsf["actor"] = {"user": {"name": None}, "process": self.ficha(None, None)}
+        return ocsf
 
     @staticmethod
     def ficha(pid, exe, orden=None):
@@ -184,10 +242,13 @@ class Auditd:
     def de_llamada(self, r, registros, hacer):
         nombre, pid, exe = r.get("SYSCALL"), entero(r.get("pid")), r.get("exe")
         bien = r.get("success") != "no" or r.get("exit", "").startswith(EN_CURSO)
-        rutas = [p for p in registros if p["type"] == "PATH" and p.get("name") not in (None, "(null)")]
+        # Las líneas PATH no siempre llegan en orden. En una orden, la 0 es el programa.
+        rutas = sorted((p for p in registros if p["type"] == "PATH" and p.get("name") not in (None, "(null)")), key=lambda p: entero(p.get("item")) or 0)
         carpeta = next((c["cwd"] for c in registros if c["type"] == "CWD" and c.get("cwd")), None)
         usuario = {"name": quien(r), "uid": r.get("uid")}
-        if nombre in EJECUTA and bien:
+        arranca = nombre in EJECUTA and bien
+        root = self.se_hace_root(r, rutas, arranca)
+        if arranca:
             orden = " ".join(argumentos(registros)) or next((p.get("proctitle") for p in registros if p["type"] == "PROCTITLE"), None)
             padre = self.proceso(entero(r.get("ppid")))
             ocsf = hacer(CLASS_PROCESS, CAT_SYSTEM, 1, "Process Activity: Launch")
@@ -197,14 +258,24 @@ class Auditd:
             # exe es el fichero de verdad: /usr/bin/dash aunque se haya llamado a /bin/sh.
             if rutas and (llamado := self.entera(rutas[0]["name"], carpeta)) != exe:
                 ocsf["unmapped"]["invoked_path"] = llamado
+            if root:
+                ocsf["unmapped"]["gained_root"] = "true"
             ocsf["actor"] = {"user": {"name": quien(r, "auid")}}
             self.proceso(pid, exe, orden)
             return ocsf
+        # Un programa que trabaja sin que se haya registrado su arranque: se sabe cuál es, pero no con qué argumentos.
+        padre = self.procesos.get(entero(r.get("ppid")), {})
+        sin_arranque = exe and self.procesos.get(pid, {}).get("exe") != exe and padre.get("exe") != exe
         quien_es = {"user": usuario, "process": self.ficha(pid, exe, self.proceso(pid, exe).get("orden"))}
-        ocsf = bien and (self.de_red(nombre, registros, hacer) or self.de_fichero(nombre, rutas, carpeta, hacer))
+        negado = nombre in ABRE and r.get("exit", "").startswith(NEGADO)
+        ocsf = (bien or negado) and (self.de_red(nombre, registros, hacer) or self.de_fichero(nombre, rutas, carpeta, hacer, r))
         if not ocsf:
             ocsf = hacer(0, 0, 0, "Base Event: Unknown")
         ocsf["actor"] = quien_es
+        if negado:   # Intentar leer un fichero sin permiso también es una pista
+            ocsf["status_id"] = 2
+        if sin_arranque:
+            ocsf["unmapped"]["first_seen"] = "true"
         return ocsf
 
     @staticmethod
@@ -222,8 +293,8 @@ class Auditd:
         ocsf["dst_endpoint"], ocsf["connection_info"] = {"ip": donde[0], "port": donde[1]}, {"direction_id": 2}
         return ocsf
 
-    def de_fichero(self, nombre, rutas, carpeta, hacer):
-        """Un fichero creado, borrado o cambiado de nombre. Abrir uno que ya existe no es crearlo."""
+    def de_fichero(self, nombre, rutas, carpeta, hacer, r):
+        """Un fichero creado, borrado, cambiado de nombre, abierto o con otros permisos. Abrir uno que ya existe no es crearlo."""
         nuevos, borrados = ([p for p in rutas if p.get("nametype") == t] for t in ("CREATE", "DELETE"))
         if nuevos and borrados:
             actividad, que, fichero = 5, "Rename", nuevos[0]
@@ -231,6 +302,11 @@ class Auditd:
             actividad, que, fichero = 1, "Create", nuevos[0]
         elif borrados:
             actividad, que, fichero = 4, "Delete", borrados[0]
+        elif nombre in ABRE and rutas:
+            para_escribir = ABRE[nombre] is None or escribe(r.get(ABRE[nombre]))
+            actividad, que, fichero = (3, "Update", rutas[-1]) if para_escribir else (14, "Open", rutas[-1])
+        elif nombre in PERMISOS and rutas:
+            actividad, que, fichero = 6, "Set Attributes", rutas[-1]
         else:
             return None
         ruta = self.entera(fichero["name"], carpeta)

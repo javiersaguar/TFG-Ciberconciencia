@@ -1,0 +1,27 @@
+title: Consulta de los procesos
+id: 9d679512-3715-5bf8-b0f5-ff98c7c31686
+status: experimental
+description: 'Se consulta qué programas están en marcha.'
+references:
+  - 'https://attack.mitre.org/techniques/T1057/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1057
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  prog:
+    Image|endswith:
+      - '/ps'
+      - '/top'
+      - '/htop'
+      - '/pgrep'
+      - '/pstree'
+      - '/pidof'
+  condition: 'prog'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

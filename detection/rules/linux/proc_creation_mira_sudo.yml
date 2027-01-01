@@ -1,0 +1,66 @@
+title: Consulta de los permisos de sudo
+id: fa4a8181-6d20-5181-b56f-721343407f13
+status: experimental
+description: 'Se consulta qué puede hacer una cuenta con sudo.'
+references:
+  - 'https://attack.mitre.org/techniques/T1069/001/'
+  - 'https://attack.mitre.org/techniques/T1033/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1069.001
+  - attack.t1033
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  lista:
+    Image|endswith: '/sudo'
+    CommandLine|re: '^\S*sudo\s+(-\w+\s+)*-\w*[lL]'
+  fich:
+    Image|endswith:
+      - '/awk'
+      - '/base64'
+      - '/bat'
+      - '/cat'
+      - '/cp'
+      - '/curl'
+      - '/dd'
+      - '/egrep'
+      - '/grep'
+      - '/head'
+      - '/less'
+      - '/more'
+      - '/nano'
+      - '/nc'
+      - '/rsync'
+      - '/scp'
+      - '/sed'
+      - '/strings'
+      - '/tac'
+      - '/tail'
+      - '/tar'
+      - '/vi'
+      - '/vim'
+      - '/vim.basic'
+      - '/vim.tiny'
+      - '/view'
+      - '/xxd'
+      - '/zip'
+      - '/gawk'
+      - '/mawk'
+      - '/nl'
+      - '/cut'
+      - '/sort'
+      - '/tee'
+      - '/sudo'
+      - '/sudoedit'
+      - '/visudo'
+    CommandLine|contains: '/etc/sudoers'
+  en_un_patron:
+    CommandLine|re: '\|/|\$(\\?\||\s|$)'
+  condition: 'lista or (fich and not en_un_patron)'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

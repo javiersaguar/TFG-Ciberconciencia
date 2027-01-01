@@ -55,7 +55,7 @@ class Auditd(unittest.TestCase):
         crea = uno(abre, cwd, ruta(".ssh/authorized_keys", "CREATE"))[0]
         self.assertEqual((crea["type_uid"], crea["file"]["path"]), (100101, "/root/.ssh/authorized_keys"))
         self.assertEqual(crea["actor"]["process"]["file"]["path"], "/usr/bin/bash")
-        self.assertEqual(uno(abre, cwd, ruta("a", "NORMAL"))[0]["class_uid"], 0)
+        self.assertEqual(uno(abre, cwd, ruta("a", "NORMAL"))[0]["type_uid"], 100114)   # Abrir no es crear
         self.assertEqual(uno(abre, cwd, ruta("a", "DELETE"))[0]["activity_id"], 4)
         self.assertEqual(uno(abre, cwd, ruta("a", "DELETE"), ruta("b", "CREATE"))[0]["activity_id"], 5)
 

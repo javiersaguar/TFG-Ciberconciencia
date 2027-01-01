@@ -1,0 +1,57 @@
+title: Lectura del historial de órdenes
+id: 2b2df84d-43f8-59c1-a4c6-8e72b2265bd0
+status: experimental
+description: 'Un programa de consola lee el historial de una cuenta, donde a menudo quedan contraseñas.'
+references:
+  - 'https://attack.mitre.org/techniques/T1552/003/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.credential-access
+  - attack.t1552.003
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  prog:
+    Image|endswith:
+      - '/awk'
+      - '/base64'
+      - '/bat'
+      - '/cat'
+      - '/cp'
+      - '/curl'
+      - '/dd'
+      - '/egrep'
+      - '/grep'
+      - '/head'
+      - '/less'
+      - '/more'
+      - '/nano'
+      - '/nc'
+      - '/rsync'
+      - '/scp'
+      - '/sed'
+      - '/strings'
+      - '/tac'
+      - '/tail'
+      - '/tar'
+      - '/vi'
+      - '/vim'
+      - '/vim.basic'
+      - '/vim.tiny'
+      - '/view'
+      - '/xxd'
+      - '/zip'
+      - '/gawk'
+      - '/mawk'
+      - '/nl'
+      - '/cut'
+      - '/sort'
+      - '/tee'
+  hist:
+    CommandLine|re: '\.(bash|zsh|sh|ash|mysql|psql|python)_history'
+  condition: 'prog and hist'
+falsepositives:
+  - 'Una persona que consulta su propio historial'
+level: medium

@@ -1,0 +1,25 @@
+title: Certificado raíz nuevo
+id: c0ed49e4-e935-5c69-999c-496c8d67d14a
+status: experimental
+description: 'El equipo pasa a fiarse de un certificado añadido a mano.'
+references:
+  - 'https://attack.mitre.org/techniques/T1553/004/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.defense-evasion
+  - attack.t1553.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sel:
+    Image|endswith:
+      - '/update-ca-certificates'
+      - '/update-ca-trust'
+  copia:
+    CommandLine|re: '(cp|mv|tee|curl|wget)\s.*(/usr/local/share/ca-certificates|/etc/pki/ca-trust/source)'
+  condition: '1 of them'
+falsepositives:
+  - 'Instalación del certificado de la organización'
+level: medium

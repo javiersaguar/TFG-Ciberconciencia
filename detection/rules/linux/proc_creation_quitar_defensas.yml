@@ -1,0 +1,30 @@
+title: Desactivación del registro o de las defensas
+id: 970770d4-7c36-5b7f-b20e-1b592c500976
+status: experimental
+description: 'Se para el registro de auditoría, el cortafuegos o un agente de seguridad.'
+references:
+  - 'https://attack.mitre.org/techniques/T1562/001/'
+  - 'https://attack.mitre.org/techniques/T1562/004/'
+  - 'https://attack.mitre.org/techniques/T1562/012/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.defense-evasion
+  - attack.t1562.001
+  - attack.t1562.004
+  - attack.t1562.012
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  audit:
+    Image|endswith: '/auditctl'
+    CommandLine|re: '\s-(D|e\s*0)\b'
+  para:
+    CommandLine|re: '(systemctl|service)\s.*(stop|disable|mask|kill).*(auditd|rsyslog|syslog|falcon|wazuh|ossec|osquery|falco|fail2ban|ufw|firewalld|apparmor|clamav|sysmon|cbdaemon)|service\s+(auditd|rsyslog|ufw|firewalld|iptables)\s+stop'
+  cortafuegos:
+    CommandLine|re: 'ufw\s+(disable|--force reset)|iptables\s.*(-F|--flush)\b|nft\s+flush|setenforce\s+0|aa-teardown|aa-disable'
+  condition: '1 of them'
+falsepositives:
+  - 'Mantenimiento programado'
+level: high

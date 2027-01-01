@@ -1,0 +1,21 @@
+title: Biblioteca cargada en todos los programas
+id: 22d9c127-3004-5232-84c3-674ac5fd7c5b
+status: experimental
+description: 'Se escribe /etc/ld.so.preload: su biblioteca se carga en todo programa que arranque.'
+references:
+  - 'https://attack.mitre.org/techniques/T1574/006/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.persistence
+  - attack.t1574.006
+logsource:
+  product: linux
+  category: file_event
+detection:
+  sel:
+    TargetFilename|endswith: '/etc/ld.so.preload'
+  condition: 'sel'
+falsepositives:
+  - 'Algunos agentes de seguridad'
+level: high

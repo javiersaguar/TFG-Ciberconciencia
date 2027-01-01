@@ -1,0 +1,35 @@
+title: Clave de SSH añadida a una cuenta
+id: b29880c1-dcc4-5257-8c04-a3ebec8a59f9
+status: experimental
+description: 'Se añade una clave a authorized_keys: permite volver a entrar sin contraseña.'
+references:
+  - 'https://attack.mitre.org/techniques/T1098/004/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.persistence
+  - attack.t1098.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  copia:
+    Image|endswith: '/ssh-copy-id'
+  guion:
+    CommandLine|contains: 'ssh-copy-id'
+  escribe:
+    CommandLine|re: '(>>?|tee(\s+-a)?)\s*\S*authorized_keys'
+  mueve:
+    Image|endswith:
+      - '/cp'
+      - '/mv'
+      - '/install'
+      - '/nano'
+      - '/vi'
+      - '/vim'
+      - '/vim.basic'
+    CommandLine|endswith: 'authorized_keys'
+  condition: '1 of them'
+falsepositives:
+  - 'Alta de claves al preparar un equipo'
+level: medium

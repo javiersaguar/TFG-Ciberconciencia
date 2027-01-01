@@ -1,0 +1,81 @@
+title: Consulta de la cuenta y de sus grupos
+id: 9f5ebf2e-b73c-5717-9fa2-4994ceebf144
+status: experimental
+description: 'Se consulta con qué cuenta se está y qué otras hay.'
+references:
+  - 'https://attack.mitre.org/techniques/T1033/'
+  - 'https://attack.mitre.org/techniques/T1087/001/'
+  - 'https://attack.mitre.org/techniques/T1069/001/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1033
+  - attack.t1087.001
+  - attack.t1069.001
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  prog:
+    Image|endswith:
+      - '/whoami'
+      - '/id'
+      - '/groups'
+      - '/who'
+      - '/w'
+      - '/users'
+      - '/logname'
+      - '/finger'
+  fich:
+    Image|endswith:
+      - '/awk'
+      - '/base64'
+      - '/bat'
+      - '/cat'
+      - '/cp'
+      - '/curl'
+      - '/dd'
+      - '/egrep'
+      - '/grep'
+      - '/head'
+      - '/less'
+      - '/more'
+      - '/nano'
+      - '/nc'
+      - '/rsync'
+      - '/scp'
+      - '/sed'
+      - '/strings'
+      - '/tac'
+      - '/tail'
+      - '/tar'
+      - '/vi'
+      - '/vim'
+      - '/vim.basic'
+      - '/vim.tiny'
+      - '/view'
+      - '/xxd'
+      - '/zip'
+      - '/gawk'
+      - '/mawk'
+      - '/nl'
+      - '/cut'
+      - '/sort'
+      - '/tee'
+    CommandLine|contains:
+      - '/etc/passwd'
+      - '/etc/group'
+  get:
+    Image|endswith:
+      - '/getent'
+      - '/compgen'
+    CommandLine|contains:
+      - 'passwd'
+      - 'group'
+  en_un_patron:
+    CommandLine|re: '\|/|\$(\\?\||\s|$)'
+  condition: 'prog or get or (fich and not en_un_patron)'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

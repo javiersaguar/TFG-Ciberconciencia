@@ -1,0 +1,31 @@
+title: Lectura de la memoria de otro proceso
+id: 0e2a798c-3b8c-5b92-9a7b-0f8f79b3b1e3
+status: experimental
+description: 'Se lee la memoria de otro proceso, donde puede haber contraseñas.'
+references:
+  - 'https://attack.mitre.org/techniques/T1003/007/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.credential-access
+  - attack.t1003.007
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  proc:
+    CommandLine|re: '/proc/(\d+|\$\w+|\$\{\w+\}|"?\$\(.*\)"?)/(mem|maps)'
+  volcado:
+    Image|endswith:
+      - '/gcore'
+      - '/gdb'
+    CommandLine|re: 'gcore|--pid|\s-p\s*\d'
+  mimi:
+    CommandLine|contains:
+      - 'mimipenguin'
+      - 'mimipy'
+      - '3snake'
+  condition: '1 of them'
+falsepositives:
+  - 'Depuración de un programa'
+level: high

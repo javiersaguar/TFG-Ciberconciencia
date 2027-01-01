@@ -1,0 +1,27 @@
+title: Permiso de ejecutar como su dueño o capacidad nueva
+id: b655e4c0-6eec-5692-b1f9-8c925a5a49ea
+status: experimental
+description: 'Un fichero pasa a ejecutarse con los permisos de su dueño, o gana capacidades de root.'
+references:
+  - 'https://attack.mitre.org/techniques/T1548/001/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.privilege-escalation
+  - attack.t1548.001
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  chmod:
+    Image|endswith:
+      - '/chmod'
+      - '/install'
+    CommandLine|re: '\s(-\w+\s+)*([ugoa]*\+\w*s|0?[4267][0-7]{3})\b'
+  cap:
+    Image|endswith: '/setcap'
+    CommandLine|re: 'cap_\w+'
+  condition: '1 of them'
+falsepositives:
+  - 'Instaladores de programas'
+level: medium

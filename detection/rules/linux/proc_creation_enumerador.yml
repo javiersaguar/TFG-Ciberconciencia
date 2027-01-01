@@ -1,0 +1,23 @@
+title: Programa que busca cómo ser administrador
+id: 48614e4e-1fd1-567e-b02c-1afc74f1c4c1
+status: experimental
+description: 'Se descarga o se ejecuta un programa conocido que revisa el equipo en busca de fallos para ganar privilegios.'
+references:
+  - 'https://attack.mitre.org/techniques/T1082/'
+  - 'https://attack.mitre.org/techniques/T1083/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1082
+  - attack.t1083
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sel:
+    CommandLine|re: '(?i)(linpeas|linenum|lse\.sh|linux-exploit-suggester|les\.sh|pspy\d*|unix-privesc-check|linux-smart-enumeration|traitor|deepce|suid3num)'
+  condition: 'sel'
+falsepositives:
+  - 'Pruebas de seguridad autorizadas'
+level: high

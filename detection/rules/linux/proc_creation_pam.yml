@@ -1,0 +1,21 @@
+title: Cambio en la autenticación de Linux
+id: c5f16807-a7ed-5aa8-9f53-28afe0cba5f8
+status: experimental
+description: 'Se cambian los módulos PAM, que deciden quién puede entrar.'
+references:
+  - 'https://attack.mitre.org/techniques/T1556/003/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.credential-access
+  - attack.t1556.003
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sel:
+    CommandLine|re: '(>>?|tee(\s+-a)?|sed\s+-i\S*\s.*|cp\s.*|mv\s.*|nano|vim?)\s*(/etc/pam\.d/|\S*pam_\w+\.so)'
+  condition: 'sel'
+falsepositives:
+  - 'Configuración inicial del equipo'
+level: medium

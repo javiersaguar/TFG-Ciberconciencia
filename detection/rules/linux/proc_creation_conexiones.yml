@@ -1,0 +1,64 @@
+title: Consulta de las conexiones abiertas
+id: 57ef77aa-6f8f-5dbd-ac1e-a6678dc0fe1a
+status: experimental
+description: 'Se consulta qué conexiones tiene el equipo.'
+references:
+  - 'https://attack.mitre.org/techniques/T1049/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1049
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  prog:
+    Image|endswith:
+      - '/ss'
+      - '/netstat'
+      - '/lsof'
+      - '/sockstat'
+  fich:
+    Image|endswith:
+      - '/awk'
+      - '/base64'
+      - '/bat'
+      - '/cat'
+      - '/cp'
+      - '/curl'
+      - '/dd'
+      - '/egrep'
+      - '/grep'
+      - '/head'
+      - '/less'
+      - '/more'
+      - '/nano'
+      - '/nc'
+      - '/rsync'
+      - '/scp'
+      - '/sed'
+      - '/strings'
+      - '/tac'
+      - '/tail'
+      - '/tar'
+      - '/vi'
+      - '/vim'
+      - '/vim.basic'
+      - '/vim.tiny'
+      - '/view'
+      - '/xxd'
+      - '/zip'
+      - '/gawk'
+      - '/mawk'
+      - '/nl'
+      - '/cut'
+      - '/sort'
+      - '/tee'
+    CommandLine|contains:
+      - '/proc/net/tcp'
+      - '/proc/net/udp'
+  condition: '1 of them'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

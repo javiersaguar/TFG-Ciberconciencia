@@ -1,0 +1,25 @@
+title: Borrado de un fichero traído
+id: 8fa0c113-8722-557a-a87d-68a059acc2cd
+status: experimental
+description: 'Se borra un guion, un programa o un archivo comprimido, como quien recoge sus herramientas.'
+references:
+  - 'https://attack.mitre.org/techniques/T1070/004/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.defense-evasion
+  - attack.t1070.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  rm:
+    Image|endswith:
+      - '/rm'
+      - '/unlink'
+      - '/shred'
+    CommandLine|re: '(?i)\s(-\w+\s+)*\S*(/tmp/|/dev/shm/|/var/tmp/|exploit|\.sh\b|\.zip\b|\.tar|\.tgz|\.py\b|\.c\b|\.elf|\.out\b|snap|dump)'
+  condition: 'rm'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

@@ -1,0 +1,22 @@
+title: Cambio de la fecha de un fichero
+id: 27a943e5-2307-5769-824b-a813fa96c653
+status: experimental
+description: 'Se cambia la fecha de un fichero para que no llame la atención.'
+references:
+  - 'https://attack.mitre.org/techniques/T1070/006/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.defense-evasion
+  - attack.t1070.006
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sel:
+    Image|endswith: '/touch'
+    CommandLine|re: '\s-\w*[rtd]\s|--reference|--date'
+  condition: 'sel'
+falsepositives:
+  - 'Compilaciones e instaladores'
+level: low

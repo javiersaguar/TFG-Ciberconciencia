@@ -1,0 +1,28 @@
+title: Servicio puesto en marcha a mano
+id: 2a26cd78-0d14-59f5-ab27-91c9f7c33038
+status: experimental
+description: 'Se arranca o se activa un servicio a mano.'
+references:
+  - 'https://attack.mitre.org/techniques/T1569/'
+  - 'https://attack.mitre.org/techniques/T1543/002/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.t1569
+  - attack.t1543.002
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sel:
+    Image|endswith:
+      - '/systemctl'
+      - '/service'
+      - '/systemd-run'
+    CommandLine|re: '\b(start|restart|enable|daemon-reload|reenable)\b|systemd-run'
+  condition: 'sel'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

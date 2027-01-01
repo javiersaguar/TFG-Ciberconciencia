@@ -1,0 +1,26 @@
+title: Cuenta nueva en el equipo
+id: c7226b25-5ff3-5292-a9c2-e3682bd3aa8f
+status: experimental
+description: 'Se crea una cuenta local.'
+references:
+  - 'https://attack.mitre.org/techniques/T1136/001/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sel:
+    Image|endswith:
+      - '/useradd'
+      - '/adduser'
+      - '/newusers'
+  passwd:
+    CommandLine|re: '(>>?|tee(\s+-a)?)\s*/etc/passwd'
+  condition: '1 of them'
+falsepositives:
+  - 'Alta de una persona o de un servicio'
+level: low

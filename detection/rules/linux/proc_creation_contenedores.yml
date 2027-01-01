@@ -1,0 +1,49 @@
+title: Consulta de los contenedores
+id: 3cfa2dc2-c69c-595a-ae6d-30cb9007e3f4
+status: experimental
+description: 'Se consulta qué contenedores hay.'
+references:
+  - 'https://attack.mitre.org/techniques/T1613/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1613
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  docker:
+    Image|endswith:
+      - '/docker'
+      - '/podman'
+      - '/crictl'
+      - '/nerdctl'
+      - '/lxc'
+    CommandLine|re: '\s(ps|ls|list|images|info|inspect|version|network|volume|container|image|top|stats|logs)\b'
+  solo:
+    Image|endswith:
+      - '/docker'
+      - '/podman'
+    CommandLine|re: '^\S+\s*$'
+  kube:
+    Image|endswith: '/kubectl'
+    CommandLine|contains:
+      - ' get '
+      - ' describe '
+      - ' auth can-i'
+      - ' config '
+      - ' cluster-info'
+  sock:
+    Image|endswith:
+      - '/ls'
+      - '/find'
+      - '/curl'
+      - '/cat'
+    CommandLine|contains:
+      - 'docker.sock'
+      - '/.dockerenv'
+  condition: '1 of them'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

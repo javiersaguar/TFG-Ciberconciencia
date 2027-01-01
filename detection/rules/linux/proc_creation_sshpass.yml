@@ -1,0 +1,31 @@
+title: Contraseña de SSH dada por un programa
+id: 85a5dd20-955d-5bf6-958a-1fc80e798632
+status: experimental
+description: 'Se usa sshpass, que entra por SSH sin que nadie escriba la contraseña. Permite probar muchas.'
+references:
+  - 'https://attack.mitre.org/techniques/T1110/'
+  - 'https://attack.mitre.org/techniques/T1078/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.credential-access
+  - attack.privilege-escalation
+  - attack.t1110
+  - attack.t1078
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sel:
+    CommandLine|contains: 'sshpass'
+  pide:
+    Image|endswith:
+      - '/apt'
+      - '/apt-get'
+      - '/dpkg'
+      - '/snap'
+      - '/command-not-found'
+  condition: 'sel and not pide'
+falsepositives:
+  - 'Guiones antiguos de administración'
+level: low

@@ -1,0 +1,25 @@
+title: Orden que toca la precarga de bibliotecas
+id: a318d062-50a7-577e-85c8-4e12926e7e0d
+status: experimental
+description: 'Se fuerza la carga de una biblioteca propia en otros programas.'
+references:
+  - 'https://attack.mitre.org/techniques/T1574/006/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.persistence
+  - attack.t1574.006
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  fich:
+    CommandLine|re: '(>>?|tee(\s+-a)?|cp\s.*|mv\s.*|nano|vim?)\s*/etc/ld\.so\.preload'
+  var:
+    CommandLine|contains:
+      - 'LD_PRELOAD='
+      - 'LD_LIBRARY_PATH=.'
+  condition: '1 of them'
+falsepositives:
+  - 'Depuración y perfiles de rendimiento'
+level: medium

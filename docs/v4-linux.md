@@ -1,23 +1,28 @@
 # La v4 en Linux
 
-*01-01-2027.* E2 hasta ahora: leer los registros de Linux, pasarles las reglas públicas, medirlas con un ataque guiado y con atacantes humanos,
-y probar P1 y P3. El motor de Windows no cambia.
+*01-01-2027.* Lectura de los registros de Linux, reglas públicas y propias, y P1 y P3. El motor de Windows no cambia.
 
-**En una frase:** los patrones funcionan en Linux sin tocarlos, pero las reglas públicas apenas les dan pruebas de robo de
-credenciales ni de escalada.
+**En una frase:** las reglas públicas casi no dicen la técnica correcta. Con el lector corregido y 63 reglas propias, las alertas con su técnica
+pasan de 13 a 178 en CasinoLimit y de 5 a 37 en Tracee, que no se había mirado.
+
+El método para repetirlo con otros datos está en [Integrar un conjunto de datos nuevo](integrar-datos.md).
 
 ## Qué se lee
 
 | Registro | Lector | Qué sale en OCSF |
 |---|---|---|
-| auditd | `pipeline/normalize/auditd.py` | Procesos, conexiones, ficheros creados, borrados o renombrados y sesiones |
+| auditd | `pipeline/normalize/auditd.py` | Procesos, conexiones, sesiones y ficheros abiertos, creados, cambiados, borrados o renombrados |
+| Sysmon para Linux | `pipeline/normalize/sysmon_linux.py` | Procesos, conexiones y ficheros creados |
+| Tracee | `pipeline/normalize/tracee.py` | Procesos |
 | `auth.log`, `syslog`, cron | `pipeline/normalize/syslog.py` | Sesiones de SSH y PAM, órdenes con sudo y el resto como texto |
 
 **auditd reparte cada suceso en varias líneas** con el mismo número: la llamada, los argumentos, los ficheros y la carpeta. El lector las junta,
 traduce lo que viene en hexadecimal y recuerda qué programa es cada proceso, porque una orden solo trae el número de su padre. Las líneas
 originales se guardan enteras en `unmapped.auditd`.
 
-- Una orden que falla no cuenta como proceso, y abrir un fichero que ya existe no cuenta como crearlo.
+- Una orden que falla no cuenta como proceso. Intentar abrir un fichero sin permiso sí queda, marcado como fallido.
+- Si un programa trabaja y su arranque no está registrado, se anota la primera vez que aparece (`first_seen`).
+- Si un proceso pasa a ser root y su fichero no lleva ese permiso, se marca (`gained_root`).
 - `exe` es el programa de verdad (`/usr/bin/dash`). Si se llamó con otro nombre (`/bin/sh`), se guardan los dos y a una regla le vale cualquiera.
 - `syslog` no dice ni el año ni la zona horaria. Los pone quien conoce la captura.
 
@@ -25,8 +30,10 @@ originales se guardan enteras en `unmapped.auditd`.
 
 `detection/linux/motor.py` usa el compilador de la v4 con las reglas públicas de Linux: **248 cargadas y una retirada**, la de apagar el equipo,
 que busca un número suelto. Las de proceso, fichero y red leen el evento OCSF. Las de auditd leen cada línea por separado, que es como están
-escritas. El nivel bajo deja señal y no alerta, igual que en Windows. **Ninguna se ha ajustado.** Hay una
-propia, la de leer `/etc/shadow`, que hacía falta para P1 y se cuenta aparte.
+escritas. El nivel bajo deja señal y no alerta, igual que en Windows. Las públicas no se han tocado.
+
+**Además hay 63 propias** en `detection/rules/linux`, que siempre se cuentan aparte. Las que describen algo que un administrador hace a diario, como
+`sudo -i`, `ssh` o `docker ps`, son solo señal. Las alertas principales tienen una prueba con órdenes que deben ver y otras parecidas que no.
 
 ## Qué detecta en el escenario 1 de CAM-LDS
 
@@ -36,23 +43,18 @@ El ataque entra por la web, sube a administrador con sudo y deja una clave SSH. 
 |---|---:|
 | Con técnica | 27 |
 | Dejan alguna orden nueva en el registro | 20 |
-| Con alguna alerta | 9 |
-| Con una alerta de su misma técnica | **3** |
-| Con alguna señal | 10 |
-| Con una señal de su misma técnica | 4 |
+| Con alguna alerta | 11 |
+| Con una alerta de su misma técnica | **5** |
+| Con alguna señal | 13 |
+| Con una señal de su misma técnica | 5 |
 
-**Las tres que aciertan:** la explotación web, el terminal abierto con Python y el reconocimiento con linpeas.
+**Las cinco que aciertan:** la explotación web, el terminal abierto con Python, linpeas, la clave SSH añadida y la lectura de `/etc/shadow`. Con las
+reglas públicas solas eran tres.
 
-Con la regla propia son cuatro: se suma `cat /etc/shadow`.
+**El 11 engaña.** En seis de esos pasos salta «Potential Exploitation of CVE-2024-3094», que avisa de cualquier orden enviada por SSH como
+administrador. Avisa, pero no de lo que pasa.
 
-**El 9 engaña.** En seis de esos pasos la alerta es «Potential Exploitation of CVE-2024-3094», que salta con cualquier orden enviada por SSH
-como administrador. Avisa, pero no de lo que pasa.
-
-**Se escapa lo más importante:**
-
-- Leer `/etc/shadow`. Ninguna regla pública lo reconoce como robo de credenciales.
-- Subir a administrador con `sudo dmesg` y abrir un intérprete desde ahí.
-- Bajar y ejecutar el guion que deja la clave SSH.
+**Sigue sin verse** el paso a administrador: `sudo dmesg` abre un visor de texto y desde ahí se lanza un intérprete.
 
 Lo que hace el atacante desde su propio equipo (escaneos y nombres) no puede verse en estos registros.
 
@@ -62,33 +64,50 @@ La regla de `www-data`, que salta en todo, no cuenta en esta tabla.
 ## Qué detecta con atacantes humanos: CasinoLimit
 
 Partidas de un concurso de intrusión. Cada etiqueta dice los sucesos exactos de auditd y su técnica. Solo se han abierto las **75 partidas de
-ajuste**: 63 tienen etiquetas, con 27,3 millones de sucesos. Las 65 de evaluación siguen cerradas.
+ajuste**: 63 tienen etiquetas, con 21,9 millones de sucesos. Las 65 de evaluación siguen cerradas.
 
-| Etiquetas | Total | Con alerta | Con alerta de su técnica | Con señal de su técnica |
+Acciones etiquetadas por personas, en el último paso al que llega cada una:
+
+| | Ajuste (42 partidas) | | Comprobación (21 partidas) | |
 |---|---:|---:|---:|---:|
-| Todas | 4.938 | 208 (4 %) | **11 (0,2 %)** | 1.105 (22 %) |
-| Las puso una persona | 2.218 | 205 (9 %) | 11 (0,5 %) | 228 (10 %) |
-| Las puso un programa | 2.720 | 3 | 0 | 877 (32 %) |
+| | Públicas | Con las propias | Públicas | Con las propias |
+| Acciones | 1.434 | 1.434 | 784 | 784 |
+| Ninguna regla | 558 | 204 | 315 | 93 |
+| Solo reglas de otra técnica | 570 | 388 | 308 | 222 |
+| Señal de su técnica | 302 | 727 | 152 | 406 |
+| **Alerta de su técnica** | **4** | **115** | **9** | **63** |
+| Con alguna alerta, de la técnica que sea | 113 | 262 | 96 | 145 |
+| Partidas con alguna alerta de su técnica | 3 | 28 | 4 | 13 |
 
-Solo cuenta reglas públicas. **La fila que vale es la segunda.** El programa etiquetó órdenes fáciles de reconocer, como `id` o `nmap`, que son
-también las que buscan las reglas.
+- **En la comprobación mejora igual:** un 8 % de las acciones con alerta de su técnica en las dos partes. No es del todo limpia: al buscar las causas
+  se vieron órdenes de las 75 partidas, antes de separarlas.
+- **72 de las 178 alertas son de linpeas.** Las etiquetas lo cuentan como consulta del sistema. Es un acierto real, pero de una sola herramienta.
+- **La señal es lo correcto en casi todo lo demás.** Listar ficheros, leer correo o usar `sudo` no es un ataque por sí solo.
 
-**Una alerta en la acción no es entenderla.** En 45 de las 63 partidas salta alguna alerta sobre una acción etiquetada, pero solo en 7 dice la técnica
-correcta. En los intentos de explotar el núcleo avisa porque el programa está en `/tmp`, no porque suba a administrador.
+### La prueba limpia: Tracee
 
-### Qué falta
+205 capturas de 60 técnicas, sin mirar. Se midió una vez, con las reglas ya cerradas. No cuentan siete reglas que saltan en casi todas porque las
+dispara el programa que lanza las pruebas.
 
-| Qué hace el atacante | Etiquetas | Alerta de su técnica | Por qué |
-|---|---:|---:|---|
-| Cambiar de usuario con `su` o `sudo -i` (T1548) | 109 | 0 | No hay regla. También lo hace un administrador: serviría como señal |
-| Explotar un fallo para ser administrador (T1068) | 96 | 1 | Solo reconoce un fallo de sudo de 2019 |
-| Túneles con `ssh -L`, `ssh -D` o chisel (T1572) | 41 | 0 | Alguna regla avisa, pero con otra técnica |
-| Robar credenciales (T1003) | 15 | 0 | La regla propia ve 6. Otras 8 no dejan ninguna orden |
-| Cambiar contraseñas o grupos (T1098) | 11 | 0 | No hay regla para `passwd` ni `usermod -aG` |
-| Escuchar la red con `tcpdump` (T1040) | 12 | 0 | No salta ninguna, ni como señal |
-| Salir de un contenedor montando `/` (T1611) | 1 | 0 | No hay regla |
+| | Públicas | Con las propias |
+|---|---:|---:|
+| Alerta de su técnica | 5 | **37** (18 %) |
+| Señal de su técnica | 6 | 37 |
+| Solo reglas de otra técnica | 83 | 65 |
+| Ninguna regla | 111 | 66 |
+| Técnicas con alguna alerta acertada, de 60 | 2 | 12 |
 
-De las 4.938 etiquetas, 1.768 no tienen ninguna orden en sus sucesos: son ficheros abiertos o conexiones. Ahí no llega una regla de procesos.
+En las 106 capturas de Splunk, que sí se usaron para ajustar, pasan de 11 a 53.
+
+### Qué sigue faltando
+
+| Qué | Por qué |
+|---|---|
+| Fuerza bruta con `su` | Una partida lee `/etc/shadow` 40.064 veces. Hace falta contar repeticiones, no una regla por suceso |
+| Mover la cámara con `curl` (T1125, 100 acciones) | Solo es un ataque en ese escenario. No se persigue |
+| Editar un fichero con `vim` (T1587, 60) | Es trabajo normal. No se persigue |
+| Sacar un fichero con `scp` (T1011, 49) | Se ve, pero la regla dice otra técnica de copia |
+| Tareas programadas y módulos del núcleo | En Tracee salen con otra técnica o sin regla |
 
 ## P1 y P3
 
@@ -97,35 +116,31 @@ aparte, en Python, y coinciden todas.
 
 | Qué recibe el patrón | P1 en CAM-LDS | P1 en CasinoLimit | P3 en CAM-LDS | P3 en CasinoLimit |
 |---|---:|---:|---:|---:|
-| Reglas públicas, con señales | 0 | 0 | 1 | 3 |
-| Más la regla de `/etc/shadow` | **2** | **3** | 1 | 3 |
-| Solo alertas, sin señales | 1 | 3 | 0 | 0 |
+| Reglas públicas | 0 | 0 | 1 | 3 en 3 partidas |
+| Todas | 2 | 58 en 30 | 5 | 104 en 44 |
+| **Todas, y solo una alerta abre campaña** | **2** | **58 en 30** | **0** | **41 en 27** |
 
-- **P1 no necesita otra consulta, necesita la regla.** En CAM-LDS junta lo que hizo el atacante: borrar sus ficheros y leer `/etc/shadow` dos
-  minutos después. La otra campaña de CAM-LDS es linpeas.
-- **Leer `/etc/shadow` una vez, sin nada más, no forma campaña.** P1 pide dos pruebas en diez minutos. La regla salta en 10 partidas y P1 en 3.
-- **P3 acierta por el motivo equivocado.** De las cuatro campañas, tres salen de `getcap`, que mira permisos y que Sigma etiqueta como
-  escalada. Solo una es una escalada de verdad: el fallo de sudo, en la partida `parallele`.
-- **El cuello de botella son las pruebas.** En 46 partidas hay escalada etiquetada. A P3 le llegan 4 pruebas de escalada entre todas las capturas, frente a
-  17.330 de descubrimiento.
-- **P3 depende de las señales.** Sin ellas no sale ninguna campaña.
+- **Se recomienda la última fila.** Usar `sudo` a diario lleva la técnica de escalada, así que una señal acompaña pero no abre una campaña.
+- **P3 sale en 27 de las 41 partidas con una escalada etiquetada,** y en ninguna sin ella. Ojo: 24 de las 27 son el mismo fallo del núcleo, el que
+  ofrecía el concurso. Con otros fallos puede ir peor.
+- **P1 sale en las 9 partidas con robo de credenciales etiquetado** y en otras 21. En esas también se intenta leer `/etc/shadow`, muchas veces desde
+  linpeas, aunque la etiqueta diga otra cosa.
+- **En CAM-LDS P3 no sale,** porque no se ve el paso a administrador.
 - **P2 no se ha probado:** busca movimiento lateral con sucesos propios de Windows.
 
-### La regla de `/etc/shadow`
-
-`detection/rules/linux/proc_creation_lectura_shadow.yml`. Salta si un programa de consola lo lee o lo copia. La primera versión confundía leer el
-fichero con buscar su nombre dentro de un texto, como hace linpeas, y se corrigió. **Está hecha mirando CAM-LDS, así que ahí su acierto no demuestra
-nada.** Vale más lo de CasinoLimit, y la prueba limpia serán las partidas de evaluación. En la partida `palpitant`, una herramienta que busca claves la hizo saltar
-más de 200 veces.
+**Hay que agrupar los avisos repetidos.** Un programa en bucle dio 100.000 iguales, y una campaña con todos ellos pasó de 1 MB, el máximo de un
+mensaje de Redpanda: Flink se paró. Ahora el mismo aviso en el mismo equipo cuenta una vez por minuto. Quedan 19.648 de 366.691, y 274 de las 276 campañas.
+Está en `eval/linux/patrones.py`. **Antes de conectar Linux al flujo real hay que llevarlo al servicio.**
 
 ## Ruido
 
-**En los procesos todavía no está medido.** Solo hay indicios, de dos sitios:
+**En los procesos todavía no está medido.** Solo hay indicios, de tres sitios:
 
 | Dónde | Tiempo | Resultado |
 |---|---:|---|
 | AIT `russellmitchell`, sin el tramo del ataque | 848 horas de equipo | **Cero** alertas y cero señales |
-| CAM-LDS, fuera del ataque | 2,6 horas de equipo | 504 alertas, de 11 reglas |
+| CAM-LDS, fuera del ataque | 2,6 horas de equipo | 534 alertas, de 14 reglas. 30 son de 3 reglas propias |
+| CasinoLimit, al instalar los equipos | 63 partidas | 14.647 alertas de las públicas y **11 de las propias** |
 
 - **El cero de AIT solo vale para las reglas de texto y de sesiones.** Su auditd no guarda los procesos, y 221 de las 248 reglas
   miran procesos, ficheros, conexiones o líneas de auditd.
@@ -133,8 +148,9 @@ más de 200 veces.
 - **«Webshell Remote Command Execution» no sirve tal cual.** Es de nivel crítico y avisa de todo lo que ejecuta `www-data`: 8.066 veces durante
   el ataque y 259 fuera, porque la aplicación de cámaras lanza órdenes continuamente.
 - **En CasinoLimit tampoco se puede medir.** Casi todo lo que pasa es ataque o instalación. Lo que salta al instalar sí orienta: «Execution Of Script Located In
-  Potentially Suspicious Directory» 12.740 veces, en las 63 partidas, por la herramienta que configura los equipos.
+  Potentially Suspicious Directory» 14.117 veces, en las 63 partidas, por la herramienta que configura los equipos.
 - «Program Executions in Suspicious Folders» salta casi 100.000 veces por un solo programa en una partida. Necesita agrupar los repetidos.
+- Dentro de las partidas, las propias saltan 1.729 veces en algo sin etiquetar. La mitad es «Búsqueda de contraseñas», por los `grep` de linpeas.
 - «Unix Shell Configuration Modification» salta 185 veces: confunde leer el fichero con cambiarlo.
 
 ## Reparto
@@ -150,11 +166,17 @@ Fijado antes de mirar resultados:
 
 Los dos últimos se reparten por la huella del nombre, con `eval/reparto.py`. La lista está en `eval/resultados/reparto-e4.csv`.
 
+## Cifras corregidas
+
+Las primeras cifras de CasinoLimit, del mismo día, estaban mal por un fallo del lector: partía los sucesos muy entrelazados, así que contaba 27,3 millones en
+vez de 21,9 y perdía argumentos de algunas órdenes. Las de esta página ya son las buenas.
+
 ## Límites
 
 - CAM-LDS es una sola captura, y pequeña. CasinoLimit son muchas partidas, pero del mismo escenario y con los mismos equipos.
 - Las etiquetas de CasinoLimit no son perfectas: 420 están marcadas como dudosas y 2.720 las puso un programa.
-- Otros dos formatos siguen sin lector: Sysmon para Linux y el agente de Azure, los del Log4Shell de OTRF. El de cron de Splunk sí se lee.
+- El agente de Azure, el del Log4Shell de OTRF, sigue sin lector.
+- Faltan procesos de equipos Linux en uso normal. Sin ellos no se puede decir cuánto ruido darían las reglas propias.
 - La fecha legible de `ausearch -i` no dice su zona. Se toma como UTC y queda anotado en `time_source`.
 - No está conectado al portal ni al flujo en tiempo real.
 
@@ -163,7 +185,9 @@ Los dos últimos se reparten por la huella del nombre, con `eval/reparto.py`. La
 ```bash
 .venv/bin/python -m eval.linux.medir ataque scenario_1_sudo_sshkey   # medio minuto
 .venv/bin/python -m eval.linux.medir ruido
-.venv/bin/python -m eval.linux.casino                      # siete minutos con 20 procesos
+.venv/bin/python -m eval.linux.casino                      # ocho minutos con 20 procesos
+.venv/bin/python -m eval.linux.sucesos                     # una vez; después, casino rapido tarda dos minutos y medio
+.venv/bin/python -m eval.linux.otros leer tracee           # y medir tracee; igual con splunk
 .venv/bin/python -m eval.linux.patrones /tmp/flink-linux   # después de casino; levanta Flink y lo borra al acabar
 ```
 

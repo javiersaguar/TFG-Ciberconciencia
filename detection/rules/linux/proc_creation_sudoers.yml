@@ -1,0 +1,23 @@
+title: Cambio en los permisos de sudo
+id: fdebab51-5692-5f05-bdaa-23f6f9919dec
+status: experimental
+description: 'Se cambia quién puede usar sudo, o se quita la contraseña.'
+references:
+  - 'https://attack.mitre.org/techniques/T1548/003/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.privilege-escalation
+  - attack.t1548.003
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  escribe:
+    CommandLine|re: '(>>?|tee(\s+-a)?|sed\s+-i\S*\s.*|cp\s.*|mv\s.*|chmod\s.*)\s*/etc/sudoers'
+  sin_clave:
+    CommandLine|contains: 'NOPASSWD:'
+  condition: '1 of them'
+falsepositives:
+  - 'Configuración inicial del equipo'
+level: medium

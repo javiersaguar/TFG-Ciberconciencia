@@ -1,0 +1,43 @@
+title: Ficheros metidos en un archivo comprimido
+id: 452fd036-1e9e-51c9-a540-1c062b35e858
+status: experimental
+description: 'Se juntan o se cifran ficheros, a menudo antes de sacarlos.'
+references:
+  - 'https://attack.mitre.org/techniques/T1560/001/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.collection
+  - attack.t1560.001
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  tar:
+    Image|endswith: '/tar'
+    CommandLine|re: '^\S*tar\s+(-\S*c|c)|--create'
+  otros:
+    Image|endswith:
+      - '/zip'
+      - '/7z'
+      - '/7za'
+      - '/7zr'
+      - '/rar'
+    CommandLine|re: '\s\S+\s+\S+'
+  gz:
+    Image|endswith:
+      - '/gzip'
+      - '/bzip2'
+      - '/xz'
+      - '/zstd'
+  quita:
+    CommandLine|re: '\s-\w*d\b|--decompress|-h\b'
+  cifra:
+    Image|endswith:
+      - '/openssl'
+      - '/gpg'
+    CommandLine|re: '\s(enc|-c|--symmetric|-e)\b'
+  condition: 'tar or otros or (gz and not quita) or cifra'
+falsepositives:
+  - 'Copias de seguridad'
+level: low

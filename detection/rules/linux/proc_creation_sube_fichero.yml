@@ -1,0 +1,36 @@
+title: Fichero enviado a un servicio web
+id: d78ce1c0-2f53-5e72-8f6f-661570508e41
+status: experimental
+description: 'Se sube un fichero a un servicio web.'
+references:
+  - 'https://attack.mitre.org/techniques/T1567/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.exfiltration
+  - attack.t1567
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  curl:
+    Image|endswith: '/curl'
+    CommandLine|re: '\s(-T|--upload-file|-F|--form)[ =]?\s*\S*|(-d|--data\S*)[ =]?@'
+  wget:
+    Image|endswith: '/wget'
+    CommandLine|contains:
+      - '--post-file'
+      - '--body-file'
+  nube:
+    Image|endswith:
+      - '/rclone'
+      - '/gdrive'
+      - '/megaput'
+      - '/s3cmd'
+      - '/azcopy'
+  nube2:
+    CommandLine|re: '(rclone\s+(copy|sync)|aws\s+s3\s+(cp|sync)\s+[^s]|gdrive\s.*upload|transfer\.sh|webhook\.site|file\.io|pastebin)'
+  condition: '1 of them'
+falsepositives:
+  - 'Copias de seguridad en la nube'
+level: medium

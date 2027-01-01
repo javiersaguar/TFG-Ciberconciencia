@@ -1,0 +1,32 @@
+title: Destrucción de ficheros del sistema
+id: c88aa4c5-94b7-58ba-90f8-818bacda830b
+status: experimental
+description: 'Se borran o se sobrescriben ficheros sin posibilidad de recuperarlos.'
+references:
+  - 'https://attack.mitre.org/techniques/T1485/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.impact
+  - attack.t1485
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  rm:
+    Image|endswith: '/rm'
+    CommandLine|re: '--no-preserve-root|\s-\w*r\w*\s+(-\w+\s+)*/(\*|boot|etc|usr|var|lib|bin|home|root)?/?(\s|$)'
+  shred:
+    Image|endswith: '/shred'
+    CommandLine|re: '\s/(boot|etc|usr|var|lib|home|dev)\b|-\w*[uz]'
+  dd:
+    Image|endswith: '/dd'
+    CommandLine|re: 'if=/dev/(zero|u?random|null)'
+    CommandLine|contains: 'of='
+  cero:
+    Image|endswith: '/dd'
+    CommandLine|re: 'of=/dev/(sd|nvme|vd|xvd)'
+  condition: '1 of them'
+falsepositives:
+  - 'Borrado de un disco antes de retirarlo'
+level: high

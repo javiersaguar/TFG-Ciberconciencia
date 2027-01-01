@@ -1,0 +1,69 @@
+title: Lectura de datos de una cuenta o de una aplicación
+id: 167234a8-8aba-54c9-850a-891476022c27
+status: experimental
+description: 'Se leen datos de una cuenta, de una web o de una base de datos.'
+references:
+  - 'https://attack.mitre.org/techniques/T1005/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.collection
+  - attack.t1005
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  grep:
+    Image|endswith:
+      - '/grep'
+      - '/egrep'
+      - '/rg'
+    CommandLine|re: '\s-\w*[rR]\w*\s'
+  bd:
+    Image|endswith:
+      - '/mysqldump'
+      - '/pg_dump'
+      - '/mongodump'
+  perfil:
+    Image|endswith:
+      - '/awk'
+      - '/base64'
+      - '/bat'
+      - '/cat'
+      - '/cp'
+      - '/curl'
+      - '/dd'
+      - '/egrep'
+      - '/grep'
+      - '/head'
+      - '/less'
+      - '/more'
+      - '/nano'
+      - '/nc'
+      - '/rsync'
+      - '/scp'
+      - '/sed'
+      - '/strings'
+      - '/tac'
+      - '/tail'
+      - '/tar'
+      - '/vi'
+      - '/vim'
+      - '/vim.basic'
+      - '/vim.tiny'
+      - '/view'
+      - '/xxd'
+      - '/zip'
+      - '/gawk'
+      - '/mawk'
+      - '/nl'
+      - '/cut'
+      - '/sort'
+      - '/tee'
+    CommandLine|re: '(/home/|~/|\s)\S*\.(bashrc|profile|sudo_as_admin_successful|gitconfig|netrc|pgpass|my\.cnf)|authorized_keys|/var/www/'
+  en_un_patron:
+    CommandLine|re: '\|/|\$(\\?\||\s|$)'
+  condition: '(grep or bd or perfil) and not en_un_patron'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

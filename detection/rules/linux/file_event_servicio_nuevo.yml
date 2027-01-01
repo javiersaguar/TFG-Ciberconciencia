@@ -1,0 +1,39 @@
+title: Servicio de systemd nuevo
+id: 1a58c116-05bd-56d4-bbfa-a5d6ca985d0c
+status: experimental
+description: 'Se crea un servicio o un temporizador fuera de los gestores de paquetes. Arranca solo con el equipo.'
+references:
+  - 'https://attack.mitre.org/techniques/T1543/002/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.persistence
+  - attack.t1543.002
+logsource:
+  product: linux
+  category: file_event
+detection:
+  sel:
+    TargetFilename|contains:
+      - '/etc/systemd/system/'
+      - '/.config/systemd/user/'
+      - '/run/systemd/system/'
+    TargetFilename|endswith:
+      - '.service'
+      - '.timer'
+  paquetes:
+    Image|endswith:
+      - '/dpkg'
+      - '/dpkg-deb'
+      - '/rpm'
+      - '/yum'
+      - '/dnf'
+      - '/systemd'
+      - '/systemctl'
+      - '/snapd'
+      - '/systemd-sysv-install'
+      - '/deb-systemd-helper'
+  condition: 'sel and not paquetes'
+falsepositives:
+  - 'Instalación manual de un programa'
+level: medium

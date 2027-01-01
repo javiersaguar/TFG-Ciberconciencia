@@ -1,0 +1,35 @@
+title: Montaje overlay dentro de un espacio de nombres propio
+id: 04dcd7c3-663f-58a5-9cc8-b1f53974c554
+status: experimental
+description: 'Un usuario se hace root en un espacio de nombres y monta un overlay. Es el camino común de varios fallos del núcleo (CVE-2021-3493, CVE-2023-0386, CVE-2023-2640).'
+references:
+  - 'https://attack.mitre.org/techniques/T1068/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.privilege-escalation
+  - attack.t1068
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  unshare:
+    Image|endswith: '/unshare'
+    CommandLine|re: '\s-\w*r|--map-root-user'
+  monta:
+    CommandLine|contains:
+      - 'mount -t overlay'
+      - '-t overlay overlay'
+      - 'lowerdir='
+  ambos:
+    CommandLine|contains|all:
+      - 'unshare'
+      - 'overlay'
+  padre:
+    ParentCommandLine|contains:
+      - 'unshare -r'
+      - '--map-root-user'
+  condition: '(unshare and monta) or ambos or (padre and monta)'
+falsepositives:
+  - 'Contenedores sin privilegios, como podman o buildah'
+level: high

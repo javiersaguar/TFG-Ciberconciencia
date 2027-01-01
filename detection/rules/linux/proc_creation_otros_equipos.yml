@@ -1,0 +1,82 @@
+title: Búsqueda de otros equipos
+id: f70452bf-80a4-56f2-81a2-cdaa16d26c15
+status: experimental
+description: 'Se buscan otros equipos de la red.'
+references:
+  - 'https://attack.mitre.org/techniques/T1018/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.discovery
+  - attack.t1018
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  fich:
+    Image|endswith:
+      - '/awk'
+      - '/base64'
+      - '/bat'
+      - '/cat'
+      - '/cp'
+      - '/curl'
+      - '/dd'
+      - '/egrep'
+      - '/grep'
+      - '/head'
+      - '/less'
+      - '/more'
+      - '/nano'
+      - '/nc'
+      - '/rsync'
+      - '/scp'
+      - '/sed'
+      - '/strings'
+      - '/tac'
+      - '/tail'
+      - '/tar'
+      - '/vi'
+      - '/vim'
+      - '/vim.basic'
+      - '/vim.tiny'
+      - '/view'
+      - '/xxd'
+      - '/zip'
+      - '/gawk'
+      - '/mawk'
+      - '/nl'
+      - '/cut'
+      - '/sort'
+      - '/tee'
+    CommandLine|contains:
+      - '/etc/hosts'
+      - 'known_hosts'
+      - '/proc/net/arp'
+  prog:
+    Image|endswith:
+      - '/arp'
+      - '/arping'
+      - '/fping'
+      - '/ping'
+      - '/ping6'
+      - '/nbtscan'
+      - '/arp-scan'
+      - '/netdiscover'
+      - '/traceroute'
+      - '/tracepath'
+  vecino:
+    Image|endswith: '/ip'
+    CommandLine|re: '\bneigh\b'
+  host:
+    Image|endswith: '/getent'
+    CommandLine|contains: 'hosts'
+  nmap:
+    Image|endswith: '/nmap'
+    CommandLine|re: '/\d\d?\b|-sn|-sP'
+  en_un_patron:
+    CommandLine|re: '\|/|\$(\\?\||\s|$)'
+  condition: 'prog or vecino or host or nmap or (fich and not en_un_patron)'
+falsepositives:
+  - 'Administración normal del equipo'
+level: low

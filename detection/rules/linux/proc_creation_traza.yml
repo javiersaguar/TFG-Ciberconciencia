@@ -1,0 +1,25 @@
+title: Seguimiento de otro proceso
+id: fd83c850-ae95-5947-a8d9-735de525fe63
+status: experimental
+description: 'Un programa se engancha a otro proceso: puede leer lo que escribe o cambiar lo que hace.'
+references:
+  - 'https://attack.mitre.org/techniques/T1055/008/'
+author: Javier Saguar
+date: 2027-01-01
+tags:
+  - attack.defense-evasion
+  - attack.t1055.008
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  sel:
+    Image|endswith:
+      - '/strace'
+      - '/ltrace'
+      - '/gdb'
+    CommandLine|re: '\s-p\s*\S+|--attach|--pid'
+  condition: 'sel'
+falsepositives:
+  - 'Depuración de un programa'
+level: medium
