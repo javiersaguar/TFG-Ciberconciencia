@@ -14,7 +14,7 @@ No es un patrón de secuencia como P1, P2 o P3: no hay etapas, hay un exceso. Po
 ## Los datos: Orion 2026
 
 [Orion 2026](https://www.uel.br/grupos/orion/datasets/orion-2026.html) (CC BY 4.0, [artículo](https://doi.org/10.1109/ACCESS.2026.3738009)) son cinco días de
-tráfico de un laboratorio, 25,6 millones de flujos etiquetados. Un flujo resume una conexión: quién, con quién, cuántos paquetes y cuánto duró.
+tráfico de un laboratorio, 25,7 millones de flujos etiquetados. Un flujo resume una conexión: quién, con quién, cuántos paquetes y cuánto duró.
 
 | Día | Qué trae | Papel |
 |---|---|---|
@@ -49,7 +49,7 @@ Por segundo, en ventanas de 10 segundos ([cifras completas](../eval/resultados/d
 | Trampa | Qué se ha hecho |
 |---|---|
 | Los días 1 y 2 llaman de otra forma a 57 columnas | Se traducen las que se usan |
-| Los flujos se cortan a los 120 segundos, y al seguir a veces se cambian origen y destino. Un tercio del ataque ICMP parecía ir contra el atacante | Se cuentan los paquetes que recibe cada equipo, en los dos sentidos |
+| Los flujos se cortan a los 120 segundos, y al seguir a veces se cambian origen y destino. El 42 % de los paquetes del ataque ICMP parecía ir contra el atacante | Se cuentan los paquetes que recibe cada equipo, en los dos sentidos |
 | El equipo atacante recibe tantas respuestas ICMP como envía: también parece víctima | **Por resolver** en el detector |
 | El CSV no dice cuándo llegó cada paquete | Se reparten por igual mientras dura el flujo |
 
