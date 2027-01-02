@@ -444,7 +444,8 @@ Instructor y Outlines: dan forma a la respuesta de un modelo, pero no deciden. [
 ### E4 · Más ataques y sistemas
 
 - [ ] **E4.1 Denegación de servicio.** Orion 2026, con el reparto ya fijado en FA.5: calibrar con los días 2 y 3, evaluar con 4 y 5,
-  falsas alarmas en el 1. Un detector por ventanas en Flink, no un patrón de secuencia.
+  falsas alarmas en el 1. Un detector por ventanas en Flink, no un patrón de secuencia. **Paso 1 de 4 hecho el 02-01-2027:** datos
+  leídos y protocolo fijado. [Detalle](e4-dos.md).
 - [ ] **E4.2 Preparación de ransomware.** Borrado de copias (T1490) y cifrado (T1486) con las capturas de Splunk. Son dos señales de
   equipos distintos: no se presentan como una campaña.
 - [ ] **E4.3 macOS, solo piloto.** En disco hay una captura de 2 KB (T1553.001), y con eso no se puede medir nada. Hay un conjunto

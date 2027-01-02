@@ -39,7 +39,7 @@ En `data/Security-Datasets`, git marca como borradas las carpetas enlazadas. Es 
 | CAM-LDS, escenario 3, y cuatro capturas de AttackMate | Linux | Sin usar | **Reserva de E2** |
 | AIT `russellmitchell` | Linux | Usado en E2 | Ruido de las reglas de texto: su auditd no guarda procesos. Exfiltración por DNS, sin usar |
 | AIT Alert Data Set | Alertas | Usado en F6 | E3, vía A |
-| Orion 2026 | Red | Sin evaluar | E4.1 |
+| Orion 2026 | Red | Días 2 y 3, usados para ajustar. **Días 1, 4 y 5, sin abrir** | [E4.1](e4-dos.md) |
 | BOUN, SDN, AdDDoSDN, fondo de 100 IP, CICIDS2017 y CSE-CIC-IDS2018 | Red | Inspeccionados | Repuesto de E4.1 |
 | Splunk: T1486, T1490, cron y Gatekeeper | Windows, Linux y macOS | Inspeccionados | E4.2 y E4.3 |
 | AnnoCTR e informes públicos | Texto | Usado en F4 | — |

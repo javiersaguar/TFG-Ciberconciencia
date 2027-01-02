@@ -1,0 +1,197 @@
+{
+ "day2": {
+  "normal": {
+   "10.0.0.1 TCP": {
+    "ventanas": 8640,
+    "flujos": {
+     "mediana": 18.5,
+     "p99": 34.3,
+     "máximo": 37.2
+    },
+    "paquetes": {
+     "mediana": 314.8,
+     "p99": 626.3,
+     "máximo": 722.9
+    }
+   },
+   "10.0.0.3 UDP": {
+    "ventanas": 201,
+    "flujos": {
+     "mediana": 0.1,
+     "p99": 0.2,
+     "máximo": 0.2
+    },
+    "paquetes": {
+     "mediana": 671.3,
+     "p99": 892.5,
+     "máximo": 1365.8
+    }
+   },
+   "10.0.0.2 TCP": {
+    "ventanas": 6381,
+    "flujos": {
+     "mediana": 0.0,
+     "p99": 0.2,
+     "máximo": 0.4
+    },
+    "paquetes": {
+     "mediana": 11.9,
+     "p99": 41.4,
+     "máximo": 71.6
+    }
+   }
+  },
+  "ventanas normales con ICMP": 0,
+  "ataque": {}
+ },
+ "day3": {
+  "normal": {
+   "10.0.0.1 TCP": {
+    "ventanas": 7560,
+    "flujos": {
+     "mediana": 17.8,
+     "p99": 33.6,
+     "máximo": 37.5
+    },
+    "paquetes": {
+     "mediana": 300.0,
+     "p99": 616.6,
+     "máximo": 732.1
+    }
+   },
+   "10.0.0.3 UDP": {
+    "ventanas": 268,
+    "flujos": {
+     "mediana": 0.1,
+     "p99": 0.1,
+     "máximo": 0.2
+    },
+    "paquetes": {
+     "mediana": 689.6,
+     "p99": 873.7,
+     "máximo": 896.9
+    }
+   },
+   "10.0.0.2 TCP": {
+    "ventanas": 6352,
+    "flujos": {
+     "mediana": 0.0,
+     "p99": 0.2,
+     "máximo": 0.4
+    },
+    "paquetes": {
+     "mediana": 11.9,
+     "p99": 41.5,
+     "máximo": 57.7
+    }
+   }
+  },
+  "ventanas normales con ICMP": 0,
+  "ataque": {
+   "DoS ACK": {
+    "ventanas": 180,
+    "flujos": {
+     "mediana": 327.0,
+     "p99": 420.1,
+     "máximo": 438.6
+    },
+    "paquetes": {
+     "mediana": 1136.9,
+     "p99": 1286.9,
+     "máximo": 1325.7
+    }
+   },
+   "DoS FIN": {
+    "ventanas": 180,
+    "flujos": {
+     "mediana": 352.8,
+     "p99": 420.2,
+     "máximo": 425.9
+    },
+    "paquetes": {
+     "mediana": 1323.9,
+     "p99": 1487.3,
+     "máximo": 1494.9
+    }
+   },
+   "DoS ICMP": {
+    "ventanas": 180,
+    "flujos": {
+     "mediana": 0.0,
+     "p99": 0.1,
+     "máximo": 0.1
+    },
+    "paquetes": {
+     "mediana": 772.0,
+     "p99": 802.8,
+     "máximo": 802.8
+    }
+   },
+   "DoS PSH": {
+    "ventanas": 180,
+    "flujos": {
+     "mediana": 335.5,
+     "p99": 411.0,
+     "máximo": 413.4
+    },
+    "paquetes": {
+     "mediana": 1046.3,
+     "p99": 1224.2,
+     "máximo": 1251.1
+    }
+   },
+   "DoS RST": {
+    "ventanas": 180,
+    "flujos": {
+     "mediana": 349.2,
+     "p99": 414.4,
+     "máximo": 416.3
+    },
+    "paquetes": {
+     "mediana": 1189.4,
+     "p99": 1342.3,
+     "máximo": 1405.5
+    }
+   },
+   "DoS SYN": {
+    "ventanas": 180,
+    "flujos": {
+     "mediana": 320.6,
+     "p99": 422.2,
+     "máximo": 431.0
+    },
+    "paquetes": {
+     "mediana": 958.5,
+     "p99": 1100.3,
+     "máximo": 1165.3
+    }
+   },
+   "DoS UDP": {
+    "ventanas": 180,
+    "flujos": {
+     "mediana": 328.7,
+     "p99": 393.7,
+     "máximo": 408.3
+    },
+    "paquetes": {
+     "mediana": 851.7,
+     "p99": 1583.0,
+     "máximo": 1659.3
+    }
+   },
+   "DoS URG": {
+    "ventanas": 180,
+    "flujos": {
+     "mediana": 344.5,
+     "p99": 412.8,
+     "máximo": 419.4
+    },
+    "paquetes": {
+     "mediana": 1166.6,
+     "p99": 1315.4,
+     "máximo": 1320.8
+    }
+   }
+  }
+ }
+}
