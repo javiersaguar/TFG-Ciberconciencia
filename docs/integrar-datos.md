@@ -55,6 +55,7 @@ Algunas etiquetas solo tienen sentido en su escenario. En CasinoLimit, mover la 
 |---|---|---:|---:|
 | CasinoLimit, 42 partidas | Ajuste | 4 de 1.434 | 115 |
 | CasinoLimit, 21 partidas | Comprobación | 9 de 784 | 63 |
+| **CasinoLimit, 65 partidas** | **Evaluación, una vez** | **2 de 1.965** | **190** |
 | Splunk, 106 capturas | Ajuste | 11 | 53 |
 | Tracee, 205 capturas | Sin mirar | 5 | 37 |
 

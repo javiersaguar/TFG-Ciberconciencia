@@ -1,9 +1,9 @@
 # La v4 en Linux
 
-*01-01-2027.* Lectura de los registros de Linux, reglas públicas y propias, y P1 y P3. El motor de Windows no cambia.
+*02-01-2027.* Lectura de los registros de Linux, reglas públicas y propias, y P1 y P3. El motor de Windows no cambia.
 
 **En una frase:** las reglas públicas casi no dicen la técnica correcta. Con el lector corregido y 63 reglas propias, las alertas con su técnica
-pasan de 13 a 178 en CasinoLimit y de 5 a 37 en Tracee, que no se había mirado.
+pasan de **2 a 190 de 1.965** en las partidas de evaluación de CasinoLimit, abiertas una sola vez con las reglas ya cerradas.
 
 El método para repetirlo con otros datos está en [Integrar un conjunto de datos nuevo](integrar-datos.md).
 
@@ -64,7 +64,7 @@ La regla de `www-data`, que salta en todo, no cuenta en esta tabla.
 ## Qué detecta con atacantes humanos: CasinoLimit
 
 Partidas de un concurso de intrusión. Cada etiqueta dice los sucesos exactos de auditd y su técnica. Solo se han abierto las **75 partidas de
-ajuste**: 63 tienen etiquetas, con 21,9 millones de sucesos. Las 65 de evaluación siguen cerradas.
+ajuste**: 63 tienen etiquetas, con 21,9 millones de sucesos. Las 65 de evaluación se midieron aparte, una vez.
 
 Acciones etiquetadas por personas, en el último paso al que llega cada una:
 
@@ -84,7 +84,30 @@ Acciones etiquetadas por personas, en el último paso al que llega cada una:
 - **72 de las 178 alertas son de linpeas.** Las etiquetas lo cuentan como consulta del sistema. Es un acierto real, pero de una sola herramienta.
 - **La señal es lo correcto en casi todo lo demás.** Listar ficheros, leer correo o usar `sudo` no es un ataque por sí solo.
 
-### La prueba limpia: Tracee
+### Evaluación: las 65 partidas cerradas
+
+Medidas el 02-01-2027, una vez, con las reglas del commit `8748da7`. 51 tienen etiquetas y 49 alguna puesta por una persona.
+
+| Acciones de personas | Públicas | Con las propias |
+|---|---:|---:|
+| Total | 1.965 | 1.965 |
+| Ninguna regla | 796 | 261 |
+| Solo reglas de otra técnica | 790 | 560 |
+| Señal de su técnica | 377 | 954 |
+| **Alerta de su técnica** | **2 (0,1 %)** | **190 (9,7 %)** |
+| Con alguna alerta, de la técnica que sea | 186 | 437 |
+| Partidas con alguna alerta de su técnica, de 49 | 2 | 36 |
+
+- **No hay sobreajuste:** 9,7 % aquí y 8 % en las de ajuste. Repitiendo el sorteo de partidas, el intervalo del 95 % va de 6,9 % a 13,1 %.
+- **63 de las 190 son de linpeas.** Sin ellas quedan 127.
+- **Mismo concurso, otras personas.** Demuestra que las reglas sirven con otros atacantes, no en otra red. Para eso está Tracee.
+- **P3 sale en 28 partidas:** 25 de las 32 con una escalada etiquetada y 3 sin ella. Con las reglas públicas, en 3 de las 32.
+- **P1 sale en 22:** 7 de las 9 con robo de credenciales etiquetado y 15 sin esa etiqueta.
+- En 22 de las 28 partidas de P3 aparece el mismo fallo del núcleo que en las de ajuste.
+
+**CasinoLimit ya está gastado como prueba.** Si se cambian las reglas, estas cifras no se repiten: hace falta otro conjunto.
+
+### Otro conjunto sin mirar: Tracee
 
 205 capturas de 60 técnicas, sin mirar. Se midió una vez, con las reglas ya cerradas. No cuentan siete reglas que saltan en casi todas porque las
 dispara el programa que lanza las pruebas.
@@ -185,6 +208,7 @@ vez de 21,9 y perdía argumentos de algunas órdenes. Las de esta página ya son
 ```bash
 .venv/bin/python -m eval.linux.medir ataque scenario_1_sudo_sshkey   # medio minuto
 .venv/bin/python -m eval.linux.medir ruido
+.venv/bin/python -m eval.linux.casino evaluacion           # ya medida: se niega a repetirla
 .venv/bin/python -m eval.linux.casino                      # ocho minutos con 20 procesos
 .venv/bin/python -m eval.linux.sucesos                     # una vez; después, casino rapido tarda dos minutos y medio
 .venv/bin/python -m eval.linux.otros leer tracee           # y medir tracee; igual con splunk

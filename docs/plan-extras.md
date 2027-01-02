@@ -401,7 +401,8 @@ Pendiente de que Javier lo apruebe. Hoy son correctas las 13 de 51, pero hay dos
 - [x] **E2.5** CasinoLimit, las 75 partidas de ajuste: de 2.218 acciones etiquetadas por personas, 209 con alerta y 13 con la de su técnica.
 - [x] **E2.6** Lector corregido y 63 reglas propias, ajustadas con esas 75: de 13 a 178 acciones con alerta de su técnica. En Tracee, sin mirar,
   de 5 a 37 de 205. P3 pasa de 3 a 27 partidas. El método queda en [integrar-datos.md](integrar-datos.md).
-- [ ] **E2.7** Una sola medida con las 65 partidas de evaluación, cuando Javier lo decida. Después ya no se ajusta nada con CasinoLimit.
+- [x] **E2.7** Las 65 partidas de evaluación, abiertas una vez el 02-01-2027: de 2 a 190 de 1.965 acciones con alerta de su técnica (9,7 %). P3 sale
+  en 25 de las 32 partidas con escalada.
 - [ ] **E2.8** Llevar al servicio el agrupado de avisos repetidos y una regla de fuerza bruta por número de intentos.
 
 Todo está ya descargado.
