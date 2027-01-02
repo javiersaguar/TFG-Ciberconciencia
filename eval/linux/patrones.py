@@ -1,6 +1,6 @@
 """Pasa P1 y P3 por las alertas de Linux, con las mismas consultas de Flink que en Windows, y dice qué campañas salen.
 
-    python -m eval.linux.patrones CARPETA_NUEVA
+    python -m eval.linux.patrones CARPETA_NUEVA [evaluacion]
 
 Lee CAM-LDS escenario 1 y las partidas de ajuste de CasinoLimit, que deja antes eval.linux.casino. Levanta Flink y Redpanda
 efímeros. Cada captura entra tres veces, con otro dataset_id, para comparar qué se le da al patrón.
@@ -135,12 +135,13 @@ def leer(host, tema="det.campaigns"):
     return docs
 
 
-def main(carpeta, puerto=19593):
+def main(carpeta, parte="", puerto=19593):
+    nombre = f"-{parte}" if parte else ""
     reglas = MotorLinux(CARPETAS).reglas
     señales = {i for i, r in reglas.items() if r.senal}
     propias = {i for i, r in reglas.items() if PROPIAS.as_posix() in r.fichero}
-    alertas, tramo = cam_lds()
-    for f in sorted((SALIDA/"casino").glob("*.jsonl.gz")):
+    alertas, tramo = ([], None) if parte else cam_lds()
+    for f in sorted((SALIDA/f"casino{nombre}").glob("*.jsonl.gz")):
         with gzip.open(f, "rt", encoding="utf-8") as lineas:
             alertas += map(json.loads, lineas)
     todas = len(alertas)
@@ -156,7 +157,7 @@ def main(carpeta, puerto=19593):
     de_flink = {(d["tfg"]["pattern_id"], d["tfg"]["dataset_id"], d["tfg"]["devices"][0]["hostname"], d["start_time"], d["end_time"]) for d in docs}
     if de_flink != esperadas(copias(alertas, señales, propias)):
         raise RuntimeError("Flink y el cálculo aparte no dan las mismas campañas")
-    (SALIDA/"patrones.json").write_text(json.dumps(dict(tramo_cam_lds=tramo, publicadas=n, campanas=docs), ensure_ascii=False), encoding="utf-8")
+    (SALIDA/f"patrones{nombre}.json").write_text(json.dumps(dict(tramo_cam_lds=tramo, publicadas=n, campanas=docs), ensure_ascii=False), encoding="utf-8")
     for k, v in sorted(Counter((d["tfg"]["pattern_id"], d["tfg"]["dataset_id"].split("|")[1], d["tfg"]["dataset_id"][:3]) for d in docs).items()):
         print(*k, v)
 

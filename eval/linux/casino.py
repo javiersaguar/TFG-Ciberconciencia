@@ -2,8 +2,9 @@
 
     python -m eval.linux.casino             lee los registros completos
     python -m eval.linux.casino rapido      lee los sucesos que guardó eval.linux.sucesos: para probar una regla en segundos
+    python -m eval.linux.casino evaluacion  las partidas de evaluación. Se mide una vez, con las reglas cerradas
 
-Solo abre las partidas de ajuste de eval/resultados/reparto-e4.csv. Lee el ZIP sin extraerlo. Deja el resumen en data/linux y,
+Sin «evaluacion» solo abre las partidas de ajuste de eval/resultados/reparto-e4.csv. Lee el ZIP sin extraerlo. Deja el resumen en data/linux y,
 por partida, las alertas que leen P1 y P3. Método y límites en docs/v4-linux.md.
 """
 from collections import Counter, defaultdict
@@ -74,15 +75,15 @@ def guardados(partida):
             yield e["tfg"]["equipo"], e
 
 
-def medir(partida, rapido=False):
+def medir(partida, rapido=False, carpeta="casino"):
     marcas = etiquetas(partida)
     if not marcas:
         return partida, None
     motor, avisos, horas, ordenes, leidos, cuenta = MotorLinux(CARPETAS), [], {}, {}, set(), Counter()
     procesos, arranque = {}, {}   # (equipo, pid) -> su arranque; suceso etiquetado -> arranque de su proceso
     interesan = set().union(*(m["sucesos"] for m in marcas))
-    SALIDA.joinpath("casino").mkdir(parents=True, exist_ok=True)
-    with gzip.open(SALIDA/f"casino/{partida}.jsonl.gz", "wt", encoding="utf-8", compresslevel=3) as salida:
+    SALIDA.joinpath(carpeta).mkdir(parents=True, exist_ok=True)
+    with gzip.open(SALIDA/f"{carpeta}/{partida}.jsonl.gz", "wt", encoding="utf-8", compresslevel=3) as salida:
         for corto, e in (guardados if rapido else leer)(partida):
             if e is None:
                 cuenta["ilegibles"] += 1
@@ -138,18 +139,28 @@ def resumir(marcas, avisos, horas, ordenes, leidos, arranque, reglas, cuenta):
 
 def resumen(salen):
     """Las acciones de personas, en las partidas con las que se ajusta y en las apartadas para comprobar."""
-    for titulo, aparte in (("AJUSTE", False), ("COMPROBACIÓN", True)):
-        partes = {p: [f for f in r["etiquetas"] if f["persona"]] for p, r in salen.items() if r and interna(p) == aparte}
-        print(titulo, len(partes), "partidas,", sum(r["minutos"] for p, r in salen.items() if r and interna(p) == aparte)//60, "horas")
+    cerradas = set(partidas("evaluación"))
+    for titulo, es in (("AJUSTE", lambda p: p not in cerradas and not interna(p)), ("COMPROBACIÓN", lambda p: p not in cerradas and interna(p)),
+                       ("EVALUACIÓN", cerradas.__contains__)):
+        partes = {p: [f for f in r["etiquetas"] if f["persona"]] for p, r in salen.items() if r and es(p)}
+        if not partes:
+            continue
+        print(titulo, len(partes), "partidas,", sum(salen[p]["minutos"] for p in partes)//60, "horas")
         print(tabla([f for filas in partes.values() for f in filas], por_tecnica=False))
         for cual in ("publicas", "todas"):
             print(f"  {cual}: partidas con alguna acción avisada con su técnica:", sum(any(f[cual] == "alerta" for f in x) for x in partes.values()))
 
 
-def main(rapido=""):
+def main(modo=""):
+    if modo not in ("", "rapido", "evaluacion"):
+        raise SystemExit(__doc__)
+    evalua = modo == "evaluacion"
+    nombre = "casino-evaluacion" if evalua else "casino"
+    if evalua and (SALIDA/f"{nombre}.json").exists():
+        raise SystemExit("La evaluación ya se midió. Repetirla después de tocar las reglas la convierte en ajuste.")
     with Pool(20) as p:
-        salen = dict(p.starmap(medir, [(x, bool(rapido)) for x in partidas()], chunksize=1))
-    (SALIDA/"casino.json").write_text(json.dumps(dict(sorted(salen.items())), ensure_ascii=False), encoding="utf-8")
+        salen = dict(p.starmap(medir, [(x, modo == "rapido", nombre) for x in partidas("evaluación" if evalua else "ajuste")], chunksize=1))
+    (SALIDA/f"{nombre}.json").write_text(json.dumps(dict(sorted(salen.items())), ensure_ascii=False), encoding="utf-8")
     resumen(salen)
 
 
