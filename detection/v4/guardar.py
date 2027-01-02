@@ -17,8 +17,19 @@ from detection.v4.servicio import ALERTAS, CAMPANAS, EVENTOS, GRUPO, SENALES
 from pipeline.jobs import sink_alerts, sink_campaigns, sink_clickhouse
 
 # Las filas son las de la v2. La posición se confirma después de guardar: si se repite un lote, ClickHouse quita lo repetido.
+NUMERO = sink_clickhouse.COLUMNS.index("source_event_id")
+
+
+def fila_de_evento(ocsf):
+    """La columna es un número, y en Linux el tipo es un nombre, como SYSCALL. Queda en `raw`."""
+    fila = sink_clickhouse.to_row(ocsf)
+    if not isinstance(fila[NUMERO], int):
+        fila[NUMERO] = 0
+    return fila
+
+
 DESTINOS = {
-    "eventos": (EVENTOS, "events_v4", sink_clickhouse.COLUMNS, sink_clickhouse.to_row),
+    "eventos": (EVENTOS, "events_v4", sink_clickhouse.COLUMNS, fila_de_evento),
     "alertas": (ALERTAS, "alerts_v4", sink_alerts.COLUMNS, sink_alerts.to_row),
     "senales": (SENALES, "signals_v4", sink_alerts.COLUMNS, sink_alerts.to_row),
     "campanas": (CAMPANAS, "campaigns_v4", sink_campaigns.COLUMNS, sink_campaigns.a_fila)}

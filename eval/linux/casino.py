@@ -19,9 +19,9 @@ import sys
 import zipfile
 
 from detection.linux.motor import MotorLinux
+from detection.linux.servicio import aviso
 from eval.embudo import familia, fila, tabla
 from eval.linux.medir import CARPETAS, DE_TODO, EXTERNOS, PROPIAS, SALIDA
-from pipeline.jobs.detect_job import build_alert
 from pipeline.normalize import auditd
 
 CASINO = EXTERNOS/"casinolimit"
@@ -51,12 +51,8 @@ def etiquetas(partida):
 
 
 def alerta(regla, casados, e, partida):
-    """La alerta como la esperan los patrones: event_id es un número, y el de SYSCALL en auditd es 1300."""
     huella = hashlib.sha256(f"{partida}|{e['device']['hostname']}|{e['tfg']['record_number']}|{e['time']}".encode()).hexdigest()
-    a = build_alert(regla, casados, e, f"CASINO-{partida}", huella)
-    a["source_event"]["event_id"] = 1300 if a["source_event"]["event_id"] == "SYSCALL" else None
-    a["tfg"]["detector"] = "sigma-v4-linux"
-    return a
+    return aviso(regla, casados, e, f"CASINO-{partida}", huella)
 
 
 def leer(partida):

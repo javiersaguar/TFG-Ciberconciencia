@@ -73,14 +73,14 @@ def epoca(hora):
     return int(datetime.strptime(hora, f"%m/%d/{ano} %H:%M:%S.%f").replace(tzinfo=timezone.utc).timestamp()*1000), "audit-sin-zona"
 
 
-def agrupar(lineas, abiertos=1024):
+def agrupar(lineas, abiertos=1024, leer=leer_linea):
     """Junta las líneas de cada suceso: (hora, serie, [registros], primera línea). Se entrelazan, así que se dejan unos
     cuantos abiertos: con 64, un equipo con mucha actividad partía uno de cada cuatro. Con `None` en registros devuelve la línea que no se entiende."""
     espera = OrderedDict()
     for n, linea in enumerate(lineas, 1):
         if not linea.strip():
             continue
-        if (leida := leer_linea(linea)) is None:
+        if (leida := leer(linea)) is None:
             yield None, None, None, n
             continue
         hora, serie, datos = leida

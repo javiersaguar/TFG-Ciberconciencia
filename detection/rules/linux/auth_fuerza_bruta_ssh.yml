@@ -1,0 +1,45 @@
+title: Muchos intentos fallidos de entrar por SSH (cada intento)
+name: auth_fuerza_bruta_ssh
+status: experimental
+logsource:
+  product: linux
+  category: authentication
+detection:
+  fallo:
+    ProcessName:
+      - sshd
+      - sshd-session
+    EventID:
+      - USER_LOGIN
+      - sshd
+      - sshd-session
+    Status: 2
+  condition: fallo
+level: informational
+---
+title: Muchos intentos fallidos de entrar por SSH
+id: 4d090866-1e50-575d-982a-de2d0305f0c0
+status: experimental
+description: 'Sesenta entradas fallidas por SSH en 30 segundos desde la misma dirección y con la misma cuenta. El umbral es el de la regla de Elastic.'
+references:
+  - 'https://attack.mitre.org/techniques/T1110/001/'
+  - 'https://github.com/elastic/detection-rules/blob/main/rules/linux/credential_access_potential_linux_ssh_bruteforce_internal.toml'
+author: Javier Saguar
+date: 2027-01-02
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+correlation:
+  type: event_count
+  rules:
+    - auth_fuerza_bruta_ssh
+  group-by:
+    - SourceIp
+    - User
+    - EventID
+  timespan: 30s
+  condition:
+    gte: 60
+falsepositives:
+  - 'Un programa con una contraseña caducada que lo intenta sin parar'
+level: medium

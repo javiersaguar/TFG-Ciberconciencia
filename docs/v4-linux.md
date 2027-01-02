@@ -32,8 +32,18 @@ originales se guardan enteras en `unmapped.auditd`.
 que busca un número suelto. Las de proceso, fichero y red leen el evento OCSF. Las de auditd leen cada línea por separado, que es como están
 escritas. El nivel bajo deja señal y no alerta, igual que en Windows. Las públicas no se han tocado.
 
-**Además hay 63 propias** en `detection/rules/linux`, que siempre se cuentan aparte. Las que describen algo que un administrador hace a diario, como
-`sudo -i`, `ssh` o `docker ps`, son solo señal. Las alertas principales tienen una prueba con órdenes que deben ver y otras parecidas que no.
+**Además hay 65 propias** en `detection/rules/linux`, que siempre se cuentan aparte. Las que describen algo que un administrador hace a diario, como
+`sudo -i`, `ssh` o `docker ps`, son solo señal. Las alertas principales tienen una prueba con órdenes que deben ver y otras parecidas que no. Las cifras de CasinoLimit y Tracee se midieron con 63; las dos últimas son las de contar intentos.
+
+**Dos reglas cuentan intentos,** porque un fallo suelto no dice nada. Usan la forma estándar de Sigma para contar (`correlation`, `event_count`):
+
+| Regla | Cuándo avisa | De dónde sale el número |
+|---|---|---|
+| Cambiar de usuario (`su`, `sudo`) | 10 contraseñas fallidas en un minuto en el mismo equipo | [Regla de Elastic para `su`](https://github.com/elastic/detection-rules/blob/main/rules/linux/credential_access_potential_linux_local_account_bruteforce.toml) |
+| Entrar por SSH | 60 fallos en 30 segundos, desde la misma dirección y con la misma cuenta | [Regla de Elastic para SSH](https://github.com/elastic/detection-rules/blob/main/rules/linux/credential_access_potential_linux_ssh_bruteforce_internal.toml) |
+
+La de `su` no es una copia: Elastic cuenta arranques del programa y aquí se cuentan contraseñas rechazadas, así que solo el número es suyo. Un ataque lento,
+o que pruebe una cuenta distinta cada vez, no llega al mínimo.
 
 ## Qué detecta en el escenario 1 de CAM-LDS
 
@@ -126,7 +136,7 @@ En las 106 capturas de Splunk, que sí se usaron para ajustar, pasan de 11 a 53.
 
 | Qué | Por qué |
 |---|---|
-| Fuerza bruta con `su` | Una partida lee `/etc/shadow` 40.064 veces. Hace falta contar repeticiones, no una regla por suceso |
+| Fuerza bruta lenta | Se cuentan intentos por minuto. Uno cada diez segundos no llega al mínimo |
 | Mover la cámara con `curl` (T1125, 100 acciones) | Solo es un ataque en ese escenario. No se persigue |
 | Editar un fichero con `vim` (T1587, 60) | Es trabajo normal. No se persigue |
 | Sacar un fichero con `scp` (T1011, 49) | Se ve, pero la regla dice otra técnica de copia |
@@ -151,9 +161,52 @@ aparte, en Python, y coinciden todas.
 - **En CAM-LDS P3 no sale,** porque no se ve el paso a administrador.
 - **P2 no se ha probado:** busca movimiento lateral con sucesos propios de Windows.
 
-**Hay que agrupar los avisos repetidos.** Un programa en bucle dio 100.000 iguales, y una campaña con todos ellos pasó de 1 MB, el máximo de un
-mensaje de Redpanda: Flink se paró. Ahora el mismo aviso en el mismo equipo cuenta una vez por minuto. Quedan 19.648 de 366.691, y 274 de las 276 campañas.
-Está en `eval/linux/patrones.py`. **Antes de conectar Linux al flujo real hay que llevarlo al servicio.**
+**Los avisos repetidos se agrupan.** Un programa en bucle dio 100.000 iguales, y una campaña con todos ellos pasó de 1 MB, el máximo de un mensaje
+de Redpanda: Flink se paró. Ahora cada regla deja una prueba por equipo y minuto: 19.648 de 366.691, y se conservan 274 de las 276 campañas.
+
+## El servicio (E2.8)
+
+```
+raw.host.linux ─► detection/linux/servicio.py ─► los mismos temas que la v4 de Windows ─► P1 y P3, y ClickHouse
+```
+
+- **Cada mensaje es un suceso entero:** todas las líneas de auditd con el mismo número, o una de syslog. La clave es el equipo, y la cabecera
+  `source` dice si es `auditd` o `syslog`. **Falta el agente que los envíe así;** hoy lo hace la prueba.
+- **Agrupado.** El mismo aviso con los mismos datos sale una vez por minuto. A los patrones les llega una prueba por regla y minuto, y una señal no
+  abre campaña. Los sucesos no se agrupan: se guardan todos.
+- **Si un proceso cae, no se pierde ni se repite nada.** Todo lo de un lote se publica a la vez que la posición de lectura. El siguiente proceso vuelve a
+  leer los últimos 100.000 mensajes de la partición para recordar qué programas había y cuántos intentos iban. Lo más antiguo no lo recuerda.
+- **Un fallo encontrado al probarlo:** ClickHouse espera un número en el tipo de suceso, y en Linux es un nombre. Habría parado también el guardado de
+  Windows, porque comparten temas. Está corregido y con prueba.
+
+```bash
+.venv/bin/python -m detection.linux.servicio p0          # uno por partición como máximo
+.venv/bin/python -m detection.v4.guardar alertas senales  # el mismo de Windows; también eventos y campanas
+```
+
+**Probado en vivo** con Redpanda, Flink y ClickHouse propios (`eval/linux/en_vivo.py`): CAM-LDS y dos partidas de ajuste, 678.483 sucesos.
+
+| Qué | Resultado |
+|---|---|
+| Matar uno de los dos procesos a los 277.000 sucesos | 7.283 alertas, 67.057 señales y 1.195 pruebas: no falta ni sobra ninguna |
+| Campañas | 3 de P1 y ninguna de P3. La mayor ocupa 3 kB |
+| ClickHouse | Todas las alertas, señales y campañas. De los sucesos, una fila menos: uno llegó partido en dos mensajes con el mismo número |
+| Velocidad | 154 segundos con dos procesos, unos 4.400 sucesos por segundo, con la caída incluida |
+
+**Efecto en las 63 partidas de ajuste.** Las de evaluación no se han vuelto a medir.
+
+| | Sin agrupar | Agrupando |
+|---|---:|---:|
+| Alertas y señales publicadas | 356.498 | **142.705** |
+| Pruebas para los patrones, como mucho | 356.498 | **19.027** |
+| Campañas de P1 y P3 | 58 y 41 | 58 y 41 |
+
+- **Agrupar no basta en todas las partidas.** En `palpitant` siguen saliendo 72.024, porque cada aviso trae una orden distinta. Los patrones no lo sufren
+  (449 pruebas), pero la lista de alertas sí.
+- **La fuerza bruta salta en 12 partidas.** En 8 son ataques por SSH desde direcciones públicas de Internet, en 6 de ellas fuera de las horas de
+  juego. En 3 es `su`, y en una, SSH desde la red interna.
+- **No mejora las acciones detectadas:** siguen siendo 178 de 2.218. Ningún aviso nuevo coincide con una acción etiquetada como fuerza bruta.
+- **Ruido:** cero avisos nuevos en las 848 horas de AIT y en CAM-LDS.
 
 ## Ruido
 
@@ -172,7 +225,7 @@ Está en `eval/linux/patrones.py`. **Antes de conectar Linux al flujo real hay q
   el ataque y 259 fuera, porque la aplicación de cámaras lanza órdenes continuamente.
 - **En CasinoLimit tampoco se puede medir.** Casi todo lo que pasa es ataque o instalación. Lo que salta al instalar sí orienta: «Execution Of Script Located In
   Potentially Suspicious Directory» 14.117 veces, en las 63 partidas, por la herramienta que configura los equipos.
-- «Program Executions in Suspicious Folders» salta casi 100.000 veces por un solo programa en una partida. Necesita agrupar los repetidos.
+- «Program Executions in Suspicious Folders» salta casi 100.000 veces por un solo programa en una partida. Por eso se agrupan.
 - Dentro de las partidas, las propias saltan 1.729 veces en algo sin etiquetar. La mitad es «Búsqueda de contraseñas», por los `grep` de linpeas.
 - «Unix Shell Configuration Modification» salta 185 veces: confunde leer el fichero con cambiarlo.
 
@@ -201,7 +254,7 @@ vez de 21,9 y perdía argumentos de algunas órdenes. Las de esta página ya son
 - El agente de Azure, el del Log4Shell de OTRF, sigue sin lector.
 - Faltan procesos de equipos Linux en uso normal. Sin ellos no se puede decir cuánto ruido darían las reglas propias.
 - La fecha legible de `ausearch -i` no dice su zona. Se toma como UTC y queda anotado en `time_source`.
-- No está conectado al portal ni al flujo en tiempo real.
+- El servicio lee de Redpanda, pero falta el agente que envíe los registros de cada equipo. El portal sigue con la v2.
 
 ## Repetir la medida
 
@@ -211,6 +264,7 @@ vez de 21,9 y perdía argumentos de algunas órdenes. Las de esta página ya son
 .venv/bin/python -m eval.linux.casino evaluacion           # ya medida: se niega a repetirla
 .venv/bin/python -m eval.linux.casino                      # ocho minutos con 20 procesos
 .venv/bin/python -m eval.linux.sucesos                     # una vez; después, casino rapido tarda dos minutos y medio
+.venv/bin/python -m eval.linux.en_vivo /tmp/vivo palpitant etoile   # el servicio con Redpanda, Flink y ClickHouse; los borra al acabar
 .venv/bin/python -m eval.linux.otros leer tracee           # y medir tracee; igual con splunk
 .venv/bin/python -m eval.linux.patrones /tmp/flink-linux   # después de casino; levanta Flink y lo borra al acabar
 ```

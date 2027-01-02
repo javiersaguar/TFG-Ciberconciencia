@@ -18,6 +18,7 @@ import zipfile
 from confluent_kafka import Consumer, Producer, TopicPartition
 
 from detection.linux.motor import MotorLinux
+from detection.linux.repetidas import Repetidas, prueba
 from detection.v3.lab import TOPICS, broker, sql
 from detection.v4.correlacion import sql as consulta
 from eval.linux.casino import alerta
@@ -29,12 +30,10 @@ from pipeline.normalize import auditd
 PASOS = "p1_06_flujo", "p1_08_emision", "p3_01_flujo", "p3_03_emision"
 ETAPAS_P3 = [re.compile(rf"(^|,)T({t})") for t in (
     "1548|1134|1055|1068", "1087|1033|1082|1016|1069|1018|1057|1083|1049|1007|1012|1135|1201|1615", "1547|1543|1053|1546|1037|1136")]
-ANCLAS = re.compile(r"(^|,)T(1548|1134|1055|1068|1003)")   # Con lo que empieza una campaña: una escalada en P3, unas credenciales en P1
-# Una señal acompaña, pero no abre una campaña: usar sudo a diario es «T1548» y cualquier administrador abriría una.
 VARIANTES = {
     "publicas": lambda a, señal, propia: not propia,
     "todas": lambda a, señal, propia: True,
-    "ancla-avisa": lambda a, señal, propia: not (señal and ANCLAS.search(",".join(a["attack"]["technique_ids"]))),
+    "ancla-avisa": lambda a, señal, propia: prueba(a, señal),
 }
 
 
@@ -56,15 +55,10 @@ def cam_lds(nombre="scenario_1_sudo_sshkey"):
     return salen, (pasos[0]["time"], pasos[-1]["time"]+60_000)
 
 
-def sin_repetir(alertas, cada=60_000):
-    """El mismo aviso en el mismo equipo, una vez por minuto. Un programa en bucle da 100.000 iguales, y una campaña con todos
-    sus avisos pasa de 1 MB, que es lo más que admite un mensaje del bus."""
-    ultimo = {}
-    for a in sorted(alertas, key=lambda a: a["time"]):
-        k = a["tfg"]["dataset_id"], a["device"]["hostname"], a["rule_id"]
-        if k not in ultimo or a["time"]-ultimo[k] >= cada:
-            ultimo[k] = a["time"]
-            yield a
+def sin_repetir(alertas):
+    """Las que el servicio deja como prueba: una por regla, equipo y minuto."""
+    repetidas = Repetidas()
+    return [a for a in sorted(alertas, key=lambda a: a["time"]) if repetidas(a)[1]]
 
 
 def copias(alertas, señales, propias):
@@ -145,7 +139,7 @@ def main(carpeta, parte="", puerto=19593):
         with gzip.open(f, "rt", encoding="utf-8") as lineas:
             alertas += map(json.loads, lineas)
     todas = len(alertas)
-    alertas = list(sin_repetir(alertas))
+    alertas = sin_repetir(alertas)
     print("alertas", todas, "sin repetidos", len(alertas), flush=True)
     carpeta = Path(carpeta)
     with broker(carpeta, puerto) as (dc, host):

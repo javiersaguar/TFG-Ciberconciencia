@@ -95,5 +95,5 @@ def test_lo_que_salta_siempre_es_del_lanzador():
 
 def test_un_aviso_repetido_cuenta_una_vez_por_minuto():
     from eval.linux.patrones import sin_repetir
-    avisos = [dict(prueba(s, "T1083", equipo), rule_id=r) for s, equipo, r in ((0, "a", "x"), (30, "a", "x"), (30, "b", "x"), (30, "a", "y"), (61, "a", "x"))]
+    avisos = [dict(prueba(s, "T1083", equipo), rule_id=r, matched_fields={}) for s, equipo, r in ((0, "a", "x"), (30, "a", "x"), (30, "b", "x"), (30, "a", "y"), (61, "a", "x"))]
     assert [(a["time"]//1000, a["device"]["hostname"], a["rule_id"]) for a in sin_repetir(avisos)] == [(0, "a", "x"), (30, "b", "x"), (30, "a", "y"), (61, "a", "x")]

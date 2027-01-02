@@ -403,7 +403,8 @@ Pendiente de que Javier lo apruebe. Hoy son correctas las 13 de 51, pero hay dos
   de 5 a 37 de 205. P3 pasa de 3 a 27 partidas. El método queda en [integrar-datos.md](integrar-datos.md).
 - [x] **E2.7** Las 65 partidas de evaluación, abiertas una vez el 02-01-2027: de 2 a 190 de 1.965 acciones con alerta de su técnica (9,7 %). P3 sale
   en 25 de las 32 partidas con escalada.
-- [ ] **E2.8** Llevar al servicio el agrupado de avisos repetidos y una regla de fuerza bruta por número de intentos.
+- [x] **E2.8** Servicio de Linux con avisos agrupados y dos reglas que cuentan intentos de fuerza bruta. Probado con Redpanda, Flink y ClickHouse, matándolo a
+  mitad. Las acciones detectadas no cambian. Falta el agente que envíe los registros. [Detalle](v4-linux.md#el-servicio-e28).
 
 Todo está ya descargado.
 

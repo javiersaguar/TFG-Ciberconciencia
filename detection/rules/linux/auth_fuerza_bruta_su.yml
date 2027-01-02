@@ -1,0 +1,38 @@
+title: Muchos intentos fallidos de cambiar de usuario (cada intento)
+name: auth_fuerza_bruta_su
+status: experimental
+logsource:
+  product: linux
+  category: authentication
+detection:
+  fallo:
+    ProcessName:
+      - su
+      - sudo
+    EventID: USER_AUTH
+    Status: 2
+  condition: fallo
+level: informational
+---
+title: Muchos intentos fallidos de cambiar de usuario
+id: ac5e87f1-3e55-5768-a6dc-0af31879cff1
+status: experimental
+description: 'Diez contraseñas fallidas de su o sudo en un minuto en el mismo equipo. El umbral es el de la regla de Elastic.'
+references:
+  - 'https://attack.mitre.org/techniques/T1110/001/'
+  - 'https://github.com/elastic/detection-rules/blob/main/rules/linux/credential_access_potential_linux_local_account_bruteforce.toml'
+author: Javier Saguar
+date: 2027-01-02
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+correlation:
+  type: event_count
+  rules:
+    - auth_fuerza_bruta_su
+  timespan: 1m
+  condition:
+    gte: 10
+falsepositives:
+  - 'Un programa con una contraseña caducada que lo intenta sin parar'
+level: medium

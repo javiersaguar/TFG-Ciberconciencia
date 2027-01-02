@@ -40,6 +40,10 @@ def crear_temas(brokers):
         raise KafkaException(entrada.error)
     temas = [NewTopic(t, n, 1) for t, n in PARTICIONES.items()]
     temas.append(NewTopic(MEMORIA, len(entrada.partitions), 1, config={"cleanup.policy": "compact"}))
+    crear(admin, temas)
+
+
+def crear(admin, temas):
     for creado in admin.create_topics(temas).values():
         try:
             creado.result(30)

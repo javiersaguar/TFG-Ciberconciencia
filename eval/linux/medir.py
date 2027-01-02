@@ -15,18 +15,15 @@ import re
 import sys
 import zipfile
 
-from detection.linux.motor import MotorLinux
+from detection.linux.motor import CARPETAS, PROPIAS, SIGMA, MotorLinux
+from detection.linux.repetidas import DE_TODO
 from pipeline.normalize import auditd, syslog
 
 EXTERNOS = Path("data/external")
-SIGMA = Path("data/sigma-7e5653f")
-PROPIAS = Path("detection/rules/linux")
-CARPETAS = [SIGMA/"rules/linux", SIGMA/"rules-threat-hunting/linux", SIGMA/"rules-emerging-threats", PROPIAS]
 SALIDA = Path("data/linux")
 DESARROLLO = {"scenario_1_sudo_sshkey"}   # El escenario 3 y las capturas de AttackMate son la reserva: no se abren al ajustar
 TEXTO = re.compile(r"(auth\.log|syslog|cron\.log)(\.\d+)?")
 HORA = 3_600_000
-DE_TODO = "c0d3734d-330f-4a03-aae2-65dacc6a8222"   # Webshell Remote Command Execution: avisa de todo lo que ejecuta www-data
 VICTIMAS = "videoserver",
 POSIBLES = {"shell", "msf-module", "msf-session", "ssh"}
 
